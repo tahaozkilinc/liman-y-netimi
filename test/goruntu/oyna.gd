@@ -8,7 +8,7 @@ var ana: Node
 
 func _ready() -> void:
 	ana = load("res://src/ana.tscn").instantiate()
-	ana.kayitli = false
+	ana.kayitli = OS.get_environment("KAYIT") != ""
 	add_child(ana)
 	ana.sim.rng.seed = 5
 	await get_tree().process_frame
@@ -102,6 +102,21 @@ func _adim(a: Dictionary) -> void:
 		await get_tree().process_frame
 		_olay(0, m, false)
 		_olay(1, m, false)
+	if a.has("durum"):
+		var d: Dictionary = a["durum"]
+		var sm: LimanSim = ana.sim
+		sm.liman_seviyesi = int(d["sv"])
+		sm.xp = Veri.seviyeler["xp"][sm.liman_seviyesi - 1]
+		sm.para = d["para"]
+		for id in d.get("kur", {}):
+			sm.gl.seviye[id] = int(d["kur"][id])
+		sm._uygula()
+		for g in sm.gorev.liste.slice(0, int(d.get("gorev", 0))):
+			sm.gorev.biten[g["id"]] = -99.0
+	if a.has("bolge2"):
+		await _dokun(k.unproject_position(Vector3(262, 0, -20)))
+	if a.has("vinc2"):
+		await _dokun(k.unproject_position(ana.dunya.vinc_yeri(1) + Vector3(0, 12, 0)))
 	if a.has("saat"):
 		ana.sim.zaman += fposmod(float(a["saat"]) - ana.sim.gun_saati(), 24.0) / 24.0 * float(Veri.denge["gun_suresi_sn"])
 	if a.has("hava"):
@@ -130,6 +145,7 @@ func _adim(a: Dictionary) -> void:
 		var g := []
 		for q in ana.sim.gemiler:
 			g.append(Gemi.Durum.keys()[q.durum])
+		print("durum: sayfa=%s sv=%d gel=%s insaat=%s tut=%s soz=%s pencere=%s" % [ana.arayuz.sayfa(), ana.sim.liman_seviyesi, ana.sim.gl.seviye, ana.sim.gl.insaat.keys(), ana.sim.piyasa.tut, ana.sim.sozlesme.aktif.get("tip", "-"), ana.arayuz.pencere.visible])
 		print("durum: kart=%s gemiler=%s kamera=(%.0f,%.0f) uz=%.0f hiz=%s biten=%s para=%.0f" % [ana.arayuz.kart.tur, g, k.hedef.x, k.hedef.z, k.uzaklik, ana.hiz, ana.sim.gorev.biten.keys(), ana.sim.para])
 	if a.has("cek"):
 		for i in 4:

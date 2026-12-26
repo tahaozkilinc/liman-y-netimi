@@ -138,5 +138,5 @@ class GunGrafigi extends Control:
 
 	static func kisa(x: float) -> String:
 		var a := absf(x)
-		var m := "$" + (Tema.sayi(a / 1.0e6, 2) + " Mn" if a >= 1.0e6 else (Tema.sayi(a / 1000.0, 0 if a >= 1.0e4 else 1) + " B" if a >= 1000.0 else Tema.sayi(a)))
+		var m := "$" + (Tema.sayi(a / 1.0e6, 2) + " Mn" if a >= 1.0e6 else (Tema.sayi(a / 1000.0) + " B" if a >= 1.0e4 else Tema.sayi(a)))
 		return "-" + m if x < -0.5 else m

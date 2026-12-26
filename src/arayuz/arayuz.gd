@@ -451,7 +451,7 @@ func dokun(ekran: Vector2) -> void:
 
 func _silo_yeri() -> Vector3:
 	var s: Dictionary = Veri.harita["silo"]
-	return Vector3(SiloGorsel.silo_x(Veri.harita, 0) - (sim.silolar.size() - 1) * s["ara"] * 0.5 + 6.0, 14, s["z"] + 4)
+	return Vector3(SiloGorsel.silo_x(Veri.harita, 0) - (sim.silolar.size() - 1) * s["ara"] * 0.5 + 4.0, 24, s["z"] + 4)
 
 
 func _ac(t: String, n: Variant = null) -> void:
@@ -512,7 +512,7 @@ func takip() -> void:
 				return y.position + Vector3(0, 2, 0) if y else k.hedef, 105.0)
 		"silo":
 			k.birak()
-			k.odakla(_silo_yeri(), 210.0)
+			k.odakla(_silo_yeri(), 225.0)
 
 
 func rihtima_al(n: int) -> void:

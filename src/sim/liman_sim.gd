@@ -13,7 +13,7 @@ signal sozlesme_bitti(ozet: Dictionary)
 const KUME := 1.0 / 15.0
 const SAKLA := ["zaman", "para", "toplam_ton", "satilan_ton", "gelen_ton", "biten_gemi", "bant_kayma", "bant_artik", "hava", "hava_sure",
 	"hava_ilk", "yagmur", "bulut", "ruzgar", "yagmurda_devam", "mudur_acik", "xp", "liman_seviyesi", "defter", "gunler", "toplam_gelir",
-	"gelir_dk", "_dk_net", "_dk_t", "_gun", "_gemi_no", "_kamyon_no", "_gemi_bekle", "_son_ad", "_sozlesme_sira"]
+	"gelir_dk", "_dk_net", "_dk_t", "_gun", "_gemi_no", "_kamyon_no", "_gemi_bekle", "_son_ad", "_sozlesme_sira", "_dolu_t", "bant_dolu_sebep"]
 ## Kasa defteri kalemleri.
 const GELIR := ["satis", "prim", "sozlesme", "odul", "cevrimdisi"]
 const GIDER := ["demuraj", "kira", "isletme", "yatirim"]
@@ -1058,6 +1058,7 @@ func kaydet() -> Dictionary:
 	d["gorev"] = gorev.kaydet()
 	d["gemiler"] = gemiler.map(func(g: Gemi) -> Dictionary: return _al(g, Gemi.SAKLA))
 	d["iskeleler"] = iskeleler.map(func(i: Iskele) -> Dictionary: return {"i": _al(i, Iskele.SAKLA), "v": _al(i.vinc, Vinc.SAKLA)})
+	d["hat_bekle"] = hatlar.map(func(h: KamyonHatti) -> float: return h._bekle)
 	d["kamyonlar"] = hatlar.map(func(h: KamyonHatti) -> Array: return h.kamyonlar.map(func(k: Kamyon) -> Dictionary: return _al(k, Kamyon.SAKLA)))
 	return d
 
@@ -1087,6 +1088,7 @@ func yukle(d: Dictionary) -> void:
 		_koy(iskeleler[i].vinc, d["iskeleler"][i]["v"], Vinc.SAKLA)
 	for i in mini(hatlar.size(), d["kamyonlar"].size()):
 		hatlar[i].kamyonlar.clear()
+		hatlar[i]._bekle = d["hat_bekle"][i]
 		for q in d["kamyonlar"][i]:
 			var k := Kamyon.new()
 			_koy(k, q, Kamyon.SAKLA)

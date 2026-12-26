@@ -96,11 +96,11 @@
       "yer": [219, 16, -68, 190],
       "etki": [["ETKI_KEPCE", "kepce", "t", 0], ["ETKI_CEVRIM", "cevrim", "sn", 1]],
       "seviyeler": [
-        {"kepce": 14, "cevrim": 9.4},
-        {"sv": 11, "maliyet": 220000, "sure": 0, "kepce": 16, "cevrim": 9.0},
-        {"sv": 12, "maliyet": 340000, "sure": 20, "kepce": 19, "cevrim": 8.6},
-        {"sv": 16, "maliyet": 560000, "sure": 25, "kepce": 22, "cevrim": 8.2},
-        {"sv": 17, "maliyet": 820000, "sure": 30, "kepce": 26, "cevrim": 7.8}
+        {"kepce": 18, "cevrim": 9.0},
+        {"sv": 11, "maliyet": 220000, "sure": 0, "kepce": 21, "cevrim": 8.6},
+        {"sv": 12, "maliyet": 340000, "sure": 20, "kepce": 25, "cevrim": 8.2},
+        {"sv": 16, "maliyet": 560000, "sure": 25, "kepce": 29, "cevrim": 7.8},
+        {"sv": 17, "maliyet": 820000, "sure": 30, "kepce": 34, "cevrim": 7.4}
       ]
     },
     {
@@ -110,7 +110,7 @@
       "gerek": "rihtim2",
       "yer": [243, 2, -30, 170],
       "etki": [["ETKI_KAMYON", "azami", "", 0]],
-      "seviyeler": [{"azami": 5}, {"sv": 11, "maliyet": 230000, "sure": 0, "azami": 6}, {"sv": 13, "maliyet": 360000, "sure": 0, "azami": 7}, {"sv": 17, "maliyet": 700000, "sure": 0, "azami": 8}]
+      "seviyeler": [{"azami": 6}, {"sv": 11, "maliyet": 230000, "sure": 0, "azami": 7}, {"sv": 13, "maliyet": 360000, "sure": 0, "azami": 9}, {"sv": 17, "maliyet": 700000, "sure": 0, "azami": 10}]
     },
     {
       "id": "ortu",
