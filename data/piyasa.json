@@ -1,0 +1,13 @@
+{
+  "_aciklama": "Fiyat = yukler.json gelir_ton x carpan. Carpan her adimda hedefe yaklasir; hedef gun (oyun gunu) sonunda yenilenir. kira_ton_gun: silodaki ton basina gunluk depo gideri.",
+  "adim_sn": 30,
+  "alt": 0.72,
+  "ust": 1.34,
+  "yaklasma": 0.075,
+  "oynaklik": 0.013,
+  "hedef_gun": [1.0, 2.6],
+  "gecmis": 48,
+  "egilim_esigi": 0.045,
+  "kira_ton_gun": 1.6,
+  "ilk_carpan": 1.0
+}

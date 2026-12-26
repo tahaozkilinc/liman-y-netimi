@@ -17,7 +17,7 @@ for y, sik, mip in (('atlas', 2, 'true'), ('zemin_detay', 0, 'true'), ('su_doku'
     s = re.sub(r'(?m)^mipmaps/generate=.*$', 'mipmaps/generate=%s' % mip, s)
     s = re.sub(r'(?m)^detect_3d/compress_to=.*$', 'detect_3d/compress_to=0', s)
     open(p, 'w').write(s)
-for p in glob.glob('assets/ikonlar/*.png.import') + ['assets/dokular/mini.png.import']:
+for p in glob.glob('assets/ikonlar/*.png.import') + glob.glob('assets/dokular/mini*.png.import'):
     s = open(p).read()
     s = re.sub(r'(?m)^mipmaps/generate=.*$', 'mipmaps/generate=true', s)
     s = re.sub(r'(?m)^detect_3d/compress_to=.*$', 'detect_3d/compress_to=0', s)

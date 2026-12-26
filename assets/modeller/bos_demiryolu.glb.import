@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://biwkmw71s0v2v"
-path="res://.godot/imported/bolge_insaat.glb-bd93e77e8727d7449c55452c10b9c71a.scn"
+uid="uid://ci1rodoh8v5tw"
+path="res://.godot/imported/bos_demiryolu.glb-755d934a9cd9f8cdba84362e46a658f3.scn"
 
 [deps]
 
-source_file="res://assets/modeller/bolge_insaat.glb"
-dest_files=["res://.godot/imported/bolge_insaat.glb-bd93e77e8727d7449c55452c10b9c71a.scn"]
+source_file="res://assets/modeller/bos_demiryolu.glb"
+dest_files=["res://.godot/imported/bos_demiryolu.glb-755d934a9cd9f8cdba84362e46a658f3.scn"]
 
 [params]
 
@@ -23,14 +23,14 @@ nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
-meshes/ensure_tangents=false
-meshes/generate_lods=false
+meshes/ensure_tangents=true
+meshes/generate_lods=true
 meshes/create_shadow_meshes=true
-meshes/light_baking=0
+meshes/light_baking=1
 meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=false
 skins/use_named_skins=true
-animation/import=false
+animation/import=true
 animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true

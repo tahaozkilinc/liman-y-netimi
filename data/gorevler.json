@@ -1,13 +1,26 @@
 {
-  "_aciklama": "Ogretici adimlari. olay: benzetimden beklenen olay, hedef: gerekli miktar. gorununce: sayim gorev listede gorununce baslar.",
+  "_aciklama": "Gorevler sirayla gelir, en cok 3 tanesi ekrandadir. olay: benzetimden beklenen olay, hedef: gerekli miktar. gorununce: sayim gorev listede gorununce baslar. sv: gerekli liman seviyesi. odul: dolar, xp: tecrube.",
   "adimlar": [
-    {"id": "gemi_sec", "ad": "GOREV_GEMI_SEC", "olay": "gemi_secildi", "hedef": 1},
-    {"id": "rihtim_ver", "ad": "GOREV_RIHTIM_VER", "olay": "rihtim_verildi", "hedef": 1},
-    {"id": "ton_200", "ad": "GOREV_TON_200", "olay": "ton_bosaltildi", "hedef": 200},
-    {"id": "vince_bak", "ad": "GOREV_VINC_BAK", "olay": "vinc_secildi", "hedef": 1},
-    {"id": "kamyon_5", "ad": "GOREV_KAMYON_5", "olay": "kamyon_cikti", "hedef": 5, "gorununce": true},
-    {"id": "gemi_bitir", "ad": "GOREV_GEMI_BITIR", "olay": "gemi_tamamlandi", "hedef": 1},
-    {"id": "gemi_uc", "ad": "GOREV_GEMI_UC", "olay": "gemi_tamamlandi", "hedef": 3},
-    {"id": "para_250", "ad": "GOREV_PARA_250", "olay": "para_kazanildi", "hedef": 250000}
+    {"id": "gemi_sec", "ad": "GOREV_GEMI_SEC", "olay": "gemi_secildi", "hedef": 1, "odul": 500, "xp": 4},
+    {"id": "rihtim_ver", "ad": "GOREV_RIHTIM_VER", "olay": "rihtim_verildi", "hedef": 1, "odul": 1000, "xp": 4},
+    {"id": "ton_100", "ad": "GOREV_TON_100", "olay": "ton_bosaltildi", "hedef": 100, "odul": 2000, "xp": 6},
+    {"id": "vinc_gelistir", "ad": "GOREV_VINC_GELISTIR", "olay": "gelistirme_vinc1", "hedef": 1, "odul": 2000, "xp": 10},
+    {"id": "gemi_bitir", "ad": "GOREV_GEMI_BITIR", "olay": "gemi_tamamlandi", "hedef": 1, "odul": 4000, "xp": 10},
+    {"id": "kamyon_10", "ad": "GOREV_KAMYON_10", "olay": "kamyon_cikti", "hedef": 10, "gorununce": true, "odul": 4000, "xp": 10},
+    {"id": "filo", "ad": "GOREV_FILO", "olay": "gelistirme_kamyon1", "hedef": 1, "odul": 4000, "xp": 10},
+    {"id": "zamaninda_2", "ad": "GOREV_ZAMANINDA", "olay": "gemi_zamaninda", "hedef": 2, "gorununce": true, "odul": 8000, "xp": 15},
+    {"id": "tut", "ad": "GOREV_TUT", "olay": "tut_karari", "hedef": 1, "sv": 2, "odul": 6000, "xp": 15},
+    {"id": "sozlesme", "ad": "GOREV_SOZLESME", "olay": "sozlesme_imzalandi", "hedef": 1, "sv": 3, "odul": 8000, "xp": 15},
+    {"id": "sozlesme_bitir", "ad": "GOREV_SOZLESME_BITIR", "olay": "sozlesme_bitti", "hedef": 1, "sv": 3, "odul": 20000, "xp": 30},
+    {"id": "bant", "ad": "GOREV_BANT", "olay": "gelistirme_bant", "hedef": 1, "sv": 4, "odul": 12000, "xp": 20},
+    {"id": "silo", "ad": "GOREV_SILO", "olay": "bitti_silo", "hedef": 1, "sv": 5, "odul": 20000, "xp": 30},
+    {"id": "rihtim2", "ad": "GOREV_RIHTIM2", "olay": "bitti_rihtim2", "hedef": 1, "sv": 8, "odul": 40000, "xp": 50},
+    {"id": "rihtim2_gemi", "ad": "GOREV_RIHTIM2_GEMI", "olay": "rihtim_verildi_2", "hedef": 2, "sv": 8, "odul": 25000, "xp": 30},
+    {"id": "mudur", "ad": "GOREV_MUDUR", "olay": "bitti_mudur", "hedef": 1, "sv": 10, "odul": 40000, "xp": 50},
+    {"id": "gemi_10", "ad": "GOREV_GEMI_10", "olay": "gemi_tamamlandi", "hedef": 10, "gorununce": true, "sv": 6, "odul": 30000, "xp": 60},
+    {"id": "sozlesme_3", "ad": "GOREV_SOZLESME_3", "olay": "sozlesme_bitti", "hedef": 3, "gorununce": true, "sv": 7, "odul": 60000, "xp": 80},
+    {"id": "gemi_25", "ad": "GOREV_GEMI_25", "olay": "gemi_tamamlandi", "hedef": 25, "gorununce": true, "sv": 10, "odul": 150000, "xp": 120},
+    {"id": "zamaninda_15", "ad": "GOREV_ZAMANINDA_15", "olay": "gemi_zamaninda", "hedef": 15, "gorununce": true, "sv": 12, "odul": 200000, "xp": 150},
+    {"id": "seviye_17", "ad": "GOREV_SEVIYE_17", "olay": "seviye", "hedef": 16, "sv": 12, "odul": 300000, "xp": 0}
   ]
 }

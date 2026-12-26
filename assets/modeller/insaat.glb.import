@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dv37tuwlb1myv"
-path="res://.godot/imported/gemi_dogu.glb-25d5e9c3d45d9194d3efd6e9d4ffc6be.scn"
+uid="uid://85h707a30vdb"
+path="res://.godot/imported/insaat.glb-64e9e82d828e7ef1b494c8213f3c1208.scn"
 
 [deps]
 
-source_file="res://assets/modeller/gemi_dogu.glb"
-dest_files=["res://.godot/imported/gemi_dogu.glb-25d5e9c3d45d9194d3efd6e9d4ffc6be.scn"]
+source_file="res://assets/modeller/insaat.glb"
+dest_files=["res://.godot/imported/insaat.glb-64e9e82d828e7ef1b494c8213f3c1208.scn"]
 
 [params]
 
@@ -23,14 +23,14 @@ nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
-meshes/ensure_tangents=false
-meshes/generate_lods=false
+meshes/ensure_tangents=true
+meshes/generate_lods=true
 meshes/create_shadow_meshes=true
-meshes/light_baking=0
+meshes/light_baking=1
 meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=false
 skins/use_named_skins=true
-animation/import=false
+animation/import=true
 animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true

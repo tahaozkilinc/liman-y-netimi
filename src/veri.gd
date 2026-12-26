@@ -8,6 +8,10 @@ var gemiler: Dictionary
 var yukler: Dictionary
 var hava: Dictionary
 var gorevler: Array
+var gelistirmeler: Array
+var seviyeler: Dictionary
+var piyasa: Dictionary
+var sozlesmeler: Dictionary
 var uretim: Dictionary
 
 
@@ -23,6 +27,10 @@ func yukle() -> void:
 	hava = json_oku("res://data/hava.json")
 	uretim = json_oku("res://assets/harita_uretim.json")
 	gorevler = json_oku("res://data/gorevler.json")["adimlar"]
+	gelistirmeler = json_oku("res://data/gelistirmeler.json")["liste"]
+	seviyeler = json_oku("res://data/seviyeler.json")
+	piyasa = json_oku("res://data/piyasa.json")
+	sozlesmeler = json_oku("res://data/sozlesmeler.json")
 	yukler = {}
 	for y in json_oku("res://data/yukler.json")["yukler"]:
 		y["renk_c"] = Color(y["renk"])

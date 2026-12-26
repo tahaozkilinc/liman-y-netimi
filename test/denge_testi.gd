@@ -1,0 +1,99 @@
+extends SceneTree
+## Denge denemesi: tipik bir oyuncuyu gun gun oynatir (gunde 4 oturum x 8 dk, ortalama 2x hiz, araliklar kapali).
+## godot --headless --path . -s test/denge_testi.gd   (ortam: TOHUM, GUN, HIZ, TARZ=normal|tembel|acele)
+
+const OTURUM_DK := 8.0
+const ARALIK_SA := [4.4, 4.4, 4.4, 10.3]
+
+var s: LimanSim
+var alinan := []
+var acilan := []
+var bilgi := {}
+
+
+func _init() -> void:
+	var tohum := int(OS.get_environment("TOHUM")) if OS.get_environment("TOHUM") != "" else 1
+	var gun := int(OS.get_environment("GUN")) if OS.get_environment("GUN") != "" else 10
+	var hiz := float(OS.get_environment("HIZ")) if OS.get_environment("HIZ") != "" else 2.0
+	var tarz := OS.get_environment("TARZ") if OS.get_environment("TARZ") != "" else "normal"
+	var veri = load("res://src/veri.gd").new()
+	s = LimanSim.new(veri, tohum)
+	var bot := RandomNumberGenerator.new()
+	bot.seed = tohum
+	s.seviye_atladi.connect(func(sv: int, _o: float) -> void: acilan.append(sv))
+	s.bildirim.connect(func(a: String, _g: Array, _t: String) -> void: bilgi[a] = int(bilgi.get(a, 0)) + 1)
+	print("tohum %d, tarz %s, hiz %.1fx" % [tohum, tarz, hiz])
+	print("gun | seviye | kasa | satis | prim-ceza | sozlesme | gider | yatirim | kapaliyken | gemi (zamaninda) | alinan")
+	var bos_oturum := 0
+	var azami_bos := 0
+	for g in gun:
+		var once := _toplamlar()
+		alinan.clear()
+		var kap := 0.0
+		for o in 4:
+			var yeni := alinan.size() + acilan.size()
+			var t := 0.0
+			var karar := 0.0
+			while t < OTURUM_DK * 60.0 * hiz:
+				s.ilerlet(1.0 / 15.0)
+				t += 1.0 / 15.0
+				karar += 1.0 / 15.0
+				if int(t * 15.0) % 15 == 0:
+					s.gorev.guncelle(1.0, s.liman_seviyesi)
+				if karar > (6.0 if tarz != "tembel" else 25.0) * hiz:
+					karar = 0.0
+					_karar(tarz, bot)
+			bos_oturum = bos_oturum + 1 if alinan.size() + acilan.size() == yeni else 0
+			azami_bos = maxi(azami_bos, bos_oturum)
+			kap += s.cevrimdisi(ARALIK_SA[o] * 3600.0).get("tutar", 0.0)
+		var son := _toplamlar()
+		print("%3d | %2d | %s | %s | %s | %s | %s | %s | %s | %d (%d) | %s" % [g + 1, s.liman_seviyesi, _b(s.para), _b(son[0] - once[0]), _b(son[1] - once[1]),
+			_b(son[2] - once[2]), _b(son[3] - once[3]), _b(son[4] - once[4]), _b(kap), son[5] - once[5], son[6] - once[6], ", ".join(PackedStringArray(alinan))])
+	print("yeni bir sey olmayan en uzun oturum dizisi: %d, kutle hatasi %.4f, bildirim: depo dolu %d, gec gemi %d" % [azami_bos, s.kutle_hatasi(), bilgi.get("BILDIRIM_DEPO_DOLU", 0), bilgi.get("BILDIRIM_GEMI_GEC", 0)])
+	veri.free()
+	quit()
+
+
+var _top := {}
+
+
+func _toplamlar() -> Array:
+	# defterdeki gunleri birlestir
+	var k := {}
+	for g in s.gunler:
+		if not _top.has(g["gun"]):
+			_top[g["gun"]] = g["kalem"]
+	for g in _top:
+		for a in _top[g]:
+			k[a] = float(k.get(a, 0.0)) + _top[g][a]
+	for a in s.defter:
+		k[a] = float(k.get(a, 0.0)) + s.defter[a]
+	return [k.get("satis", 0.0), k.get("prim", 0.0) + k.get("demuraj", 0.0), k.get("sozlesme", 0.0) + k.get("odul", 0.0), k.get("kira", 0.0) + k.get("isletme", 0.0),
+		k.get("yatirim", 0.0), s.biten_gemi, int(s.gorev.sayac.get("gemi_zamaninda", 0))]
+
+
+func _b(x: float) -> String:
+	return "%.0fB" % (x / 1000.0)
+
+
+func _karar(tarz: String, bot: RandomNumberGenerator) -> void:
+	var g := s.bekleyen_gemi()
+	if g and g.rihtim < 0:
+		s.rihtim_ver(g, s.onerilen_rihtim(g))
+	if s.sozlesme.aktif.is_empty() and not s.sozlesme.teklifler.is_empty():
+		s.sozlesme_imzala({"tembel": 0, "acele": 2}.get(tarz, [0, 1, 1, 1, 2][bot.randi() % 5]))
+	if s.liman_seviyesi >= 2:
+		var dolu := s.silo_toplam() / s.silo_kapasite()
+		for id in s.acik_yukler():
+			s.tut(id, tarz != "tembel" and s.piyasa.egilim(id) > 0 and s.piyasa.carpan[id] < 1.2 and dolu < 0.55)
+	# once acilis yatirimlari icin biriktir, yoksa en ucuzu al
+	for id in ["rihtim2", "mudur"]:
+		if s.gl.seviye[id] == 0 and s.gelistirme_durumu(id) == "para" and s.gl.sonraki(id)["maliyet"] < s.para * 4.0:
+			return
+	var en := ""
+	for u in s.gl.liste:
+		if s.gelistirme_durumu(u["id"]) == "" and (en == "" or s.gl.sonraki(u["id"])["maliyet"] < s.gl.sonraki(en)["maliyet"]):
+			en = u["id"]
+	if en != "":
+		alinan.append("%s%d" % [en, s.gl.seviye[en] + 1])
+		s.gelistir(en)

@@ -4,6 +4,9 @@ extends RefCounted
 
 enum Durum { GIRIS, DEMIR, YANASMA, BAGLAMA, CALISMA, KAPAMA, AYRILMA, GITTI }
 
+const SAKLA := ["no", "ad", "model", "yuk", "ambar", "ambar_ilk", "durum", "t", "sure", "kapak", "kazanc", "rihtim",
+	"serbest", "gecen", "prim_c", "ceza_c", "sozlesme", "deger", "sirada"]
+
 var no := 0
 var ad := ""
 var model := ""
@@ -14,8 +17,15 @@ var durum := Durum.GIRIS
 var t := 0.0
 var sure := 1.0
 var kapak: PackedFloat32Array = [0, 0, 0]   ## 0 kapali, 1 acik
-var kazanc := 0.0
-var bosaltma_suresi := 0.0
+var kazanc := 0.0            ## bosaltilan malin o anki piyasa degeri
+var rihtim := -1             ## verilen rihtim; demirdeyken -1 ya da siraya alindigi rihtim
+var sirada := false          ## liman agzinda, demir yerinin bosalmasini bekliyor
+var serbest := 0.0           ## serbest sure (sn): demirden bosaltma sonuna
+var gecen := 0.0             ## kullanilan sure (sn)
+var prim_c := 1.0            ## erken bitirme primi carpani
+var ceza_c := 1.0            ## demuraj carpani
+var sozlesme := false
+var deger := 0.0             ## malin taban degeri
 
 
 func toplam() -> float:

@@ -1,16 +1,23 @@
 {
   "_aciklama": "Ekipman kapasiteleri. Sureler saniye, agirliklar ton, hizlar metre/saniye.",
   "vinc": {
-    "ad": "VINC_KEPCELI", "kepce_ton": 32,
+    "ad": "VINC_KEPCELI",
     "sure": {"inis": 1.45, "kapma": 0.6, "kaldirma": 1.35, "tasima": 1.0, "bosaltma": 0.75, "donus": 0.95},
-    "kopru_hizi": 3.2, "ambar_degistirme_farki_ton": 130
+    "kopru_hizi": 3.2,
+    "ambar_degistirme_farki_ton": 130,
+    "_aciklama": "sure: cevrim payi; gercek sure = pay x gelistirmedeki cevrim / toplam pay"
   },
   "bunker": {"kapasite": 110},
-  "bant": {"ton_sn": 6.4, "hiz": 5.0, "hucre_boy": 2.0, "asansor_boy": 36},
-  "silo": {"adet": 6, "kapasite": 600},
-  "kamyon": {
-    "kapasite": 28, "hiz": 10.5, "ivme": 4.5, "takip": 16.0, "azami": 11, "cikis_araligi_sn": 4.6,
-    "dolum_ton_sn": 6.0, "tarti_sn": 1.3, "asgari_yuk": 10
+  "bant": {"hiz": 5.0, "hucre_boy": 2.0, "asansor_boy": 36},
+  "silo": {"kapasite": 600},
+  "kamyon": {"kapasite": 28, "hiz": 12.0, "ivme": 5.0, "takip": 16.0, "cikis_araligi_sn": 4.6, "tarti_sn": 1.3, "asgari_yuk": 10, "huni_ton_sn": 7.0},
+  "kapak_suresi_sn": 3.0,
+  "vinc2": {
+    "ad": "VINC_DONER",
+    "_aciklama": "Doner vincin cevrim paylari",
+    "sure": {"inis": 1.5, "kapma": 0.6, "kaldirma": 1.4, "tasima": 2.4, "bosaltma": 0.8, "donus": 2.3},
+    "kopru_hizi": 0,
+    "ambar_degistirme_farki_ton": 60
   },
-  "kapak_suresi_sn": 3.0
+  "bunker2": {"kapasite": 70}
 }

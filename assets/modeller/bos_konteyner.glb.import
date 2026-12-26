@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://xur6w4aaspa2"
-path="res://.godot/imported/bolge_dogu.glb-58092b071c7718dc3b329fa8f92de4be.scn"
+uid="uid://7a3oempntu8m"
+path="res://.godot/imported/bos_konteyner.glb-9096646b71c85c63224a6229faaf2f63.scn"
 
 [deps]
 
-source_file="res://assets/modeller/bolge_dogu.glb"
-dest_files=["res://.godot/imported/bolge_dogu.glb-58092b071c7718dc3b329fa8f92de4be.scn"]
+source_file="res://assets/modeller/bos_konteyner.glb"
+dest_files=["res://.godot/imported/bos_konteyner.glb-9096646b71c85c63224a6229faaf2f63.scn"]
 
 [params]
 
@@ -23,14 +23,14 @@ nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
-meshes/ensure_tangents=false
-meshes/generate_lods=false
+meshes/ensure_tangents=true
+meshes/generate_lods=true
 meshes/create_shadow_meshes=true
-meshes/light_baking=0
+meshes/light_baking=1
 meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=false
 skins/use_named_skins=true
-animation/import=false
+animation/import=true
 animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true

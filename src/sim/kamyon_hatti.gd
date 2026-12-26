@@ -1,0 +1,126 @@
+class_name KamyonHatti
+extends RefCounted
+## Tek yonlu kamyon dongusu: giris kantari, dolum agizlari, cikis kantari.
+
+var no := 0
+var yol: Yol
+var kamyonlar: Array[Kamyon] = []
+var azami := 5
+var agiz := 1                       ## acik dolum agzi sayisi
+var s_tarti1 := 0.0
+var s_tarti2 := 0.0
+var s_dolum: Array[float] = []
+var _s_bekle := 0.0
+var _bekle := 0.0
+var _e: Dictionary
+
+
+func kur(n: int, y: Dictionary, e: Dictionary) -> void:
+	no = n
+	_e = e
+	yol = Yol.kur(y["noktalar"], y["kose_yaricap"])
+	s_tarti1 = yol.en_yakin(_v(y["kantar_giris"])) + 1.9
+	_s_bekle = yol.en_yakin(_v(y["bekleme"]))
+	for d in y["dolum"]:
+		s_dolum.append(yol.en_yakin(_v(d)) + 3.9)
+	s_tarti2 = yol.en_yakin(_v(y["kantar_cikis"]), s_dolum.min()) + 1.9
+
+
+static func _v(a: Array) -> Vector2:
+	return Vector2(a[0], a[1])
+
+
+## Yoldaki ve dolumdaki kamyonlarin daha alabilecegi yuk.
+func ayrilan() -> float:
+	var t := 0.0
+	for k in kamyonlar:
+		if k.durum <= Kamyon.Durum.DOLUM:
+			t += _e["kapasite"] - k.ton
+	return t
+
+
+func dolumdaki(a: int) -> Kamyon:
+	for k in kamyonlar:
+		if k.durum == Kamyon.Durum.DOLUM and k.agiz == a and k.t > 0.4 and k.yuk != "":
+			return k
+	return null
+
+
+func yolla(kno: int) -> bool:
+	if _bekle > 0.0 or kamyonlar.size() >= azami:
+		return false
+	var y := Kamyon.new()
+	y.no = kno
+	y.v = _e["hiz"]
+	kamyonlar.append(y)
+	_bekle = _e["cikis_araligi_sn"]
+	return true
+
+
+## doldur(kamyon, dt) -> bitti mi; sat(kamyon) cikis kantarinda cagrilir.
+func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
+	_bekle -= dt
+	var on_s := INF
+	for k in kamyonlar:
+		var hedef := INF
+		k.t += dt
+		match k.durum:
+			Kamyon.Durum.GELIYOR:
+				hedef = s_tarti1
+				if k.s >= s_tarti1 - 0.15:
+					k.durum = Kamyon.Durum.TARTI_BOS
+					k.t = 0.0
+			Kamyon.Durum.TARTI_BOS:
+				hedef = s_tarti1
+				if k.t >= _e["tarti_sn"]:
+					k.durum = Kamyon.Durum.DOLUMA
+			Kamyon.Durum.DOLUMA:
+				if k.agiz < 0:
+					hedef = _s_bekle
+					if k.s > _s_bekle - 14.0:
+						k.agiz = _agiz_sec(k)
+				if k.agiz >= 0:
+					hedef = s_dolum[k.agiz]
+					if k.s >= hedef - 0.15:
+						k.durum = Kamyon.Durum.DOLUM
+						k.t = 0.0
+			Kamyon.Durum.DOLUM:
+				hedef = s_dolum[k.agiz]
+				if k.t > 0.4 and doldur.call(k, dt):
+					k.durum = Kamyon.Durum.KANTARA
+			Kamyon.Durum.KANTARA:
+				hedef = s_tarti2
+				if k.s >= s_tarti2 - 0.15:
+					k.durum = Kamyon.Durum.TARTI_DOLU
+					k.t = 0.0
+			Kamyon.Durum.TARTI_DOLU:
+				hedef = s_tarti2
+				if k.t >= _e["tarti_sn"]:
+					sat.call(k)
+					k.durum = Kamyon.Durum.GIDIYOR
+		# hareket: hedefte dur, onundekini takip et
+		var son := minf(hedef, on_s - float(_e["takip"]))
+		var mes := maxf(0.0, son - k.s)
+		var v_izin := minf(_e["hiz"], sqrt(2.0 * _e["ivme"] * mes))
+		k.v = minf(v_izin, k.v + _e["ivme"] * dt)
+		k.s = minf(k.s + k.v * dt, maxf(son, k.s))
+		if mes < 0.12:
+			k.v = 0.0
+			k.s = maxf(k.s, son) if son < INF else k.s
+		on_s = k.s
+	if not kamyonlar.is_empty() and kamyonlar[0].s >= yol.uzunluk - 0.5:
+		kamyonlar.remove_at(0)
+
+
+## Uzak agiz bossa ona, yakin agiz doluysa beklemeye.
+func _agiz_sec(k: Kamyon) -> int:
+	var dolu := [false, false]
+	for q in kamyonlar:
+		if q != k and q.agiz >= 0 and q.durum <= Kamyon.Durum.KANTARA:
+			if q.durum <= Kamyon.Durum.DOLUM or q.s < s_dolum[q.agiz] + 13.0:
+				dolu[q.agiz] = true
+	if dolu[0]:
+		return -1
+	if agiz < 2:
+		return 0
+	return 0 if dolu[1] else 1
