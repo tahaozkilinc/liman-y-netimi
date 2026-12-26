@@ -1,0 +1,18 @@
+# Godot
+.godot/
+*.translation
+/android/
+
+# Ciktilar
+/cikti/
+*.apk
+*.aab
+*.idsig
+
+# Imza anahtarlari hicbir zaman depoya girmez
+*.keystore
+*.jks
+
+# Python
+__pycache__/
+*.pyc

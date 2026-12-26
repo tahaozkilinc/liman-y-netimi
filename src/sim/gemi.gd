@@ -1,0 +1,44 @@
+class_name Gemi
+extends RefCounted
+## Bir geminin benzetim durumu.
+
+enum Durum { GIRIS, DEMIR, YANASMA, BAGLAMA, CALISMA, KAPAMA, AYRILMA, GITTI }
+
+var no := 0
+var ad := ""
+var model := ""
+var yuk := ""
+var ambar: PackedFloat32Array = [0, 0, 0]
+var ambar_ilk: PackedFloat32Array = [0, 0, 0]
+var durum := Durum.GIRIS
+var t := 0.0
+var sure := 1.0
+var kapak: PackedFloat32Array = [0, 0, 0]   ## 0 kapali, 1 acik
+var kazanc := 0.0
+var bosaltma_suresi := 0.0
+
+
+func toplam() -> float:
+	return ambar_ilk[0] + ambar_ilk[1] + ambar_ilk[2]
+
+
+func kalan() -> float:
+	return ambar[0] + ambar[1] + ambar[2]
+
+
+func oran() -> float:
+	return 1.0 - kalan() / maxf(toplam(), 1.0)
+
+
+func ilerleme() -> float:
+	return clampf(t / maxf(sure, 0.001), 0.0, 1.0)
+
+
+func gec(d: Durum, s: float) -> void:
+	durum = d
+	t = 0.0
+	sure = s
+
+
+func rihtimda() -> bool:
+	return durum == Durum.BAGLAMA or durum == Durum.CALISMA or durum == Durum.KAPAMA

@@ -1,0 +1,80 @@
+class_name BantGorsel
+extends Node3D
+## Iki konveyor: rihtim boyu ve egik galeri. Kutle dizisi dogrudan golgelendiriciye gider.
+
+var _m: Array[ShaderMaterial] = []
+var _dizi := PackedFloat32Array()
+var _dokulen: MeshInstance3D
+var _dok_m: ShaderMaterial
+var _toz: CPUParticles3D
+var _rihtim_boy := 0.0
+
+
+func kur(h: Dictionary) -> void:
+	_dizi.resize(96)
+	var r: Dictionary = h["bant"]["rihtim"]
+	var e: Dictionary = h["bant"]["egik"]
+	_rihtim_boy = absf(r["z1"] - r["z0"])
+	var a := Vector3(r["x"], r["y"], r["z0"])
+	var b := Vector3(r["x"], r["y"], r["z1"])
+	_serit(a, b, 0.0)
+	var c := Vector3(e["x0"], e["y0"], e["z"])
+	var d := Vector3(e["x1"], e["y1"], e["z"])
+	_serit(c, d, _rihtim_boy)
+	_dok_m = Malzeme.golgeli("akan")
+	_dok_m.set_shader_parameter("tane", load("res://assets/dokular/zemin_detay.png"))
+	_dokulen = Malzeme.ornek(VincGorsel.akinti_agi(1.5), self, _dok_m, false)
+
+
+func _serit(a: Vector3, b: Vector3, bas: float) -> void:
+	var L := a.distance_to(b)
+	var n := int(L / 1.0)
+	var enine := 4
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var yon := (b - a).normalized()
+	var yan := yon.cross(Vector3.UP).normalized() * 0.92
+	for i in n + 1:
+		for j in enine + 1:
+			var u := j / float(enine)
+			st.set_uv(Vector2(u, L * i / n))
+			st.set_normal(Vector3.UP)
+			var oluk := 0.16 * pow(absf(u * 2.0 - 1.0), 2.0)
+			st.add_vertex(a + yon * (L * i / n) + yan * (u * 2.0 - 1.0) + Vector3(0, oluk, 0))
+	for i in n:
+		for j in enine:
+			var k := i * (enine + 1) + j
+			for q in [k, k + enine + 1, k + 1, k + 1, k + enine + 1, k + enine + 2]:
+				st.add_index(q)
+	var m := Malzeme.golgeli("bant")
+	m.set_shader_parameter("tane", load("res://assets/dokular/zemin_detay.png"))
+	m.set_shader_parameter("bas", bas)
+	m.set_shader_parameter("hucre_boy", Veri.ekipman["bant"]["hucre_boy"])
+	_m.append(m)
+	var g := Malzeme.ornek(st.commit(), self, m, false)
+	g.extra_cull_margin = 2.0
+
+
+func boya(yuk: Dictionary) -> void:
+	for m in _m:
+		m.set_shader_parameter("mal_renk", yuk["renk_c"])
+	_dok_m.set_shader_parameter("renk", yuk["renk_c"])
+
+
+func guncelle(sim: LimanSim, bunker_z: float) -> void:
+	var hb: float = Veri.ekipman["bant"]["hucre_boy"]
+	var tam := hb / float(Veri.ekipman["bant"]["hiz"]) * float(Veri.ekipman["bant"]["ton_sn"])
+	var kes := sim.bant_artik / hb
+	var n := mini(sim.bant.size(), 96)
+	# hucre kaymasini surekli goster: iki komsu hucre arasinda gecis
+	for i in n:
+		var once := sim.bant[i - 1] if i > 0 else 0.0
+		_dizi[i] = lerpf(sim.bant[i], once, kes) / tam * 0.9
+	for m in _m:
+		m.set_shader_parameter("kutle", _dizi)
+		m.set_shader_parameter("kayma", fmod(sim.bant_kayma, 600.0))
+	var ak := sim.bunker > 0.01 and sim.bant_calisiyor
+	_dokulen.visible = ak
+	if ak:
+		_dokulen.position = Vector3(-12.5, 4.6, bunker_z)
+		_dokulen.scale = Vector3(1, 1.7, 1)

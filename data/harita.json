@@ -1,0 +1,70 @@
+{
+  "_aciklama": "Dunya yerlesimi. Birim metre. +x sag-alt, +z sol-alt, -z acik deniz yonu. Su seviyesi 'su_y'. Hem oyun hem model ureticisi (araclar/model/harita.py) bu dosyayi okur.",
+  "su_y": -2.6,
+  "kamera": {
+    "sinir": {"x": [-190, 330], "z": [-330, 150]},
+    "baslangic": {"x": -22, "z": -140, "uzaklik": 460},
+    "uzaklik": [70, 950],
+    "egim_yakin": 27.0,
+    "egim_uzak": 41.0,
+    "yon": 45.0,
+    "gorus": 30.0
+  },
+  "rihtimlar": [
+    {"id": "dokme_1", "ad": "RIHTIM_1", "x": 9.2, "z": -125, "yaw": 0, "boy": 104, "en": 19}
+  ],
+  "vinc": {"kenar_x": 0, "ray_x": [-4, -20], "bunker_x": -12.5, "bom_y": 27.0, "araba_y": 26.0, "z_baslangic": -105, "kepce_ust_y": 21.0, "bunker_bosaltma_y": 19.4},
+  "ambar_z": [20, 0, -20],
+  "bant": {
+    "rihtim": {"x": -12.5, "y": 2.7, "z0": -90, "z1": -176},
+    "egik": {"z": -176, "x0": -12.5, "y0": 8.4, "x1": -50.5, "y1": 14.6},
+    "ust_y": 31.6
+  },
+  "silo": {"x": -92.6, "z": -176, "sutun": 6, "ara": 10.9, "yaricap": 5.4, "seviye_y": [6.0, 27.3]},
+  "kamyon_yolu": {
+    "noktalar": [[-34, 196], [-34, -150], [-44, -160], [-124, -160], [-133, -151], [-133, -146], [-125, -138], [-50, -138], [-42, -130], [-42, 196]],
+    "kose_yaricap": 9,
+    "kantar_giris_z": -66,
+    "kantar_cikis_z": -66,
+    "dolum_x": [-98.05, -76.25],
+    "bekleme_x": -52
+  },
+  "gemi_yollari": {
+    "_aciklama": "Anahtar kareler: [sure_oran, x, z, yaw_derece]. yaw 0: pruva +z.",
+    "giris": [[0.0, 205, -640, 10], [0.45, 170, -400, 8], [0.78, 148, -262, 6], [1.0, 137, -196, 12]],
+    "yanasma": [[0.0, 137, -196, 12], [0.22, 108, -146, 18], [0.45, 66, -118, 8], [0.72, 26, -123, 0], [0.92, 11.0, -125, 0], [1.0, 9.2, -125, 0]],
+    "ayrilma": [[0.0, 9.2, -125, 0], [0.10, 20, -125, 1], [0.24, 58, -112, 25], [0.38, 88, -100, 90], [0.50, 92, -128, 155], [0.64, 88, -200, 180], [0.80, 104, -330, 172], [1.0, 172, -640, 168]]
+  },
+  "romorkor_bekleme": [[196, -16, 200], [186, -8, 215]],
+  "bolgeler": [
+    {"id": "dokme", "ad": "BOLGE_DOKME", "x": -30, "y": 0, "z": -125, "acik": true},
+    {"id": "konteyner", "ad": "BOLGE_KONTEYNER", "x": 100, "y": 30, "z": 40, "acik": false, "not": "ACILIR_GUN_11", "yaricap": 95},
+    {"id": "sivi", "ad": "BOLGE_SIVI", "x": -112, "y": 20, "z": -92, "acik": false, "not": "ACILIR_GUN_18", "yaricap": 42},
+    {"id": "demiryolu", "ad": "BOLGE_DEMIRYOLU", "x": 60, "y": 18, "z": 112, "acik": false, "not": "ACILIR_GUN_18", "yaricap": 40},
+    {"id": "derin_su", "ad": "BOLGE_DERIN_SU", "x": 248, "y": 26, "z": -220, "acik": false, "not": "ACILIR_GUN_25", "yaricap": 55},
+    {"id": "genel_kargo", "ad": "BOLGE_GENEL_KARGO", "x": 245, "y": 18, "z": -80, "acik": false, "not": "ACILIR_GUN_7", "yaricap": 50}
+  ],
+  "isciler": [
+    [[-26.5, -98], [-26.5, -118]], [[-9, -84], [-9, -78], [-16, -78]], [[-2.4, -72], [-2.4, -98]], [[-25.5, -150], [-25.5, -166]],
+    [[-58, -153.5], [-90, -153.5]], [[-112, -153.8], [-104, -153.8]], [[-37.6, -58], [-37.6, -61.5]], [[-60, -98], [-52, -98], [-52, -106]],
+    [[-2.6, -166], [-2.6, -152]], [[-24, -196], [-12, -196], [-12, -206]]
+  ],
+  "trafik": [
+    {"tur": "tir", "renk": 1, "bas": 0.05, "hiz": 10, "yol": [[-420, 161.5], [420, 161.5]]},
+    {"tur": "oto", "renk": 0, "bas": 0.30, "hiz": 13, "yol": [[-420, 161.5], [420, 161.5]]},
+    {"tur": "oto", "renk": 1, "bas": 0.55, "hiz": 13, "yol": [[-420, 161.5], [420, 161.5]]},
+    {"tur": "tir", "renk": 3, "bas": 0.80, "hiz": 10, "yol": [[-420, 161.5], [420, 161.5]]},
+    {"tur": "oto", "renk": 2, "bas": 0.10, "hiz": 14, "yol": [[420, 154.5], [-420, 154.5]]},
+    {"tur": "tir", "renk": 4, "bas": 0.42, "hiz": 10, "yol": [[420, 154.5], [-420, 154.5]]},
+    {"tur": "oto", "renk": 3, "bas": 0.70, "hiz": 14, "yol": [[420, 154.5], [-420, 154.5]]},
+    {"tur": "oto", "renk": 4, "bas": 0.92, "hiz": 14, "yol": [[420, 154.5], [-420, 154.5]]},
+    {"tur": "tir", "renk": 2, "bas": 0.15, "hiz": 8, "yol": [[342, 158], [342, 67.5], [236, 67.5], [236, 30.7], [342, 30.7], [342, 158]]},
+    {"tur": "tir", "renk": 0, "bas": 0.60, "hiz": 8, "yol": [[342, 158], [342, 67.5], [236, 67.5], [236, 30.7], [342, 30.7], [342, 158]]}
+  ],
+  "tekneler": [
+    {"tur": "yelkenli", "x": 90, "z": -430, "r": 60, "hiz": 3.0, "faz": 0.4},
+    {"tur": "yelkenli", "x": -120, "z": -360, "r": 38, "hiz": 2.4, "faz": 2.6},
+    {"tur": "balikci", "x": 285, "z": -430, "r": 30, "hiz": 3.4, "faz": 4.1},
+    {"tur": "balikci", "x": -215, "z": -210, "r": 22, "hiz": 2.0, "faz": 1.1}
+  ]
+}

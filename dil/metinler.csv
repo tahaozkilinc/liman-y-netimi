@@ -1,0 +1,118 @@
+keys,tr
+OYUN_ADI,LİMAN USTASI
+YUK_MISIR,Mısır
+YUK_SOYA,Soya
+YUK_AYCICEGI,Ayçiçeği
+VINC_KEPCELI,Kepçeli Rıhtım Vinci
+HAVA_ACIK,Açık
+HAVA_BULUTLU,Bulutlu
+HAVA_YAGMUR,Yağmurlu
+RIHTIM_1,RIHTIM 1
+DOKUN_SEC,dokunup seç
+BOLGE_DOKME,Dökme Yük İskelesi
+BOLGE_KONTEYNER,KONTEYNER TERMİNALİ
+BOLGE_SIVI,SIVI YÜK TERMİNALİ
+BOLGE_DEMIRYOLU,DEMİRYOLU
+BOLGE_DERIN_SU,DERİN SU RIHTIMI
+BOLGE_GENEL_KARGO,2. RIHTIM
+ACILIR_GUN_7,4-10. günlerde açılır
+ACILIR_GUN_11,11. günde açılır
+ACILIR_GUN_18,18. günde açılır
+ACILIR_GUN_25,25. günde açılır
+KILITLI,Henüz kilitli
+KILITLI_ACIKLAMA,Bu bölge limanın ileride alacağın parçası. Şimdilik dökme yük iskelesini işlet.
+BILDIRIM_YAGMUR,Yağmur başladı: ıslanan tahıl değer kaybeder
+BILDIRIM_YAGMUR_BITTI,Yağmur dindi
+BILDIRIM_GEMI_GELIYOR,{0} yaklaşıyor ({1})
+BILDIRIM_DEMIRDE,{0} demirledi: rıhtım bekliyor
+BILDIRIM_YANASIYOR,{0} römorkörlerle yanaşıyor
+BILDIRIM_BOSALTMA_BASLADI,{0}: boşaltma başladı
+BILDIRIM_GEMI_BITTI,{0} tamamlandı: {1} ton
+BILDIRIM_DEPO_DOLU,Silolar dolu: bant durdu
+BILDIRIM_RIHTIM_DOLU,Rıhtım dolu: önce gemi ayrılmalı
+GOREVLER,Aktif Görevler
+GOREV_GEMI_SEC,Demirdeki gemiye dokun
+GOREV_RIHTIM_VER,Gemiyi Rıhtım 1'e al
+GOREV_TON_200,200 ton mısır boşalt
+GOREV_VINC_BAK,Vince dokunup yakından bak
+GOREV_KAMYON_5,5 kamyon yükleyip gönder
+GOREV_GEMI_BITIR,İlk gemiyi tamamla
+GOREV_GEMI_UC,3 gemi tamamla
+GOREV_PARA_250,Kamyonlardan $250.000 kazan
+GOREV_HEPSI,Bütün başlangıç görevleri tamam!
+GOREV_TAMAM,Görev tamamlandı
+DURUM_GIRIS,LİMANA GELİYOR
+DURUM_DEMIR,DEMİRDE BEKLİYOR
+DURUM_YANASMA,YANAŞIYOR
+DURUM_BAGLAMA,BAĞLANIYOR
+DURUM_CALISMA,BOŞALTILIYOR
+DURUM_KAPAMA,AMBARLAR KAPANIYOR
+DURUM_AYRILMA,AYRILIYOR
+TONAJ,Tonaj
+HIZ,Hız
+KALAN_SURE,Kalan süre
+KAZANC,Kazanç
+TASINAN,Taşınan
+CEVRIM,Çevrim
+AMBAR,Ambar
+KANTAR,Yük
+DEGER,Değer
+BIRIM_TON,t
+BIRIM_TON_SAAT,t/saat
+RIHTIM_SEC,Rıhtım Seç
+RIHTIMA_AL,Rıhtım 1'e Al
+VAZGEC,Vazgeç
+TAKIP_ET,Takip Et
+YAGMURDA_DUR,Yağmurda: Dur
+YAGMURDA_DEVAM,Yağmurda: Devam
+YAGMURDA_ACIK_DUR,Yağmur başlayınca ambarlar kapanır ve mal kuru kalır.
+YAGMURDA_ACIK_DEVAM,Yağmurda çalışma sürer ama ıslanan mal %35 değer kaybeder.
+GEMI_GIT,Gemiye Git
+VINCE_GIT,Vince Git
+DEPOYA_GIT,Depoya Git
+DEPO_BASLIK,TAHIL SİLOLARI
+DEPO_BOS,Boş
+DEPO_ISLAK,ıslak
+KAMYON_BASLIK,TAHIL KAMYONU
+KAMYON_GELIYOR,Kantara geliyor
+KAMYON_TARTI,Kantarda tartılıyor
+KAMYON_DOLUMA,Doluma gidiyor
+KAMYON_DOLUM,Silodan yükleniyor
+KAMYON_KANTARA,Çıkış kantarına gidiyor
+KAMYON_GIDIYOR,Limandan çıkıyor
+BEKLE_GEMI,Gemi bekliyor
+BEKLE_YAGMUR,Yağmur nedeniyle durdu
+BEKLE_HAT,Bandın boşalması bekleniyor
+BEKLE_KAPAK,Ambar kapağı açılıyor
+BEKLE_BUNKER,Bunker dolu
+BEKLE_BITTI,Boşaltma bitti
+KOPRU,Ambar değiştiriyor
+CALISIYOR,Çalışıyor
+SEKME_LIMAN,Liman
+SEKME_GEMI,Gemi
+SEKME_VINC,Vinç
+SEKME_DEPO,Depo
+SEKME_KAMYON,Kamyon
+AYARLAR,Ayarlar
+GORUNTU,Görüntü kalitesi
+KALITE_OTO,Otomatik
+KALITE_DUSUK,Düşük
+KALITE_YUKSEK,Yüksek
+FPS_GOSTER,Kare hızını göster
+SURUM,Aşama 1 - dökme yük
+KAPAT,Kapat
+DK,dk
+AY_1,Ocak
+AY_2,Şubat
+AY_3,Mart
+AY_4,Nisan
+AY_5,Mayıs
+AY_6,Haziran
+AY_7,Temmuz
+AY_8,Ağustos
+AY_9,Eylül
+AY_10,Ekim
+AY_11,Kasım
+AY_12,Aralık
+IPUCU_DEMIR,Gemi rıhtım bekliyor. Rıhtım boşsa hemen içeri al.
+IPUCU_DOLU,Rıhtım dolu. Gemi demirde sırasını bekliyor.

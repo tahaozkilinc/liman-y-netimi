@@ -1,0 +1,24 @@
+{
+  "_aciklama": "Hava durumlari ve gun isigi. sure: [en az, en cok] saniye. gecis: sonraki durum agirliklari.",
+  "ilk": "acik",
+  "ilk_sure": 150,
+  "ilk_sonraki": "yagmur",
+  "gecis_sn": 9,
+  "durumlar": {
+    "acik": {"ad": "HAVA_ACIK", "bulut": 0.0, "yagmur": 0.0, "ruzgar": 1.0, "sure": [120, 260], "gecis": {"bulutlu": 3, "yagmur": 1}},
+    "bulutlu": {"ad": "HAVA_BULUTLU", "bulut": 0.55, "yagmur": 0.0, "ruzgar": 1.25, "sure": [60, 140], "gecis": {"acik": 3, "yagmur": 2}},
+    "yagmur": {"ad": "HAVA_YAGMUR", "bulut": 0.95, "yagmur": 1.0, "ruzgar": 1.6, "sure": [35, 60], "gecis": {"bulutlu": 2, "acik": 3}}
+  },
+  "gun": [
+    {"saat": 0.0, "gunes": "7f9cd6", "guc": 0.24, "gok": "2c4266", "ortam": 0.88, "sis": "1b2a40", "gece": 1.0},
+    {"saat": 5.0, "gunes": "8ea6d8", "guc": 0.21, "gok": "3a4f74", "ortam": 0.88, "sis": "2a3850", "gece": 1.0},
+    {"saat": 6.3, "gunes": "ffb07a", "guc": 0.53, "gok": "9fa6bd", "ortam": 0.55, "sis": "c9a99a", "gece": 0.45},
+    {"saat": 8.0, "gunes": "ffe0b0", "guc": 0.84, "gok": "b3cbdc", "ortam": 0.62, "sis": "b4c8cf", "gece": 0.0},
+    {"saat": 12.5, "gunes": "fff3dc", "guc": 0.93, "gok": "bcd6e8", "ortam": 0.66, "sis": "b4cfda", "gece": 0.0},
+    {"saat": 17.0, "gunes": "ffe2b2", "guc": 0.88, "gok": "bccbd6", "ortam": 0.60, "sis": "c4c4ba", "gece": 0.0},
+    {"saat": 18.8, "gunes": "ffb777", "guc": 0.74, "gok": "b9b3bd", "ortam": 0.56, "sis": "d2ae92", "gece": 0.15},
+    {"saat": 20.2, "gunes": "e88a78", "guc": 0.34, "gok": "6e7599", "ortam": 0.52, "sis": "7d6c80", "gece": 0.75},
+    {"saat": 21.2, "gunes": "7f9cd6", "guc": 0.24, "gok": "33496f", "ortam": 0.88, "sis": "223149", "gece": 1.0},
+    {"saat": 24.0, "gunes": "7f9cd6", "guc": 0.24, "gok": "2c4266", "ortam": 0.88, "sis": "1b2a40", "gece": 1.0}
+  ]
+}

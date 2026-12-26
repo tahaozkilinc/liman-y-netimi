@@ -1,0 +1,13 @@
+{
+  "_aciklama": "Zaman ve genel denge. Saniyeler 1x hizdaki gercek saniyedir.",
+  "gun_suresi_sn": 720,
+  "baslangic": {"yil": 2026, "ay": 7, "gun": 24, "saat": 7.5},
+  "baslangic_parasi": 25000,
+  "ilk_gemi_gecikme_sn": 1.5,
+  "gemi_araligi_sn": 20,
+  "gemi_sureleri": {"giris": 34, "yanasma": 30, "baglama": 5, "kapama": 6, "ayrilma": 48},
+  "ayrilirken_rihtim_bosalir_oran": 0.45,
+  "yagmur_esigi": 0.35,
+  "islak_yuk_deger_carpani": 0.65,
+  "hizlar": [0, 1, 2, 3]
+}

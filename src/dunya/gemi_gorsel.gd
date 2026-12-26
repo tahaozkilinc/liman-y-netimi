@@ -1,0 +1,116 @@
+class_name GemiGorsel
+extends Node3D
+## Bir geminin 3D gorunumu: govde, ambar kapaklari, azalan yuk, dumen izi.
+
+const ACIK_ACI := deg_to_rad(84.0)
+
+var gemi: Gemi
+var _harita: Dictionary
+var _kapak: Array = []
+var _yuk: Array[MeshInstance3D] = []
+var _seviye: PackedFloat32Array = [1, 1, 1]
+var _iz: DumenIzi
+var _ad: Label3D
+var _onceki := Vector3.ZERO
+var _t := 0.0
+
+
+func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
+	gemi = g
+	_harita = harita
+	var a := Malzeme.aglar(g.model)
+	Malzeme.ornek(a["govde"], self)
+	var mm := Malzeme.mal(yuk)
+	for i in 3:
+		var z: float = harita["ambar_z"][i]
+		var cift := []
+		for s in 2:
+			var kok := Node3D.new()
+			add_child(kok)
+			kok.position = Vector3(0, 7.5, z + (-7.0 if s == 0 else 7.0))
+			kok.rotation.y = 0.0 if s == 0 else PI
+			var p1 := Node3D.new()
+			kok.add_child(p1)
+			Malzeme.ornek(a["kapak"], p1)
+			var p2 := Node3D.new()
+			p1.add_child(p2)
+			p2.position.z = 3.5
+			Malzeme.ornek(a["kapak"], p2)
+			cift.append([p1, p2])
+		_kapak.append(cift)
+		var y := Malzeme.ornek(Malzeme.aglar("yukler")["ambar"], self, mm, false)
+		y.position = Vector3(0, 0, z)
+		_yuk.append(y)
+	_iz = DumenIzi.new()
+	add_child(_iz)
+	_iz.kur(34, 95)
+	_iz.position = Vector3(0, 0.12, -44)
+	for s in [1, -1]:
+		var l := Label3D.new()
+		l.text = g.ad.replace("MV ", "").to_upper()
+		l.font = load("res://assets/fontlar/RobotoCondensed-Bold.ttf")
+		l.font_size = 96
+		l.pixel_size = 0.021
+		l.modulate = Color(0.95, 0.94, 0.9)
+		l.outline_size = 0
+		l.shaded = true
+		l.double_sided = false
+		l.position = Vector3(s * 8.27, 3.6, 6)
+		l.rotation.y = s * PI / 2
+		add_child(l)
+	_poz_uygula(0.0, true)
+
+
+## Ambar yuk yuzeyinin dunya yuksekligi.
+func yuk_y(i: int) -> float:
+	return position.y + lerpf(-3.2, 5.6, _seviye[i])
+
+
+func ambar_dunya(i: int) -> Vector3:
+	return to_global(Vector3(0, 6, _harita["ambar_z"][i]))
+
+
+func _poz_uygula(dt: float, ilk := false) -> void:
+	var y: Dictionary = _harita["gemi_yollari"]
+	var p := gemi.ilerleme()
+	var q := Vector3.ZERO
+	match gemi.durum:
+		Gemi.Durum.GIRIS:
+			q = Malzeme.poz(y["giris"], 1.0 - pow(1.0 - p, 1.7))
+		Gemi.Durum.DEMIR:
+			q = Malzeme.poz(y["giris"], 1.0)
+			q.z += sin(_t * 0.13) * 1.6
+		Gemi.Durum.YANASMA:
+			q = Malzeme.poz(y["yanasma"], smoothstep(0.0, 1.0, p) * 0.5 + p * 0.5)
+			q.z += sin(_t * 0.13) * 1.6 * (1.0 - smoothstep(0.0, 0.1, p))
+		Gemi.Durum.AYRILMA:
+			q = Malzeme.poz(y["ayrilma"], pow(p, 1.35))
+		_:
+			q = Malzeme.poz(y["yanasma"], 1.0)
+	var draft := lerpf(1.75, 0.15, gemi.oran())
+	var su: float = _harita["su_y"]
+	position = Vector3(q.x, su - draft + sin(_t * 0.55) * 0.09, q.y)
+	rotation = Vector3(sin(_t * 0.42) * 0.0035, deg_to_rad(q.z), sin(_t * 0.6) * 0.006)
+	_iz.position.y = draft + 0.12
+	if ilk:
+		_onceki = position
+	elif dt > 0.0:
+		var h := Vector2(position.x - _onceki.x, position.z - _onceki.z).length() / dt
+		_iz.guncelle(h if gemi.durum != Gemi.Durum.YANASMA else h * 0.3, dt)
+		_onceki = position
+
+
+func guncelle(dt: float, sim_dt: float) -> void:
+	_t += dt
+	_poz_uygula(sim_dt)
+	for i in 3:
+		var h := gemi.ambar[i] / maxf(gemi.ambar_ilk[i], 1.0)
+		_seviye[i] = lerpf(_seviye[i], h, 1.0 - exp(-sim_dt * 3.5))
+		var k: float = gemi.kapak[i]
+		_yuk[i].visible = gemi.ambar[i] > 0.0 and k > 0.02
+		_yuk[i].position.y = lerpf(-3.2, 5.6, _seviye[i])
+		_yuk[i].scale.y = lerpf(0.35, 1.0, _seviye[i])
+		var a := ACIK_ACI * smoothstep(0.0, 1.0, k)
+		for c in _kapak[i]:
+			c[0].rotation.x = -a
+			c[1].rotation.x = 2.0 * a

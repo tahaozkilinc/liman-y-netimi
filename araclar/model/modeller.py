@@ -1,0 +1,1051 @@
+"""Liman modelleri. Yerel eksen: gemilerde pruva +z, araclarda on +z, y yukari."""
+import math
+
+import numpy as np
+
+from kit import Ag, rgb, v3
+
+MAVI = rgb('56789f')
+MAVI_K = rgb('3f5d80')
+BEYAZ = rgb('f2efe6')
+KREM = rgb('e9dcb8')
+SARI = rgb('f0b428')
+KIRMIZI = rgb('b9402f')
+TURUNCU = rgb('e2722a')
+GRI = rgb('b9b5aa')
+KOYU = rgb('3a3d42')
+SIYAH = rgb('22252a')
+BETON = rgb('cfc8b8')
+PAS = rgb('a4543c')
+YESIL = rgb('4f7a45')
+CELIK = rgb('8f979d')
+
+KONT_RENK = [rgb(h) for h in ('c4563c', 'b5492f', 'a63f33', 'd06a3a', '4f7ba6', '3f6590', '5b8fa8', '4d8f86',
+                              'd8d2c4', 'c9c3b4', '8e3b37', 'e08a3c', '5f7d55', '7a4038')]
+
+
+# -- gemi govdesi ----------------------------------------------------------------
+def tekne(m, L, B, D, renk, alt_renk=rgb('a5412f'), serit=None, bas=0.30, kic_dar=0.62, taban=-4.0,
+          delikler=(), guverte_renk=rgb('a8553f'), parampet=1.1, burun=0.055, ek_z=()):
+    """Loft ile gemi govdesi. delikler: [(z0,z1,yarim_gen)] ambar agizlari."""
+    y_s = [taban, -1.0, 0.7, D * 0.55 + 0.4, D]
+    z0 = -L / 2
+    zb = L / 2 - L * bas
+    zs = sorted(set([z0, z0 + L * 0.03, z0 + L * 0.07, z0 + L * 0.13, zb] + [q for d in delikler for q in d[:2]] + list(ek_z)))
+    nb = 9
+
+    def yarim(j, z, t):
+        f = max(0.0, y_s[j]) / D
+        if z is not None:
+            s = min(1.0, (z - z0) / (L * 0.13))
+            tab = kic_dar + (0.90 - kic_dar) * f ** 0.7
+            if y_s[j] < 0:
+                tab *= 0.75
+            return B / 2 * (tab + (1 - tab) * math.sin(s * math.pi / 2) ** 0.9)
+        us = 1.75 + 1.05 * f
+        return B / 2 * max(0.0, 1 - t ** us) ** (0.92 - 0.2 * f)
+
+    P = []
+    for z in zs:
+        P.append([v3(yarim(j, z, None), y_s[j], z) for j in range(5)])
+    for k in range(1, nb + 1):
+        t = k / nb
+        t = 1 - (1 - t) ** 1.35
+        sat = []
+        for j in range(5):
+            f = max(0.0, y_s[j]) / D
+            uc = L / 2 - L * burun * (1 - f ** 1.3) - (0.02 * L if y_s[j] < 0 else 0)
+            kal = 0.0 if k < nb else 0.0
+            sat.append(v3(max(yarim(j, None, t), kal), y_s[j] + (D * 0.16 * t ** 2 if j == 4 else 0), zb + (uc - zb) * t))
+        P.append(sat)
+    P = np.array(P)
+    K = len(P)
+    # duzgun normaller
+    Nm = np.zeros_like(P)
+    for k in range(K):
+        for j in range(5):
+            a, b = P[max(k - 1, 0)][j], P[min(k + 1, K - 1)][j]
+            c, d = P[k][max(j - 1, 0)], P[k][min(j + 1, 4)]
+            n = np.cross(d - c, b - a)
+            nn = np.linalg.norm(n)
+            Nm[k][j] = n / nn if nn > 1e-9 else v3(0, 0, 1)
+            if k == K - 1:
+                Nm[k][j] = v3(0, 0.1, 1)
+    AY = np.array([-1, 1, 1])
+    for k in range(K - 1):
+        for j in range(4):
+            r = alt_renk if j < 2 else renk
+            if serit and j == 1:
+                r = alt_renk
+            a, b, c, d = P[k][j], P[k + 1][j], P[k + 1][j + 1], P[k][j + 1]
+            na, nb_, nc, nd = Nm[k][j], Nm[k + 1][j], Nm[k + 1][j + 1], Nm[k][j + 1]
+            nu = max(1, round((b[2] - a[2]) / 9))
+            m.dortgen(b, a, d, c, 'govde', r, nu, 1, normaller=(nb_, na, nd, nc))
+            m.dortgen(a * AY, b * AY, c * AY, d * AY, 'govde', r, nu, 1, normaller=(na * AY, nb_ * AY, nc * AY, nd * AY))
+    # kic aynasi
+    for j in range(4):
+        r = alt_renk if j < 2 else renk
+        a, d = P[0][j], P[0][j + 1]
+        m.dortgen(a * AY, a, d, d * AY, 'govde', r)
+    # guverte
+    for k in range(K - 1):
+        a, b = P[k][4], P[k + 1][4]
+        dl = [q for q in delikler if a[2] >= q[0] - 1e-6 and b[2] <= q[1] + 1e-6]
+        nv = max(1, round((b[2] - a[2]) / 8))
+        if dl:
+            w = dl[0][2]
+            m.dortgen((w, a[1], a[2]), (w, b[1], b[2]), b, a, 'guverte', guverte_renk, nv, 1) if False else None
+            m.dortgen((w, a[1], b[2]), (b[0], b[1], b[2]), (a[0], a[1], a[2]), (w, a[1], a[2]), 'guverte', guverte_renk, 1, nv) if False else None
+            for s in (1, -1):
+                q = [(s * w, a[1], a[2]), (s * a[0], a[1], a[2]), (s * b[0], b[1], b[2]), (s * w, b[1], b[2])]
+                if s > 0:
+                    q = [q[3], q[2], q[1], q[0]]
+                    q = [(w, b[1], b[2]), (b[0], b[1], b[2]), (a[0], a[1], a[2]), (w, a[1], a[2])]
+                else:
+                    q = [(-b[0], b[1], b[2]), (-w, b[1], b[2]), (-w, a[1], a[2]), (-a[0], a[1], a[2])]
+                m.dortgen(*q, 'guverte', guverte_renk, 1, nv)
+        else:
+            m.dortgen((-b[0], b[1], b[2]), (b[0], b[1], b[2]), (a[0], a[1], a[2]), (-a[0], a[1], a[2]), 'guverte', guverte_renk, 2, nv)
+    # parampet (bas taraf ve kic)
+    if parampet:
+        for k in range(K - 1):
+            a, b = P[k][4], P[k + 1][4]
+            if zb - 2 > a[2] and a[2] > z0 + L * 0.12:
+                continue
+            u = v3(0, parampet, 0)
+            for s in (1, -1):
+                A, Bb = a * np.array([s, 1, 1]), b * np.array([s, 1, 1])
+                if s > 0:
+                    m.dortgen(Bb, A, A + u, Bb + u, 'duz', renk)
+                    m.dortgen(A * np.array([0.97, 1, 1]), Bb * np.array([0.97, 1, 1]), Bb * np.array([0.97, 1, 1]) + u, A * np.array([0.97, 1, 1]) + u, 'duz', BEYAZ)
+                else:
+                    m.dortgen(A, Bb, Bb + u, A + u, 'duz', renk)
+                    m.dortgen(Bb * np.array([0.97, 1, 1]), A * np.array([0.97, 1, 1]), A * np.array([0.97, 1, 1]) + u, Bb * np.array([0.97, 1, 1]) + u, 'duz', BEYAZ)
+    return P
+
+
+def ust_yapi(m, z, B, D, kat=4, uz=12.0, baca=KIRMIZI, tabaka=2.9, kopru=1.0):
+    """Beyaz yasam mahalli, kopru ustu, baca, direk, filika."""
+    y = D
+    g, u = B * 0.86, uz
+    for k in range(kat):
+        gg, uu = g - k * 0.7, u - k * 1.0
+        m.kutu(0, y, z + k * 0.15, gg, tabaka, uu, 'lombar', BEYAZ, doseme=(5.0, tabaka), ust='duz', ust_renk=rgb('7f9b86'))
+        m.kutu(0, y + tabaka - 0.12, z + k * 0.15, gg + 0.9, 0.22, uu + 0.9, 'duz', BEYAZ, ust_renk=rgb('8aa391'))
+        kx, kz = gg / 2 + 0.4, uu / 2 + 0.4
+        yy = y + tabaka + 0.1
+        if k < kat - 1:
+            m.korkuluk([(-kx, yy, z + kz), (kx, yy, z + kz)], 0.9, BEYAZ, 3.0, 0.08)
+        y += tabaka
+    gg = B * 0.98 * kopru
+    m.kutu(0, y, z + 1.0, g - 3.0, 2.7, u * 0.52, 'cam_serit', BEYAZ, doseme=(4.2, 2.7), ust_renk=BEYAZ)
+    m.kutu(0, y - 0.1, z + 1.4, gg, 0.3, 3.4, 'duz', BEYAZ)
+    for s in (1, -1):
+        m.kutu(s * (gg / 2 - 0.8), y, z + 1.4, 1.6, 1.3, 3.2, 'duz', BEYAZ)
+    m.kutu(0, y + 2.7, z + 1.0, g - 2.4, 0.25, u * 0.6, 'duz', BEYAZ)
+    y += 2.9
+    m.cubuk((0, y, z + 1), (0, y + 5.5, z + 1), 0.45, renk=KREM)
+    m.cubuk((-2.2, y + 3.4, z + 1), (2.2, y + 3.4, z + 1), 0.25, renk=KREM)
+    m.kutu(0, y + 4.2, z + 1.2, 2.6, 0.3, 0.4, 'duz', BEYAZ)
+    m.silindir((2.0, y, z), (2.0, y + 1.0, z), 0.7, 0.7, 8, renk=BEYAZ)
+    # baca
+    bz = z - u / 2 - 0.4
+    by = D + tabaka * (kat - 2)
+    m.kutu(0, D, bz, g * 0.6, tabaka * (kat - 2), 4.6, 'lombar', BEYAZ, doseme=(5, tabaka), ust_renk=rgb('7f9b86'))
+    m.pahli_kutu(0, by, bz, 3.8, 5.0, 3.6, 0.5, 'duz', baca, ust_renk=SIYAH)
+    m.kutu(0, by + 2.4, bz, 3.9, 0.9, 3.7, 'duz', BEYAZ)
+    for s in (0.8, -0.8):
+        m.silindir((s, by + 5, bz), (s, by + 6.3, bz - 0.3), 0.35, 0.35, 6, renk=SIYAH)
+    # filikalar
+    for s in (1, -1):
+        fx = s * (B * 0.43 + 0.5)
+        m.pahli_kutu(fx, D + tabaka * 1.35, z - 0.5, 1.7, 1.7, 5.4, 0.45, 'duz', TURUNCU)
+        m.cubuk((fx, D + tabaka, z + 1.6), (fx, D + tabaka * 2.4, z + 1.6), 0.22, renk=BEYAZ)
+        m.cubuk((fx, D + tabaka, z - 2.6), (fx, D + tabaka * 2.4, z - 2.6), 0.22, renk=BEYAZ)
+
+
+def bas_donanim(m, L, B, D, renk=GRI):
+    """Bas ustu: irgat, direk, babalar."""
+    y = D + 0.35
+    z = L / 2 - L * 0.14
+    for s in (1, -1):
+        m.kutu(s * B * 0.13, y, z, 1.6, 1.2, 1.5, 'metal', renk)
+        m.silindir((s * B * 0.13 - 1.1, y + 0.7, z), (s * B * 0.13 + 1.1, y + 0.7, z), 0.65, 0.65, 8, renk=KOYU, alt=True)
+        m.silindir((s * B * 0.22, y, z - 3), (s * B * 0.22, y + 0.9, z - 3), 0.35, 0.4, 6, renk=KOYU)
+    m.cubuk((0, y, z + 3), (0, y + 6.5, z + 3), 0.4, renk=KREM)
+    m.cubuk((-1, y + 4.8, z + 3), (1, y + 4.8, z + 3), 0.22, renk=KREM)
+
+
+AMBAR_Z = (20.0, 0.0, -20.0)
+AMBAR_YG, AMBAR_YU = 5.0, 7.0     # yarim genislik (x), yarim uzunluk (z)
+GEMI_L, GEMI_B, GEMI_D = 98.0, 16.4, 6.0
+
+
+def dokme_gemi(renk=rgb('30353f'), guverte=rgb('ad5a42'), alt=rgb('a5412f'), kapali=False, baca=KIRMIZI, vincler=True):
+    """Uc ambarli kosteri. Doner: ag (govde). Kapaklar ve yuk yuzeyi ayri."""
+    m = Ag()
+    D = GEMI_D
+    dl = [(z - AMBAR_YU, z + AMBAR_YU, AMBAR_YG) for z in AMBAR_Z]
+    tekne(m, GEMI_L, GEMI_B, D, renk, alt, delikler=dl, guverte_renk=guverte, bas=0.215)
+    for z in AMBAR_Z:
+        w, u, h = AMBAR_YG, AMBAR_YU, 1.5
+        r = tuple(k * 0.92 for k in guverte)
+        # mezarna (dis + ic duvar)
+        for s in (1, -1):
+            m.kutu(s * (w + 0.2), D, z, 0.4, h, 2 * u + 0.8, 'metal', r)
+            m.kutu(0, D, z + s * (u + 0.2), 2 * w, h, 0.4, 'metal', r)
+            for q in np.linspace(-u + 1, u - 1, 5):
+                m.kutu(s * (w + 0.62), D, z + q, 0.5, h - 0.2, 0.25, 'duz', r)
+        ic = rgb('7a5446')
+        yb, yt = -3.4, D + h
+        m.dortgen((-w, yb, z - u), (w, yb, z - u), (w, yt, z - u), (-w, yt, z - u), 'vagon', ic, 3, 2)
+        m.dortgen((w, yb, z + u), (-w, yb, z + u), (-w, yt, z + u), (w, yt, z + u), 'vagon', ic, 3, 2)
+        m.dortgen((-w, yb, z + u), (-w, yb, z - u), (-w, yt, z - u), (-w, yt, z + u), 'vagon', ic, 4, 2)
+        m.dortgen((w, yb, z - u), (w, yb, z + u), (w, yt, z + u), (w, yt, z - u), 'vagon', ic, 4, 2)
+        m.dortgen((-w, yb, z + u), (w, yb, z + u), (w, yb, z - u), (-w, yb, z - u), 'guverte', ic, 2, 3)
+        if kapali:
+            m.ekle(ambar_kapagi_kapali(guverte), (0, D + h, z))
+    if vincler:
+        for z in (10.0, -10.0):
+            x = 6.7
+            m.silindir((x, D, z), (x, D + 7.5, z), 0.95, 0.8, 8, 'metal', KREM)
+            m.pahli_kutu(x, D + 7.5, z, 2.3, 2.3, 2.6, 0.3, 'metal', KREM)
+            m.kutu(x - 0.9, D + 7.9, z + 1.1, 0.9, 1.3, 1.0, 'kabin_cam', BEYAZ)
+            m.kafes((x, D + 8.4, z + 1.2), (x, D + 9.0, z + 16.5), 1.0, 0.9, 6, KREM, 0.24, 0.13)
+            m.cubuk((x, D + 11.4, z - 0.4), (x, D + 9.6, z + 16.3), 0.1, renk=KOYU, uc=False)
+            m.cubuk((x, D + 9.6, z), (x, D + 11.6, z - 0.4), 0.3, renk=KREM)
+    ust_yapi(m, -36.5, GEMI_B, D, kat=3, uz=11.0, baca=baca)
+    bas_donanim(m, GEMI_L, GEMI_B, D)
+    for s in (1, -1):
+        m.korkuluk([(s * 7.9, D, -30), (s * 7.9, D, 27)], 1.05, rgb('d9d4c6'), 3.6, 0.09)
+    m.silindir((0, -1.6, GEMI_L / 2 - 6), (0, -1.6, GEMI_L / 2 - 1.2), 1.5, 0.7, 8, renk=alt)
+    return m
+
+
+def ambar_kapagi_kapali(renk):
+    m = Ag()
+    for i in range(4):
+        z = -AMBAR_YU + (i + 0.5) * AMBAR_YU / 2
+        m.pahli_kutu(0, 0, z, 2 * AMBAR_YG + 0.9, 0.75, AMBAR_YU / 2 - 0.08, 0.15, 'metal', renk, 'ambar_kapak')
+    return m
+
+
+def kapak_paneli(renk=rgb('b9654b')):
+    """Tek katlanir kapak paneli: mentese z=0'da, +z yonunde uzanir."""
+    m = Ag()
+    u = AMBAR_YU / 2
+    m.pahli_kutu(0, 0, u / 2, 2 * AMBAR_YG + 0.9, 0.7, u - 0.08, 0.15, 'metal', renk, 'ambar_kapak')
+    m.dortgen((-AMBAR_YG, 0, 0.05), (AMBAR_YG, 0, 0.05), (AMBAR_YG, 0, u - 0.05), (-AMBAR_YG, 0, u - 0.05), 'metal', tuple(k * 0.7 for k in renk))
+    return m
+
+
+def yuk_yuzeyi(w, u, nx, nz, yuk, tohum=1, kenar=0.0):
+    """Tane yuk yuzeyi: hafif tumsekli izgara."""
+    m = Ag()
+    rng = np.random.default_rng(tohum)
+    xs, zs = np.linspace(-w, w, nx + 1), np.linspace(-u, u, nz + 1)
+    H = np.zeros((nx + 1, nz + 1))
+    for i, x in enumerate(xs):
+        for j, z in enumerate(zs):
+            k = (1 - abs(x / w) ** 1.6) * (1 - abs(z / u) ** 1.6)
+            H[i, j] = yuk * k + (rng.random() - 0.5) * 0.35 * (0.3 + k) * min(1.0, yuk) - kenar * (1 - k)
+    for i in range(nx):
+        for j in range(nz):
+            A = (xs[i], H[i, j + 1], zs[j + 1])
+            B = (xs[i + 1], H[i + 1, j + 1], zs[j + 1])
+            C = (xs[i + 1], H[i + 1, j], zs[j])
+            D = (xs[i], H[i, j], zs[j])
+            t = 0.92 + rng.random() * 0.16
+            m.dortgen(A, B, C, D, 'tane', (t, t, t))
+    return m
+
+
+# -- konteyner --------------------------------------------------------------------
+K_U, K_G, K_Y = 12.2, 2.7, 2.8
+
+
+def konteyner(m, x, y, z, eksen='x', renk=KONT_RENK[0], uz=K_U, atla='', tip=0, soguk=False):
+    """eksen: uzun kenar yonu."""
+    sx, sz = (uz, K_G) if eksen == 'x' else (K_G, uz)
+    yan = ('kont_yan', 'kont_yan2', 'kont_yan3')[tip % 3]
+    n = 2 if uz > 8 else 1
+    x0, x1, z0, z1, y1 = x - sx / 2, x + sx / 2, z - sz / 2, z + sz / 2, y + K_Y
+    uzun_z = eksen == 'x'
+    kapi = 'panel' if soguk else 'kont_kapi'
+
+    def yuz(ad, a, b, c, d, uzun):
+        if ad in atla:
+            return
+        if uzun:
+            if tip:
+                a, b, c, d = (np.asarray(q, float) for q in (a, b, c, d))
+                mb, mc = (a + b) / 2, (d + c) / 2
+                m.dortgen(a, mb, mc, d, yan, renk)
+                m.dortgen(mb, b, c, mc, 'kont_yan', renk)
+            else:
+                m.dortgen(a, b, c, d, 'kont_yan', renk, n, 1)
+        else:
+            m.dortgen(a, b, c, d, kapi, renk)
+    yuz('z+', (x0, y, z1), (x1, y, z1), (x1, y1, z1), (x0, y1, z1), uzun_z)
+    yuz('z-', (x1, y, z0), (x0, y, z0), (x0, y1, z0), (x1, y1, z0), uzun_z)
+    yuz('x+', (x1, y, z1), (x1, y, z0), (x1, y1, z0), (x1, y1, z1), not uzun_z)
+    yuz('x-', (x0, y, z0), (x0, y, z1), (x0, y1, z1), (x0, y1, z0), not uzun_z)
+    if 'y+' not in atla:
+        if uzun_z:
+            m.dortgen((x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0), 'kont_ust', renk, n, 1)
+        else:
+            m.dortgen((x1, y1, z1), (x1, y1, z0), (x0, y1, z0), (x0, y1, z1), 'kont_ust', renk, n, 1)
+
+
+def konteyner_blok(m, x, z, nx, nz, yuk, rng, eksen='x', y=0.0, azami=5, doluluk=0.92):
+    """nx: uzun yonde bay, nz: yan yana sira. Komsu yuzler atlanir."""
+    ax, az = (K_U + 0.45, K_G + 0.18) if eksen == 'x' else (K_G + 0.18, K_U + 0.45)
+    H = np.zeros((nx + 2, nz + 2), int)
+    for i in range(nx):
+        t = rng.integers(max(1, yuk - 1), min(azami, yuk + 1) + 1)
+        for j in range(nz):
+            H[i + 1, j + 1] = max(0, min(azami, t + rng.integers(-1, 2))) if rng.random() < doluluk else 0
+    for i in range(nx):
+        for j in range(nz):
+            h = H[i + 1, j + 1]
+            for k in range(h):
+                renk = KONT_RENK[rng.integers(len(KONT_RENK))]
+                t = 0.9 + rng.random() * 0.2
+                atla = ''
+                if k < h - 1:
+                    atla += 'y+ '
+                for (di, dj, ad) in ((1, 0, 'x+'), (-1, 0, 'x-'), (0, 1, 'z+'), (0, -1, 'z-')):
+                    if H[i + 1 + di, j + 1 + dj] > k:
+                        atla += ad + ' '
+                konteyner(m, x + (i - (nx - 1) / 2) * ax, y + k * K_Y, z + (j - (nz - 1) / 2) * az, eksen,
+                          tuple(min(1, q * t) for q in renk), atla=atla, tip=int(rng.choice([0, 0, 0, 1, 2])))
+    return H
+
+
+def konteyner_gemisi(rng, renk=rgb('2c3f47'), alt=rgb('a23c2e'), L=172.0, B=25.0, yuk=4, baca=rgb('2f6f8f')):
+    m = Ag()
+    D = 8.0
+    tekne(m, L, B, D, renk, alt, guverte_renk=rgb('6d8b74'), bas=0.2, parampet=1.4)
+    ust_yapi(m, -L / 2 + 34, B, D, kat=5, uz=11, baca=baca, tabaka=3.0)
+    bas_donanim(m, L, B, D)
+    bay = K_U + 0.8
+    z = -L / 2 + 11
+    while z < L / 2 - L * 0.13:
+        if not (-L / 2 + 34 - 16 < z < -L / 2 + 34 + 12):
+            dar = z > L / 2 - L * 0.24
+            nr = 6 if dar else 8
+            for s in (1, -1):
+                m.kutu(s * (nr * 2.88 / 2 + 0.35), D, z, 0.35, 2.4 + K_Y, 0.8, 'duz', MAVI_K)
+            m.kutu(0, D, z, nr * 2.88 + 0.6, 1.5, K_U + 0.3, 'metal', PAS)
+            konteyner_blok(m, 0, z, nr, 1, yuk + (0 if dar else 1), rng, 'z', D + 1.5, azami=6, doluluk=0.97)
+        z += bay
+    m.silindir((0, -1.7, L / 2 - 10), (0, -1.7, L / 2 - 1.0), 2.1, 1.0, 10, renk=alt)
+    return m
+
+
+def tanker(renk=rgb('b5402d')):
+    m = Ag()
+    L, B, D = 122.0, 20.0, 6.4
+    kir = rgb('b4553c')
+    tekne(m, L, B, D, rgb('3a3336'), rgb('a23c2e'), guverte_renk=kir, bas=0.2)
+    ust_yapi(m, -L / 2 + 15, B, D, kat=4, uz=12, baca=rgb('2f5d86'))
+    bas_donanim(m, L, B, D, kir)
+    for x in (-3.0, -1.5, 0, 1.5, 3.0):
+        m.silindir((x, D + 1.3, -L / 2 + 25), (x, D + 1.3, L / 2 - 22), 0.38, 0.38, 6, renk=rgb('c98a6a') if x else BEYAZ)
+    for z in np.arange(-L / 2 + 28, L / 2 - 22, 9):
+        m.kutu(0, D, z, 8, 1.0, 0.4, 'duz', PAS)
+        for s in (1, -1):
+            m.silindir((s * 6.4, D, z), (s * 6.4, D + 1.2, z), 0.8, 0.8, 8, renk=kir)
+    m.kutu(0, D + 0.8, 4, B * 0.86, 0.9, 5, 'metal', rgb('c98a6a'))
+    for z in (1, 3, 5, 7):
+        m.silindir((-B * 0.45, D + 2.2, z), (B * 0.45, D + 2.2, z), 0.35, 0.35, 6, renk=BEYAZ, alt=True)
+    m.silindir((5.0, D, -6), (5.0, D + 9, -6), 0.6, 0.5, 8, renk=KREM)
+    m.cubuk((5.0, D + 8.5, -6), (5.0, D + 10, 8), 0.45, renk=KREM)
+    m.cubuk((0, D + 2.6, -L / 2 + 25), (0, D + 2.6, L / 2 - 20), 1.3, 0.12, renk=rgb('c98a6a'), bolge='izgara')
+    return m
+
+
+def romorkor(renk=rgb('2b3036'), ust=rgb('e8e2d2'), baca=KIRMIZI):
+    m = Ag()
+    L, B, D = 21.0, 7.8, 2.4
+    tekne(m, L, B, D, renk, rgb('8f3528'), guverte_renk=rgb('9a4a38'), bas=0.42, kic_dar=0.8, taban=-1.6, parampet=0.9, burun=0.03)
+    for z in np.linspace(-L * 0.42, L * 0.18, 6):
+        for s in (1, -1):
+            m.silindir((s * (B / 2 - 0.05), 1.3, z), (s * (B / 2 + 0.45), 1.3, z), 0.75, 0.7, 8, 'lastik', (1, 1, 1), ust_renk=(1, 1, 1), ust_bolge='lastik')
+    m.silindir((-1.9, 2.4, L / 2 - 1.8), (1.9, 2.4, L / 2 - 1.8), 0.9, 0.9, 8, 'lastik', alt=True, ust_bolge='lastik')
+    m.pahli_kutu(0, D, 0.4, 5.0, 2.4, 8.2, 0.25, 'lombar', ust, 'duz', rgb('86a08c'))
+    m.pahli_kutu(0, D + 2.4, 1.6, 3.9, 0.7, 4.2, 0.1, 'duz', ust)
+    m.kutu(0, D + 3.1, 1.6, 3.7, 1.8, 4.0, 'cam_serit', ust, doseme=(2.6, 1.8), ust_renk=ust)
+    m.pahli_kutu(0, D + 4.9, 1.6, 4.3, 0.35, 4.6, 0.1, 'duz', baca)
+    m.cubuk((0, D + 5.2, 1.2), (0, D + 9.4, 0.8), 0.28, renk=KREM)
+    m.cubuk((-1.1, D + 7.8, 1.0), (1.1, D + 7.8, 1.0), 0.18, renk=KREM)
+    for s in (1, -1):
+        m.silindir((s * 1.4, D + 2.3, -2.6), (s * 1.4, D + 5.4, -2.8), 0.55, 0.5, 8, renk=baca, ust_renk=SIYAH)
+    m.kutu(0, D, -6.6, 2.0, 1.3, 1.6, 'metal', GRI)
+    m.silindir((-1.0, D + 1.0, -6.6), (1.0, D + 1.0, -6.6), 0.7, 0.7, 8, renk=rgb('c9b27a'), alt=True)
+    return m
+
+
+def tekne_kucuk(renk=BEYAZ):
+    m = Ag()
+    tekne(m, 9.0, 3.0, 1.1, renk, rgb('315f86'), guverte_renk=rgb('b58d5c'), bas=0.5, taban=-0.8, parampet=0.35)
+    m.pahli_kutu(0, 1.1, 0.4, 1.9, 1.5, 2.4, 0.2, 'kabin_cam', BEYAZ, 'duz')
+    m.cubuk((0, 2.5, 0.2), (0, 5.0, 0.2), 0.12, renk=KREM)
+    return m
+
+
+# -- vincler ----------------------------------------------------------------------
+def rihtim_vinci(ray0=-4.0, ray1=-20.0, gen=15.0, boom_y=27.0, on=27.0, arka=-36.0, tepe=45.0, renk=MAVI, bunker=False, ev=BEYAZ, olc=1.0):
+    """Portal rihtim vinci. +x deniz. Araba (trolley) ve kepce ayri parcalar."""
+    m = Ag()
+    k = 1.35 * olc
+    gz = gen / 2
+    for s in (1, -1):
+        for x in (ray0, ray1):
+            m.cubuk((x, 2.2, s * gz), (x, boom_y - 1.0, s * gz * 0.86), k, k, renk, 'metal')
+            for b in (-1, 1):       # boji
+                bz = s * gz + b * 1.9
+                m.kutu(x, 0.35, bz, 1.0, 1.1, 2.6, 'duz', KOYU)
+                for w in (-0.75, 0.75):
+                    m.silindir((x - 0.42, 0.5, bz + w), (x + 0.42, 0.5, bz + w), 0.5, 0.5, 8, renk=rgb('6b6f75'), alt=True)
+            m.kutu(x, 1.35, s * gz, 1.2, 0.9, 5.4, 'tehlike')
+        # yan cerceve
+        m.cubuk((ray0, 14.0, s * gz * 0.93), (ray1, 14.0, s * gz * 0.93), k * 0.95, k * 1.1, renk, 'metal')
+        m.cubuk((ray1, 14.4, s * gz * 0.93), (ray0, boom_y - 1.5, s * gz * 0.86), k * 0.62, renk=renk)
+        # A cerceve
+        m.cubuk((ray0, boom_y - 1, s * gz * 0.86), (ray0 - 1.5, tepe, s * 2.0), k * 0.85, renk=renk, bolge='metal')
+        m.cubuk((ray1, boom_y - 1, s * gz * 0.86), (ray0 - 1.8, tepe - 0.6, s * 2.0), k * 0.6, renk=renk)
+        # bom kirisleri
+        m.cubuk((arka, boom_y, s * 2.6), (on, boom_y, s * 2.6), 0.9 * olc, 1.9 * olc, renk, 'metal')
+        # germe halatlari
+        for hx in (on - 2.0, on * 0.45):
+            m.cubuk((ray0 - 1.5, tepe - 0.3, s * 1.8), (hx, boom_y + 0.9, s * 2.6), 0.26, renk=renk, uc=False)
+        m.cubuk((ray0 - 1.7, tepe - 0.3, s * 1.8), (arka + 3, boom_y + 0.9, s * 2.6), 0.26, renk=renk, uc=False)
+        m.korkuluk([(arka + 1, boom_y + 0.95, s * 3.2), (on - 1, boom_y + 0.95, s * 3.2)], 1.0, rgb('d8dde0'), 5.0, 0.09)
+    for x in (ray0, ray1):
+        m.cubuk((x, 2.0, -gz), (x, 2.0, gz), k * 0.9, k, renk, 'metal')
+        m.cubuk((x, boom_y - 1.8, -gz * 0.86), (x, boom_y - 1.8, gz * 0.86), k, k * 1.2, renk, 'metal')
+    m.cubuk((ray1, 14.0, -gz * 0.93), (ray1, 14.0, gz * 0.93), k * 0.8, renk=renk)
+    m.cubuk((ray0 - 1.5, tepe, -2.6), (ray0 - 1.5, tepe, 2.6), k, renk=renk)
+    for x in np.arange(arka, on + 0.1, 7.0):
+        m.cubuk((x, boom_y - 0.2, -2.4), (x, boom_y - 0.2, 2.4), 0.5, renk=renk, uc=False)
+    m.cubuk((on, boom_y, -3), (on, boom_y, 3), 1.0, 1.6, SARI)
+    # makine dairesi
+    hx = arka + 8
+    m.pahli_kutu(hx, boom_y + 1.0, 0, 11.0, 5.0, 7.4, 0.35, 'panel', ev, 'duz', rgb('d5d2c8'))
+    m.kutu(hx, boom_y + 2.6, 0, 11.1, 0.9, 7.5, 'duz', renk)
+    m.kutu(hx + 2, boom_y + 6.0, 0, 2.2, 0.8, 2.2, 'izgara', GRI)
+    # merdiven
+    for i in range(6):
+        y0, y1 = 2.4 + i * 3.9, 2.4 + (i + 1) * 3.9
+        a, b = (-1.8, 1.8) if i % 2 else (1.8, -1.8)
+        m.cubuk((ray1 - 1.3, y0, gz * 0.86 + a), (ray1 - 1.3, y1, gz * 0.86 + b), 0.8, 0.16, renk=rgb('c8ccd0'))
+        m.kutu(ray1 - 1.3, y1, gz * 0.86 + b, 1.1, 0.14, 1.2, 'izgara', rgb('c8ccd0'))
+    if bunker:
+        cx = (ray0 + ray1) / 2 - 0.5
+        w0, w1, yt, ym, yb = 5.2, 1.1, 15.2, 12.6, 5.0
+        br = rgb('d9a93a')
+        for (sx, sz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            def kose(w, y, t):
+                return (cx + sx * w + sz * t * w, y, sz * w - sx * t * w)
+            for a0, a1, y0, y1 in ((w1, w0, yb, ym), (w0, w0 + 0.3, ym, yt)):
+                m.dortgen(kose(a0, y0, -1), kose(a0, y0, 1), kose(a1, y1, 1), kose(a1, y1, -1), 'metal', br)
+                m.dortgen(kose(a0 - 0.12, y0, 1), kose(a0 - 0.12, y0, -1), kose(a1 - 0.12, y1, -1), kose(a1 - 0.12, y1, 1), 'metal', rgb('8a7a55'))
+            m.cubuk(kose(w0 + 0.3, yt, -1), kose(w0 + 0.3, yt, 1), 0.45, renk=SARI)
+        for s in (1, -1):
+            m.cubuk((ray0, 12.4, s * 5.3), (ray1, 12.4, s * 5.3), 0.7, renk=renk)
+            m.cubuk((cx + s * 5.2, 12.4, -gz * 0.93), (cx + s * 5.2, 12.4, gz * 0.93), 0.6, renk=renk)
+        m.silindir((cx, 3.6, 0), (cx, 5.2, 0), 1.0, 1.0, 8, renk=GRI)
+    return m
+
+
+def vinc_arabasi(renk=MAVI):
+    """Araba + operator kabini. y=0 bom alti."""
+    m = Ag()
+    m.kutu(0, 0.2, 0, 4.2, 1.0, 6.4, 'metal', renk)
+    m.kutu(0, 1.2, 0, 3.2, 1.1, 4.2, 'panel', GRI)
+    for s in (1, -1):
+        m.silindir((-0.9 * s, 1.6, -1.4), (-0.9 * s, 1.6, 1.4), 0.8, 0.8, 10, renk=KOYU, alt=True)
+    m.kutu(-3.2, -2.9, 2.2, 2.3, 2.6, 2.4, 'kabin_cam', BEYAZ, alt=True, ust_renk=BEYAZ)
+    m.kutu(-3.2, -0.3, 2.2, 2.5, 0.25, 2.6, 'duz', SARI)
+    m.cubuk((-2.2, -0.2, 2.2), (-1.6, 0.4, 2.2), 0.5, renk=renk)
+    return m
+
+
+def kepce_ust(renk=SARI):
+    """Kepce ust blogu; y=0 mafsal."""
+    m = Ag()
+    m.kutu(0, 1.7, 0, 1.6, 1.0, 2.6, 'metal', renk)
+    for s in (1, -1):
+        m.cubuk((0, 1.9, s * 0.9), (1.7, -0.1, s * 1.2), 0.22, renk=renk)
+        m.cubuk((0, 1.9, s * 0.9), (-1.7, -0.1, s * 1.2), 0.22, renk=renk)
+    m.silindir((0, 2.2, -1.5), (0, 2.2, 1.5), 0.55, 0.55, 8, renk=KOYU, alt=True)
+    m.cubuk((0, 0, -1.5), (0, 0, 1.5), 0.4, renk=KOYU)
+    return m
+
+
+def kepce_yarim(renk=rgb('c98f22')):
+    """Kepcenin +x yarisi, mafsal orijinde. Kapaliyken ic yuzler bitisir."""
+    m = Ag()
+    pr = [(0.0, -0.15), (1.9, -0.35), (2.35, -1.3), (1.7, -2.35), (0.0, -2.75)]
+    for a, b in zip(pr[:-1], pr[1:]):
+        m.dortgen((a[0], a[1], 1.7), (b[0], b[1], 1.7), (b[0], b[1], -1.7), (a[0], a[1], -1.7), 'metal', renk) if a[1] == -0.15 else \
+            m.dortgen((b[0], b[1], 1.7), (b[0], b[1], -1.7), (a[0], a[1], -1.7), (a[0], a[1], 1.7), 'metal', renk)
+    m.p[0]
+    for s in (1, -1):
+        for i in range(1, 4):
+            a, b, c = pr[0], pr[i], pr[i + 1]
+            A, B, C = [(q[0], q[1], s * 1.7) for q in (a, b, c)]
+            m.ucgen_ekle(A, C, B, renk, 'metal') if s > 0 else m.ucgen_ekle(A, B, C, renk, 'metal')
+            m.ucgen_ekle(A, B, C, tuple(q * 0.6 for q in renk)) if s > 0 else m.ucgen_ekle(A, C, B, tuple(q * 0.6 for q in renk))
+    m.cubuk((0.06, -2.75, -1.75), (0.06, -2.75, 1.75), 0.22, 0.3, KOYU)
+    return m
+
+
+def saha_vinci(ac=24.0, yuk=17.0, renk=MAVI, gen=9.0, eksen='z'):
+    """Lastik tekerlekli / rayli saha portal vinci. Aciklik x yonunde."""
+    m = Ag()
+    for s in (1, -1):
+        x = s * ac / 2
+        for t in (1, -1):
+            m.cubuk((x, 1.4, t * gen / 2), (x, yuk, t * gen / 2 * 0.8), 0.85, renk=renk, bolge='metal')
+            m.kutu(x, 0.3, t * gen / 2, 1.1, 1.3, 2.6, 'duz', KOYU)
+        m.cubuk((x, 1.8, -gen / 2), (x, 1.8, gen / 2), 0.8, renk=renk)
+        m.cubuk((x, yuk, -gen / 2 * 0.8), (x, yuk, gen / 2 * 0.8), 0.8, renk=renk)
+        m.cubuk((x, yuk * 0.55, -gen / 2 * 0.9), (x, yuk, gen / 2 * 0.8), 0.4, renk=renk)
+    for t in (1, -1):
+        m.cubuk((-ac / 2 - 1.5, yuk + 0.6, t * 2.4), (ac / 2 + 1.5, yuk + 0.6, t * 2.4), 0.8, 1.6, renk, 'metal')
+    m.kutu(ac * 0.12, yuk + 1.4, 0, 4.2, 1.5, 5.8, 'panel', BEYAZ)
+    m.kutu(ac * 0.12 + 2.6, yuk - 2.4, 1.8, 1.8, 2.3, 1.9, 'kabin_cam', BEYAZ, alt=True)
+    for t in (1, -1):
+        for q in (1, -1):
+            m.cubuk((ac * 0.12 + q, yuk + 1, t * 1.6), (ac * 0.12 + q, yuk * 0.62, t * 1.6), 0.09, renk=SIYAH, uc=False)
+    m.kutu(ac * 0.12, yuk * 0.62 - 0.4, 0, 2.6, 0.5, 6.4, 'duz', SARI)
+    m.kutu(-ac / 2, 3.0, 0, 1.8, 2.4, 3.2, 'panel', BEYAZ)
+    return m
+
+
+def portal_vinc(renk=rgb('5279a6'), aci=0.0, uzanim=27.0):
+    """Doner liman vinci (portal, level luffing)."""
+    m = Ag()
+    for sx in (1, -1):
+        for sz in (1, -1):
+            m.cubuk((sx * 5.2, 1.2, sz * 5.2), (sx * 2.2, 11.5, sz * 2.2), 0.95, renk=renk, bolge='metal')
+            m.kutu(sx * 5.2, 0.2, sz * 5.2, 1.0, 1.3, 3.2, 'duz', KOYU)
+        m.cubuk((sx * 5.2, 1.8, -5.2), (sx * 5.2, 1.8, 5.2), 0.7, renk=renk)
+    m.cubuk((-3.9, 6, -3.9), (3.9, 6, -3.9), 0.5, renk=renk)
+    m.cubuk((-3.9, 6, 3.9), (3.9, 6, 3.9), 0.5, renk=renk)
+    m.silindir((0, 11.2, 0), (0, 13.0, 0), 3.2, 3.0, 12, 'metal', KOYU)
+    u = Ag()
+    u.pahli_kutu(-2.4, 13.0, 0, 8.4, 4.6, 5.4, 0.3, 'panel', BEYAZ, 'duz')
+    u.kutu(-2.4, 14.2, 0, 8.5, 0.8, 5.5, 'duz', renk)
+    u.kutu(3.0, 14.0, 2.0, 2.0, 2.6, 2.0, 'kabin_cam', BEYAZ, alt=True)
+    for s in (1, -1):
+        u.cubuk((1.8, 13.5, s * 2.0), (-1.2, 25.5, s * 1.0), 0.6, renk=renk)
+        u.cubuk((-5.2, 17.4, s * 2.0), (-1.4, 25.3, s * 1.0), 0.45, renk=renk)
+    tx, ty = uzanim * 0.80, 34.0
+    u.kafes((2.2, 15.0, 0), (tx, ty, 0), 2.4, 1.9, 9, renk, 0.42, 0.2)
+    u.kafes((tx - 4.5, ty + 2.6, 0), (tx + 6.5, ty - 1.2, 0), 1.5, 1.2, 5, renk, 0.32, 0.16)
+    u.cubuk((-1.2, 25.6, 0), (tx - 4.3, ty + 3.0, 0), 0.4, renk=renk)
+    u.cubuk((-1.2, 25.4, 0), (-6.8, 22.5, 0), 0.7, renk=renk)
+    u.kutu(-7.6, 20.6, 0, 2.2, 2.6, 3.6, 'metal', KOYU)
+    for s in (0.4, -0.4):
+        u.cubuk((tx + 6.4, ty - 1.4, s), (tx + 6.4, 16, s), 0.09, renk=SIYAH, uc=False)
+    u.kutu(tx + 6.4, 14.4, 0, 1.4, 1.6, 1.4, 'duz', SARI)
+    m.ekle(u, yaw=aci)
+    return m
+
+
+def kule_vinc(renk=SARI):
+    m = Ag()
+    m.kutu(0, 0, 0, 5, 1.0, 5, 'beton', BETON)
+    m.kafes((0, 1, 0), (0, 40, 0), 1.9, 1.9, 16, renk, 0.32, 0.18)
+    m.kutu(0, 40, 0, 2.4, 1.6, 2.4, 'metal', renk)
+    m.kutu(1.6, 39.4, 1.4, 1.5, 2.0, 1.5, 'kabin_cam', BEYAZ, alt=True)
+    m.kafes((0, 42.2, 0), (34, 42.2, 0), 1.5, 1.4, 14, renk, 0.26, 0.15)
+    m.kafes((0, 42.2, 0), (-12, 42.2, 0), 1.5, 1.2, 5, renk, 0.26, 0.15)
+    m.cubuk((0, 41.5, 0), (0, 49.5, 0), 0.7, renk=renk)
+    m.cubuk((0, 49.3, 0), (24, 42.9, 0), 0.14, renk=KOYU, uc=False)
+    m.cubuk((0, 49.3, 0), (-11, 42.9, 0), 0.14, renk=KOYU, uc=False)
+    m.kutu(-10.5, 39.4, 0, 2.6, 2.6, 1.6, 'beton', GRI)
+    m.cubuk((21, 41.4, 0), (21, 23, 0), 0.1, renk=SIYAH, uc=False)
+    m.kutu(21, 21.8, 0, 0.9, 1.2, 0.9, 'duz', SARI)
+    return m
+
+
+# -- araclar --------------------------------------------------------------------------
+def tekerler(m, x, zler, r=0.52, g=0.42):
+    for z in zler:
+        for s in (1, -1):
+            m.silindir((s * (x - g), r, z), (s * x, r, z), r, r, 8, 'lastik', ust_bolge='lastik', alt=True)
+            m.silindir((s * x, r, z), (s * (x + 0.04), r, z), r * 0.5, r * 0.45, 6, renk=rgb('c4c6c8'))
+
+
+def cekici(renk):
+    """Kamyon cekicisi; orijin arka aks (5. teker) ustunde, on +z."""
+    m = Ag()
+    m.kutu(0, 0.55, 1.4, 1.0, 0.45, 6.0, 'duz', KOYU)
+    m.pahli_kutu(0, 0.75, 3.6, 2.5, 1.35, 2.3, 0.18, 'duz', renk)
+    m.kutu(0, 2.0, 3.55, 2.36, 0.95, 2.06, 'kabin_cam', renk, ust_renk=renk)
+    m.pahli_kutu(0, 2.92, 3.4, 2.5, 0.35, 2.1, 0.14, 'duz', renk)
+    m.dortgen((-1.1, 2.95, 2.4), (1.1, 2.95, 2.4), (1.0, 3.6, 2.9), (-1.0, 3.6, 2.9), 'duz', renk)
+    m.kutu(0, 0.45, 4.78, 2.5, 0.55, 0.22, 'duz', rgb('dcdcd8'))
+    for s in (1, -1):
+        m.kutu(s * 0.9, 0.95, 4.76, 0.42, 0.26, 0.12, 'far', (1, 0.96, 0.8))
+        m.silindir((s * 1.15, 0.6, 1.0), (s * 1.15, 0.6, 2.2), 0.35, 0.35, 8, renk=rgb('c4c6c8'), alt=True)
+    tekerler(m, 1.25, (3.6, 0.45, -0.75))
+    return m
+
+
+def dorse_tahil(renk):
+    """Tahil dorsesi; orijin pim noktasi (on), arkaya -z uzanir. Ust acik."""
+    m = Ag()
+    L, w, y0, y1 = 9.6, 1.28, 1.15, 3.35
+    z1, z0 = 0.9, 0.9 - L
+    m.kutu(0, 0.85, (z0 + z1) / 2, 1.1, 0.35, L, 'duz', KOYU)
+    for s in (1, -1):
+        a, b = [(s * w, y0, z1), (s * w, y0, z0), (s * w, y1, z0), (s * w, y1, z1)], None
+        if s < 0:
+            a = [a[1], a[0], a[3], a[2]]
+        m.dortgen(*a, 'vagon', renk, 3, 1)
+        ic = tuple(q * 0.6 for q in renk)
+        k = s * (w - 0.1)
+        a = [(k, y0, z0), (k, y0, z1), (k, y1, z1), (k, y1, z0)]
+        if s < 0:
+            a = [a[1], a[0], a[3], a[2]]
+        m.dortgen(*a, 'duz', ic, 3, 1)
+        m.cubuk((s * (w - 0.03), y1, z0), (s * (w - 0.03), y1, z1), 0.2, 0.14, tuple(min(1, q * 1.15) for q in renk))
+    m.dortgen((-w, y0, z1), (w, y0, z1), (w, y1, z1), (-w, y1, z1), 'vagon', renk)
+    m.dortgen((w, y0, z1 - .1), (-w, y0, z1 - .1), (-w, y1, z1 - .1), (w, y1, z1 - .1), 'duz', tuple(q * 0.6 for q in renk))
+    m.dortgen((w, y0, z0), (-w, y0, z0), (-w, y1, z0), (w, y1, z0), 'vagon', renk)
+    m.dortgen((-w, y0, z0 + .1), (w, y0, z0 + .1), (w, y1, z0 + .1), (-w, y1, z0 + .1), 'duz', tuple(q * 0.6 for q in renk))
+    m.dortgen((-w, y0 + .05, z1), (w, y0 + .05, z1), (w, y0 + .05, z0), (-w, y0 + .05, z0), 'duz', tuple(q * 0.5 for q in renk), 1, 3)
+    for s in (1, -1):
+        m.kutu(s * 0.95, 1.2, z0 - 0.02, 0.4, 0.22, 0.06, 'far', (1, 0.2, 0.15))
+    tekerler(m, 1.25, (z0 + 1.0, z0 + 2.2, z0 + 3.4))
+    return m
+
+
+def dorse_konteyner(renk_k):
+    m = Ag()
+    m.kutu(0, 0.95, -4.9, 2.3, 0.35, 12.2, 'duz', KOYU)
+    tekerler(m, 1.25, (-10.0, -8.8, -7.6))
+    konteyner(m, 0, 1.32, -4.9, 'z', renk_k, tip=1)
+    return m
+
+
+def otomobil(renk):
+    m = Ag()
+    m.pahli_kutu(0, 0.3, 0, 1.8, 0.62, 4.3, 0.14, 'duz', renk)
+    m.pahli_kutu(0, 0.9, -0.25, 1.6, 0.6, 2.3, 0.28, 'kabin_cam', (0.8, 0.85, 0.9), 'duz', renk)
+    for s in (1, -1):
+        m.kutu(s * 0.6, 0.5, 2.12, 0.35, 0.18, 0.08, 'far', (1, 0.96, 0.8))
+        m.kutu(s * 0.6, 0.55, -2.12, 0.35, 0.16, 0.08, 'far', (1, 0.2, 0.15))
+    tekerler(m, 0.92, (1.35, -1.35), 0.34, 0.25)
+    return m
+
+
+def forklift():
+    m = Ag()
+    m.pahli_kutu(0, 0.35, -0.4, 1.3, 1.0, 2.3, 0.15, 'duz', SARI)
+    for s in (1, -1):
+        for z in (0.5, -1.0):
+            m.cubuk((s * 0.55, 1.3, z), (s * 0.5, 2.4, z), 0.1, renk=KOYU)
+        m.cubuk((s * 0.4, 0.2, 0.95), (s * 0.4, 3.2, 0.95), 0.14, renk=KOYU)
+        m.kutu(s * 0.35, 0.25, 1.6, 0.16, 0.08, 1.3, 'duz', KOYU)
+    m.kutu(0, 2.4, -0.25, 1.3, 0.1, 1.9, 'duz', KOYU)
+    m.kutu(0, 0.35, 1.7, 1.2, 1.1, 1.1, 'ahsap', rgb('c89a62'))
+    tekerler(m, 0.72, (0.6, -1.1), 0.35, 0.28)
+    return m
+
+
+def istifci():
+    """Reach stacker."""
+    m = Ag()
+    m.pahli_kutu(0, 0.9, -0.6, 3.2, 1.5, 7.2, 0.25, 'duz', TURUNCU)
+    m.kutu(0, 2.4, 0.6, 1.7, 1.7, 1.8, 'kabin_cam', BEYAZ, ust_renk=KOYU)
+    m.cubuk((0.9, 2.6, -3.6), (0.9, 7.0, 5.0), 0.8, renk=TURUNCU)
+    m.kutu(0, 5.8, 5.4, 9.5, 0.6, 1.4, 'duz', SARI)
+    tekerler(m, 1.9, (2.0, -3.2), 0.85, 0.7)
+    return m
+
+
+def lokomotif(renk=rgb('2f6b9c')):
+    m = Ag()
+    m.kutu(0, 0.9, 0, 2.7, 0.5, 15.5, 'duz', KOYU)
+    m.pahli_kutu(0, 1.4, -1.5, 2.2, 2.3, 11.5, 0.2, 'izgara', renk, 'duz', renk)
+    m.kutu(0, 1.4, 5.4, 2.9, 3.0, 2.7, 'cam_serit', SARI, doseme=(2.8, 3.0), ust_renk=renk)
+    m.kutu(0, 4.4, 5.4, 3.0, 0.25, 2.9, 'duz', renk)
+    m.kutu(0, 1.4, 7.2, 2.5, 1.5, 0.9, 'tehlike')
+    m.kutu(0, 3.7, -2, 1.2, 0.6, 2.5, 'izgara', KOYU)
+    for s in (1, -1):
+        m.kutu(s * 0.8, 2.3, 7.68, 0.4, 0.3, 0.08, 'far', (1, 0.96, 0.8))
+    tekerler(m, 0.95, (-6, -4.4, -2.8, 2.8, 4.4, 6), 0.5, 0.2)
+    return m
+
+
+def vagon(renk, kont=None):
+    m = Ag()
+    m.kutu(0, 0.9, 0, 2.6, 0.45, 13.4, 'duz', KOYU)
+    tekerler(m, 0.95, (-5, -3.6, 3.6, 5), 0.48, 0.2)
+    if kont is not None:
+        konteyner(m, 0, 1.38, 0, 'z', kont, tip=2)
+    else:
+        m.kutu(0, 1.35, 0, 2.7, 2.2, 12.6, 'vagon', renk, doseme=(4.2, 2.2), ust='tane', ust_renk=rgb('6d5a44'))
+    return m
+
+
+# -- yapilar -----------------------------------------------------------------------------
+def tahil_silosu(sutun=6, r=5.4, yuk=30.0, ara=10.9):
+    """2 sira beton silo + kule. Yerel: x silolar boyunca (merkez), z=0 iki sira arasi. On yuz +z."""
+    m = Ag()
+    W = sutun * ara
+    m.kutu(0, 0, 0, W + 1.5, 3.4, 2 * ara + 1.0, 'beton', BETON, doseme=(6, 3.4))
+    for i in range(sutun):
+        x = (i - (sutun - 1) / 2) * ara
+        for s in (1, -1):
+            m.silindir((x, 3.4, s * ara / 2), (x, yuk, s * ara / 2), r, r, 20, 'silo', rgb('ded6c4'), ust=False, nv=4)
+            m.silindir((x, yuk, s * ara / 2), (x, yuk + 0.7, s * ara / 2), r + 0.15, r + 0.15, 20, 'duz', rgb('c9c1af'), ust=True, ust_bolge='bitum', ust_renk=rgb('b5ae9f'))
+            m.silindir((x + 2.4, yuk + 0.7, s * (ara / 2 + 2.2)), (x + 2.4, yuk + 1.7, s * (ara / 2 + 2.2)), 0.6, 0.6, 6, renk=GRI)
+        # seviye camli yarik (ic dolgu oyunda cizilir)
+        zf = ara / 2 + r
+        m.kutu(x - 1.05, 6.0, zf - 0.05, 0.3, 21.4, 0.7, 'duz', KOYU)
+        m.kutu(x + 1.05, 6.0, zf - 0.05, 0.3, 21.4, 0.7, 'duz', KOYU)
+        m.kutu(x, 27.3, zf - 0.05, 2.4, 0.4, 0.7, 'duz', KOYU)
+        m.kutu(x, 5.6, zf - 0.05, 2.4, 0.4, 0.7, 'duz', KOYU)
+        m.dortgen((x - 0.9, 6, zf + 0.06), (x + 0.9, 6, zf + 0.06), (x + 0.9, 27.3, zf + 0.06), (x - 0.9, 27.3, zf + 0.06), 'duz', rgb('4a5a66'), 1, 4)
+        # bosaltma agizlari
+        m.silindir((x, 3.6, zf + 1.6), (x, 5.8, zf - 0.6), 0.45, 0.6, 8, renk=CELIK)
+    m.korkuluk([(-W / 2, yuk + 0.7, ara + 0.0), (W / 2, yuk + 0.7, ara + 0.0)], 1.1, rgb('d6d2c6'), 4, 0.1)
+    # ust galeri
+    m.kutu(0, yuk + 0.7, 0, W - 2, 4.0, 5.2, 'cam_serit', rgb('dcd5c5'), doseme=(5.4, 4.0), ust='sac', ust_renk=rgb('b9b4a8'))
+    # asansor kulesi (dogu ucu)
+    kx = W / 2 + 5.2
+    m.kutu(kx, 0, 0, 9.4, yuk + 14, 11.0, 'silo', rgb('e6dfd0'), doseme=(9.4, 11), ust='bitum', ust_renk=rgb('a8a297'))
+    for k in range(6):
+        for (dx, dz, sx, sz) in ((0, 5.52, 3.4, 0.1), (4.72, 2.6, 0.1, 3.4)):
+            m.kutu(kx + dx, 4 + k * 6.6, dz, sx, 2.6, sz, 'pencere_tek', rgb('e6dfd0'))
+    m.kutu(kx, yuk + 14, 0, 10.2, 0.8, 11.8, 'duz', rgb('cfc7b6'), ust='bitum', ust_renk=rgb('a8a297'))
+    m.kutu(kx - 1, yuk + 14.8, 0, 4.4, 3.0, 5.0, 'panel', rgb('cfc7b6'), ust_renk=GRI)
+    m.kafes((kx + 2.6, yuk + 14.8, 2), (kx + 2.6, yuk + 23, 2), 0.9, 0.9, 5, KIRMIZI, 0.14, 0.09)
+    m.kutu(kx + 4.76, 14, 0, 0.12, 5.2, 7.2, 'duz', rgb('d0a02c'))
+    return m
+
+
+def tank(r=8.0, h=9.0, renk=rgb('f0ece0')):
+    m = Ag()
+    m.silindir((0, 0, 0), (0, h, 0), r, r, 28, 'tank', renk, ust=False, nv=2)
+    m.silindir((0, h, 0), (0, h + r * 0.14, 0), r + 0.15, r * 0.12, 28, 'bitum', rgb('d9d4c6'), ust=True)
+    m.silindir((0, h - 0.1, 0), (0, h + 0.35, 0), r + 0.2, r + 0.2, 28, renk=rgb('cfcabb'), ust=False)
+    n = 13
+    for i in range(n):
+        a0, a1 = math.radians(200 + i * 9), math.radians(200 + (i + 1) * 9)
+        y0, y1 = i * h / n, (i + 1) * h / n
+        for q in (r + 0.5,):
+            m.cubuk((q * math.cos(a0), y0 + 0.5, -q * math.sin(a0)), (q * math.cos(a1), y1 + 0.5, -q * math.sin(a1)), 0.8, 0.14, rgb('c2c5c6'), uc=False)
+    for i in range(24):
+        a0, a1 = 2 * math.pi * i / 24, 2 * math.pi * (i + 1) / 24
+        m.cubuk((r * math.cos(a0), h + 1.25, r * math.sin(a0)), (r * math.cos(a1), h + 1.25, r * math.sin(a1)), 0.1, renk=SARI, uc=False)
+        m.cubuk((r * math.cos(a0), h + 0.3, r * math.sin(a0)), (r * math.cos(a0), h + 1.25, r * math.sin(a0)), 0.1, renk=SARI, uc=False)
+    m.silindir((0, 0.8, r - 0.5), (0, 0.8, r + 4), 0.35, 0.35, 8, renk=CELIK)
+    return m
+
+
+def depo(sx=44.0, sz=20.0, h=6.5, cati=rgb('cbc6ba'), duvar=rgb('d8cfbd'), bolge='sac', bol=1):
+    """Besik catili ambar. Mahya x boyunca; bol: yan yana cati sayisi."""
+    m = Ag()
+    d = sz / bol
+    m.kutu(0, 0, 0, sx, h, sz, 'panel', duvar, doseme=(5.5, h), atla='z+ y+')
+    n = max(2, round(sx / 7.4))
+    for i in range(n):
+        x0, x1 = -sx / 2 + sx * i / n, -sx / 2 + sx * (i + 1) / n
+        m.dortgen((x0, 0, sz / 2), (x1, 0, sz / 2), (x1, h, sz / 2), (x0, h, sz / 2), 'depo_kapi' if i % 3 != 1 else 'panel', duvar)
+    for k in range(bol):
+        z = -sz / 2 + d * (k + 0.5)
+        m.besik_cati(0, h, z, sx, d, d * 0.17, 0.7, cati, bolge, duvar, 'panel')
+        m.kutu(0, h + d * 0.17 - 0.35, z, sx * 0.86, 0.75, 1.3, 'duz', tuple(q * 0.82 for q in cati), ust_renk=cati)
+    return m
+
+
+def ofis(sx, kat, sz, renk=rgb('ece6d8'), bolge='ofis', kat_h=3.4, m=None, x=0, z=0, cati=rgb('b8b1a4'), birim=5.2):
+    m = m or Ag()
+    h = kat * kat_h
+    m.kutu(x, 0, z, sx, h, sz, bolge, renk, doseme=(birim, kat_h), ust='bitum', ust_renk=cati)
+    # korkuluk duvari
+    for s in (1, -1):
+        m.kutu(x + s * (sx / 2 - 0.15), h, z, 0.5, 0.8, sz + 0.2, 'duz', renk)
+        m.kutu(x, h, z + s * (sz / 2 - 0.15), sx + 0.2, 0.8, 0.5, 'duz', renk)
+    rng = np.random.default_rng(int(sx * 10 + sz + kat))
+    for _ in range(max(1, int(sx * sz / 90))):
+        a, b = (rng.random() - 0.5) * (sx - 5), (rng.random() - 0.5) * (sz - 5)
+        m.kutu(x + a, h, z + b, 2.0 + rng.random(), 1.1, 1.6, 'izgara', rgb('c9c9c4'), ust_renk=rgb('d8d8d2'))
+    return m
+
+
+def konut_blok(sx, kat, sz, tip, rng):
+    m = Ag()
+    h = kat * 3.1
+    renkler = [(rgb('f3e6cf'), 'konut'), (rgb('fff0e4'), 'konut2'), (rgb('e3ddd2'), 'konut'), (rgb('ffffff'), 'ofis'), (rgb('f6d9b8'), 'konut')]
+    r, b = renkler[tip % 5]
+    m.kutu(0, 0, 0, sx, h, sz, b, r, doseme=(4.6, 3.1), ust='bitum', ust_renk=rgb('b9ada0'))
+    if tip % 3 == 0:
+        m.besik_cati(0, h, 0, sx, sz, sz * 0.24, 0.6, rgb('c8694a'), 'kiremit', r, 'duz', eksen='x' if sx >= sz else 'z')
+    else:
+        for s in (1, -1):
+            m.kutu(s * (sx / 2 - 0.15), h, 0, 0.45, 0.8, sz, 'duz', r)
+            m.kutu(0, h, s * (sz / 2 - 0.15), sx, 0.8, 0.45, 'duz', r)
+        m.kutu(sx * 0.2, h, sz * 0.12, 3.0, 2.2, 3.2, 'duz', r, ust_renk=rgb('a8a095'))
+        m.silindir((-sx * 0.25, h, -sz * 0.2), (-sx * 0.25, h + 1.4, -sz * 0.2), 0.8, 0.8, 8, renk=rgb('d7dadb'))
+    if tip % 5 in (1, 4):
+        for k in range(1, kat):
+            m.kutu(0, k * 3.1 - 0.1, sz / 2 + 0.6, sx * 0.5, 0.2, 1.3, 'duz', BEYAZ)
+            m.kutu(0, k * 3.1 + 0.1, sz / 2 + 1.2, sx * 0.5, 0.85, 0.08, 'izgara', BEYAZ)
+    return m
+
+
+def idare_binasi():
+    """L planli idare + trafik kontrol kulesi (referanstaki gibi)."""
+    m = Ag()
+    r = rgb('ebe5d8')
+    ofis(34, 3, 11, r, 'cam_serit', 3.6, m, 0, 0)
+    ofis(11, 3, 26, r, 'cam_serit', 3.6, m, -11.5, 18)
+    tx, tz = 14.0, 11.0
+    m.silindir((tx, 0, tz), (tx, 21, tz), 3.1, 2.6, 14, 'silo', rgb('efe9dc'), nv=3)
+    m.silindir((tx, 21, tz), (tx, 22.2, tz), 2.8, 5.0, 14, renk=rgb('dcd5c6'), ust=False)
+    m.silindir((tx, 22.2, tz), (tx, 25.4, tz), 4.6, 5.2, 14, 'kabin_cam', rgb('eef2f4'), ust=False)
+    m.silindir((tx, 25.4, tz), (tx, 26.2, tz), 5.7, 5.4, 14, renk=BEYAZ, ust_renk=rgb('c9c3b6'))
+    m.silindir((tx, 26.2, tz), (tx, 27.4, tz), 1.5, 1.2, 8, renk=GRI)
+    m.cubuk((tx, 27.4, tz), (tx, 34, tz), 0.25, renk=KIRMIZI)
+    m.kutu(tx, 28.6, tz, 3.4, 0.5, 0.35, 'duz', BEYAZ)
+    return m
+
+
+def giris_kapisi(serit=4):
+    m = Ag()
+    W = serit * 5.4 + 3
+    m.kutu(0, 5.6, 0, W + 3, 1.3, 9.5, 'duz', rgb('ece6d8'), ust='sac', ust_renk=rgb('d9d3c5'), alt=True)
+    m.kutu(0, 5.9, 4.8, W + 3.1, 0.6, 0.1, 'duz', rgb('3f7fae'))
+    for i in range(serit + 1):
+        x = (i - serit / 2) * 5.4
+        m.cubuk((x, 0, 3), (x, 5.6, 3), 0.4, renk=GRI)
+        m.cubuk((x, 0, -3), (x, 5.6, -3), 0.4, renk=GRI)
+        m.kutu(x, 0, 0, 1.3, 0.25, 9, 'tehlike')
+        if 0 < i < serit:
+            m.kutu(x, 0.25, 0, 1.3, 2.5, 2.4, 'pencere_tek', rgb('ece6d8'), ust_renk=KOYU)
+        if i < serit:
+            m.cubuk((x + 0.7, 1.1, 4.2), (x + 4.7, 1.1, 4.2), 0.16, renk=(1, 1, 1), bolge='cizgili')
+    return m
+
+
+def kantar():
+    """Kamyon kantari. Uzun eksen z, boy 14 m. Kulube -x yaninda."""
+    m = Ag()
+    m.kutu(0, 0, 0, 3.7, 0.22, 14.0, 'metal', rgb('8c9298'), ust='izgara', ust_renk=rgb('a9b0b5'))
+    for s in (1, -1):
+        m.kutu(s * 2.05, 0, 0, 0.35, 0.55, 14.0, 'tehlike', doseme=(2.0, 0.55))
+        m.dortgen((-1.85, 0, s * 7 + (1.8 if s > 0 else 0)), (1.85, 0, s * 7 + (1.8 if s > 0 else 0)), (1.85, 0.22, s * 7 - (0 if s > 0 else 0)), (-1.85, 0.22, s * 7), 'beton', GRI) if s > 0 else \
+            m.dortgen((1.85, 0, -8.8), (-1.85, 0, -8.8), (-1.85, 0.22, -7), (1.85, 0.22, -7), 'beton', GRI)
+    return m
+
+
+def kantar_kulubesi():
+    m = Ag()
+    m.kutu(0, 0, 0, 3.4, 0.3, 5.0, 'beton', BETON)
+    m.kutu(0, 0.3, 0, 2.9, 2.8, 4.4, 'pencere_tek', rgb('ece6d8'), doseme=(2.9, 2.8), ust_renk=GRI)
+    m.kutu(0, 3.1, 0, 3.8, 0.3, 5.4, 'duz', rgb('3f7fae'), ust='duz')
+    m.cubuk((0, 0, 3.6), (0, 4.6, 3.6), 0.2, renk=KOYU)
+    m.kutu(0, 4.2, 3.6, 2.6, 1.2, 0.35, 'duz', SIYAH)
+    return m
+
+
+def yukleme_sundurmasi(uz=44.0):
+    """Silo onu kamyon yukleme sundurmasi. Uzun eksen x; altindan kamyon gecer."""
+    m = Ag()
+    for x in np.linspace(-uz / 2, uz / 2, 5):
+        m.cubuk((x, 0, 3.3), (x, 7.6, 3.3), 0.5, renk=MAVI_K, bolge='metal')
+        m.cubuk((x, 7.4, 3.3), (x, 7.4, -3.6), 0.45, renk=MAVI_K)
+        m.kutu(x, 0, 3.3, 0.9, 1.0, 0.9, 'tehlike')
+    for z in (3.3, -3.4):
+        m.cubuk((-uz / 2, 7.5, z), (uz / 2, 7.5, z), 0.45, renk=MAVI_K)
+    return m
+
+
+def yukleme_agzi():
+    """Kamyon dolum teleskop agzi; y=0 zemin."""
+    m = Ag()
+    m.silindir((0, 7.4, 0), (0, 5.4, 0), 1.0, 0.75, 10, renk=rgb('d9a93a'), ust=False)
+    m.silindir((0, 5.4, 0), (0, 4.3, 0), 0.6, 0.6, 10, renk=KOYU, ust=False)
+    m.kutu(0, 7.3, 0, 2.6, 1.4, 2.6, 'metal', rgb('d9a93a'))
+    return m
+
+
+def deniz_feneri(kirmizi_serit=False):
+    m = Ag()
+    m.silindir((0, 0, 0), (0, 2.4, 0), 6.0, 5.4, 14, 'beton', BETON, ust_bolge='beton', ust_renk=BETON)
+    n = 6
+    for i in range(n):
+        r0, r1 = 3.0 - 1.1 * i / n, 3.0 - 1.1 * (i + 1) / n
+        y0, y1 = 2.4 + i * 3.4, 2.4 + (i + 1) * 3.4
+        c = KIRMIZI if kirmizi_serit and i % 2 == 0 else rgb('f4f1e8')
+        m.silindir((0, y0, 0), (0, y1, 0), r0, r1, 14, 'silo', c, ust=False)
+    y = 2.4 + n * 3.4
+    m.silindir((0, y, 0), (0, y + 0.7, 0), 2.9, 2.9, 14, renk=rgb('d8d3c6'))
+    m.silindir((0, y + 0.7, 0), (0, y + 3.0, 0), 1.35, 1.35, 10, 'far', (1.0, 0.86, 0.55), ust=False)
+    m.silindir((0, y + 3.0, 0), (0, y + 4.8, 0), 1.9, 0.15, 10, renk=KIRMIZI if kirmizi_serit else rgb('5a6b74'))
+    for i in range(10):
+        a, b = 2 * math.pi * i / 10, 2 * math.pi * (i + 1) / 10
+        m.cubuk((2.7 * math.cos(a), y + 1.7, 2.7 * math.sin(a)), (2.7 * math.cos(b), y + 1.7, 2.7 * math.sin(b)), 0.1, renk=KOYU, uc=False)
+        m.cubuk((2.7 * math.cos(a), y + 0.7, 2.7 * math.sin(a)), (2.7 * math.cos(a), y + 1.7, 2.7 * math.sin(a)), 0.1, renk=KOYU, uc=False)
+    m.kutu(3.6, 2.4, 2.0, 3.6, 2.6, 3.0, 'pencere_tek', rgb('f4f1e8'), ust_renk=rgb('b7694b'))
+    return m
+
+
+def kaya(rng, r):
+    """Tek kaya: bozulmus sekizyuzlu benzeri."""
+    m = Ag()
+    n = 6
+    h = r * (0.7 + rng.random() * 0.5)
+    ta = [(math.cos(2 * math.pi * i / n + rng.random() * 0.5) * r * (0.8 + rng.random() * 0.4), -h * 0.4,
+           math.sin(2 * math.pi * i / n + rng.random() * 0.4) * r * (0.8 + rng.random() * 0.4)) for i in range(n)]
+    ust = [(p[0] * (0.45 + rng.random() * 0.25), h * (0.75 + rng.random() * 0.35), p[2] * (0.45 + rng.random() * 0.25)) for p in ta]
+    t = 0.8 + rng.random() * 0.35
+    c = tuple(min(1, q * t) for q in rgb('a89f8f'))
+    for i in range(n):
+        j = (i + 1) % n
+        m.dortgen(ta[j], ta[i], ust[i], ust[j], 'kaya', c)
+    o = np.mean(ust, axis=0) + v3(0, 0.1 * r, 0)
+    for i in range(n):
+        j = (i + 1) % n
+        m.ucgen_ekle(o, ust[j], ust[i], tuple(min(1, q * 1.1) for q in c), 'kaya')
+    return m
+
+
+def agac(rng, tip=0):
+    m = Ag()
+    if tip == 2:            # servi / cam
+        h = 7 + rng.random() * 4
+        m.cubuk((0, 0, 0), (0, h * 0.25, 0), 0.4, renk=rgb('6b4d36'), uc=False)
+        for i in range(3):
+            y = h * (0.15 + 0.26 * i)
+            r = 2.2 * (1 - i * 0.24)
+            g = 0.86 + 0.14 * i
+            m.silindir((0, y, 0), (0, y + h * 0.42, 0), r, 0.05, 7, 'yaprak', tuple(q * g for q in rgb('5b7f4a')), ust=False)
+        return m
+    h = 3.0 + rng.random() * 1.6
+    m.cubuk((0, 0, 0), (0, h, 0), 0.42, renk=rgb('77573d'), uc=False)
+    c = [rgb('7d9a4a'), rgb('6a8c44')][tip % 2]
+    for i in range(3):
+        r = 1.7 + rng.random() * 1.0
+        a = rng.random() * 6.28
+        d = 0 if i == 0 else 1.3
+        cx, cy, cz = math.cos(a) * d, h + 0.7 + (1.3 if i == 0 else rng.random() * 0.8), math.sin(a) * d
+        t = 0.86 + rng.random() * 0.26
+        _top(m, cx, cy, cz, r, tuple(min(1, q * t) for q in c), rng)
+    return m
+
+
+def _top(m, x, y, z, r, renk, rng, n=5, k=3):
+    P = []
+    for j in range(k + 1):
+        f = math.pi * j / k
+        P.append([v3(x + r * math.sin(f) * math.cos(2 * math.pi * (i + 0.5 * (j % 2)) / n) * (0.9 + 0.2 * rng.random()),
+                     y - r * 0.85 * math.cos(f), z + r * math.sin(f) * math.sin(2 * math.pi * (i + 0.5 * (j % 2)) / n) * (0.9 + 0.2 * rng.random())) for i in range(n)])
+    o = v3(x, y, z)
+    for j in range(k):
+        for i in range(n):
+            a, b, c, d = P[j][(i + 1) % n], P[j][i], P[j + 1][i], P[j + 1][(i + 1) % n]
+            if j == 0:
+                a = b = o - v3(0, r * 0.85, 0)
+            if j == k - 1:
+                c = d = o + v3(0, r * 0.85, 0)
+            g = 0.78 + 0.22 * j / (k - 1)
+            cc = tuple(q * g for q in renk)
+            if j == 0:
+                m.ucgen_ekle(a, c, d, cc, 'yaprak')
+            elif j == k - 1:
+                m.ucgen_ekle(a, b, c, cc, 'yaprak')
+            else:
+                m.dortgen(a, b, c, d, 'yaprak', cc, normaller=[(q - o) / r for q in (a, b, c, d)])
+
+
+def lamba(yuk=9.0, cift=False):
+    m = Ag()
+    m.cubuk((0, 0, 0), (0, yuk, 0), 0.24, renk=rgb('9aa0a4'), uc=False)
+    for s in ((1, -1) if cift else (1,)):
+        m.cubuk((0, yuk - 0.1, 0), (s * 1.9, yuk + 0.25, 0), 0.15, renk=rgb('9aa0a4'), uc=False)
+        m.kutu(s * 2.0, yuk + 0.12, 0, 1.1, 0.16, 0.5, 'duz', rgb('9aa0a4'))
+        m.dortgen((s * 2 - .5, yuk + .1, -.22), (s * 2 + .5, yuk + .1, -.22), (s * 2 + .5, yuk + .1, .22), (s * 2 - .5, yuk + .1, .22), 'far', (1, 0.88, 0.62))
+    return m
+
+
+def projektor(yuk=24.0):
+    m = Ag()
+    m.kutu(0, 0, 0, 1.6, 0.8, 1.6, 'beton', BETON)
+    m.silindir((0, 0.8, 0), (0, yuk, 0), 0.4, 0.22, 8, renk=rgb('a5abb0'))
+    m.silindir((0, yuk - 0.4, 0), (0, yuk, 0), 1.3, 1.3, 8, renk=rgb('8a9095'), alt=True)
+    for i in range(6):
+        a = i * math.pi / 3
+        m.kutu(1.4 * math.cos(a), yuk - 1.0, 1.4 * math.sin(a), 0.6, 0.6, 0.6, 'far', (1, 0.92, 0.72))
+    return m
+
+
+def usturmaca(m, x, z, yon='x'):
+    if yon == 'x':
+        m.kutu(x + 0.35, -2.2, z, 0.7, 1.9, 1.7, 'lastik')
+    else:
+        m.kutu(x, -2.2, z - 0.35, 1.7, 1.9, 0.7, 'lastik')
+
+
+def baba(m, x, z):
+    m.silindir((x, 0, z), (x, 0.55, z), 0.32, 0.28, 8, renk=KOYU)
+    m.silindir((x, 0.55, z), (x, 0.8, z), 0.5, 0.42, 8, renk=SARI)
+
+
+def isci(yelek=rgb('f2701d'), baret=rgb('f5c518')):
+    """Isci govdesi ve tek bacak (oyunda iki kez kullanilir)."""
+    g, b = Ag(), Ag()
+    g.pahli_kutu(0, 0.86, 0, 0.52, 0.66, 0.32, 0.07, 'duz', yelek)
+    g.kutu(0, 1.05, 0, 0.54, 0.09, 0.34, 'duz', rgb('f4f3c0'))
+    for s in (1, -1):
+        g.cubuk((s * 0.33, 1.45, 0), (s * 0.37, 0.88, 0.08), 0.15, renk=yelek)
+        g.kutu(s * 0.37, 0.76, 0.09, 0.13, 0.14, 0.13, 'duz', rgb('d9a784'))
+    g.kutu(0, 1.54, 0, 0.27, 0.26, 0.27, 'duz', rgb('d9a784'))
+    g.silindir((0, 1.74, 0), (0, 1.95, 0), 0.22, 0.12, 8, renk=baret)
+    g.kutu(0, 1.73, 0.08, 0.36, 0.04, 0.46, 'duz', baret)
+    b.kutu(0, -0.86, 0, 0.2, 0.86, 0.22, 'duz', rgb('33415a'))
+    b.kutu(0, -0.86, 0.06, 0.22, 0.14, 0.34, 'duz', rgb('2a2522'))
+    return g, b
+
+
+def insaat_iskeleti(sx=34, sz=18, kat=4, h=4.2):
+    m = Ag()
+    r = rgb('a9b2b8')
+    for i in range(5):
+        for j in range(3):
+            x, z = -sx / 2 + sx * i / 4, -sz / 2 + sz * j / 2
+            m.cubuk((x, 0, z), (x, kat * h + (0 if (i + j) % 3 else 2), z), 0.5, renk=r, uc=False)
+    for k in range(1, kat + 1):
+        y = k * h
+        for j in range(3):
+            z = -sz / 2 + sz * j / 2
+            m.cubuk((-sx / 2, y, z), (sx / 2, y, z), 0.4, renk=r)
+        for i in range(5):
+            x = -sx / 2 + sx * i / 4
+            m.cubuk((x, y, -sz / 2), (x, y, sz / 2), 0.35, renk=r)
+        if k < kat:
+            m.kutu(-sx * 0.125, y, 0, sx * 0.72, 0.25, sz * 0.96, 'beton', BETON, alt=True)
+    for j in (0, 1):
+        m.cubuk((-sx / 2, 0, (-1) ** j * sz / 2), (-sx / 4, h, (-1) ** j * sz / 2), 0.25, renk=r)
+    return m
+
+
+def yelkenli():
+    m = Ag()
+    tekne(m, 9.5, 2.9, 1.0, BEYAZ, rgb('2f5d86'), guverte_renk=rgb('c49a66'), bas=0.55, taban=-0.7, parampet=0)
+    m.cubuk((0, 1, 0.8), (0, 12, 0.8), 0.13, renk=rgb('d8d8d8'))
+    for s in (0.02, -0.02):
+        a, b, c = (s, 2.0, 0.6), (s, 11.6, 0.7), (s, 2.0, -3.6)
+        m.ucgen_ekle(a, b, c, rgb('fbf8ef')) if s < 0 else m.ucgen_ekle(a, c, b, rgb('fbf8ef'))
+        a, b, c = (s, 1.4, 4.2), (s, 10.4, 1.0), (s, 1.8, 1.1)
+        m.ucgen_ekle(a, b, c, rgb('f6f1e4')) if s < 0 else m.ucgen_ekle(a, c, b, rgb('f6f1e4'))
+    return m

@@ -1,0 +1,68 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Liman Ustası"
+config/description="Cevrimdisi 3D liman isletme oyunu"
+config/version="0.1.0"
+run/main_scene="res://src/ana.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.063, 0.106, 0.157, 1)
+boot_splash/show_image=false
+config/icon="res://assets/ikonlar/uygulama.png"
+
+[autoload]
+
+Veri="*res://src/veri.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=2160
+window/size/window_width_override=450
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+window/energy_saving/keep_screen_on=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://dil/metinler.tr.translation")
+locale/fallback="tr"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+anti_aliasing/quality/msaa_3d=1
+environment/defaults/default_clear_color=Color(0.35, 0.47, 0.52, 1)
+
+[shader_globals]
+
+gece={
+"type": "float",
+"value": 0.0
+}
+islak={
+"type": "float",
+"value": 0.0
+}
+gun_isigi={
+"type": "color",
+"value": Color(1, 0.95, 0.85, 1)
+}
+gok_rengi={
+"type": "color",
+"value": Color(0.6, 0.72, 0.8, 1)
+}

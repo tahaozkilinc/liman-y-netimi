@@ -1,0 +1,16 @@
+{
+  "_aciklama": "Ekipman kapasiteleri. Sureler saniye, agirliklar ton, hizlar metre/saniye.",
+  "vinc": {
+    "ad": "VINC_KEPCELI", "kepce_ton": 32,
+    "sure": {"inis": 1.45, "kapma": 0.6, "kaldirma": 1.35, "tasima": 1.0, "bosaltma": 0.75, "donus": 0.95},
+    "kopru_hizi": 3.2, "ambar_degistirme_farki_ton": 130
+  },
+  "bunker": {"kapasite": 110},
+  "bant": {"ton_sn": 6.4, "hiz": 5.0, "hucre_boy": 2.0, "asansor_boy": 36},
+  "silo": {"adet": 6, "kapasite": 600},
+  "kamyon": {
+    "kapasite": 28, "hiz": 10.5, "ivme": 4.5, "takip": 16.0, "azami": 11, "cikis_araligi_sn": 4.6,
+    "dolum_ton_sn": 6.0, "tarti_sn": 1.3, "asgari_yuk": 10
+  },
+  "kapak_suresi_sn": 3.0
+}

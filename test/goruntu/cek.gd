@@ -1,0 +1,49 @@
+extends Node
+## Ekran goruntusu alma araci. Ortam degiskeni PLAN: json listesi
+## [{"sim": sn, "x":..,"z":..,"y":..,"uz":..,"saat":..,"ad":"dosya","adim":[...]}]
+
+func _ready() -> void:
+	var plan: Array = JSON.parse_string(OS.get_environment("PLAN"))
+	var ana: Node = load("res://src/ana.tscn").instantiate()
+	add_child(ana)
+	ana.set_process(false)
+	var s: LimanSim = ana.sim
+	s.rng.seed = 5
+	for p in plan:
+		if p.has("hava"):
+			s.hava = p["hava"]
+			s.hava_sure = 9999.0
+		var t: float = p.get("sim", 0.0)
+		while t > 0.0:
+			s.ilerlet(1.0 / 20.0)
+			t -= 1.0 / 20.0
+			if p.get("oto", true):
+				s.rihtim_ver(s.bekleyen_gemi())
+		if p.has("saat"):
+			var gun: float = Veri.denge["gun_suresi_sn"]
+			var hedef := fposmod(float(p["saat"]) - s.gun_saati(), 24.0)
+			s.zaman += hedef / 24.0 * gun
+		var k: LimanKamera = ana.dunya.kamera
+		if p.has("x"):
+			k.birak()
+			k.hedef = Vector3(p["x"], p.get("y", 0.0), p["z"])
+			k.uzaklik = p["uz"]
+			k.takip = func() -> Vector3: return Vector3(p["x"], p.get("y", 0.0), p["z"])
+		for i in int(p.get("kare", 30)):
+			s.ilerlet(1.0 / 30.0)
+			ana.dunya.guncelle(1.0 / 30.0, 1.0 / 30.0)
+			if ana.arayuz and ana.arayuz.has_method("guncelle"):
+				ana.arayuz.guncelle(1.0 / 30.0)
+			if i < int(p.get("kare", 30)) - 3:
+				continue
+			await get_tree().process_frame
+		if p.has("ton"):
+			ana.dunya.ortam.tonemap_mode = int(p["ton"])
+			ana.dunya.ortam.tonemap_white = float(p.get("beyaz", 1.0))
+			ana.dunya.ortam.tonemap_exposure = float(p.get("poz", 1.0))
+			await get_tree().process_frame
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("CIKTI") + "/" + p["ad"] + ".png")
+		print(p["ad"], " cizim=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " ucgen=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	get_tree().quit()

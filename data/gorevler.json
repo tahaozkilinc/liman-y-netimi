@@ -1,0 +1,13 @@
+{
+  "_aciklama": "Ogretici adimlari. olay: benzetimden beklenen olay, hedef: gerekli miktar.",
+  "adimlar": [
+    {"id": "gemi_sec", "ad": "GOREV_GEMI_SEC", "olay": "gemi_secildi", "hedef": 1},
+    {"id": "rihtim_ver", "ad": "GOREV_RIHTIM_VER", "olay": "rihtim_verildi", "hedef": 1},
+    {"id": "ton_200", "ad": "GOREV_TON_200", "olay": "ton_bosaltildi", "hedef": 200},
+    {"id": "vince_bak", "ad": "GOREV_VINC_BAK", "olay": "vinc_secildi", "hedef": 1},
+    {"id": "kamyon_5", "ad": "GOREV_KAMYON_5", "olay": "kamyon_cikti", "hedef": 5},
+    {"id": "gemi_bitir", "ad": "GOREV_GEMI_BITIR", "olay": "gemi_tamamlandi", "hedef": 1},
+    {"id": "gemi_uc", "ad": "GOREV_GEMI_UC", "olay": "gemi_tamamlandi", "hedef": 3},
+    {"id": "para_250", "ad": "GOREV_PARA_250", "olay": "para_kazanildi", "hedef": 250000}
+  ]
+}

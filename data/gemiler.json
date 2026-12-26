@@ -1,0 +1,10 @@
+{
+  "_aciklama": "Gemi tipleri ve adlari. ambar: ambar basina ton (bastan kica).",
+  "tipler": [
+    {"id": "koster_kucuk", "ambar": [320, 384, 256], "agirlik": 3, "ilk": true},
+    {"id": "koster", "ambar": [448, 512, 416], "agirlik": 4},
+    {"id": "koster_buyuk", "ambar": [576, 640, 544], "agirlik": 2}
+  ],
+  "modeller": ["gemi_dokme_a", "gemi_dokme_b", "gemi_dokme_c"],
+  "adlar": ["MV Karadeniz Yıldızı", "MV Anadolu Bereketi", "MV Marmara Rüzgarı", "MV Ege İncisi", "MV Trakya", "MV Toros Kaptan", "MV Kız Kulesi", "MV Boğaziçi Güneşi", "MV Çukurova", "MV Akdeniz Martısı", "MV Kaptan Selim", "MV Sinop Feneri"]
+}
