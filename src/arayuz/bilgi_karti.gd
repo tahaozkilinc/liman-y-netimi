@@ -1,9 +1,11 @@
 class_name BilgiKarti
 extends PanelContainer
-## Secilen gemi, vinc, silo, kamyon ya da kilitli bolgenin bilgi karti.
+## Secilen gemi, vinc, silo, kamyon, yapi ya da arsanin bilgi karti.
 
 signal kapandi
-signal rihtima_al
+signal rihtima_al(no: int)
+signal sayfa_iste(ad: String)
+signal gelistir_iste(id: String)
 signal takip_iste
 signal yagmur_karari
 
@@ -25,7 +27,11 @@ var _silo: HBoxContainer
 var _silolar: Array = []
 var _not: Label
 var _dugmeler: HBoxContainer
-var _b_rihtim: Button
+var _b_rihtim: Array[Button] = []
+var _b_sayfa: Button
+var _b_gelistir: Button
+var _sayfa := ""
+var _gelistir := ""
 var _b_takip: Button
 var _b_yagmur: Button
 
@@ -96,7 +102,7 @@ func kur(s: LimanSim) -> void:
 	_izgara.add_theme_constant_override("v_separation", 12)
 	_izgara.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_izgara)
-	for i in 4:
+	for i in 6:
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", Tema.kutu(Color(1, 1, 1, 0.045), 10, Color.TRANSPARENT, 12))
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -115,9 +121,17 @@ func kur(s: LimanSim) -> void:
 	v.add_child(_not)
 	_dugmeler = Tema.kutu_satir(12)
 	v.add_child(_dugmeler)
-	_b_rihtim = Tema.dugme(tr("RIHTIMA_AL"), true)
-	_b_rihtim.pressed.connect(func() -> void: rihtima_al.emit())
-	_dugmeler.add_child(_b_rihtim)
+	for i in 2:
+		var b := Tema.dugme("", true)
+		b.pressed.connect(func() -> void: rihtima_al.emit(i))
+		_dugmeler.add_child(b)
+		_b_rihtim.append(b)
+	_b_gelistir = Tema.dugme("", true)
+	_b_gelistir.pressed.connect(func() -> void: gelistir_iste.emit(_gelistir))
+	_dugmeler.add_child(_b_gelistir)
+	_b_sayfa = Tema.dugme("")
+	_b_sayfa.pressed.connect(func() -> void: sayfa_iste.emit(_sayfa))
+	_dugmeler.add_child(_b_sayfa)
 	_b_yagmur = Tema.dugme("")
 	_b_yagmur.pressed.connect(func() -> void: yagmur_karari.emit())
 	_dugmeler.add_child(_b_yagmur)
@@ -134,12 +148,17 @@ func ac(t: String, n: Variant = null) -> void:
 	_ambar.visible = t == "gemi"
 	_silo.visible = t == "silo"
 	_izgara.visible = t != "bolge"
-	_dugmeler.visible = t != "bolge"
+	_dugmeler.visible = true
 	_not.visible = false
-	_b_rihtim.visible = false
+	for b in _b_rihtim:
+		b.visible = false
+	_b_gelistir.visible = false
+	_b_sayfa.visible = t == "vinc" or t == "silo"
+	_sayfa = "piyasa" if t == "silo" else "gelistir"
+	_b_sayfa.text = tr("SEKME_PIYASA" if t == "silo" else "SEKME_GELISTIR")
 	_b_yagmur.visible = t == "vinc" or t == "gemi"
-	_b_takip.visible = t != "bolge"
-	_simge.texture = Tema.simge_doku({"gemi": "gemi", "vinc": "vinc", "silo": "depo", "kamyon": "kamyon", "bolge": "kilit"}[t])
+	_b_takip.visible = t != "bolge" and t != "yapi"
+	_simge.texture = Tema.simge_doku({"gemi": "gemi", "vinc": "vinc", "silo": "depo", "kamyon": "kamyon", "bolge": "kilit", "yapi": "mudur"}[t])
 	guncelle()
 
 
@@ -150,7 +169,7 @@ func kapat() -> void:
 
 
 func _hucreler(d: Array) -> void:
-	for i in 4:
+	for i in 6:
 		_hucre[i][0].visible = i < d.size()
 		if i < d.size():
 			_hucre[i][1].text = tr(d[i][0])
@@ -174,16 +193,15 @@ func guncelle() -> void:
 		"gemi":
 			_gemi(nesne)
 		"vinc":
-			_vinc()
+			_vinc(int(nesne))
+		"yapi":
+			_mudur()
 		"silo":
 			_depo()
 		"kamyon":
 			_kamyon(nesne)
 		"bolge":
-			_baslik.text = tr(nesne["ad"])
-			_dur(tr(nesne["not"]), Tema.UYARI)
-			_not.visible = true
-			_not.text = tr("KILITLI_ACIKLAMA")
+			_bolge(nesne)
 	if _b_yagmur.visible:
 		_b_yagmur.text = tr("YAGMURDA_DEVAM" if sim.yagmurda_devam else "YAGMURDA_DUR")
 
@@ -192,10 +210,55 @@ func _sure_yaz(sn: float) -> String:
 	return Tema.sure(sn / maxf(hiz, 1.0))
 
 
+func _bolge(b: Dictionary) -> void:
+	_baslik.text = tr(b["ad"])
+	_not.visible = true
+	_cubuk.visible = false
+	_b_gelistir.visible = b.has("gelistirme")
+	if not b.has("gelistirme"):
+		_dur(tr(b["not"]), Tema.UYARI)
+		_not.text = tr("KILITLI_ACIKLAMA")
+		_dugmeler.visible = false
+		return
+	var id: String = b["gelistirme"]
+	_gelistir = id
+	var d := sim.gelistirme_durumu(id)
+	_not.text = tr("ACIKLAMA_" + id.to_upper())
+	var s := sim.gl.sonraki(id)
+	if d == "insaat":
+		_dur(Tema.sure(sim.gl.insaat[id]["sure"] - sim.gl.insaat[id]["t"]), Tema.UYARI)
+		_cubuk.visible = true
+		_dolgu(_cubuk, Tema.UYARI, sim.gl.ilerleme(id))
+		_b_gelistir.visible = false
+		_dugmeler.visible = false
+	elif not s.is_empty():
+		_dur("%s %d" % [tr("SEVIYE"), int(s["sv"])] if d == "seviye" else tr("ARSA_HAZIR"), Tema.UYARI if d == "seviye" else Tema.IYI)
+		_b_gelistir.text = "%s  %s" % [tr("KUR"), Tema.para(s["maliyet"])]
+		_b_gelistir.disabled = d != ""
+	else:
+		_dur("")
+
+
+func _mudur() -> void:
+	_baslik.text = tr("GL_MUDUR")
+	_dur("%s %d" % [tr("SV"), sim.gl.seviye["mudur"]])
+	_hucreler([
+		["CEVRIMDISI_SAAT", Tema.para(sim.cevrimdisi_saatlik()), Tema.IYI],
+		["CEVRIMDISI_AZAMI", "%d %s" % [int(Veri.denge["cevrimdisi"]["azami_saat"]), tr("SAAT_KISA")]]])
+	_not.visible = true
+	_not.text = tr("MUDUR_ACIK" if sim.mudur_acik else "MUDUR_KAPALI")
+	_b_gelistir.visible = true
+	_b_gelistir.disabled = false
+	_gelistir = "#mudur"
+	_b_gelistir.text = tr("MUDUR_DUR" if sim.mudur_acik else "MUDUR_BASLA")
+	_b_sayfa.visible = true
+
+
 func _gemi(g: Gemi) -> void:
 	var y: Dictionary = Veri.yukler[g.yuk]
 	_baslik.text = g.ad
-	_dur(tr("DURUM_" + Gemi.Durum.keys()[g.durum]), Tema.UYARI if g.durum == Gemi.Durum.DEMIR else Tema.VURGU)
+	var sozl := tr("SOZLESMELI") if g.sozlesme else ""
+	_dur(tr("SIRADA" if g.sirada else "DURUM_" + Gemi.Durum.keys()[g.durum]), Tema.UYARI if g.durum == Gemi.Durum.DEMIR or g.sirada else Tema.VURGU)
 	var bos := g.toplam() - g.kalan()
 	_dolgu(_cubuk, y["renk_c"], g.oran() if g.durum >= Gemi.Durum.CALISMA else (g.ilerleme() if g.durum != Gemi.Durum.DEMIR else 1.0))
 	if g.durum < Gemi.Durum.CALISMA:
@@ -203,40 +266,63 @@ func _gemi(g: Gemi) -> void:
 	for i in 3:
 		_ambarlar[i][0].text = "%s %d: %s t" % [tr("AMBAR"), i + 1, Tema.sayi(g.ambar[i])]
 		_dolgu(_ambarlar[i][1], y["renk_c"], g.ambar[i] / maxf(g.ambar_ilk[i], 1.0))
+	var calis := g.durum == Gemi.Durum.CALISMA
+	var demir := g.durum == Gemi.Durum.DEMIR
 	var kal := "-"
-	if g.durum == Gemi.Durum.CALISMA:
+	if calis:
 		kal = _sure_yaz(sim.kalan_sure(g))
+	elif demir:
+		kal = "~" + _sure_yaz(sim.kalan_sure(g))
 	elif g.durum == Gemi.Durum.GIRIS or g.durum == Gemi.Durum.YANASMA or g.durum == Gemi.Durum.BAGLAMA:
 		kal = _sure_yaz(g.sure - g.t)
-	var calis := g.durum == Gemi.Durum.CALISMA
+	var gec := g.gecen > g.serbest
+	var bitti := g.durum >= Gemi.Durum.KAPAMA
+	# is surerken prim, bu hizla bitirilirse alinacak tutardir
+	var ek := 0.0 if bitti else sim.kalan_sure(g) + (gl_yanasma() if g.durum <= Gemi.Durum.YANASMA else 0.0)
+	var pr := sim.prim_hesabi(g, ek)
 	_hucreler([
 		["TONAJ", "%s / %s t" % [Tema.sayi(bos), Tema.sayi(g.toplam())]],
-		["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat() if calis else 0.0), tr("BIRIM_TON_SAAT")]],
+		["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(g.rihtim) if calis else 0.0), tr("BIRIM_TON_SAAT")]],
 		["KALAN_SURE", kal],
-		["KAZANC", Tema.para(g.kazanc), Tema.IYI]])
-	var demir := g.durum == Gemi.Durum.DEMIR
-	_not.visible = demir
+		["KAZANC", Tema.para(g.kazanc), Tema.IYI],
+		["GECIKME" if gec else "SERBEST", _sure_yaz(absf(g.serbest - g.gecen)), Tema.KOTU if gec else (Tema.UYARI if g.gecen > g.serbest * 0.75 else Tema.YAZI)],
+		["DEMURAJ" if pr < 0.0 else "PRIM", ("" if bitti else "~") + Tema.para(pr), Tema.KOTU if pr < 0.0 else Tema.IYI]])
+	_not.visible = demir or sozl != ""
 	if demir:
-		_not.text = tr("RIHTIM_SEC_IPUCU") + "." if sim.rihtim_bos() else tr("IPUCU_DOLU")
-	_b_rihtim.visible = demir
-	_b_rihtim.disabled = not sim.rihtim_bos()
+		_not.text = tr("IPUCU_SIRADA").format([g.rihtim + 1]) if g.rihtim >= 0 else (tr("RIHTIM_SEC_IPUCU") if sim.rihtim_bos(0) or sim.rihtim_bos(1) else tr("IPUCU_DOLU"))
+	if sozl != "":
+		_not.text = sozl + (". " + _not.text if demir else "")
+	for i in 2:
+		var b := _b_rihtim[i]
+		b.visible = demir and sim.iskeleler[i].acik
+		if b.visible:
+			b.disabled = g.rihtim == i
+			b.text = tr(("RIHTIMA_AL_%d" if sim.rihtim_bos(i) else "SIRAYA_AL_%d") % (i + 1))
 	_b_yagmur.visible = calis
+	_b_takip.visible = not (demir and sim.iskeleler[1].acik)
 
 
-func _vinc() -> void:
-	var v := sim.vinc
-	var g := sim.rihtimdaki_gemi()
-	_baslik.text = tr(Veri.ekipman["vinc"]["ad"])
+func gl_yanasma() -> float:
+	return sim.gl.deger("romorkor", "yanasma")
+
+
+func _vinc(n: int) -> void:
+	var isk := sim.iskeleler[n]
+	var v := isk.vinc
+	var g := sim.rihtimdaki_gemi(n)
+	_baslik.text = tr(Veri.ekipman["vinc" if n == 0 else "vinc2"]["ad"])
 	var bek := v.neden.begins_with("BEKLE")
 	_dur(tr(v.neden), Tema.UYARI if bek else Tema.IYI)
 	_dolgu(_cubuk, Veri.yukler[g.yuk]["renk_c"] if g else Tema.VURGU, g.oran() if g else 0.0)
 	_hucreler([
+		["KEPCE", "%s t" % Tema.sayi(v.kapasite)],
+		["CEVRIM", "%s sn" % Tema.sayi(isk.cevrim_sn, 1)],
 		["TASINAN", "%s t" % Tema.sayi(v.tasinan)],
-		["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat()), tr("BIRIM_TON_SAAT")]],
+		["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(n)), tr("BIRIM_TON_SAAT")]],
 		["KALAN_SURE", _sure_yaz(sim.kalan_sure(g)) if g and g.durum == Gemi.Durum.CALISMA else "-"],
 		["KAZANC", Tema.para(g.kazanc if g else 0.0), Tema.IYI]])
 	_not.visible = true
-	_not.text = tr("YAGMURDA_ACIK_DEVAM" if sim.yagmurda_devam else "YAGMURDA_ACIK_DUR")
+	_not.text = tr("YAGMURDA_ACIK_DEVAM").format([int(sim.gl.deger("ortu", "islak"))]) if sim.yagmurda_devam else tr("YAGMURDA_ACIK_DUR")
 
 
 func _depo() -> void:
@@ -244,13 +330,16 @@ func _depo() -> void:
 	var kap := float(Veri.ekipman["silo"]["kapasite"])
 	var deger := 0.0
 	for i in 6:
+		_silolar[i][0].get_parent().visible = i < sim.silolar.size()
+		if i >= sim.silolar.size():
+			continue
 		var s: Dictionary = sim.silolar[i]
 		var dolu: bool = s["ton"] > 0.5
 		_dolgu(_silolar[i][0], Veri.yukler[s["yuk"]]["renk_c"] if dolu else Tema.VURGU, s["ton"] / kap)
 		_silolar[i][1].text = Tema.sayi(s["ton"]) + " t"
 		_silolar[i][2].text = tr(Veri.yukler[s["yuk"]]["ad"]) if dolu else tr("DEPO_BOS")
 		if dolu:
-			deger += s["ton"] * sim.yuk_geliri(s["yuk"]) * s["kalite"]
+			deger += s["ton"] * sim.fiyat(s["yuk"]) * s["kalite"]
 	var t := sim.silo_toplam()
 	_dur("%%%d" % int(roundf(t / sim.silo_kapasite() * 100.0)))
 	_hucreler([
@@ -265,4 +354,4 @@ func _kamyon(k: Kamyon) -> void:
 	_dolgu(_cubuk, Veri.yukler[k.yuk]["renk_c"] if k.yuk != "" else Tema.VURGU, k.ton / kap)
 	_hucreler([
 		["KANTAR", "%s / %s t" % [Tema.sayi(k.ton, 1), Tema.sayi(kap)]],
-		["DEGER", Tema.para(k.ton * sim.yuk_geliri(k.yuk) * k.kalite) if k.yuk != "" else "-", Tema.IYI]])
+		["DEGER", Tema.para(k.ton * sim.fiyat(k.yuk) * k.kalite) if k.yuk != "" else "-", Tema.IYI]])

@@ -8,6 +8,7 @@ var ana: Node
 
 func _ready() -> void:
 	ana = load("res://src/ana.tscn").instantiate()
+	ana.kayitli = false
 	add_child(ana)
 	ana.sim.rng.seed = 5
 	await get_tree().process_frame
@@ -76,7 +77,7 @@ func _adim(a: Dictionary) -> void:
 	if a.has("bolge"):
 		await _dokun(k.unproject_position(Vector3(100, 0, 40)))
 	if a.has("rihtim"):
-		await _dokun(k.unproject_position(ana.dunya.rihtim_yeri()))
+		await _dokun(k.unproject_position(ana.dunya.rihtim_yeri(int(a["rihtim"]) - 1)))
 	if a.has("surukle"):
 		var s: Array = a["surukle"]
 		var p := Vector2(s[0], s[1])
@@ -129,7 +130,7 @@ func _adim(a: Dictionary) -> void:
 		var g := []
 		for q in ana.sim.gemiler:
 			g.append(Gemi.Durum.keys()[q.durum])
-		print("durum: kart=%s gemiler=%s kamera=(%.0f,%.0f) uz=%.0f hiz=%s biten=%s para=%.0f" % [ana.arayuz.kart.tur, g, k.hedef.x, k.hedef.z, k.uzaklik, ana.hiz, ana.arayuz.gorev.biten.keys(), ana.sim.para])
+		print("durum: kart=%s gemiler=%s kamera=(%.0f,%.0f) uz=%.0f hiz=%s biten=%s para=%.0f" % [ana.arayuz.kart.tur, g, k.hedef.x, k.hedef.z, k.uzaklik, ana.hiz, ana.sim.gorev.biten.keys(), ana.sim.para])
 	if a.has("cek"):
 		for i in 4:
 			await get_tree().process_frame

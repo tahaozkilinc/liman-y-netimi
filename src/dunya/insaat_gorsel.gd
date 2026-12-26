@@ -1,0 +1,79 @@
+class_name InsaatGorsel
+extends Node3D
+## Suren bir insaatin sahnesi: kule vinci, iskele, alttan yukari yukselen yapi ve toz.
+
+var id := ""
+var _m: ShaderMaterial
+var _boy := 10.0
+var _kol: Array[Node3D] = []
+var _aci: PackedFloat32Array = []
+var _t := 0.0
+
+
+static func var_mi(kimlik: String) -> bool:
+	return Veri.harita["insaat"].has(kimlik)
+
+
+func kur(kimlik: String, sim: LimanSim) -> void:
+	id = kimlik
+	var h: Dictionary = Veri.harita
+	var t: Dictionary = h["insaat"][id]
+	_boy = t["boy"]
+	_m = Malzeme.golgeli("insaat")
+	_m.set_shader_parameter("atlas", load("res://assets/dokular/atlas.png"))
+	var merkez := Vector3.ZERO
+	var toz_en := Vector3(12, 0.5, 12)
+	match id:
+		"silo":
+			var k := sim.silolar.size()
+			merkez = Vector3(SiloGorsel.silo_x(h, k), 0, h["silo"]["z"])
+			Malzeme.ornek(Malzeme.aglar("silolar")["silo_%d" % k], self, _m).position = merkez
+			_iskele(0, merkez, 0.0)
+			toz_en = Vector3(6, 0.5, 12)
+		"mudur":
+			merkez = Vector3(h["ekler"]["ofis"]["x"], 0, h["ekler"]["ofis"]["z"])
+			Malzeme.ornek(Malzeme.aglar("ekler")["ofis"], self, _m).position = merkez
+			_iskele(1, merkez, PI / 2)
+			toz_en = Vector3(6, 0.5, 8)
+		"dolum":
+			var d: Array = h["kamyon_yolu"]["dolum"][1]
+			merkez = Vector3(d[0], 0, d[1])
+			Malzeme.ornek(Malzeme.aglar("ekler")["agiz_1"], self, _m).position = merkez
+			toz_en = Vector3(13, 0.5, 3)
+		"rihtim2":
+			Malzeme.ornek(Malzeme.aglar("bolge_rihtim2")["bolge_rihtim2"], self, _m)
+			var v: Dictionary = h["vinc2"]
+			Malzeme.ornek(Malzeme.aglar("vinc2")["ayak"], self, _m).position = Vector3(v["x"], 0, v["z"])
+			toz_en = Vector3(50, 0.5, 60)
+			merkez = Vector3(268, 0, -60)
+	var yer := merkez if id != "rihtim2" else Vector3.ZERO
+	for q in t.get("kule", []):
+		var g := Malzeme.ornek(Malzeme.aglar("insaat")["kule"], self)
+		g.position = yer + Vector3(q[0], 0, q[1])
+		var b := 1.0 if _boy > 20.0 else 0.62
+		g.scale.y = b
+		var kol := Malzeme.ornek(Malzeme.aglar("insaat")["kol"], self)
+		kol.position = g.position + Vector3(0, 40.0 * b, 0)
+		_kol.append(kol)
+		_aci.append(deg_to_rad(q[2]))
+	var p := VincGorsel.toz_yap(Color(0.82, 0.74, 0.60, 0.26), 26 if id == "rihtim2" else 16, 7.0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = toz_en
+	p.explosiveness = 0.0
+	p.position = merkez + Vector3(0, 1.0, 0)
+	add_child(p)
+	p.emitting = true
+	guncelle(0.0, 0.0)
+
+
+func _iskele(no: int, yer: Vector3, yaw: float) -> void:
+	var o := Malzeme.ornek(Malzeme.aglar("insaat")["iskele_%d" % no], self)
+	o.position = yer
+	o.rotation.y = yaw
+
+
+func guncelle(oran: float, dt: float) -> void:
+	_t += dt
+	_m.set_shader_parameter("kesim", lerpf(0.6, _boy + 1.0, oran))
+	for i in _kol.size():
+		_kol[i].rotation.y = _aci[i] + sin(_t * 0.23 + i * 2.0) * 1.5 + sin(_t * 0.61 + i) * 0.25

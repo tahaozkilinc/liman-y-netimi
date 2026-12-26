@@ -4,7 +4,8 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 global uniform float islak;
 uniform sampler2D detay : filter_linear_mipmap, repeat_enable;
-uniform sampler2D golge_harita : filter_linear, repeat_disable;
+uniform sampler2D golge_harita : filter_linear, repeat_disable; // R: her sey kurulu, G: arsalar bos
+uniform sampler2D kurulu : filter_linear, repeat_disable; // 1: o bolge kuruldu
 uniform vec3 golge_alani = vec3(-330.0, -370.0, 720.0);
 
 varying vec2 d;
@@ -43,7 +44,8 @@ void fragment() {
 	vec2 uv = (d - golge_alani.xy) / golge_alani.z;
 	float ao = 1.0;
 	if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
-		ao = texture(golge_harita, uv).r;
+		vec2 g2 = texture(golge_harita, uv).rg;
+		ao = mix(g2.g, g2.r, texture(kurulu, uv).r);
 	}
 	c *= mix(vec3(0.42, 0.38, 0.39), vec3(1.0), smoothstep(0.05, 0.95, ao));
 	c *= 0.92;

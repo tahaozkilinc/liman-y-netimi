@@ -1,5 +1,5 @@
 extends Node
-## Giris noktasi: benzetim, dunya ve arayuzu baglar; goruntu kalitesini ayarlar.
+## Giris noktasi: benzetim, dunya ve arayuzu baglar; kayit, cevrimdisi gelir ve goruntu kalitesi.
 
 const AYAR := "user://ayarlar.cfg"
 
@@ -7,16 +7,21 @@ var sim: LimanSim
 var dunya: Dunya
 var arayuz: Arayuz
 var hiz := 1.0
+var kayitli := true         ## deneme araclari kapatir
 
 var _kademe := 0            ## otomatik kalite: 0 en iyi
 var _olc_t := -3.0
 var _olc_n := 0
-
+var _kayit_t := 0.0
+var _son_an := 0.0          ## son karenin duvar saati
 
 
 func _ready() -> void:
 	Engine.max_fps = 60
 	sim = LimanSim.new(Veri)
+	var k := Kayit.oku() if kayitli else {}
+	if k.has("sim"):
+		sim.yukle(k["sim"])
 	dunya = Dunya.new()
 	add_child(dunya)
 	dunya.kur(sim)
@@ -24,7 +29,8 @@ func _ready() -> void:
 	add_child(arayuz)
 	arayuz.kur(sim, dunya)
 	arayuz.hiz_degisti.connect(func(h: float) -> void: hiz = h)
-	arayuz.yeniden_baslat.connect(func() -> void: get_tree().reload_current_scene())
+	arayuz.yeniden_baslat.connect(_bastan)
+	arayuz.kaydet_iste.connect(kaydet)
 	dunya.kamera.dokunuldu.connect(arayuz.dokun)
 	arayuz.sec_birak()
 	var c := ConfigFile.new()
@@ -34,25 +40,64 @@ func _ready() -> void:
 	arayuz.ayar_tazele()
 	_kalite_uygula()
 	arayuz.kalite_degisti.connect(_kalite_degisti)
+	_son_an = Time.get_unix_time_from_system()
+	if k.has("an"):
+		_kapaliyken(_son_an - float(k["an"]))
+	if k.get("yedekten", false):
+		arayuz.bildir(tr("KAYIT_YEDEKTEN" if k.has("sim") else "KAYIT_BOZUK"), "uyari")
+	elif kayitli and not OS.is_userfs_persistent():
+		arayuz.bildir(tr("KAYIT_KALICI_DEGIL"), "uyari")
 
 
 func _process(dt: float) -> void:
 	_olc(dt)
+	# uygulama arka plandayken gecen sure de cevrimdisi sayilir
+	var an := Time.get_unix_time_from_system()
+	if an - _son_an > 60.0:
+		_kapaliyken(an - _son_an)
+	_son_an = an
 	dt = minf(dt, 0.1)
 	var sdt := dt * hiz
 	if sdt > 0.0:
 		sim.ilerlet(sdt)
 	dunya.guncelle(dt, sdt)
 	arayuz.guncelle(dt)
+	_kayit_t += dt
+	if _kayit_t > float(Veri.denge["kayit_sn"]):
+		kaydet()
+
+
+func _kapaliyken(sn: float) -> void:
+	var r := sim.cevrimdisi(sn)
+	if not r.is_empty():
+		arayuz.hosgeldin(r["sn"], r["tutar"])
+		kaydet()
+
+
+func kaydet() -> void:
+	_kayit_t = 0.0
+	if kayitli and sim and not Kayit.yaz(sim):
+		push_warning("kayit yazilamadi")
+
+
+func _bastan() -> void:
+	Kayit.sil()
+	kayitli = false     # sahne yenilenirken eski oyun yeniden yazilmasin
+	get_tree().reload_current_scene()
 
 
 func _notification(ne: int) -> void:
-	if ne == NOTIFICATION_APPLICATION_RESUMED or ne == NOTIFICATION_APPLICATION_FOCUS_IN:
-		_olc_t = -2.0
-		_olc_n = 0
-	elif ne == NOTIFICATION_WM_GO_BACK_REQUEST and arayuz:
-		if not arayuz.geri():
-			get_tree().quit()
+	match ne:
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_olc_t = -2.0
+			_olc_n = 0
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
+			if arayuz:
+				kaydet()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if arayuz and not arayuz.geri():
+				kaydet()
+				get_tree().quit()
 
 
 # ------------------------------------------------------------------ goruntu kalitesi

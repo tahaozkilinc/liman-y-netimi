@@ -5,6 +5,7 @@ extends Node
 func _ready() -> void:
 	var plan: Array = JSON.parse_string(OS.get_environment("PLAN"))
 	var ana: Node = load("res://src/ana.tscn").instantiate()
+	ana.kayitli = false
 	add_child(ana)
 	ana.set_process(false)
 	ana.arayuz.fps_goster = false
@@ -14,12 +15,27 @@ func _ready() -> void:
 		if p.has("hava"):
 			s.hava = p["hava"]
 			s.hava_sure = 9999.0
+		if p.has("sv"):
+			s.liman_seviyesi = int(p["sv"])
+			s.xp = Veri.seviyeler["xp"][s.liman_seviyesi - 1]
+		if p.has("para"):
+			s.para = p["para"]
+		for id in p.get("kur", {}):
+			s.gl.seviye[id] = int(p["kur"][id])
+			s._uygula()
+		for id in p.get("insaat", {}):
+			s.gl.insaat[id] = {"t": 60.0 * float(p["insaat"][id]), "sure": 60.0}
+		if p.get("bitir_gorev", false):
+			for g in s.gorev.liste.slice(0, 13):
+				s.gorev.biten[g["id"]] = -99.0
 		var t: float = p.get("sim", 0.0)
 		while t > 0.0:
 			s.ilerlet(1.0 / 20.0)
 			t -= 1.0 / 20.0
 			if p.get("oto", true):
-				s.rihtim_ver(s.bekleyen_gemi())
+				var bg := s.bekleyen_gemi()
+				if bg and bg.rihtim < 0:
+					s.rihtim_ver(bg, s.onerilen_rihtim(bg))
 		if p.has("saat"):
 			var gun: float = Veri.denge["gun_suresi_sn"]
 			var hedef := fposmod(float(p["saat"]) - s.gun_saati(), 24.0)

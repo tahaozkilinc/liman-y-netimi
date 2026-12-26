@@ -27,7 +27,7 @@ func kur(h: Dictionary) -> void:
 		_rom.append({"n": n, "iz": z, "v": 0.0})
 	var im := Malzeme.aglar("isci")
 	for i in h["isciler"].size():
-		var y: Array = h["isciler"][i]
+		var y: Array = h["isciler"][i]["yol"]
 		var n := Node3D.new()
 		n.scale = Vector3.ONE * 1.25
 		add_child(n)
@@ -37,7 +37,7 @@ func kur(h: Dictionary) -> void:
 			var b := Malzeme.ornek(im["bacak"], n)
 			b.position = Vector3(s, 0.88, 0)
 			bac.append(b)
-		_isci.append({"n": n, "b": bac, "yol": y, "i": 0, "bekle": i * 0.7, "f": i * 1.3})
+		_isci.append({"n": n, "b": bac, "yol": y, "i": 0, "bekle": i * 0.7, "f": i * 1.3, "bolge": h["isciler"][i]["bolge"]})
 		n.position = Vector3(y[0][0], 0, y[0][1])
 	for t in h["trafik"]:
 		var yol := Yol.kur(t["yol"], 10.0)
@@ -53,7 +53,7 @@ func kur(h: Dictionary) -> void:
 			Malzeme.ornek(a["kdorse_%d" % (int(t["renk"]) % 5)], d)
 		else:
 			Malzeme.ornek(a["oto_%d" % int(t["renk"])], n)
-		_trafik.append({"n": n, "d": d, "yol": yol, "s": float(t["bas"]) * yol.uzunluk, "v": float(t["hiz"])})
+		_trafik.append({"n": n, "d": d, "yol": yol, "s": float(t["bas"]) * yol.uzunluk, "v": float(t["hiz"]), "yok": t.get("bolge_yok", "")})
 	for t in h["tekneler"]:
 		var n := Malzeme.ornek(Malzeme.aglar("tekneler")[t["tur"]], self)
 		n.position.y = h["su_y"]
@@ -84,12 +84,25 @@ func _martilar() -> void:
 	add_child(_marti)
 
 
+## Acik bolgelere gore isciler ve yan yol trafigi.
+func bolge_acik(acik: Dictionary) -> void:
+	for a in _isci:
+		a["n"].visible = acik.get(a["bolge"], false)
+	for a in _trafik:
+		a["n"].visible = not acik.get(a["yok"], false)
+		if a["d"]:
+			a["d"].visible = a["n"].visible
+
+
 func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) -> void:
 	_t += sim_dt
 	_romorkorler(gorseller, sim_dt)
 	for a in _isci:
-		_isci_yuru(a, sim_dt)
+		if a["n"].visible:
+			_isci_yuru(a, sim_dt)
 	for a in _trafik:
+		if not a["n"].visible:
+			continue
 		a["s"] = fmod(a["s"] + a["v"] * sim_dt, a["yol"].uzunluk - 14.0)
 		var s: float = a["s"] + 12.0
 		var y: Yol = a["yol"]
@@ -119,12 +132,16 @@ func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) ->
 
 func _romorkorler(gorseller: Dictionary, dt: float) -> void:
 	var hedefler: Array = [null, null]
+	var esas := false
 	for g in gorseller.values():
 		var gm: Gemi = g.gemi
 		var it := gm.durum == Gemi.Durum.YANASMA
 		var cek := gm.durum == Gemi.Durum.AYRILMA and gm.ilerleme() < 0.62
 		var kars := gm.durum == Gemi.Durum.GIRIS and gm.ilerleme() > 0.55
-		if it or cek or kars:
+		if it or cek or (kars and not esas):
+			esas = esas or not kars
+			# 2. rihtimda acik su geminin diger yaninda
+			var yan := -1.0 if gm.rihtim == 1 and not kars else 1.0
 			for i in 2:
 				var z := 29.0 if i == 0 else -29.0
 				var x := 19.2
@@ -139,6 +156,8 @@ func _romorkorler(gorseller: Dictionary, dt: float) -> void:
 				elif cek and gm.ilerleme() < 0.3:
 					x = 25.0
 					aci = 90.0
+				x *= yan
+				aci *= yan
 				var p: Vector3 = g.to_global(Vector3(x, 0, z))
 				hedefler[i] = [Vector2(p.x, p.z), g.rotation.y + deg_to_rad(aci)]
 	for i in 2:

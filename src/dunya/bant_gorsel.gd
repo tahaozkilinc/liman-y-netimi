@@ -63,7 +63,7 @@ func boya(yuk: Dictionary) -> void:
 
 func guncelle(sim: LimanSim, bunker_z: float) -> void:
 	var hb: float = Veri.ekipman["bant"]["hucre_boy"]
-	var tam := hb / float(Veri.ekipman["bant"]["hiz"]) * float(Veri.ekipman["bant"]["ton_sn"])
+	var tam := hb / float(Veri.ekipman["bant"]["hiz"]) * maxf(sim.bant_ton_sn, 4.2)
 	var kes := sim.bant_artik / hb
 	var n := mini(sim.bant.size(), 96)
 	# hucre kaymasini surekli goster: iki komsu hucre arasinda gecis
@@ -73,7 +73,7 @@ func guncelle(sim: LimanSim, bunker_z: float) -> void:
 	for m in _m:
 		m.set_shader_parameter("kutle", _dizi)
 		m.set_shader_parameter("kayma", fmod(sim.bant_kayma, 600.0))
-	var ak := sim.bunker > 0.01 and sim.bant_calisiyor
+	var ak := sim.iskeleler[0].bunker > 0.01 and sim.bant_calisiyor
 	_dokulen.visible = ak
 	if ak:
 		_dokulen.position = Vector3(-12.5, 4.6, bunker_z)

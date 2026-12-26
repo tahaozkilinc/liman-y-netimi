@@ -20,11 +20,11 @@ var _odak: Tween
 var _fare := false
 
 
-func kur(ayar: Dictionary) -> void:
+func kur(ayar: Dictionary, bas: Dictionary) -> void:
 	_ayar = ayar
 	fov = ayar["gorus"]
-	hedef = Vector3(ayar["baslangic"]["x"], 0, ayar["baslangic"]["z"])
-	uzaklik = ayar["baslangic"]["uzaklik"]
+	hedef = Vector3(bas["x"], 0, bas["z"])
+	uzaklik = bas["uzaklik"]
 	_yerlestir()
 
 

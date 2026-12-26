@@ -23,7 +23,8 @@ func kur(s: LimanSim, d: Dunya) -> void:
 
 
 func para_ekle(miktar: float, yer: Vector3) -> void:
-	_paralar.append({"m": "+" + Tema.para(miktar), "y": yer, "t": 0.0})
+	if absf(miktar) >= 1.0:
+		_paralar.append({"m": ("+" if miktar > 0.0 else "") + Tema.para(miktar), "y": yer, "t": 0.0, "kotu": miktar < 0.0})
 
 
 func guncelle(dt: float) -> void:
@@ -84,16 +85,39 @@ func _draw() -> void:
 	if dunya == null:
 		return
 	var uz := dunya.kamera.uzaklik
-	# kilitli bolgeler
+	# arsalar ve suren insaatlar
 	var go := smoothstep(330.0, 480.0, uz)
-	if go > 0.02:
-		for b in Veri.harita["bolgeler"]:
-			if b["acik"]:
-				continue
-			var p = _ekran(Vector3(b["x"], b["y"], b["z"]))
-			if p != null:
-				_cip(p, [[tr(b["ad"]), 24, Color(Tema.YAZI, go), true], [tr(b["not"]), 21, Color(Tema.SOLUK, go), false]],
-					Color(Tema.ZEMIN, 0.80 * go), Color(Tema.CIZGI, 0.8 * go), "kilit", Color(Tema.UYARI, go))
+	for b in Veri.harita["bolgeler"]:
+		if b["acik"] or (b["id"] == "rihtim2" and sim.iskeleler[1].acik) or sim.gl.insaat.has(b["id"]):
+			continue
+		var gor := go
+		if b.get("yakin", false):
+			gor = go * (1.0 - smoothstep(620.0, 720.0, uz))
+		if gor < 0.02:
+			continue
+		var p = _ekran(Vector3(b["x"], b["y"], b["z"]))
+		if p == null:
+			continue
+		var d := sim.gelistirme_durumu(b["gelistirme"]) if b.has("gelistirme") else "sonra"
+		var alt: String
+		var cizgi := Tema.CIZGI
+		match d:
+			"sonra":
+				alt = tr(b["not"])
+			"seviye":
+				alt = "%s %d" % [tr("SEVIYE"), int(sim.gl.sonraki(b["gelistirme"])["sv"])]
+			_:
+				alt = Tema.para(sim.gl.sonraki(b["gelistirme"])["maliyet"])
+				cizgi = Tema.IYI if d == "" else Tema.CIZGI
+		_cip(p, [[tr(b["ad"]), 24, Color(Tema.YAZI, gor), true], [alt, 21, Color(Tema.IYI if d == "" else Tema.SOLUK, gor), false]],
+			Color(Tema.ZEMIN, 0.72 * gor), Color(cizgi, 0.8 * gor), "gelistir" if d == "" or d == "para" else "kilit", Color(Tema.IYI if d == "" else Tema.UYARI, gor))
+	for id in sim.gl.insaat:
+		var y: Array = sim.gl.tanim[id]["yer"]
+		var i: Dictionary = sim.gl.insaat[id]
+		var p = _ekran(Vector3(y[0], y[1] + 10.0, y[2]))
+		if p != null:
+			_cip(p, [[tr(sim.gl.tanim[id]["ad"]), 24, Tema.YAZI, true], ["%s  %s" % [tr("INSAAT"), Tema.sure(i["sure"] - i["t"])], 22, Tema.UYARI, false]],
+				Tema.ZEMIN, Tema.UYARI, "gelistir", Tema.UYARI, sim.gl.ilerleme(id), Tema.UYARI)
 	# gemiler
 	for gv in dunya.gemiler.values():
 		var g: Gemi = gv.gemi
@@ -104,17 +128,21 @@ func _draw() -> void:
 		var ust := [g.ad, 26, Tema.YAZI, true]
 		if g.durum == Gemi.Durum.DEMIR:
 			var v := 0.5 + 0.5 * sin(_t * 5.0)
-			_cip(p, [ust, [tr("DEMIR_ETIKET"), 23, Tema.UYARI, false]], Tema.ZEMIN, Tema.UYARI.lerp(Tema.CIZGI, v), "gemi", Tema.UYARI)
+			if g.rihtim < 0:
+				_cip(p, [ust, [tr("DEMIR_ETIKET"), 23, Tema.UYARI, false]], Tema.ZEMIN, Tema.UYARI.lerp(Tema.CIZGI, v), "gemi", Tema.UYARI)
+			else:
+				_cip(p, [ust, [tr("SIRA_ETIKET").format([g.rihtim + 1]), 23, Tema.SOLUK, false]], Tema.ZEMIN, Tema.CIZGI, "gemi", y["renk_c"])
 		elif g.durum == Gemi.Durum.CALISMA:
 			if uz > 170.0:
 				_cip(p, [ust, ["%s  %s / %s t" % [tr(y["ad"]), Tema.sayi(g.toplam() - g.kalan()), Tema.sayi(g.toplam())], 23, Tema.SOLUK, false]],
-					Tema.ZEMIN, Tema.CIZGI, "gemi", y["renk_c"], g.oran(), y["renk_c"])
+					Tema.ZEMIN, Tema.KOTU if g.gecen > g.serbest else Tema.CIZGI, "gemi", y["renk_c"], g.oran(), y["renk_c"])
 		elif uz > 170.0:
 			_cip(p, [ust, ["%s  %s t" % [tr(y["ad"]), Tema.sayi(g.toplam())], 23, Tema.SOLUK, false]], Tema.ZEMIN, Tema.CIZGI, "gemi", y["renk_c"])
-	if dunya.rihtim_acik():
-		var p = _ekran(dunya.rihtim_yeri() + Vector3(0, 3, 0))
-		if p != null:
-			_cip(p + Vector2(0, sin(_t * 5.0) * 7.0), [[tr("RIHTIM_ETIKET"), 30, Tema.YAZI, true]], Color(0.07, 0.36, 0.62, 0.95), Color(0.5, 0.85, 1.0))
+	for n in 2:
+		if dunya.rihtim_acik(n):
+			var p = _ekran(dunya.rihtim_yeri(n) + Vector3(0, 3, 0))
+			if p != null:
+				_cip(p + Vector2(0, sin(_t * 5.0) * 7.0), [[tr("RIHTIM_ETIKET").format([n + 1]), 30, Tema.YAZI, true]], Color(0.07, 0.36, 0.62, 0.95), Color(0.5, 0.85, 1.0))
 	# kazanc yazilari
 	for q in _paralar:
 		var p = _ekran(q["y"])
@@ -126,7 +154,7 @@ func _draw() -> void:
 		var w := _k.get_string_size(q["m"], HORIZONTAL_ALIGNMENT_LEFT, -1, b).x
 		var yer: Vector2 = p + Vector2(-w * 0.5, -30.0 - 110.0 * (1.0 - pow(1.0 - u, 2.0)))
 		draw_string_outline(_k, yer, q["m"], HORIZONTAL_ALIGNMENT_LEFT, -1, b, 10, Color(0.02, 0.08, 0.05, a * 0.85))
-		draw_string(_k, yer, q["m"], HORIZONTAL_ALIGNMENT_LEFT, -1, b, Color(0.55, 0.98, 0.60, a))
+		draw_string(_k, yer, q["m"], HORIZONTAL_ALIGNMENT_LEFT, -1, b, Color(1.0, 0.52, 0.42, a) if q["kotu"] else Color(0.55, 0.98, 0.60, a))
 	_isaret_ciz()
 
 

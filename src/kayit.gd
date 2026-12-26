@@ -1,0 +1,89 @@
+class_name Kayit
+extends RefCounted
+## Otomatik ve yedekli kayit. Dosya: 4 bayt imza + 32 bayt sha256 + var_to_bytes icerigi.
+## Once gecici dosyaya yazilir, geri okunup dogrulanir, sonra yer degistirir; yarim kalan yazma kaydi bozamaz.
+
+const SURUM := 1
+const IMZA := "LMN1"
+const YEDEK_ARALIGI_SN := 300.0
+
+static var kok := "user://"            ## testler degistirebilir
+static var _yedek_an := -INF
+
+
+static func _yol(ad: String) -> String:
+	return kok + ad
+
+
+static func adlar() -> Array:
+	return [_yol("kayit.dat"), _yol("kayit_yedek1.dat"), _yol("kayit_yedek2.dat")]
+
+
+static func yaz(sim: LimanSim) -> bool:
+	var ic := var_to_bytes({"surum": SURUM, "an": Time.get_unix_time_from_system(), "sim": sim.kaydet()})
+	var gec := _yol("kayit.tmp")
+	var f := FileAccess.open(gec, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_buffer(IMZA.to_ascii_buffer())
+	f.store_buffer(_ozet(ic))
+	f.store_buffer(ic)
+	var tamam := f.get_error() == OK
+	f.close()
+	if not tamam or _coz(gec).is_empty():
+		return false
+	var a := adlar()
+	# yedekler 5 dakikada bir doner; hep son birkac saniyenin kopyasi olmasinlar
+	var simdi := Time.get_ticks_msec() / 1000.0
+	if FileAccess.file_exists(a[0]):
+		if simdi - _yedek_an >= YEDEK_ARALIGI_SN or not FileAccess.file_exists(a[1]):
+			_yedek_an = simdi
+			if FileAccess.file_exists(a[1]):
+				DirAccess.rename_absolute(a[1], a[2])
+			DirAccess.rename_absolute(a[0], a[1])
+	return DirAccess.rename_absolute(gec, a[0]) == OK
+
+
+## {"sim", "an", "yedekten"} ya da kayit yoksa bos sozluk. Bozuk dosyalar .bozuk adiyla saklanir.
+static func oku() -> Dictionary:
+	var bozuk := false
+	for y in adlar():
+		if not FileAccess.file_exists(y):
+			continue
+		var d := _coz(y)
+		if not d.is_empty():
+			return {"sim": d["sim"], "an": d["an"], "yedekten": bozuk}
+		bozuk = true
+		DirAccess.rename_absolute(y, y + ".bozuk")
+	return {"yedekten": true} if bozuk else {}
+
+
+static func var_mi() -> bool:
+	return adlar().any(func(y: String) -> bool: return FileAccess.file_exists(y))
+
+
+static func sil() -> void:
+	for y in adlar() + [_yol("kayit.tmp")]:
+		if FileAccess.file_exists(y):
+			DirAccess.remove_absolute(y)
+	_yedek_an = -INF
+
+
+static func _ozet(b: PackedByteArray) -> PackedByteArray:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(b)
+	return h.finish()
+
+
+static func _coz(y: String) -> Dictionary:
+	var b := FileAccess.get_file_as_bytes(y)
+	if b.size() < 40 or b.slice(0, 4) != IMZA.to_ascii_buffer():
+		return {}
+	var ic := b.slice(36)
+	if _ozet(ic) != b.slice(4, 36):
+		return {}
+	var d: Variant = bytes_to_var(ic)
+	if not d is Dictionary or not d.has("sim") or int(d.get("surum", 0)) > SURUM:
+		return {}
+	return d

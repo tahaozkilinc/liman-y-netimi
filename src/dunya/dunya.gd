@@ -2,15 +2,17 @@ class_name Dunya
 extends Node3D
 ## 3D dunyayi kurar ve benzetim durumunu gorsellere yansitir.
 
-const SABIT := ["bolge_dokme", "bolge_sivi", "bolge_konteyner", "bolge_demiryolu", "bolge_dogu", "bolge_insaat",
-	"gemi_genel", "gemi_konteyner", "gemi_dogu", "dalgakiran", "kiyi", "tepeler", "tepe_agaclari",
+const SABIT := ["bolge_dokme", "bolge_idare", "dalgakiran", "kiyi", "tepeler", "tepe_agaclari",
 	"sehir_bati", "sehir_guney", "sehir_guney2"]
 const GOLGESIZ := ["tepeler", "tepe_agaclari", "sehir_guney", "sehir_guney2", "kiyi"]
+
+signal yapi_degisti
 
 var sim: LimanSim
 var kamera: LimanKamera
 var gemiler := {}          ## no -> GemiGorsel
 var vinc: VincGorsel
+var vinc2: Vinc2Gorsel
 var bant: BantGorsel
 var silo: SiloGorsel
 var cevre: Cevre
@@ -19,13 +21,19 @@ var ortam: Environment
 
 var _kamyonlar := {}
 var _su: ShaderMaterial
-var _su_kapak: MeshInstance3D
-var _rihtim_isaret: Node3D
+var _zemin_m: ShaderMaterial
+var _zemin_ag: Dictionary
+var _su_kapak: Array[MeshInstance3D] = []
+var _rihtim_isaret: Array[Node3D] = []
 var _rihtim_m: StandardMaterial3D
+var _bolge := {}            ## id -> {"bos": Node3D, "dolu": Node3D ya da null}
+var _insaat := {}           ## id -> InsaatGorsel
+var _ofis: MeshInstance3D
+var _yapi_iz := ""
 var _secim: Node3D
 var _secim_m: StandardMaterial3D
-var _bariyer: Array[Node3D] = []
-var _tarti: Label3D
+var _bariyer: Array = [[], []]
+var _tarti: Array[Label3D] = []
 var _yagmur_m: ShaderMaterial
 var _yagmur_r: ColorRect
 var _hat := ""
@@ -43,7 +51,12 @@ func kur(s: LimanSim) -> void:
 			Malzeme.ornek(a[k], self, null, not (ad in GOLGESIZ))
 	_zemin_kur()
 	_su_kur()
-	_isiklar_kur()
+	_isiklar_kur(self, "dokme")
+	for b in h["bolgeler"]:
+		if not b["acik"]:
+			_bos_arsa_kur(b)
+	_ofis = Malzeme.ornek(Malzeme.aglar("ekler")["ofis"], self)
+	_ofis.position = Vector3(h["ekler"]["ofis"]["x"], 0, h["ekler"]["ofis"]["z"])
 	vinc = VincGorsel.new()
 	add_child(vinc)
 	vinc.kur(h, Veri.yukler["misir"])
@@ -58,12 +71,17 @@ func kur(s: LimanSim) -> void:
 	cevre.kur(h)
 	kamera = LimanKamera.new()
 	add_child(kamera)
-	kamera.kur(h["kamera"])
+	kamera.kur(h["kamera"], h["kamera"]["baslangic_2" if sim.iskeleler[1].acik else "baslangic"])
 	kamera.current = true
-	_rihtim_kur(h["rihtimlar"][0])
-	_kantar_kur()
+	_rihtim_kur(h["rihtimlar"])
+	_kantar_kur(0, h["kamyon_yolu"], -38.0, self)
 	_yagmur_kur()
-	sim.kepce_bosaldi.connect(vinc.tozlan)
+	sim.kepce_bosaldi.connect(func(n: int) -> void:
+		if n == 0:
+			vinc.tozlan()
+		elif vinc2:
+			vinc2.tozlan())
+	_yapilar()
 
 
 # ------------------------------------------------------------------ kurulum
@@ -90,11 +108,13 @@ func _ortam_kur() -> void:
 
 func _zemin_kur() -> void:
 	var m := Malzeme.golgeli("zemin")
+	_zemin_m = m
 	m.set_shader_parameter("detay", load("res://assets/dokular/zemin_detay.png"))
 	m.set_shader_parameter("golge_harita", load("res://assets/dokular/zemin_golge.png"))
 	var a: Array = Veri.uretim["golge_alani"]
 	m.set_shader_parameter("golge_alani", Vector3(a[0], a[1], a[2]))
-	Malzeme.ornek(Malzeme.aglar("zemin")["zemin"], self, m, false)
+	_zemin_ag = Malzeme.aglar("zemin")
+	Malzeme.ornek(_zemin_ag["ana"], self, m, false)
 	# cizgi aralarindan sizinti olmasin diye ince alt zemin
 	var alt := StandardMaterial3D.new()
 	alt.albedo_color = Color(0.33, 0.31, 0.27)
@@ -110,16 +130,18 @@ func _su_kur() -> void:
 	_su.set_shader_parameter("kiyi", load("res://assets/dokular/kiyi.png"))
 	var a: Array = Veri.uretim["kiyi_alani"]
 	_su.set_shader_parameter("kiyi_alani", Vector3(a[0], a[1], a[2]))
-	# Bagli geminin acik ambarlarindan deniz gorunmesin diye su, rihtimda delikli kurulur;
+	# Bagli geminin acik ambarlarindan deniz gorunmesin diye su, rihtimlarda delikli kurulur;
 	# delik gemi yokken ayri bir parcayla kapanir.
-	var r: Dictionary = Veri.harita["rihtimlar"][0]
-	var delik := Rect2(r["x"] - 5.6, r["z"] - 30.0, 11.2, 60.0)
 	var dis := Rect2(-2000, -2300, 4200, 2600)
-	_su_parca(Rect2(dis.position, Vector2(delik.position.x - dis.position.x, dis.size.y)))
-	_su_parca(Rect2(delik.end.x, dis.position.y, dis.end.x - delik.end.x, dis.size.y))
-	_su_parca(Rect2(delik.position.x, dis.position.y, delik.size.x, delik.position.y - dis.position.y))
-	_su_parca(Rect2(delik.position.x, delik.end.y, delik.size.x, dis.end.y - delik.end.y))
-	_su_kapak = _su_parca(delik)
+	var x := dis.position.x
+	for r in Veri.harita["rihtimlar"]:
+		var delik := Rect2(r["x"] - 5.6, r["z"] - 30.0, 11.2, 60.0)
+		_su_parca(Rect2(x, dis.position.y, delik.position.x - x, dis.size.y))
+		_su_parca(Rect2(delik.position.x, dis.position.y, delik.size.x, delik.position.y - dis.position.y))
+		_su_parca(Rect2(delik.position.x, delik.end.y, delik.size.x, dis.end.y - delik.end.y))
+		_su_kapak.append(_su_parca(delik))
+		x = delik.end.x
+	_su_parca(Rect2(x, dis.position.y, dis.end.x - x, dis.size.y))
 
 
 func _su_parca(r: Rect2) -> MeshInstance3D:
@@ -131,13 +153,16 @@ func _su_parca(r: Rect2) -> MeshInstance3D:
 	return o
 
 
-func _isiklar_kur() -> void:
+## Bir bolgenin lambalari; kurulmamis bolgelerinki kendi dugumuyle birlikte gizlenir.
+func _isiklar_kur(kok: Node3D, bolge: String) -> void:
 	var u: Dictionary = Veri.uretim
-	_isik_grubu(u["lambalar"], 3.6, 19.0, Color(1.0, 0.70, 0.38), 0.9, 0.62)
-	_isik_grubu(u["projektorler"], 7.0, 62.0, Color(1.0, 0.82, 0.58), 0.95, 0.62)
+	_isik_grubu(kok, u["lambalar"].get(bolge, []), 3.6, 19.0, Color(1.0, 0.70, 0.38), 0.9, 0.62)
+	_isik_grubu(kok, u["projektorler"].get(bolge, []), 7.0, 62.0, Color(1.0, 0.82, 0.58), 0.95, 0.62)
 
 
-func _isik_grubu(yerler: Array, hale: float, havuz: float, renk: Color, s1: float, s2: float) -> void:
+func _isik_grubu(kok: Node3D, yerler: Array, hale: float, havuz: float, renk: Color, s1: float, s2: float) -> void:
+	if yerler.is_empty():
+		return
 	for tur in 2:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -161,7 +186,117 @@ func _isik_grubu(yerler: Array, hale: float, havuz: float, renk: Color, s1: floa
 		o.material_override = m
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		o.add_to_group("gece_isigi")
-		add_child(o)
+		kok.add_child(o)
+
+
+# ------------------------------------------------------------------ arsalar ve kurulan yapilar
+func _bos_arsa_kur(b: Dictionary) -> void:
+	var id: String = b["id"]
+	var k := Node3D.new()
+	add_child(k)
+	_bolge[id] = {"bos": k, "dolu": null, "zemin": null}
+	if ResourceLoader.exists("res://assets/modeller/bos_%s.glb" % id):
+		var a := Malzeme.aglar("bos_" + id)
+		for ad in a:
+			Malzeme.ornek(a[ad], k)
+	if _zemin_ag.has(id + "_bos"):
+		_bolge[id]["zemin"] = Malzeme.ornek(_zemin_ag[id + "_bos"], self, _zemin_m, false)
+	_isiklar_kur(k, "bos_" + id)
+	if b.has("tabela"):
+		var yaw := PI / 4
+		var on := Vector3(sin(yaw), 0, cos(yaw))
+		for q in [[tr(b["ad"]), 0.5, 76, Color(1, 1, 1)], [tr("TABELA_ALT"), -0.75, 52, Color(1.0, 0.82, 0.35)]]:
+			var l := Label3D.new()
+			l.text = q[0]
+			l.font = Tema.kalin()
+			l.font_size = q[2]
+			l.pixel_size = 0.0125
+			l.outline_size = 0
+			l.modulate = q[3]
+			l.rotation.y = yaw
+			l.position = Vector3(b["tabela"][0], 4.45 + q[1], b["tabela"][1]) + on * 0.42
+			var en := Tema.kalin().get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, q[2]).x * l.pixel_size
+			if en > 8.2:
+				l.pixel_size *= 8.2 / en
+			l.double_sided = false
+			k.add_child(l)
+
+
+## Kurulmus bolgenin yapilarini ilk gerektiginde yukler.
+func _dolu_kur(id: String) -> void:
+	var k := Node3D.new()
+	add_child(k)
+	var a := Malzeme.aglar("bolge_" + id)
+	for ad in a:
+		Malzeme.ornek(a[ad], k)
+	if _zemin_ag.has(id + "_dolu"):
+		Malzeme.ornek(_zemin_ag[id + "_dolu"], k, _zemin_m, false)
+	_isiklar_kur(k, id)
+	_bolge[id]["dolu"] = k
+	if id == "rihtim2":
+		vinc2 = Vinc2Gorsel.new()
+		k.add_child(vinc2)
+		vinc2.kur(Veri.harita, Veri.yukler["misir"])
+		_kantar_kur(1, Veri.harita["kamyon_yolu_2"], 240.6, k)
+
+
+## Benzetimdeki kurulu/insaat durumunu sahneye yansitir; degisiklik yoksa hicbir sey yapmaz.
+func _yapilar() -> void:
+	var iz := "%s|%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
+	if iz == _yapi_iz:
+		return
+	_yapi_iz = iz
+	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik}
+	for id in _bolge:
+		var a: bool = acik.get(id, false)
+		if a and _bolge[id]["dolu"] == null:
+			_dolu_kur(id)
+		_bolge[id]["bos"].visible = not a and not sim.gl.insaat.has(id)
+		if _bolge[id]["zemin"]:
+			_bolge[id]["zemin"].visible = not a
+	_ofis.visible = sim.gl.seviye["mudur"] > 0
+	for id in _insaat.keys():
+		if not sim.gl.insaat.has(id):
+			_insaat[id].queue_free()
+			_insaat.erase(id)
+	for id in sim.gl.insaat:
+		if _insaat.has(id) or not InsaatGorsel.var_mi(id) or (id != "silo" and sim.gl.seviye[id] > 0):
+			continue
+		var g := InsaatGorsel.new()
+		add_child(g)
+		g.kur(id, sim)
+		_insaat[id] = g
+	cevre.bolge_acik(acik)
+	_kurulu_haritasi(acik)
+	yapi_degisti.emit()
+
+
+## Zemin golgesinde hangi yapilarin var sayilacagi: kucuk bir maske dokusu.
+func _kurulu_haritasi(acik: Dictionary) -> void:
+	var n := 180
+	var a: Array = Veri.uretim["golge_alani"]
+	var im := Image.create(n, n, false, Image.FORMAT_L8)
+	im.fill(Color.WHITE)
+	var boya := func(r: Array, pay: float) -> void:
+		var x0 := int(floorf((r[0] - pay - a[0]) / a[2] * n))
+		var z0 := int(floorf((r[1] - pay - a[1]) / a[2] * n))
+		var x1 := int(ceilf((r[2] + pay - a[0]) / a[2] * n))
+		var z1 := int(ceilf((r[3] + pay - a[1]) / a[2] * n))
+		im.fill_rect(Rect2i(x0, z0, x1 - x0, z1 - z0), Color.BLACK)
+	for b in Veri.harita["bolgeler"]:
+		if not acik.get(b["id"], false) and not sim.gl.insaat.has(b["id"]):
+			for r in b["alan"]:
+				boya.call(r, 6.0)
+	var s: Dictionary = Veri.harita["silo"]
+	var sa: Array = Veri.harita["ekler"]["silo_alani"]
+	var k := sim.silolar.size()
+	if k < int(s["sutun"]):
+		boya.call([sa[0], sa[1], SiloGorsel.silo_x(Veri.harita, k) + s["ara"] * 0.5, sa[3]], 0.0)
+	if sim.hatlar[0].agiz < 2:
+		boya.call(Veri.harita["ekler"]["agiz_1"]["alan"], 0.0)
+	if sim.gl.seviye["mudur"] < 1:
+		boya.call(Veri.harita["ekler"]["ofis"]["alan"], 0.0)
+	_zemin_m.set_shader_parameter("kurulu", ImageTexture.create_from_image(im))
 
 
 static func _parlak(renk: Color) -> StandardMaterial3D:
@@ -187,42 +322,45 @@ func _kose_isareti(en: float, boy: float, kol: float, kal: float, m: Material) -
 	return k
 
 
-func _rihtim_kur(r: Dictionary) -> void:
+func _rihtim_kur(rl: Array) -> void:
 	_rihtim_m = _parlak(Color(0.30, 0.78, 1.0, 0.95))
-	_rihtim_isaret = _kose_isareti(r["en"], r["boy"], 11, 0.9, _rihtim_m)
-	add_child(_rihtim_isaret)
-	_rihtim_isaret.position = Vector3(r["x"] + 1.2, Veri.harita["su_y"] + 0.5, r["z"])
-	var ic := PlaneMesh.new()
-	ic.size = Vector2(r["en"], r["boy"])
 	var im := _parlak(Color(0.25, 0.7, 1.0, 0.16))
-	var o := Malzeme.ornek(ic, _rihtim_isaret, im, false)
-	o.position.y = -0.1
-	_rihtim_isaret.visible = false
+	for r in rl:
+		var k := _kose_isareti(r["en"], r["boy"], 11, 0.9, _rihtim_m)
+		add_child(k)
+		k.position = Vector3(r["x"] + r["isaret_dx"], Veri.harita["su_y"] + 0.5, r["z"])
+		var ic := PlaneMesh.new()
+		ic.size = Vector2(r["en"], r["boy"])
+		var o := Malzeme.ornek(ic, k, im, false)
+		o.position.y = -0.1
+		k.visible = false
+		_rihtim_isaret.append(k)
 	_secim_m = _parlak(Color(0.32, 0.80, 1.0, 0.9))
 	_secim = _kose_isareti(21, 106, 10, 0.7, _secim_m)
 	_secim.visible = false
 	add_child(_secim)
 
 
-func _kantar_kur() -> void:
-	var k: Dictionary = Veri.harita["kamyon_yolu"]
+func _kantar_kur(no: int, k: Dictionary, kulube_x: float, kok: Node3D) -> void:
 	for i in 2:
-		var b := Malzeme.ornek(Malzeme.aglar("bariyer")["bariyer"], self)
+		var b := Malzeme.ornek(Malzeme.aglar("bariyer")["bariyer"], kok)
+		var y: Array = k["kantar_giris" if i == 0 else "kantar_cikis"]
 		if i == 0:
-			b.position = Vector3(-31.7, 1.15, k["kantar_giris_z"] - 9.4)
+			b.position = Vector3(y[0] + 2.3, 1.15, y[1] - 9.4)
 			b.rotation.y = PI
 		else:
-			b.position = Vector3(-44.3, 1.15, k["kantar_cikis_z"] + 9.4)
-		_bariyer.append(b)
-	_tarti = Label3D.new()
-	_tarti.font = load("res://assets/fontlar/RobotoCondensed-Bold.ttf")
-	_tarti.font_size = 80
-	_tarti.pixel_size = 0.0125
-	_tarti.modulate = Color(0.45, 1.0, 0.5)
-	_tarti.outline_size = 0
-	_tarti.position = Vector3(-38, 4.8, k["kantar_cikis_z"] + 3.6 + 0.2)
-	_tarti.text = "0,0 t"
-	add_child(_tarti)
+			b.position = Vector3(y[0] - 2.3, 1.15, y[1] + 9.4)
+		_bariyer[no].append(b)
+	var t := Label3D.new()
+	t.font = Tema.kalin()
+	t.font_size = 80
+	t.pixel_size = 0.0125
+	t.modulate = Color(0.45, 1.0, 0.5)
+	t.outline_size = 0
+	t.position = Vector3(kulube_x, 4.8, k["kantar_cikis"][1] + 3.8)
+	t.text = "0,0 t"
+	kok.add_child(t)
+	_tarti.append(t)
 
 
 func _yagmur_kur() -> void:
@@ -254,16 +392,27 @@ func guncelle(dt: float, sim_dt: float) -> void:
 			gemiler.erase(no)
 		else:
 			y.guncelle(dt, sim_dt)
-	var rg := sim.rihtimdaki_gemi()
-	var gg: GemiGorsel = gemiler.get(rg.no) if rg else null
-	_su_kapak.visible = rg == null or not rg.rihtimda()
-	if rg:
-		vinc.boya(rg.yuk, Veri.yukler[rg.yuk])
-	if sim.hat_yuk != "" and sim.hat_yuk != _hat:
-		_hat = sim.hat_yuk
+	_yapilar()
+	for id in _insaat:
+		_insaat[id].guncelle(sim.gl.ilerleme(id), sim_dt)
+	for n in 2:
+		var isk := sim.iskeleler[n]
+		var rg := sim.rihtimdaki_gemi(n)
+		var gg: GemiGorsel = gemiler.get(rg.no) if rg else null
+		_su_kapak[n].visible = rg == null or not rg.rihtimda()
+		var v: Variant = vinc if n == 0 else vinc2
+		if v == null:
+			continue
+		if isk.hat_yuk != "" and isk.vinc.kepce <= 0.0:
+			v.boya(isk.hat_yuk, Veri.yukler[isk.hat_yuk])
+		elif rg:
+			v.boya(rg.yuk, Veri.yukler[rg.yuk])
+		if sim_dt > 0.0:
+			v.guncelle(isk, gg, sim_dt)
+	var hy := sim.iskeleler[0].hat_yuk
+	if hy != "" and hy != _hat:
+		_hat = hy
 		bant.boya(Veri.yukler[_hat])
-	if sim_dt > 0.0:
-		vinc.guncelle(sim.vinc, gg, sim, sim_dt)
 	bant.guncelle(sim, vinc.position.z)
 	silo.guncelle(sim, sim_dt)
 	cevre.guncelle(sim, gemiler, dt, sim_dt)
@@ -274,29 +423,29 @@ func guncelle(dt: float, sim_dt: float) -> void:
 
 func _kamyon_guncelle(dt: float) -> void:
 	var var_olan := {}
-	var giris_acik := false
-	var cikis_acik := false
-	for k in sim.kamyonlar:
-		var_olan[k.no] = true
-		if not _kamyonlar.has(k.no):
-			var y := KamyonGorsel.new()
-			add_child(y)
-			y.kur(k)
-			_kamyonlar[k.no] = y
-		_kamyonlar[k.no].guncelle(sim.yol)
-		if k.durum == Kamyon.Durum.DOLUMA and k.s < sim._s_tarti1 + 24.0:
-			giris_acik = true
-		elif k.durum == Kamyon.Durum.GIDIYOR and k.s < sim._s_tarti2 + 24.0:
-			cikis_acik = true
-		if k.durum == Kamyon.Durum.TARTI_DOLU:
-			_tarti.text = ("%.1f t" % (k.ton * minf(k.t / 0.7, 1.0))).replace(".", ",")
+	for h in sim.hatlar:
+		var acik := [false, false]
+		for k in h.kamyonlar:
+			var_olan[k.no] = true
+			if not _kamyonlar.has(k.no):
+				var y := KamyonGorsel.new()
+				add_child(y)
+				y.kur(k)
+				_kamyonlar[k.no] = y
+			_kamyonlar[k.no].guncelle(h.yol)
+			if k.durum == Kamyon.Durum.DOLUMA and k.s < h.s_tarti1 + 24.0:
+				acik[0] = true
+			elif k.durum == Kamyon.Durum.GIDIYOR and k.s < h.s_tarti2 + 24.0:
+				acik[1] = true
+			if k.durum == Kamyon.Durum.TARTI_DOLU and h.no < _tarti.size():
+				_tarti[h.no].text = ("%.1f t" % (k.ton * minf(k.t / 0.7, 1.0))).replace(".", ",")
+		for i in _bariyer[h.no].size():
+			var a := deg_to_rad(78.0) if acik[i] else 0.0
+			_bariyer[h.no][i].rotation.z = lerpf(_bariyer[h.no][i].rotation.z, a, 1.0 - exp(-dt * 6.0))
 	for no in _kamyonlar.keys():
 		if not var_olan.has(no):
 			_kamyonlar[no].queue_free()
 			_kamyonlar.erase(no)
-	for i in 2:
-		var a := deg_to_rad(78.0) if (giris_acik if i == 0 else cikis_acik) else 0.0
-		_bariyer[i].rotation.z = lerpf(_bariyer[i].rotation.z, a, 1.0 - exp(-dt * 6.0))
 
 
 func _hava_guncelle(dt: float) -> void:
@@ -353,21 +502,29 @@ func _hava_guncelle(dt: float) -> void:
 
 
 func _isaret_guncelle() -> void:
-	if _rihtim_isaret.visible:
-		_rihtim_m.albedo_color.a = 0.65 + 0.35 * sin(_t * 5.0)
-		_rihtim_isaret.scale = Vector3.ONE * (1.0 + 0.02 * sin(_t * 5.0))
+	_rihtim_m.albedo_color.a = 0.65 + 0.35 * sin(_t * 5.0)
+	for k in _rihtim_isaret:
+		k.scale = Vector3.ONE * (1.0 + 0.02 * sin(_t * 5.0))
 
 
-func rihtim_goster(ac: bool) -> void:
-	_rihtim_isaret.visible = ac
+func rihtim_goster(n: int, ac: bool) -> void:
+	_rihtim_isaret[n].visible = ac
 
 
-func rihtim_acik() -> bool:
-	return _rihtim_isaret.visible
+func rihtim_acik(n: int) -> bool:
+	return _rihtim_isaret[n].visible
 
 
-func rihtim_yeri() -> Vector3:
-	return _rihtim_isaret.position
+func rihtim_yeri(n: int) -> Vector3:
+	return _rihtim_isaret[n].position
+
+
+func vinc_yeri(n: int) -> Vector3:
+	return vinc.position if n == 0 or vinc2 == null else vinc2.merkez()
+
+
+func insaat_gorsel(id: String) -> InsaatGorsel:
+	return _insaat.get(id)
 
 
 func kamyon_gorsel(no: int) -> KamyonGorsel:
@@ -386,17 +543,27 @@ func sec(ekran: Vector2) -> Dictionary:
 	var o := kamera.project_ray_origin(ekran)
 	var d := kamera.project_ray_normal(ekran)
 	var aday: Array = []
-	if _rihtim_isaret.visible:
-		aday.append([_rihtim_isaret.position, _rihtim_isaret.position + Vector3(0, 4, 0), 26.0, {"tur": "rihtim", "no": 0}, 0.5])
+	for i in _rihtim_isaret.size():
+		var ri := _rihtim_isaret[i]
+		if ri.visible:
+			aday.append([ri.position + Vector3(0, 0, -34), ri.position + Vector3(0, 0, 34), 17.0, {"tur": "rihtim", "no": i}, 0.5])
 	for g in gemiler.values():
 		var gv := g as GemiGorsel
 		aday.append([gv.to_global(Vector3(0, 6, -42)), gv.to_global(Vector3(0, 5, 44)), 11.0, {"tur": "gemi", "gemi": gv.gemi}, 1.0])
 	var vz := vinc.position.z
-	aday.append([Vector3(-20, 24, vz), Vector3(6, 27, vz), 9.0, {"tur": "vinc"}, 0.9])
-	aday.append([Vector3(-12, 5, vz), Vector3(-12, 20, vz), 8.0, {"tur": "vinc"}, 0.9])
-	aday.append([Vector3(-6, 44, vz), Vector3(-6, 28, vz), 6.0, {"tur": "vinc"}, 0.9])
+	aday.append([Vector3(-20, 24, vz), Vector3(6, 27, vz), 9.0, {"tur": "vinc", "no": 0}, 0.9])
+	aday.append([Vector3(-12, 5, vz), Vector3(-12, 20, vz), 8.0, {"tur": "vinc", "no": 0}, 0.9])
+	aday.append([Vector3(-6, 44, vz), Vector3(-6, 28, vz), 6.0, {"tur": "vinc", "no": 0}, 0.9])
 	var kp := vinc.kepce_yeri()
-	aday.append([kp, kp + Vector3(0, 3, 0), 5.0, {"tur": "vinc"}, 0.6])
+	aday.append([kp, kp + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 0}, 0.6])
+	if vinc2:
+		var v2 := vinc2.merkez()
+		aday.append([v2 + Vector3(0, 4, 0), v2 + Vector3(0, 26, 0), 8.0, {"tur": "vinc", "no": 1}, 0.9])
+		aday.append([Vector3(236, 4, -68), Vector3(236, 12, -68), 6.0, {"tur": "vinc", "no": 1}, 0.9])
+		var k2 := vinc2.kepce_yeri()
+		aday.append([k2, k2 + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 1}, 0.6])
+	if _ofis.visible:
+		aday.append([_ofis.position + Vector3(0, 2, 0), _ofis.position + Vector3(0, 9, 0), 8.0, {"tur": "yapi", "id": "mudur"}, 1.0])
 	var s: Dictionary = Veri.harita["silo"]
 	aday.append([Vector3(s["x"] - 28, 16, s["z"]), Vector3(s["x"] + 34, 16, s["z"]), 17.0, {"tur": "silo"}, 1.1])
 	for k in _kamyonlar.values():
@@ -413,8 +580,11 @@ func sec(ekran: Vector2) -> Dictionary:
 	if iyi.is_empty():
 		var z := kamera.zemin_noktasi(ekran)
 		for b in Veri.harita["bolgeler"]:
-			if not b["acik"] and Vector2(z.x - b["x"], z.z - b["z"]).length() < float(b["yaricap"]):
-				return {"tur": "bolge", "bolge": b}
+			if b["acik"] or (b["id"] == "rihtim2" and sim.iskeleler[1].acik):
+				continue
+			for r in b["alan"]:
+				if z.x > r[0] and z.x < r[2] and z.z > r[1] and z.z < r[3]:
+					return {"tur": "bolge", "bolge": b}
 	return iyi
 
 

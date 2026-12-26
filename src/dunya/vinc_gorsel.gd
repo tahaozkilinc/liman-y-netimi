@@ -124,7 +124,8 @@ func kepce_yeri() -> Vector3:
 	return _kepce.global_position
 
 
-func guncelle(v: Vinc, gemi: GemiGorsel, sim: LimanSim, dt: float) -> void:
+func guncelle(isk: Iskele, gemi: GemiGorsel, dt: float) -> void:
+	var v := isk.vinc
 	var bx: float = _h["bunker_x"]
 	var ust: float = _h["kepce_ust_y"]
 	var c := v.cevrim
@@ -177,6 +178,7 @@ func guncelle(v: Vinc, gemi: GemiGorsel, sim: LimanSim, dt: float) -> void:
 	var sal := clampf(iv * 0.012, -0.16, 0.16)
 	_kepce.position = _kepce.position.lerp(Vector3(_x - sal * (26.0 - _y) * 0.35, _y, 0), 1.0 - exp(-dt * 16.0))
 	_kepce.rotation.z = lerpf(_kepce.rotation.z, -sal, 1.0 - exp(-dt * 5.0))
+	_kepce.scale = Vector3.ONE * pow(v.kapasite / 32.0, 1.0 / 3.0)
 	var ac := deg_to_rad(52.0) * _acik
 	_yarim[0].rotation = Vector3(0, 0, ac)
 	_yarim[1].rotation = Vector3(0, PI, ac)
@@ -189,7 +191,7 @@ func guncelle(v: Vinc, gemi: GemiGorsel, sim: LimanSim, dt: float) -> void:
 		o.position = (a + b) * 0.5
 		o.transform.basis = Basis(Quaternion(Vector3.DOWN, d.normalized())).scaled_local(Vector3(1, d.length(), 1))
 	# dokulen mal
-	var dok := v.faz == Vinc.Faz.BOSALTMA and p > 0.18 and v.neden != "BEKLE_BUNKER"
+	var dok := v.faz == Vinc.Faz.BOSALTMA and p > 0.18 and v.neden != "BEKLE_BUNKER" and v.neden != "BEKLE_DEPO"
 	_akan.visible = dok
 	if dok:
 		var ty := _kepce.position.y - 1.6
@@ -197,7 +199,7 @@ func guncelle(v: Vinc, gemi: GemiGorsel, sim: LimanSim, dt: float) -> void:
 		_akan.position = Vector3(_x, ty, 0)
 		_akan.scale = Vector3(1, maxf(0.1, ty - by), 1)
 		_akan_m.set_shader_parameter("guc", smoothstep(0.18, 0.35, p) * smoothstep(1.0, 0.75, p))
-	var dol := clampf(sim.bunker / float(Veri.ekipman["bunker"]["kapasite"]), 0.0, 1.0)
+	var dol := clampf(isk.bunker / isk.bunker_kap, 0.0, 1.0)
 	_seviye = lerpf(_seviye, dol, 1.0 - exp(-dt * 6.0))
 	_bunker.visible = _seviye > 0.01
 	var by2 := lerpf(6.0, 14.2, pow(_seviye, 0.55))

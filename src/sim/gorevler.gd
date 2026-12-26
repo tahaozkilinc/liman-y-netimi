@@ -21,9 +21,10 @@ func deger(g: Dictionary) -> float:
 	return float(sayac.get(g["olay"], 0.0)) - (float(_bas.get(g["id"], 0.0)) if g.get("gorununce", false) else 0.0)
 
 
-func siradaki() -> String:
+## En ustteki tamamlanmamis gorev (ogretici isareti icin).
+func siradaki(seviye: int) -> String:
 	for g in liste:
-		if not biten.has(g["id"]):
+		if not biten.has(g["id"]) and int(g.get("sv", 1)) <= seviye:
 			return g["id"]
 	return ""
 

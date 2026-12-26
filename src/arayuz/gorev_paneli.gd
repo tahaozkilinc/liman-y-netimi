@@ -1,22 +1,16 @@
 class_name GorevPaneli
 extends PanelContainer
-## "Aktif Gorevler" paneli. Adimlar data/gorevler.json dosyasindan gelir.
+## "Aktif Gorevler" paneli. Ilerleme benzetimdeki Gorevler sinifindadir; burasi yalniz gosterir.
 
-signal tamamlandi(ad: String)
-
-const EN_COK := 3
-
-var sayac := {}          ## olay -> bastan beri toplam
-var biten := {}          ## gorev id -> tamamlanma ani (ms)
-var _bas := {}           ## gorev id -> gorundugu andaki sayac
+var sim: LimanSim
 var _satir := {}
 var _liste: VBoxContainer
 var _baslik: HBoxContainer
 var _dar := false
-var _t := 0.0
 
 
-func _init() -> void:
+func kur(s: LimanSim) -> void:
+	sim = s
 	add_theme_stylebox_override("panel", Tema.kutu(Tema.ZEMIN, 16, Tema.CIZGI, 16))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -31,44 +25,13 @@ func _init() -> void:
 	v.add_child(_liste)
 
 
-func olay(ad: String, miktar: float) -> void:
-	sayac[ad] = float(sayac.get(ad, 0.0)) + miktar
-
-
 func dar(d: bool) -> void:
 	_dar = d
 	_baslik.visible = not d
 
 
-func _deger(g: Dictionary) -> float:
-	return float(sayac.get(g["olay"], 0.0)) - (float(_bas.get(g["id"], 0.0)) if g.get("gorununce", false) else 0.0)
-
-
-## Ekranda en ustteki tamamlanmamis gorevin kimligi (ogretici oku icin).
-func siradaki() -> String:
-	for g in Veri.gorevler:
-		if not biten.has(g["id"]):
-			return g["id"]
-	return ""
-
-
 func guncelle(dt: float) -> void:
-	_t += dt
-	var aktif: Array = []
-	for g in Veri.gorevler:
-		var id: String = g["id"]
-		if biten.has(id):
-			if _t - biten[id] < 2.2:
-				aktif.append(g)
-			continue
-		if aktif.size() >= EN_COK:
-			break
-		if not _bas.has(id):
-			_bas[id] = float(sayac.get(g["olay"], 0.0))
-		if _deger(g) >= float(g["hedef"]) - 0.001:
-			biten[id] = _t
-			tamamlandi.emit(g["ad"])
-		aktif.append(g)
+	var aktif := sim.gorev.guncelle(dt, sim.liman_seviyesi)
 	if _dar and aktif.size() > 1:
 		aktif = aktif.slice(0, 1)
 	var var_olan := {}
@@ -89,7 +52,7 @@ func _satir_ekle(g: Dictionary) -> void:
 	_liste.add_child(kok)
 	# sira: gorevler dosyasindaki duzen
 	var i := 0
-	for q in Veri.gorevler:
+	for q in sim.gorev.liste:
 		if q["id"] == g["id"]:
 			break
 		if _satir.has(q["id"]):
@@ -99,11 +62,11 @@ func _satir_ekle(g: Dictionary) -> void:
 	kok.add_child(h)
 	var s := Tema.simge("tamam", 30, Color(1, 1, 1, 0.18))
 	h.add_child(s)
-	var ad := Tema.yazi(tr(g["ad"]), 29)
+	var ad := Tema.yazi(tr(g["ad"]), 28)
 	ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ad.clip_text = true
+	ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h.add_child(ad)
-	var say := Tema.yazi("", 27, Tema.SOLUK, true)
+	var say := Tema.yazi("", 25, Tema.IYI, true)
 	h.add_child(say)
 	var c := Tema.cubuk(Tema.VURGU, 8)
 	kok.add_child(c)
@@ -113,10 +76,9 @@ func _satir_ekle(g: Dictionary) -> void:
 func _satir_guncelle(g: Dictionary) -> void:
 	var s: Dictionary = _satir[g["id"]]
 	var h := float(g["hedef"])
-	var bitti := biten.has(g["id"])
-	var d := h if bitti else clampf(_deger(g), 0.0, h)
-	if h > 1.0:
-		s["say"].text = "%s/%s" % ([Tema.sayi(d / 1000.0) + "B", Tema.sayi(h / 1000.0) + "B"] if h >= 10000.0 else [Tema.sayi(floorf(d)), Tema.sayi(h)])
+	var bitti: bool = sim.gorev.biten.has(g["id"])
+	var d := h if bitti else clampf(sim.gorev.deger(g), 0.0, h)
+	s["say"].text = "+" + SayfaKasa.GunGrafigi.kisa(float(g["odul"]))
 	s["cubuk"].value = d / h
 	s["cubuk"].visible = h > 1.0
 	s["simge"].self_modulate = Tema.IYI if bitti else Color(1, 1, 1, 0.18)

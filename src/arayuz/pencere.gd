@@ -1,0 +1,101 @@
+class_name Pencere
+extends ColorRect
+## Ortada duran kucuk pencere: hos geldin (kapaliyken gelir) ve seviye atlama.
+
+var _icerik: VBoxContainer
+var _kapat_t := INF
+var _t := 0.0
+var _panel: PanelContainer
+
+
+func _init() -> void:
+	color = Color(0.01, 0.03, 0.05, 0.62)
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	_panel = Tema.panel(Tema.ZEMIN.lightened(0.03), 36)
+	_panel.custom_minimum_size = Vector2(820, 0)
+	c.add_child(_panel)
+	_icerik = Tema.kutu_sutun(16)
+	_panel.add_child(_icerik)
+	gui_input.connect(func(o: InputEvent) -> void:
+		if o is InputEventMouseButton and o.pressed and _t > 0.4:
+			kapat())
+
+
+func kapat() -> void:
+	visible = false
+
+
+func _ac(kapat_sn: float) -> void:
+	for c in _icerik.get_children():
+		_icerik.remove_child(c)
+		c.queue_free()
+	_kapat_t = kapat_sn
+	_t = 0.0
+	visible = true
+
+
+func _orta(m: String, boy: int, renk: Color, kal := false) -> Label:
+	var l := Tema.yazi(m, boy, renk, kal)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_icerik.add_child(l)
+	return l
+
+
+func _simge(ad: String, boy: float, renk: Color) -> void:
+	var s := Tema.simge(ad, boy, renk)
+	s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_icerik.add_child(s)
+
+
+func hosgeldin(sn: float, tutar: float, mudur: bool, azami: bool) -> void:
+	_ac(INF)
+	_simge("kasa", 110, Tema.IYI)
+	_orta(tr("HOSGELDIN"), 46, Tema.YAZI, true)
+	var dk := int(sn / 60.0)
+	_orta(tr("HOSGELDIN_SURE").format([("%d %s " % [dk / 60, tr("SAAT_KISA")] if dk >= 60 else "") + "%d %s" % [dk % 60, tr("DK")]]), 31, Tema.SOLUK)
+	_orta("+" + Tema.para(tutar), 68, Tema.IYI, true)
+	if azami:
+		_orta(tr("HOSGELDIN_AZAMI"), 27, Tema.SOLUK)
+	if not mudur:
+		_orta(tr("HOSGELDIN_MUDUR"), 27, Tema.SOLUK)
+	var b := Tema.dugme(tr("DEVAM"), true)
+	b.pressed.connect(kapat)
+	_icerik.add_child(b)
+
+
+func seviye(sv: int, odul: float, acilan: Array) -> void:
+	_ac(6.0)
+	_simge("yildiz", 120, Tema.UYARI)
+	_orta("%s %d" % [tr("SEVIYE"), sv], 60, Tema.YAZI, true)
+	_orta("+" + Tema.para(odul), 44, Tema.IYI, true)
+	if not acilan.is_empty():
+		var p := Sayfa.satir_kutusu(Color(0.16, 0.62, 0.95, 0.12), Color(Tema.VURGU, 0.5))
+		var h := Tema.kutu_satir(14)
+		p.add_child(h)
+		h.add_child(Tema.simge(acilan[0], 54, Tema.VURGU))
+		var l := Tema.yazi(tr(acilan[1]), 32, Tema.YAZI, true)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		h.add_child(l)
+		_icerik.add_child(p)
+	var b := Tema.dugme(tr("DEVAM"), true)
+	b.pressed.connect(kapat)
+	_icerik.add_child(b)
+
+
+func guncelle(dt: float) -> void:
+	if not visible:
+		return
+	_t += dt
+	_panel.pivot_offset = _panel.size * 0.5
+	var a := clampf(_t / 0.22, 0.0, 1.0)
+	_panel.scale = Vector2.ONE * (0.86 + 0.14 * (1.0 - pow(1.0 - a, 3.0)))
+	modulate.a = a
+	if _t > _kapat_t:
+		kapat()

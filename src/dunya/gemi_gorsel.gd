@@ -13,6 +13,7 @@ var _iz: DumenIzi
 var _ad: Label3D
 var _onceki := Vector3.ZERO
 var _t := 0.0
+var _giris := -1.0            ## yumusatilmis giris yolu orani
 
 
 func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
@@ -74,19 +75,23 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 	var y: Dictionary = _harita["gemi_yollari"]
 	var p := gemi.ilerleme()
 	var q := Vector3.ZERO
+	var r := maxi(gemi.rihtim, 0)
 	match gemi.durum:
 		Gemi.Durum.GIRIS:
-			q = Malzeme.poz(y["giris"], 1.0 - pow(1.0 - p, 1.7))
+			var h := 1.0 - pow(1.0 - p, 1.7)
+			_giris = h if _giris < 0.0 else lerpf(_giris, h, 1.0 - exp(-dt * 0.9))
+			q = Malzeme.poz(y["giris"], _giris)
 		Gemi.Durum.DEMIR:
-			q = Malzeme.poz(y["giris"], 1.0)
+			_giris = 1.0 if _giris < 0.0 else lerpf(_giris, 1.0, 1.0 - exp(-dt * 0.9))
+			q = Malzeme.poz(y["giris"], _giris)
 			q.z += sin(_t * 0.13) * 1.6
 		Gemi.Durum.YANASMA:
-			q = Malzeme.poz(y["yanasma"], smoothstep(0.0, 1.0, p) * 0.5 + p * 0.5)
+			q = Malzeme.poz(y["yanasma"][r], smoothstep(0.0, 1.0, p) * 0.5 + p * 0.5)
 			q.z += sin(_t * 0.13) * 1.6 * (1.0 - smoothstep(0.0, 0.1, p))
 		Gemi.Durum.AYRILMA:
-			q = Malzeme.poz(y["ayrilma"], pow(p, 1.35))
+			q = Malzeme.poz(y["ayrilma"][r], pow(p, 1.35))
 		_:
-			q = Malzeme.poz(y["yanasma"], 1.0)
+			q = Malzeme.poz(y["yanasma"][r], 1.0)
 	var draft := lerpf(1.75, 0.15, gemi.oran())
 	var su: float = _harita["su_y"]
 	position = Vector3(q.x, su - draft + sin(_t * 0.55) * 0.09, q.y)

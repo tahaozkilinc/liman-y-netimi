@@ -8,38 +8,25 @@ HAVA_ACIK,Açık
 HAVA_BULUTLU,Bulutlu
 HAVA_YAGMUR,Yağmurlu
 RIHTIM_1,RIHTIM 1
-DOKUN_SEC,dokunup seç
 BOLGE_DOKME,Dökme Yük İskelesi
 BOLGE_KONTEYNER,KONTEYNER TERMİNALİ
 BOLGE_SIVI,SIVI YÜK TERMİNALİ
 BOLGE_DEMIRYOLU,DEMİRYOLU
 BOLGE_DERIN_SU,DERİN SU RIHTIMI
-BOLGE_GENEL_KARGO,2. RIHTIM
-ACILIR_GUN_7,4-10. günlerde açılır
-ACILIR_GUN_11,11. günde açılır
-ACILIR_GUN_18,18. günde açılır
-ACILIR_GUN_25,25. günde açılır
-KILITLI,Henüz kilitli
-KILITLI_ACIKLAMA,Bu bölge limanın ileride alacağın parçası. Şimdilik dökme yük iskelesini işlet.
+KILITLI,Kilitli
+KILITLI_ACIKLAMA,Bu arsa şimdilik boş. Oyunun sonraki aşamasında buraya kurulum yapılabilecek.
 BILDIRIM_YAGMUR,Yağmur başladı: ıslanan tahıl değer kaybeder
 BILDIRIM_YAGMUR_BITTI,Yağmur dindi
 BILDIRIM_GEMI_GELIYOR,{0} yaklaşıyor ({1})
 BILDIRIM_DEMIRDE,{0} demirledi: rıhtım bekliyor
-BILDIRIM_YANASIYOR,{0} römorkörlerle yanaşıyor
+BILDIRIM_YANASIYOR,{0} Rıhtım {1} için yanaşıyor
 BILDIRIM_BOSALTMA_BASLADI,{0}: boşaltma başladı
-BILDIRIM_GEMI_BITTI,{0} tamamlandı: {1} ton
-BILDIRIM_DEPO_DOLU,Silolar dolu: bant durdu
-BILDIRIM_RIHTIM_DOLU,Rıhtım dolu: önce gemi ayrılmalı
+BILDIRIM_GEMI_BITTI,{0} zamanında bitti: prim {1}
+BILDIRIM_DEPO_DOLU,Silolar dolu: bant durdu. Satışı aç ya da silo kur
 GOREVLER,Aktif Görevler
 GOREV_GEMI_SEC,Demirdeki gemiye dokun
 GOREV_RIHTIM_VER,Gemiyi Rıhtım 1'e al
-GOREV_TON_200,200 ton mısır boşalt
-GOREV_VINC_BAK,Vince dokunup yakından bak
-GOREV_KAMYON_5,5 kamyon yükleyip gönder
 GOREV_GEMI_BITIR,İlk gemiyi tamamla
-GOREV_GEMI_UC,3 gemi tamamla
-GOREV_PARA_250,Kamyonlardan $250.000 kazan
-GOREV_HEPSI,Bütün başlangıç görevleri tamam!
 GOREV_TAMAM,Görev tamamlandı
 DURUM_GIRIS,LİMANA GELİYOR
 DURUM_DEMIR,DEMİRDE BEKLİYOR
@@ -57,22 +44,16 @@ CEVRIM,Çevrim
 AMBAR,Ambar
 KANTAR,Yük
 DEGER,Değer
-BIRIM_TON,t
 BIRIM_TON_SAAT,t/saat
-RIHTIM_SEC,Rıhtım Seç
-RIHTIMA_AL,Rıhtım 1'e Al
-VAZGEC,Vazgeç
+RIHTIMA_AL_1,Rıhtım 1'e Al
+RIHTIMA_AL_2,Rıhtım 2'ye Al
 TAKIP_ET,Takip Et
 YAGMURDA_DUR,Yağmurda: Dur
 YAGMURDA_DEVAM,Yağmurda: Devam
 YAGMURDA_ACIK_DUR,Yağmur başlayınca ambarlar kapanır ve mal kuru kalır.
-YAGMURDA_ACIK_DEVAM,Yağmurda çalışma sürer ama ıslanan mal %35 değer kaybeder.
-GEMI_GIT,Gemiye Git
-VINCE_GIT,Vince Git
-DEPOYA_GIT,Depoya Git
+YAGMURDA_ACIK_DEVAM,Yağmurda çalışma sürer ama ıslanan mal %{0} değer kaybeder.
 DEPO_BASLIK,TAHIL SİLOLARI
 DEPO_BOS,Boş
-DEPO_ISLAK,ıslak
 KAMYON_BASLIK,TAHIL KAMYONU
 KAMYON_GELIYOR,Kantara geliyor
 KAMYON_TARTI,Kantarda tartılıyor
@@ -90,16 +71,13 @@ KOPRU,Ambar değiştiriyor
 CALISIYOR,Çalışıyor
 SEKME_LIMAN,Liman
 SEKME_GEMI,Gemi
-SEKME_VINC,Vinç
-SEKME_DEPO,Depo
-SEKME_KAMYON,Kamyon
 AYARLAR,Ayarlar
 GORUNTU,Görüntü kalitesi
 KALITE_OTO,Otomatik
 KALITE_DUSUK,Düşük
 KALITE_YUKSEK,Yüksek
 FPS_GOSTER,Kare hızını göster
-SURUM,Aşama 1 - dökme yük
+SURUM,Aşama 2 - ekonomi ve kayıt
 KAPAT,Kapat
 DK,dk
 AY_1,Ocak
@@ -114,18 +92,176 @@ AY_9,Eylül
 AY_10,Ekim
 AY_11,Kasım
 AY_12,Aralık
-IPUCU_DEMIR,Gemi rıhtım bekliyor. Rıhtım boşsa hemen içeri al.
-IPUCU_DOLU,Rıhtım dolu. Gemi demirde sırasını bekliyor.
+IPUCU_DOLU,Rıhtım dolu. Gemiyi şimdiden sıraya alabilirsin; boşalınca kendisi yanaşır.
 TOPLAM_TON,Boşaltılan
 DEMIR_ETIKET,rıhtım bekliyor
-RIHTIM_ETIKET,RIHTIM 1: dokun ve seç
+RIHTIM_ETIKET,RIHTIM {0}: dokun ve seç
 SILO_TOPLAM,Toplam stok
 SILO_DEGER,Stok değeri
 GEMI_YOK,Şu an limanda gemi yok
-KAMYON_YOK,Şu an sahada kamyon yok
-RIHTIM_SEC_IPUCU,Mavi işaretli rıhtıma dokun
+RIHTIM_SEC_IPUCU,Gemi rıhtım bekliyor. Mavi işaretli rıhtıma dokun ya da aşağıdan seç.
 DURAKLADI,DURAKLATILDI
 YENIDEN,Limanı baştan başlat
-YENIDEN_ONAY,Emin misin? Tekrar dokun
-KAYIT_YOK,Kayıt sistemi 2. aşamada geliyor: uygulama kapanınca liman baştan başlar.
+YENIDEN_ONAY,Kayıt silinecek! Emin misin? Tekrar dokun
 CIKIS_TEKRAR,Çıkmak için bir kez daha bas
+BOLGE_RIHTIM2,2. RIHTIM
+BOLGE_KUZEY,KUZEY SAHASI
+SONRAKI_3,Aşama 3'te açılır
+SONRAKI_4,Aşama 4'te açılır
+SONRAKI_5,Aşama 5'te açılır
+TABELA_ALT,BOŞ ARSA
+RIHTIM_2,RIHTIM 2
+VINC_DONER,Döner Rıhtım Vinci
+SEVIYE,Seviye
+SV,Sv
+LIMAN_SEVIYESI,Liman seviyesi
+GUN,Gün
+TAMAM,Tamam
+DEVAM,Devam
+KUR,Kur
+YOK,Yok
+SAAT_KISA,sa
+INSAAT,İnşaat
+KURULMADI,yok
+ARSA_HAZIR,Kuruluma hazır
+ACIKLAMA_RIHTIM2,"İkinci gemi yeri, döner vinç ve kendi kamyon hattı. Yük silolara girmeden doğrudan kamyona dolar ve o anki fiyattan satılır."
+BILDIRIM_SIRAYA,{0} sıraya alındı: Rıhtım {1} boşalınca yanaşacak
+BILDIRIM_GEMI_GEC,{0} geç bitti: demuraj {1}
+BILDIRIM_GUN_BITTI,Gün bitti. Günün sonucu: {0}
+BILDIRIM_INSAAT,İnşaat bitti: {0}
+BILDIRIM_INSAAT_BASLADI,İnşaat başladı: {0}
+BILDIRIM_GELISTI,{0} geliştirildi: seviye {1}
+BILDIRIM_SOZLESME,Sözleşme imzalandı: gemileri yolda
+BILDIRIM_SOZLESME_BITTI,Sözleşme tamamlandı: ikramiye {0}
+BILDIRIM_MUDUR_SATTI,Müdür silolar dolduğu için satışı açtı: {0}
+GOREV_VINC_GELISTIR,Geliştir'den rıhtım vincini güçlendir
+GOREV_TON_100,100 ton mısır boşalt
+GOREV_KAMYON_10,10 kamyon yükleyip gönder
+GOREV_FILO,Kamyon filosunu büyüt
+GOREV_ZAMANINDA,2 gemiyi zamanında bitir
+GOREV_TUT,Piyasa'da bir malı Tut ya da Sat
+GOREV_SOZLESME,İlk sözleşmeni imzala
+GOREV_SOZLESME_BITIR,Bir sözleşmeyi tamamla
+GOREV_BANT,Konveyör bandını hızlandır
+GOREV_SILO,3. siloyu kur
+GOREV_RIHTIM2,2. rıhtımı kur
+GOREV_RIHTIM2_GEMI,2. rıhtıma 2 gemi al
+GOREV_MUDUR,Müdür işe al
+GOREV_GEMI_10,10 gemi tamamla
+GOREV_SOZLESME_3,3 sözleşme tamamla
+GOREV_GEMI_25,25 gemi tamamla
+GOREV_ZAMANINDA_15,15 gemiyi zamanında bitir
+GOREV_SEVIYE_17,Seviye 17'ye ulaş
+SIRADA,LİMAN AĞZINDA SIRADA
+SIRA_ETIKET,Rıhtım {0} sırasında
+SIRAYA_AL_1,Rıhtım 1 Sırası
+SIRAYA_AL_2,Rıhtım 2 Sırası
+IPUCU_SIRADA,Sırada: Rıhtım {0} boşalınca yanaşacak.
+SOZLESMELI,Sözleşme gemisi
+SERBEST,Serbest süre
+GECIKME,Gecikme
+PRIM,Prim
+DEMURAJ,Demuraj
+KEPCE,Kepçe
+BEKLE_KAMYON,Huni dolu: kamyon bekliyor
+BEKLE_DEPO,Silolar dolu: bekliyor
+SEKME_PIYASA,Piyasa
+SEKME_GELISTIR,Geliştir
+SEKME_SOZLESME,Sözleşme
+PIYASA_BASLIK,Depo ve Piyasa
+KASA_BASLIK,Kasa
+SILOLARI_GOR,Siloları Gör
+KIRA_OZET,Depo kirası: günde {0}
+PIYASA_IPUCU,"Fiyat düşükken Tut, yükselince Sat. Tutulan mal siloda yer kaplar ve kira öder; silolar dolarsa bant durur."
+SAT,Sat
+TUT,Tut
+YUKSELIYOR,yükseliyor
+DUSUYOR,düşüyor
+YATAY,yatay
+IMZALA,İmzala
+IKRAMIYE,İkramiye
+PRIM_AZAMI,Gemi başı prim en çok
+CEZA_AZAMI,Gemi başı demuraj en çok
+TEKLIF_SURE,Yeni teklifler {0} sonra
+SZ_GUVENLI,Güvenli Sözleşme
+SZ_DENGELI,Dengeli Sözleşme
+SZ_RISKLI,Riskli Sözleşme
+SZ_OZET,"{0} gemi {1}, her biri yaklaşık {2} ton"
+SZ_KILITLI,Sözleşmeler liman seviyesi {0} olunca açılır. O zamana kadar serbest gemiler gelir.
+SZ_ACIKLAMA,"Tek bir sözleşme imzalayabilirsin; gemileri sırayla gelir. Sıkı sürede erken bitirirsen prim, gecikirsen demuraj çıkar."
+SZ_HAK_SINIRSIZ,"Gecikme cezası yok, ikramiye her durumda ödenir."
+SZ_HAK,{0} gemi gecikse bile ikramiye tam ödenir. Sonraki her gecikme yarısını götürür.
+SZ_HAK_YOK,Geciken her gemi ikramiyenin yarısını götürür.
+SZ_BITEN,Biten gemi
+SZ_GECIKEN,Geciken gemi
+SZ_BEKLENEN,Beklenen ikramiye
+SZ_SURUYOR,Sözleşme bitince yeni teklifler gelir.
+BUGUN,Bugün
+SON_GUNLER,Son günler (yatırım hariç)
+KASA_SATIS,Mal satışı
+KASA_PRIM,Erken bitirme primi
+KASA_SOZLESME,Sözleşme ikramiyesi
+KASA_ODUL,Görev ve seviye ödülü
+KASA_CEVRIMDISI,Kapalıyken gelir
+KASA_DEMURAJ,Demuraj
+KASA_KIRA,Depo kirası
+KASA_ISLETME,İşletme gideri
+KASA_YATIRIM,Yatırım
+HOSGELDIN,Tekrar hoş geldin!
+HOSGELDIN_SURE,Sen yokken liman {0} çalıştı
+HOSGELDIN_AZAMI,Kapalıyken en çok 8 saatlik gelir birikir.
+HOSGELDIN_MUDUR,Müdür işe alınca bu gelir artar.
+GL_VINC1,Rıhtım Vinci
+GL_KAMYON1,Kamyon Filosu
+GL_BANT,Konveyör Bandı
+GL_SILO,Yeni Silo
+GL_RIHTIM2,2. Rıhtım
+GL_MUDUR,Müdür Ofisi
+GL_VINC2,Döner Vinç
+GL_KAMYON2,2. Rıhtım Filosu
+GL_ORTU,Yağmur Örtüsü
+GL_DOLUM,Kamyon Dolum Ağzı
+GL_ROMORKOR,Güçlü Römorkör
+GL_ACENTE,Gemi Acentesi
+GLO_MUDUR_1,Gemileri boş rıhtıma kendisi alır
+GLO_MUDUR_2,Silolar dolunca satışı kendisi açar
+GEREK_RIHTIM2,2. rıhtım gerek
+ETKI_KEPCE,Kepçe
+ETKI_CEVRIM,Çevrim
+ETKI_KAMYON,Kamyon
+ETKI_BANT,Taşıma
+ETKI_SILO,Silo sayısı
+ETKI_ACIK,"İkinci gemi yeri, döner vinç ve doğrudan kamyona yükleme"
+ETKI_CEVRIMDISI,Kapalıyken gelir
+ETKI_ISLAK,Islanan malda kayıp
+ETKI_AGIZ,Dolum ağzı
+ETKI_DOLUM,Dolum hızı
+ETKI_YANASMA,Yanaşma
+ETKI_TONAJ,Gemi yükü artışı
+CEVRIMDISI_SAAT,Kapalıyken saatlik
+CEVRIMDISI_AZAMI,En çok
+MUDUR_ACIK,Müdür görevde: demirdeki gemileri uygun rıhtıma alır.
+MUDUR_KAPALI,Müdür izinde: gemileri sen yanaştırıyorsun.
+MUDUR_DUR,Yönetimi Bana Ver
+MUDUR_BASLA,Müdür Yönetsin
+AC_VINC1,Kepçeli rıhtım vinci
+AC_PIYASA,Piyasa: Sat ya da Tut. Yeni yük: soya
+AC_SOZLESME,"Sözleşmeler: güvenli, dengeli, riskli"
+AC_BANT,Konveyör bandı geliştirmesi
+AC_SILO,3. silo kurulabilir
+AC_AYCICEGI,Yeni yük: ayçiçeği
+AC_DOLUM,İkinci kamyon dolum ağzı
+AC_RIHTIM2,2. rıhtım ve 4. silo kurulabilir
+AC_ORTU,Yağmur örtüsü: ıslak mal kaybı azalır
+AC_MUDUR,Müdür ofisi: liman sensiz de çalışsın
+AC_VINC2,Döner vinç ve 2. filo geliştirmesi
+AC_ROMORKOR,Güçlü römorkörler: daha hızlı yanaşma
+AC_ACENTE,Gemi acentesi: daha büyük yükler
+AC_SILO5,5. silo kurulabilir
+AC_SILO6,6. silo kurulabilir
+AC_BANT_SON,En hızlı bant ve en iyi müdür
+AC_KONTEYNER,Son vinç seviyeleri. Konteyner terminali Aşama 3'te
+KAYIT_BILGI,Oyun 20 saniyede bir kendiliğinden kaydedilir; iki yedek saklanır.
+KAYIT_KALICI_DEGIL,Bu tarayıcı kayıt saklamıyor: sayfa kapanınca liman baştan başlar.
+KAYIT_YEDEKTEN,Son kayıt bozuktu; liman yedekten açıldı
+KAYIT_BOZUK,Kayıt okunamadı; liman baştan başladı

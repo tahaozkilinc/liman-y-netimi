@@ -135,7 +135,56 @@ def takip(d):
         l(d, a, b, 9)
 
 
-for ad, f in dict(gemi=gemi, vinc=vinc, depo=depo, kamyon=kamyon, liman=liman, ayar=ayar, gunes=gunes, ay=ay,
+def bant(d):
+    r(d, 10, 66, 118, 84, 255, 9)
+    for x in (24, 50, 78, 104):
+        c(d, x, 75, 5, 0)
+    d.polygon(p((22, 60), (34, 40), (46, 60)), fill=255); d.polygon(p((52, 60), (66, 34), (80, 60)), fill=255); d.polygon(p((84, 60), (95, 42), (106, 60)), fill=255)
+    r(d, 26, 88, 33, 112); r(d, 95, 88, 102, 112)
+
+
+def mudur(d):
+    c(d, 64, 40, 21)
+    d.pieslice((22 * S, 68 * S, 106 * S, 156 * S), 180, 360, fill=255)
+    d.polygon(p((56, 70), (72, 70), (64, 104)), fill=0); d.polygon(p((60, 76), (68, 76), (70, 96), (64, 104), (58, 96)), fill=255)
+    d.pieslice((40 * S, 12 * S, 88 * S, 56 * S), 180, 360, fill=255); r(d, 34, 31, 94, 38, 255, 3); r(d, 40, 38, 88, 42, 0)
+
+
+def sozlesme(d):
+    d.polygon(p((26, 10), (80, 10), (104, 34), (104, 118), (26, 118)), fill=255)
+    d.polygon(p((80, 10), (80, 34), (104, 34)), fill=0); d.polygon(p((85, 16), (85, 29), (98, 29)), fill=255)
+    for y in (46, 60, 74):
+        r(d, 38, y, 92, y + 6, 0, 2)
+    l(d, (40, 100), (52, 92), 5, 0); l(d, (52, 92), (62, 104), 5, 0); l(d, (62, 104), (88, 90), 5, 0)
+
+
+def piyasa(d):
+    for a, b in (((14, 92), (44, 62)), ((44, 62), (66, 80)), ((66, 80), (102, 38))):
+        l(d, a, b, 11)
+    c(d, 44, 62, 5.5); c(d, 66, 80, 5.5); d.polygon(p((82, 24), (116, 20), (114, 56)), fill=255)
+    r(d, 10, 106, 118, 114, 255, 3)
+
+
+def gelistir(d):
+    d.polygon(p((64, 12), (108, 58), (82, 58), (82, 82), (46, 82), (46, 58), (20, 58)), fill=255)
+    r(d, 46, 90, 82, 98, 255, 2); r(d, 46, 105, 82, 113, 255, 2)
+
+
+def yildiz(d):
+    q = []
+    for i in range(10):
+        a = -math.pi / 2 + math.pi * i / 5
+        k = 56 if i % 2 == 0 else 24
+        q.append((64 + k * math.cos(a), 68 + k * math.sin(a)))
+    d.polygon(p(*q), fill=255)
+
+
+def kasa(d):
+    r(d, 10, 34, 118, 98, 255, 7); r(d, 18, 42, 110, 90, 0, 4); r(d, 24, 48, 104, 84, 255, 3); c(d, 64, 66, 13, 0); c(d, 64, 66, 6)
+
+
+for ad, f in dict(bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
+                  gemi=gemi, vinc=vinc, depo=depo, kamyon=kamyon, liman=liman, ayar=ayar, gunes=gunes, ay=ay,
                   bulut=bulut_ciz, yagmur=yagmur, kilit=kilit, kapat=kapat, saat=saat, tamam=tamam, uyari=uyari,
                   bilgi=bilgi, duraklat=duraklat, ok=ok, ton=ton, takip=takip).items():
     im, d = yeni()

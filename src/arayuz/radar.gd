@@ -9,6 +9,7 @@ var dunya: Dunya
 var _alan: Array
 var _t := 0.0
 var _doku: Texture2D = load("res://assets/dokular/mini.png")
+var _dolu := {}
 var _daire: PackedVector2Array = []
 var _uv: PackedVector2Array = []
 
@@ -21,6 +22,29 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	resized.connect(_kur_daire)
+
+
+## Kurulan bolgeleri mini haritaya isler.
+func harita_yenile() -> void:
+	var yeni := {}
+	for b in Veri.harita["bolgeler"]:
+		if b["id"] == "rihtim2" and sim.iskeleler[1].acik:
+			yeni[b["id"]] = b["alan"]
+	if yeni.keys() == _dolu.keys():
+		return
+	_dolu = yeni
+	var a: Image = load("res://assets/dokular/mini.png").get_image()
+	var b: Image = load("res://assets/dokular/mini_dolu.png").get_image()
+	a.clear_mipmaps()
+	b.clear_mipmaps()
+	b.convert(a.get_format())
+	var k := a.get_width() / float(_alan[2])
+	for id in _dolu:
+		for r in _dolu[id]:
+			var q := Rect2i(int((r[0] - _alan[0]) * k), int((r[1] - _alan[1]) * k), int((r[2] - r[0]) * k), int((r[3] - r[1]) * k))
+			a.blit_rect(b, q, q.position)
+	a.generate_mipmaps()
+	_doku = ImageTexture.create_from_image(a)
 
 
 func _kur_daire() -> void:
@@ -72,13 +96,16 @@ func _draw() -> void:
 		kose.append(p)
 	kose.append(kose[0])
 	draw_polyline(kose, Color(1, 1, 1, 0.8), 2.5)
-	for k in sim.kamyonlar:
-		var y := sim.yol.konum(k.s)
-		var p := _nokta(Vector3(y.x, 0, y.y))
-		if _icinde(p):
-			draw_circle(p, 3.6, Color(1.0, 0.85, 0.35))
-	var v := _nokta(dunya.vinc.position)
-	draw_rect(Rect2(v - Vector2(5, 5), Vector2(10, 10)), Color(0.45, 0.80, 1.0))
+	for h in sim.hatlar:
+		for k in h.kamyonlar:
+			var y := h.yol.konum(k.s)
+			var p := _nokta(Vector3(y.x, 0, y.y))
+			if _icinde(p):
+				draw_circle(p, 3.6, Color(1.0, 0.85, 0.35))
+	for isk in sim.iskeleler:
+		if isk.acik:
+			var v := _nokta(dunya.vinc_yeri(isk.no))
+			draw_rect(Rect2(v - Vector2(5, 5), Vector2(10, 10)), Color(0.45, 0.80, 1.0))
 	for gv in dunya.gemiler.values():
 		var renk := Tema.UYARI if gv.gemi.durum == Gemi.Durum.DEMIR else Tema.IYI
 		var p := _nokta(gv.position)

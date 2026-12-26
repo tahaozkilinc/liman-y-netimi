@@ -3,7 +3,7 @@
   "su_y": -2.6,
   "kamera": {
     "sinir": {"x": [-190, 330], "z": [-330, 150]},
-    "baslangic": {"x": 60, "z": -146, "uzaklik": 880},
+    "baslangic": {"x": 76, "z": -158, "uzaklik": 800}, "baslangic_2": {"x": 84, "z": -128, "uzaklik": 900},
     "uzaklik": [70, 950],
     "egim_yakin": 27.0,
     "egim_uzak": 41.0,
@@ -65,7 +65,7 @@
       ]
     ]
   },
-  "romorkor_bekleme": [[196, -16, 200], [186, -8, 215]],
+  "romorkor_bekleme": [[168, -7, 90], [146, -7, 90]],
   "bolgeler": [
     {"id": "dokme", "ad": "BOLGE_DOKME", "x": -30, "y": 0, "z": -125, "acik": true},
     {"id": "rihtim2", "ad": "BOLGE_RIHTIM2", "x": 262, "y": 8, "z": -58, "acik": false, "gelistirme": "rihtim2", "alan": [[211.5, -129.5, 330, 26.9]], "tabela": [222, 12]},
@@ -117,5 +117,12 @@
     "dolum": [[236, -68]],
     "bekleme": [236, -92]
   },
-  "ekler": {"ofis": {"x": -58, "z": -90, "alan": [-70, -100, -48, -80]}, "agiz_1": {"alan": [-114, -166, -88.5, -154]}, "silo_alani": [-131, -190, -60, -162]}
+  "ekler": {"ofis": {"x": -58, "z": -90, "alan": [-70, -100, -48, -80]}, "agiz_1": {"alan": [-114, -166, -88.5, -154]}, "silo_alani": [-131, -190, -60, -162]},
+  "insaat": {
+    "_aciklama": "Insaat sahneleri. kule: kule vinci yerleri [x, z, yon]. iskele: [parca, x, z, yaw]. boy: yapinin yuksekligi. silo kulesinin yeri kurulan sutuna gore kayar.",
+    "silo": {"kule": [[-14, -21, 40]], "boy": 36},
+    "mudur": {"kule": [[9, -7, 200]], "iskele": [1, 0, 0, 90], "boy": 15},
+    "rihtim2": {"kule": [[292, -62, 160], [256, -112, 20]], "boy": 13},
+    "dolum": {"boy": 9}
+  }
 }
