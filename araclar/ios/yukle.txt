@@ -3,3 +3,4 @@ ASC_P8 gizli degeri varsa surum TestFlight'a yuklenir, yoksa yalniz derleme dene
 
 0.2.0  Asama 2  ilk derleme denemesi
 0.2.0  Asama 2  TestFlight yuklemesi
+0.2.0  Asama 2  TestFlight yuklemesi, yeni deneme
