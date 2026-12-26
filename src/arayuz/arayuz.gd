@@ -39,6 +39,7 @@ var _para_g := 0.0
 var _gemi_sira := 0
 var _kamyon_sira := 0
 var _kay := 0.0
+var _geri_an := -9999
 
 
 func kur(s: LimanSim, d: Dunya) -> void:
@@ -448,6 +449,22 @@ func _serit_guncelle(dt: float) -> void:
 		_serit_t = 0.0
 	_serit_k.modulate.a = 1.0 if _serit_t < 6.0 else maxf(0.55, 1.0 - (_serit_t - 6.0) * 0.5)
 	_serit.modulate.a = smoothstep(0.0, 0.25, _serit_t)
+
+
+## Android geri tusu: once acik pencere, sonra kart kapanir; cikmak icin iki kez basilir.
+func geri() -> bool:
+	if _ayar.visible:
+		_ayar.visible = false
+	elif kart.visible:
+		sec_birak()
+	elif Time.get_ticks_msec() - _geri_an < 2500:
+		return false
+	else:
+		_geri_an = Time.get_ticks_msec()
+		_serit_kuyruk.clear()
+		_serit_t = 9.0
+		bildir(tr("CIKIS_TEKRAR"), "uyari")
+	return true
 
 
 func hiz_sec(h: float) -> void:

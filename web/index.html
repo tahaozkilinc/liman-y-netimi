@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Liman Ustası</title>
+<meta name="claude:search" content="Liman Ustası: telefonda dikey oynanan 3D liman işletme oyunu. Oyuncu demirdeki dökme yük gemisini rıhtıma alır, kepçeli vincin tahılı boşaltmasını, bantla silolara taşımasını ve kamyonların kantardan geçip para getirmesini izler. İzometrik kamera, gece gündüz ve yağmur. Harbor management simulator, tycoon game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1823;color:#eef6fb;font:17px/1.4 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#arka{position:fixed;inset:-20px;background:#12303f url(kapak.jpg) center/cover;filter:blur(18px) brightness(.45)}
+canvas{position:fixed;inset:0;margin:0 auto;display:block;touch-action:none;outline:none;visibility:hidden}
+#yukle{position:fixed;inset:0;margin:0 auto;max-width:62vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px 9vh;background:linear-gradient(to bottom,rgba(11,24,35,0) 45%,rgba(11,24,35,.93) 82%),url(kapak.jpg) center/cover;transition:opacity .6s}
+h1{margin:0 0 6px;font-size:52px;line-height:1.05;font-weight:700}
+p{margin:0 0 18px;max-width:34em}
+#cubuk{height:14px;border-radius:7px;background:rgba(3,10,16,.8);overflow:hidden}
+#dolu{height:100%;width:0;border-radius:7px;background:#299ef2}
+#durum{margin-top:10px;color:#b9cddb;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="arka"></div>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div id="yukle">
+<h1>Liman Ustası</h1>
+<p>Demirdeki gemiyi rıhtıma al, tahılı boşalt, kamyonla gönder.</p>
+<div id="cubuk" role="progressbar" aria-label="Yükleniyor"><div id="dolu"></div></div>
+<div id="durum">Yükleniyor</div>
+</div>
+<script>
+// Genis ekranda oyun telefon oraninda ortalanir: motor pencere genisligini buradan okur.
+{
+  const g = Object.getOwnPropertyDescriptor(window, 'innerWidth').get;
+  Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => Math.round(Math.min(g.call(window), window.innerHeight * 0.62)) });
+}
+</script>
+<script src="liman.js"></script>
+<script>
+{
+  const BOY = /*BOY*/{};
+  const $ = i => document.getElementById(i);
+  const dosya = {}, inen = {};
+  const mb = b => (b / 1048576).toFixed(1).replace('.', ',');
+  const yaz = m => { $('durum').textContent = m; };
+  const ilerle = () => {
+    const t = Object.values(BOY).reduce((a, b) => a + b, 0);
+    const s = Math.min(t, Object.values(inen).reduce((a, b) => a + b, 0));
+    $('dolu').style.width = 100 * s / t + '%';
+    yaz(s < t ? `Yükleniyor: ${mb(s)} / ${mb(t)} MB` : 'Liman hazırlanıyor');
+  };
+  async function indir(ad) {
+    const r = await fetch(ad);
+    if (!r.ok) throw new Error(ad + ' indirilemedi (' + r.status + ')');
+    const parca = [], o = r.body.getReader();
+    inen[ad] = 0;
+    for (;;) {
+      const { done, value } = await o.read();
+      if (done) break;
+      parca.push(value);
+      inen[ad] = Math.min(BOY[ad], inen[ad] + value.length);
+      ilerle();
+    }
+    inen[ad] = BOY[ad];
+    ilerle();
+    return new Blob(parca);
+  }
+  // Motor dosyalari kendisi ister; indirilmis kopyalari veririz. wasm sikistirilmis gelir.
+  const asil = window.fetch.bind(window);
+  window.fetch = (u, s) => {
+    const ad = String(u && u.url || u).split('/').pop().split('?')[0];
+    if (!dosya[ad]) return asil(u, s);
+    const b = dosya[ad];
+    delete dosya[ad];
+    return Promise.resolve(new Response(b, { headers: { 'Content-Type': ad.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } }));
+  };
+  async function basla() {
+    const eksik = Engine.getMissingFeatures({ threads: false });
+    if (eksik.length) throw new Error('Tarayıcı desteklemiyor: ' + eksik.join(', '));
+    const [w, p] = await Promise.all([indir('liman.wasm.gz'), indir('liman.pck')]);
+    const bas = new Uint8Array(await w.slice(0, 2).arrayBuffer());
+    dosya['liman.wasm'] = bas[0] === 0x1f && bas[1] === 0x8b ? w.stream().pipeThrough(new DecompressionStream('gzip')) : w;
+    dosya['liman.pck'] = p;
+    const motor = new Engine({ executable: 'liman', mainPack: 'liman.pck', canvas: $('canvas'), canvasResizePolicy: 2, focusCanvas: true, args: ['--audio-driver', 'Dummy'], ensureCrossOriginIsolationHeaders: false });
+    await motor.startGame();
+    $('canvas').style.visibility = 'visible';
+    $('yukle').style.opacity = 0;
+    setTimeout(() => $('yukle').remove(), 650);
+  }
+  basla().catch(h => { console.error(h); yaz('Açılamadı: ' + (h.message || h)); });
+}
+</script>
+</body>
+</html>

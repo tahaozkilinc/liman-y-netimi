@@ -50,6 +50,9 @@ func _notification(ne: int) -> void:
 	if ne == NOTIFICATION_APPLICATION_RESUMED or ne == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_olc_t = -2.0
 		_olc_n = 0
+	elif ne == NOTIFICATION_WM_GO_BACK_REQUEST and arayuz:
+		if not arayuz.geri():
+			get_tree().quit()
 
 
 # ------------------------------------------------------------------ goruntu kalitesi

@@ -1,0 +1,79 @@
+LIMAN USTASI - PROJE TANIMI VE DURUM
+====================================
+
+Telefonda oynanan 3D liman yönetimi oyunu. Oyuncu küçük bir iskeleyle başlar,
+dökme yük, konteyner ve sıvı yük terminallerini açıp 30 günde büyük bir limana ulaşır.
+
+ÇALIŞMA ŞEKLİ
+Oyun aşama aşama yazılır. Her aşamanın sonunda oynanabilir sürüm verilir ve
+onay alınmadan sonraki aşamaya geçilmez.
+
+  Aşama 1  Tek rıhtım, tek vinç, dökme yük, 3D ve canlı boşaltma   (teslim edildi, onay bekliyor)
+  Aşama 2  Ekonomi, geliştirmeler, kayıt
+  Aşama 3  Konteyner
+  Aşama 4  Sıvı yük
+  Aşama 5  Olaylar, görevler, 30 gün dengesi (benzetim betiğiyle denetlenir ve raporlanır)
+  Aşama 6  Ses, efekt, reklam ve satın alma
+
+TEKNİK KURALLAR
+- Godot 4, önce Android sonra iOS. Dikey ekran, tek parmak.
+- Orta seviye telefonda en az 30 FPS. Low-poly 3D, izometrik kamera.
+- Tek parmakla sürükle, iki parmakla yakınlaştır, dokununca kamera yaklaşır.
+- Oyun internetsiz çalışır. Kayıt otomatik ve yedekli olur (Aşama 2).
+- Sayılar ve dengeler koddan ayrı veri dosyalarında durur (data klasörü).
+- Dil Türkçedir, metinler dil/metinler.csv dosyasındadır; İngilizce için yeni sütun yeter.
+
+ANA DÖNGÜ
+Gemi demir yerine gelir, rıhtım seçilir, yanaşır, yük boşaltılır, mal depolanır,
+kamyon ya da trenle gönderilir, para gelir, liman büyütülür.
+
+YÜK TÜRLERİ
+- Dökme (mısır, soya, ayçiçeği): vinç, konveyör, silo, ambar. Sorunlar: yağmur, nem, toz.
+- Konteyner: STS vinç, saha istifleme, reach stacker, soğutmalı. Sorun: yanlış istif.
+- Sıvı (bitkisel yağ, melas, kimyasal): pompa, boru hattı, tank. Sorunlar: tank temizliği, karışma, sızıntı.
+
+KARARLAR
+Gemi-rıhtım ve ekipman-iş seçimi; hemen sat ya da depoda tut (depo kirası);
+geciken gemide demuraj, erken biten işte prim; güvenli ya da riskli sözleşme;
+arıza, grev, fırtına ve gümrük olayları.
+
+30 GÜNLÜK İLERLEME (günde 3-4 kez, 5-10 dakika)
+  1-3    Tek rıhtım, dökme yük, öğretici
+  4-10   Konveyör, silo, kamyon, ikinci rıhtım, müdür
+  11-17  Konteyner terminali
+  18-24  Sıvı yük ve demiryolu
+  25-30  Derin su rıhtımı, dev gemiler, ikinci liman
+  Sonra  Prestij döngüsü
+Günde 3 görev, haftalık büyük gemi, başarımlar. Kapalıyken en çok 8 saatlik gelir.
+Her 2-3 oturumda yeni bir şey açılır, uzun boş bekletme olmaz.
+
+PARA KAZANMA
+İsteğe bağlı ödüllü reklam, reklamsız paket, küçük satın almalar. Zorla reklam ve
+ödeme duvarı yoktur. İnternet yoksa reklam düğmeleri gizlenir.
+
+KLASÖRLER
+  data      sayılar, dengeler, harita ve görevler (json)
+  dil       metinler
+  src/sim   benzetim; ekrandan bağımsızdır, ekransız test edilir
+  src/dunya 3D görüntü; benzetimin durumunu gösterir, karar vermez
+  src/arayuz arayüz
+  shaders   deniz, zemin, bant, ışık, yağmur
+  araclar   3D modelleri, dokuları ve simgeleri üreten Python betikleri
+  test      benzetim denetimi, ekran görüntüsü ve dokunma denemesi
+  web       tarayıcı sürümünün sayfası
+
+DERLEME
+  1. godot --headless --path . --import
+  2. python3 araclar/ice_aktarma.py   (yalnız modeller yeniden üretildiğinde)
+  3. godot --headless --path . --export-release Android cikti/liman-ustasi.apk
+  4. godot --headless --path . --export-release Web cikti/web/index.html
+     python3 araclar/web_paketle.py cikti/web cikti/yayin KAPAK.png
+Android imzası GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER ve _PASSWORD ortam
+değişkenleriyle verilir. Anahtar dosyası depoya konmaz.
+
+MODELLERİ YENİDEN ÜRETME (numpy, pillow, scipy, shapely, trimesh, embreex)
+  python3 araclar/model/harita.py
+  python3 araclar/ikonlar.py
+
+DENETİM
+  godot --headless --path . -s test/benzetim_testi.gd

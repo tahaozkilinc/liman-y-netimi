@@ -1,7 +1,7 @@
 extends Node
 ## Gercek dokunma olaylariyla oynanis denemesi. SENARYO ortam degiskeni: json listesi.
 ## Adimlar: {"bekle": sn} {"dokun": [x,y]} {"dugme": "metin"} {"gemi": 1} {"vinc": 1} {"rihtim": 1}
-## {"surukle": [x0,y0,x1,y1]} {"kistir": [oran]} {"cek": "ad"} {"hizli": sim_sn} {"yazdir": 1}
+## {"geri": 1} {"olc": kare} {"surukle": [x0,y0,x1,y1]} {"kistir": [oran]} {"cek": "ad"} {"hizli": sim_sn} {"yazdir": 1}
 
 var ana: Node
 
@@ -107,6 +107,24 @@ func _adim(a: Dictionary) -> void:
 		ana.sim.hava_degistir(a["hava"])
 	if a.has("hizli"):
 		ana.sim.ilerlet(float(a["hizli"]))
+	if a.has("olc"):
+		# kare basina betik suresi (ms): benzetim, dunya, arayuz
+		var t := [0, 0, 0]
+		ana.set_process(false)
+		for i in int(a["olc"]):
+			var z := [Time.get_ticks_usec()]
+			ana.sim.ilerlet(1.0 / 30.0)
+			z.append(Time.get_ticks_usec())
+			ana.dunya.guncelle(1.0 / 30.0, 1.0 / 30.0)
+			z.append(Time.get_ticks_usec())
+			ana.arayuz.guncelle(1.0 / 30.0)
+			z.append(Time.get_ticks_usec())
+			for j in 3:
+				t[j] += z[j + 1] - z[j]
+		ana.set_process(true)
+		print("betik ms/kare: benzetim %.3f, dunya %.3f, arayuz %.3f" % [t[0] / 1000.0 / a["olc"], t[1] / 1000.0 / a["olc"], t[2] / 1000.0 / a["olc"]])
+	if a.has("geri"):
+		print("geri -> ", ana.arayuz.geri(), " kart=", ana.arayuz.kart.tur, " ayar=", ana.arayuz._ayar.visible)
 	if a.has("yazdir"):
 		var g := []
 		for q in ana.sim.gemiler:
