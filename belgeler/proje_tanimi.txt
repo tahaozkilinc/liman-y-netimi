@@ -8,8 +8,8 @@ dökme yük, konteyner ve sıvı yük terminallerini açıp 30 günde büyük bi
 Oyun aşama aşama yazılır. Her aşamanın sonunda oynanabilir sürüm verilir ve
 onay alınmadan sonraki aşamaya geçilmez.
 
-  Aşama 1  Tek rıhtım, tek vinç, dökme yük, 3D ve canlı boşaltma   (teslim edildi, onay bekliyor)
-  Aşama 2  Ekonomi, geliştirmeler, kayıt
+  Aşama 1  Tek rıhtım, tek vinç, dökme yük, 3D ve canlı boşaltma   (onaylandı)
+  Aşama 2  Ekonomi, geliştirmeler, kayıt   (teslim edildi, onay bekliyor)
   Aşama 3  Konteyner
   Aşama 4  Sıvı yük
   Aşama 5  Olaylar, görevler, 30 gün dengesi (benzetim betiğiyle denetlenir ve raporlanır)
@@ -19,7 +19,7 @@ TEKNİK KURALLAR
 - Godot 4, önce Android sonra iOS. Dikey ekran, tek parmak.
 - Orta seviye telefonda en az 30 FPS. Low-poly 3D, izometrik kamera.
 - Tek parmakla sürükle, iki parmakla yakınlaştır, dokununca kamera yaklaşır.
-- Oyun internetsiz çalışır. Kayıt otomatik ve yedekli olur (Aşama 2).
+- Oyun internetsiz çalışır. Kayıt otomatik ve yedeklidir.
 - Sayılar ve dengeler koddan ayrı veri dosyalarında durur (data klasörü).
 - Dil Türkçedir, metinler dil/metinler.csv dosyasındadır; İngilizce için yeni sütun yeter.
 
@@ -51,6 +51,23 @@ PARA KAZANMA
 İsteğe bağlı ödüllü reklam, reklamsız paket, küçük satın almalar. Zorla reklam ve
 ödeme duvarı yoktur. İnternet yoksa reklam düğmeleri gizlenir.
 
+BOŞ ARSA KURALI
+Kilitli bölgeler boş arsa olarak durur. Oyuncu satın alınca inşaat başlar, yapı
+yerden yükselir ve bölge açılır. Yarım ya da çalışmayan yapı gösterilmez.
+
+EKONOMİ (Aşama 2)
+- 12 geliştirme: rıhtım vinci, kamyon filosu, konveyör, silo, yağmur örtüsü, dolum ağzı,
+  2. rıhtım, müdür, döner vinç, 2. filo, römorkör, acente (data/gelistirmeler.json).
+- Fiyatlar gün içinde dalgalanır. Mal "Sat" ya da "Tut" ile yönetilir; tutulan mal kira öder.
+- Üç sözleşme: güvenli, dengeli, riskli. Erken biten gemi prim, geciken gemi demuraj getirir.
+- Seviye, tamamlanan işten gelen deneyimle artar ve yeni geliştirmeleri açar.
+- Kapalıyken gelir en az 3 dakika, en çok 8 saat için hesaplanır.
+
+KAYIT
+Oyun 20 saniyede bir, ayrıca arka plana geçince ve kapanınca kaydeder. Dosyada sağlama
+toplamı vardır. Önce geçici dosyaya yazılır, doğrulanır, sonra yerine konur. İki yedek
+tutulur; ana dosya bozulursa yedek kendiliğinden açılır.
+
 KLASÖRLER
   data      sayılar, dengeler, harita ve görevler (json)
   dil       metinler
@@ -76,4 +93,5 @@ MODELLERİ YENİDEN ÜRETME (numpy, pillow, scipy, shapely, trimesh, embreex)
   python3 araclar/ikonlar.py
 
 DENETİM
-  godot --headless --path . -s test/benzetim_testi.gd
+  godot --headless --path . -s test/benzetim_testi.gd     (BOLUM=surec | kayit | dosya)
+  godot --headless --path . -s test/denge_testi.gd        (TOHUM, GUN, HIZ, TARZ=normal | tembel | acele)
