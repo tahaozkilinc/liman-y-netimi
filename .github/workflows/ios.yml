@@ -1,0 +1,163 @@
+name: iOS TestFlight
+
+# Yalniz araclar/ios/yukle.txt degisince calisir; her kod degisikliginde macOS dakikasi harcanmaz.
+on:
+  push:
+    branches: [main, claude/inspiring-planck-1vop4q]
+    paths: [araclar/ios/yukle.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+env:
+  PAKET: com.limanustasi.oyun
+  # Kimlik numaralari; ASC_P8 gizli degeri olmadan ise yaramaz.
+  ASC_ISSUER_ID: fb13bf8f-b06f-496e-a355-d93bde454120
+  ASC_KEY_ID: LXS3B5GAPY
+  GODOT: 4.7.2
+  MAC_SHA: c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e
+  IOS_SHA: fd3280d10dc75356dded006f6f8813f40a5aebd32d128592b781256d8ffbdff4
+
+jobs:
+  derle:
+    runs-on: macos-26
+    timeout-minutes: 40
+    outputs:
+      anahtar: ${{ steps.apple.outputs.anahtar }}
+      yapim: ${{ steps.apple.outputs.yapim }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Apple anahtari ve uygulama kaydi
+        id: apple
+        env:
+          ASC_P8: ${{ secrets.ASC_P8 }}
+        run: |
+          echo "yapim=${{ github.run_number }}.${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+          if [ -z "$ASC_P8" ]; then
+            echo "::notice::ASC_P8 gizli degeri yok: yalniz derleme denenecek, yukleme yapilmayacak."
+            echo "anahtar=" >> "$GITHUB_OUTPUT"; echo "takim=TAKIMKODU0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          python3 araclar/ios/asc.py anahtar "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          TAKIM=$(python3 araclar/ios/asc.py kontrol "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8")
+          echo "takim=$TAKIM" >> "$GITHUB_OUTPUT"; echo "anahtar=var" >> "$GITHUB_OUTPUT"
+
+      - name: Godot onbellegi
+        id: onbellek
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-arac
+          key: godot-ios-${{ env.GODOT }}-1
+
+      - name: Godot ve iOS sablonu
+        run: |
+          if [ ! -f ~/godot-arac/ios.zip ]; then
+            mkdir -p ~/godot-arac
+            curl -fsSL --retry 3 -o ~/godot-arac/mac.zip "https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable_macos.universal.zip"
+            python3 araclar/ios/sablon_indir.py "$GODOT" "$IOS_SHA" ~/godot-arac
+          fi
+          echo "$MAC_SHA  $HOME/godot-arac/mac.zip" | shasum -a 256 -c
+          echo "$IOS_SHA  $HOME/godot-arac/ios.zip" | shasum -a 256 -c
+          unzip -q ~/godot-arac/mac.zip -d "$RUNNER_TEMP"
+          T="$HOME/Library/Application Support/Godot/export_templates/$GODOT.stable"
+          mkdir -p "$T" && cp ~/godot-arac/ios.zip ~/godot-arac/version.txt "$T/"
+          echo "$RUNNER_TEMP/Godot.app/Contents/MacOS" >> "$GITHUB_PATH"
+
+      - name: Xcode projesini uret
+        run: |
+          mkdir -p cikti/ios && touch cikti/.gdignore
+          python3 araclar/ios/proje_ayari.py once "${{ steps.apple.outputs.takim }}" "${{ steps.apple.outputs.yapim }}"
+          Godot --headless --path . --import
+          Godot --headless --path . --export-release iOS cikti/ios/LimanUstasi.ipa
+          test -s cikti/ios/LimanUstasi.pck
+          python3 araclar/ios/proje_ayari.py sonra cikti/ios
+
+      - name: Arsivle (imzasiz)
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild -project cikti/ios/LimanUstasi.xcodeproj -scheme LimanUstasi -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Liman.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" COMPILER_INDEX_STORE_ENABLE=NO 2>&1 \
+            | tee "$RUNNER_TEMP/arsiv.txt" | grep -E "error:|warning: .*(icon|plist)|ARCHIVE" || { tail -60 "$RUNNER_TEMP/arsiv.txt"; exit 1; }
+          APP=$(ls -d "$RUNNER_TEMP"/Liman.xcarchive/Products/Applications/*.app)
+          plutil -p "$APP/Info.plist" | grep -E "CFBundle(Identifier|ShortVersion|Version|DisplayName)|MinimumOS|UsageDescription|DTSDKName"
+          ls -la "$APP"; du -sh "$APP"
+
+      - name: Imzala ve TestFlight'a yukle
+        if: steps.apple.outputs.anahtar == 'var'
+        run: |
+          cat > "$RUNNER_TEMP/secenek.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>${{ steps.apple.outputs.takim }}</string>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          <key>uploadSymbols</key><true/>
+          </dict></plist>
+          P
+          plutil -lint "$RUNNER_TEMP/secenek.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Liman.xcarchive" -exportPath "$RUNNER_TEMP/paket" \
+            -exportOptionsPlist "$RUNNER_TEMP/secenek.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      # Anahtar henuz yokken: uygulama iPhone benzeticisinde gercekten aciliyor mu
+      - name: iPhone benzeticisinde ac
+        if: steps.apple.outputs.anahtar != 'var'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          xcodebuild -project cikti/ios/LimanUstasi.xcodeproj -scheme LimanUstasi -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 \
+            | tee "$RUNNER_TEMP/benz.txt" | grep -E "error:|BUILD" || { tail -40 "$RUNNER_TEMP/benz.txt"; exit 1; }
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app)
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
+          xcrun simctl install "$ID" "$APP"
+          mkdir -p cikti/ekran
+          (xcrun simctl launch --console-pty "$ID" "$PAKET" > cikti/ekran/gunluk.txt 2>&1 &) ; sleep 25
+          xcrun simctl io "$ID" screenshot cikti/ekran/ios1.png; sleep 15
+          xcrun simctl io "$ID" screenshot cikti/ekran/ios2.png
+          xcrun simctl spawn "$ID" launchctl list | grep "$PAKET" || echo "::warning::Uygulama acik degil"
+          head -60 cikti/ekran/gunluk.txt
+
+      - name: Benzetici goruntuleri
+        if: steps.apple.outputs.anahtar != 'var'
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-ekran
+          path: cikti/ekran
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Anahtari sil
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
+
+  testflight:
+    needs: derle
+    if: needs.derle.outputs.anahtar == 'var'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Apple islemesini bekle ve ic teste ac
+        env:
+          ASC_P8: ${{ secrets.ASC_P8 }}
+        run: |
+          python3 araclar/ios/asc.py anahtar "$RUNNER_TEMP/asc/k.p8"
+          python3 araclar/ios/asc.py bekle "$RUNNER_TEMP/asc/k.p8" "${{ needs.derle.outputs.yapim }}"
+      - name: Anahtari sil
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"

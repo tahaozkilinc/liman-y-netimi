@@ -12,6 +12,8 @@
 # Imza anahtarlari hicbir zaman depoya girmez
 *.keystore
 *.jks
+*.p8
+*.mobileprovision
 
 # Python
 __pycache__/

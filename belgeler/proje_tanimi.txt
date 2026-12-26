@@ -88,6 +88,12 @@ DERLEME
 Android imzası GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER ve _PASSWORD ortam
 değişkenleriyle verilir. Anahtar dosyası depoya konmaz.
 
+iOS (TESTFLIGHT)
+Derleme GitHub Actions üzerinde yapılır: .github/workflows/ios.yml. araclar/ios/yukle.txt
+dosyası değişip gönderilince çalışır. Depoda ASC_P8 adlı gizli değer (App Store Connect
+anahtarının p8 içeriği) varsa sürüm imzalanıp TestFlight'a yüklenir, yoksa yalnız derleme
+ve iPhone benzeticisinde açılış denenir. p8 dosyası depoya konmaz.
+
 MODELLERİ YENİDEN ÜRETME (numpy, pillow, scipy, shapely, trimesh, embreex)
   python3 araclar/model/harita.py
   python3 araclar/ikonlar.py

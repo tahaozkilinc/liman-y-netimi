@@ -1,0 +1,4 @@
+Bu dosya degisip dala gonderilince iOS derlemesi calisir (.github/workflows/ios.yml).
+ASC_P8 gizli degeri varsa surum TestFlight'a yuklenir, yoksa yalniz derleme denenir.
+
+0.2.0  Asama 2  ilk derleme denemesi
