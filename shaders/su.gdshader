@@ -51,7 +51,7 @@ void fragment() {
 	vec3 vn = normalize((VIEW_MATRIX * vec4(nd, 0.0)).xyz);
 	float fr = pow(1.0 - clamp(dot(vn, VIEW), 0.0, 1.0), 4.0);
 	c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 1.0, 1.06), max(yagmur * 0.45, gece * 0.5));
-	c *= mix(1.0, 0.72, gece);
+	c *= mix(1.0, 0.85, gece);
 	NORMAL = vn;
 	ALBEDO = mix(c, vec3(0.86, 0.92, 0.92), kop);
 	EMISSION = gok_rengi.rgb * fr * 0.55 * (1.0 - kop) + c * 0.05;
