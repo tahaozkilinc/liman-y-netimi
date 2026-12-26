@@ -88,6 +88,9 @@ func _init(veri: Object, tohum := 0) -> void:
 	bant_islak.fill(0.0)
 	for i in int(_e["silo"]["adet"]):
 		silolar.append({"yuk": "", "ton": 0.0, "kalite": 1.0})
+	var stok: Dictionary = _d["baslangic_stok"]
+	silolar[-1] = {"yuk": stok["yuk"], "ton": float(stok["ton"]), "kalite": 1.0}
+	gelen_ton += float(stok["ton"])
 	var k: Dictionary = _h["kamyon_yolu"]
 	yol = Yol.kur(k["noktalar"], k["kose_yaricap"])
 	_s_tarti1 = yol.en_yakin(Vector2(-34, k["kantar_giris_z"])) + 1.9
@@ -253,6 +256,8 @@ func gemi_uret() -> Gemi:
 	_son_ad = g.ad
 	gelen_ton += g.toplam()
 	g.gec(Gemi.Durum.GIRIS, _d["gemi_sureleri"]["giris"])
+	if _gemi_no == 1:
+		g.t = g.sure * float(_d["ilk_gemi_yol_orani"])
 	gemiler.append(g)
 	return g
 

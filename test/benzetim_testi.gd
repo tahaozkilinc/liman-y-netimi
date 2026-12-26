@@ -8,7 +8,9 @@ const GUN := 12
 func _init() -> void:
 	var veri = load("res://src/veri.gd").new()
 	var hata := 0
-	for tohum in [1, 7, 42]:
+	# TOHUM verilirse yalniz o tohum kosar (paralel calistirmak icin)
+	var t := OS.get_environment("TOHUM")
+	for tohum in ([int(t)] if t != "" else [1, 7, 42]):
 		var s := LimanSim.new(veri, tohum)
 		s.yagmurda_devam = tohum == 7
 		var dt := 1.0 / 30.0
@@ -38,5 +40,6 @@ func _init() -> void:
 		print("   en uzun duraklama %.0f sn, yagisli sure %%%.0f, azami kamyon %d, en yakin takip %.1f m, kutle hatasi %.4f t" % [azami_tikanma, 100.0 * yagis / s.zaman, azami_kamyon, min_aralik, azami_hata])
 		if azami_hata > 0.5 or azami_tikanma > 200.0 or s.biten_gemi < GUN or min_aralik < 14.0:
 			hata += 1
+	veri.free()
 	print("SONUC: ", "GECTI" if hata == 0 else "KALDI")
 	quit(hata)

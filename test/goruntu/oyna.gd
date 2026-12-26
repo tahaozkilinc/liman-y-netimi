@@ -1,0 +1,119 @@
+extends Node
+## Gercek dokunma olaylariyla oynanis denemesi. SENARYO ortam degiskeni: json listesi.
+## Adimlar: {"bekle": sn} {"dokun": [x,y]} {"dugme": "metin"} {"gemi": 1} {"vinc": 1} {"rihtim": 1}
+## {"surukle": [x0,y0,x1,y1]} {"kistir": [oran]} {"cek": "ad"} {"hizli": sim_sn} {"yazdir": 1}
+
+var ana: Node
+
+
+func _ready() -> void:
+	ana = load("res://src/ana.tscn").instantiate()
+	add_child(ana)
+	ana.sim.rng.seed = 5
+	await get_tree().process_frame
+	for a in JSON.parse_string(OS.get_environment("SENARYO")):
+		await _adim(a)
+	get_tree().quit()
+
+
+## Beklerken cizim kapali: --fixed-fps ile calistirilir. GPU parcacigi eklenirse kaldirilmali.
+func _bekle(sn: float) -> void:
+	RenderingServer.render_loop_enabled = false
+	await get_tree().create_timer(sn).timeout
+	RenderingServer.render_loop_enabled = true
+
+
+func _olay(no: int, p: Vector2, bas: bool) -> void:
+	var o := InputEventScreenTouch.new()
+	o.index = no
+	o.pressed = bas
+	o.position = get_viewport().get_screen_transform() * p
+	Input.parse_input_event(o)
+
+
+func _kay(no: int, p: Vector2, fark: Vector2) -> void:
+	var o := InputEventScreenDrag.new()
+	o.index = no
+	o.position = get_viewport().get_screen_transform() * p
+	o.relative = fark
+	Input.parse_input_event(o)
+
+
+func _dokun(p: Vector2) -> void:
+	_olay(0, p, true)
+	await get_tree().process_frame
+	_olay(0, p, false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _dugme_bul(k: Node, m: String) -> Button:
+	for n in k.find_children("*", "Button", true, false):
+		if n.is_visible_in_tree() and n.text == m:
+			return n
+	return null
+
+
+func _adim(a: Dictionary) -> void:
+	var k: LimanKamera = ana.dunya.kamera
+	if a.has("bekle"):
+		await _bekle(a["bekle"])
+	if a.has("dokun"):
+		await _dokun(Vector2(a["dokun"][0], a["dokun"][1]))
+	if a.has("dugme"):
+		var b := _dugme_bul(ana.arayuz, a["dugme"])
+		if b == null:
+			print("HATA dugme yok: ", a["dugme"])
+		else:
+			await _dokun(b.get_global_rect().get_center())
+	if a.has("gemi"):
+		var g: GemiGorsel = ana.dunya.gemiler.values()[0]
+		await _dokun(k.unproject_position(g.to_global(Vector3(0, 6, 25))))
+	if a.has("vinc"):
+		await _dokun(k.unproject_position(ana.dunya.vinc.position + Vector3(-12, 14, 0)))
+	if a.has("silo"):
+		await _dokun(k.unproject_position(Vector3(-92, 22, -170)))
+	if a.has("bolge"):
+		await _dokun(k.unproject_position(Vector3(100, 0, 40)))
+	if a.has("rihtim"):
+		await _dokun(k.unproject_position(ana.dunya.rihtim_yeri()))
+	if a.has("surukle"):
+		var s: Array = a["surukle"]
+		var p := Vector2(s[0], s[1])
+		var f := (Vector2(s[2], s[3]) - p) / 12.0
+		_olay(0, p, true)
+		for i in 12:
+			await get_tree().process_frame
+			p += f
+			_kay(0, p, f)
+		await get_tree().process_frame
+		_olay(0, p, false)
+	if a.has("kistir"):
+		var m := get_viewport().get_visible_rect().size * 0.5
+		var r := 200.0
+		_olay(0, m - Vector2(r, 0), true)
+		_olay(1, m + Vector2(r, 0), true)
+		for i in 12:
+			await get_tree().process_frame
+			r *= pow(float(a["kistir"][0]), 1.0 / 12.0)
+			_kay(0, m - Vector2(r, 0), Vector2.ZERO)
+			_kay(1, m + Vector2(r, 0), Vector2.ZERO)
+		await get_tree().process_frame
+		_olay(0, m, false)
+		_olay(1, m, false)
+	if a.has("saat"):
+		ana.sim.zaman += fposmod(float(a["saat"]) - ana.sim.gun_saati(), 24.0) / 24.0 * float(Veri.denge["gun_suresi_sn"])
+	if a.has("hava"):
+		ana.sim.hava_degistir(a["hava"])
+	if a.has("hizli"):
+		ana.sim.ilerlet(float(a["hizli"]))
+	if a.has("yazdir"):
+		var g := []
+		for q in ana.sim.gemiler:
+			g.append(Gemi.Durum.keys()[q.durum])
+		print("durum: kart=%s gemiler=%s kamera=(%.0f,%.0f) uz=%.0f hiz=%s biten=%s para=%.0f" % [ana.arayuz.kart.tur, g, k.hedef.x, k.hedef.z, k.uzaklik, ana.hiz, ana.arayuz.gorev.biten.keys(), ana.sim.para])
+	if a.has("cek"):
+		for i in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("CIKTI") + "/" + a["cek"] + ".png")

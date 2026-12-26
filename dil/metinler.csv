@@ -116,3 +116,15 @@ AY_11,Kasım
 AY_12,Aralık
 IPUCU_DEMIR,Gemi rıhtım bekliyor. Rıhtım boşsa hemen içeri al.
 IPUCU_DOLU,Rıhtım dolu. Gemi demirde sırasını bekliyor.
+TOPLAM_TON,Boşaltılan
+DEMIR_ETIKET,rıhtım bekliyor
+RIHTIM_ETIKET,RIHTIM 1: dokun ve seç
+SILO_TOPLAM,Toplam stok
+SILO_DEGER,Stok değeri
+GEMI_YOK,Şu an limanda gemi yok
+KAMYON_YOK,Şu an sahada kamyon yok
+RIHTIM_SEC_IPUCU,Mavi işaretli rıhtıma dokun
+DURAKLADI,DURAKLATILDI
+YENIDEN,Limanı baştan başlat
+YENIDEN_ONAY,Emin misin? Tekrar dokun
+KAYIT_YOK,Kayıt sistemi 2. aşamada geliyor: uygulama kapanınca liman baştan başlar.

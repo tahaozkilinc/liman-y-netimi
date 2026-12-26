@@ -26,6 +26,7 @@ void fragment() {
 	vec3 n3 = texture(doku, d / 230.0 + vec2(t * 0.003, -t * 0.004)).rgb;
 	vec2 n = (n1.rg - 0.5) * 0.17 + (n2.rg - 0.5) * 0.13 + (n3.rg - 0.5) * 0.20;
 	n *= ruzgar;
+	float yakin = mix(1.0, 0.45, smoothstep(180.0, 900.0, -VERTEX.z));
 	if (yagmur > 0.01) {
 		vec3 y = texture(doku, d / 7.0 + vec2(t * 0.21, -t * 0.17)).rgb;
 		n += (y.rg - 0.5) * 0.28 * yagmur;
@@ -36,7 +37,7 @@ void fragment() {
 		k = texture(kiyi, uv).rg;
 	}
 	float sigl = 1.0 - k.g;
-	vec3 c = mix(derin, orta, clamp(0.42 + n.x * 2.1 + n.y * 1.5, 0.0, 1.0));
+	vec3 c = mix(derin, orta, clamp(0.36 + (n.x * 1.3 + n.y * 0.9) * yakin, 0.0, 1.0));
 	c = mix(c, orta, sigl * 0.7);
 	c = mix(c, sig, smoothstep(0.62, 1.0, sigl) * 0.85);
 	// kiyi kopugu
@@ -45,7 +46,8 @@ void fragment() {
 	float kop = smoothstep(4.5 + 3.0 * dal, 0.0, uz) * smoothstep(0.12, 0.62, n1.b * 0.7 + n2.b * 0.75 + 0.25 * dal);
 	float acik = smoothstep(0.80, 1.0, n1.b * n2.b * 1.5) * 0.22 * smoothstep(1.0, 1.6, ruzgar) * smoothstep(0.7, 1.0, k.r);
 	kop = clamp(kop * 0.85 + acik * ruzgar, 0.0, 1.0);
-	vec3 nd = normalize(vec3(-n.x, 1.0, -n.y));
+	vec2 ni = n * 0.5 * yakin;
+	vec3 nd = normalize(vec3(-ni.x, 1.0, -ni.y));
 	vec3 vn = normalize((VIEW_MATRIX * vec4(nd, 0.0)).xyz);
 	float fr = pow(1.0 - clamp(dot(vn, VIEW), 0.0, 1.0), 4.0);
 	c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 1.0, 1.06), max(yagmur * 0.45, gece * 0.5));
@@ -53,6 +55,6 @@ void fragment() {
 	NORMAL = vn;
 	ALBEDO = mix(c, vec3(0.86, 0.92, 0.92), kop);
 	EMISSION = gok_rengi.rgb * fr * 0.55 * (1.0 - kop) + c * 0.05;
-	ROUGHNESS = mix(mix(0.30, 0.62, yagmur), 0.8, kop);
-	SPECULAR = mix(0.5, 0.2, max(yagmur, gece * 0.75));
+	ROUGHNESS = mix(mix(0.36, 0.62, yagmur), 0.8, kop);
+	SPECULAR = mix(0.36, 0.18, max(yagmur, gece * 0.75));
 }

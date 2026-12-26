@@ -46,6 +46,7 @@ void fragment() {
 		ao = texture(golge_harita, uv).r;
 	}
 	c *= mix(vec3(0.42, 0.38, 0.39), vec3(1.0), smoothstep(0.05, 0.95, ao));
+	c *= 0.92;
 	float su = islak * p * smoothstep(0.42, 0.60, b.a * 0.6 + a.a * 0.4);
 	ALBEDO = c * mix(1.0, 0.58, islak * 0.8) * mix(1.0, 0.7, su);
 	ROUGHNESS = mix(mix(0.9, 0.5, islak), 0.08, su);

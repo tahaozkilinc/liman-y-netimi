@@ -7,6 +7,7 @@ func _ready() -> void:
 	var ana: Node = load("res://src/ana.tscn").instantiate()
 	add_child(ana)
 	ana.set_process(false)
+	ana.arayuz.fps_goster = false
 	var s: LimanSim = ana.sim
 	s.rng.seed = 5
 	for p in plan:
@@ -29,6 +30,8 @@ func _ready() -> void:
 			k.hedef = Vector3(p["x"], p.get("y", 0.0), p["z"])
 			k.uzaklik = p["uz"]
 			k.takip = func() -> Vector3: return Vector3(p["x"], p.get("y", 0.0), p["z"])
+		for a in p.get("yap", []):
+			ana.arayuz.callv(a[0], a.slice(1))
 		for i in int(p.get("kare", 30)):
 			s.ilerlet(1.0 / 30.0)
 			ana.dunya.guncelle(1.0 / 30.0, 1.0 / 30.0)

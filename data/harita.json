@@ -3,7 +3,7 @@
   "su_y": -2.6,
   "kamera": {
     "sinir": {"x": [-190, 330], "z": [-330, 150]},
-    "baslangic": {"x": -22, "z": -140, "uzaklik": 460},
+    "baslangic": {"x": 60, "z": -146, "uzaklik": 880},
     "uzaklik": [70, 950],
     "egim_yakin": 27.0,
     "egim_uzak": 41.0,

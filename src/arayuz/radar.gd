@@ -1,0 +1,100 @@
+class_name Radar
+extends Control
+## Yuvarlak mini harita: gemiler, kamyonlar, vinc ve kamera alani. Dokununca oraya gider.
+
+signal git(yer: Vector3)
+
+var sim: LimanSim
+var dunya: Dunya
+var _alan: Array
+var _t := 0.0
+var _doku: Texture2D = load("res://assets/dokular/mini.png")
+var _daire: PackedVector2Array = []
+var _uv: PackedVector2Array = []
+
+
+func kur(s: LimanSim, d: Dunya) -> void:
+	sim = s
+	dunya = d
+	_alan = Veri.uretim["mini"]
+	custom_minimum_size = Vector2(290, 290)
+	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	resized.connect(_kur_daire)
+
+
+func _kur_daire() -> void:
+	_daire.clear()
+	_uv.clear()
+	for i in 56:
+		var a := TAU * i / 56.0
+		var q := Vector2(cos(a), sin(a))
+		_daire.append(size * 0.5 + q * size.x * 0.5)
+		# harita kameraya gore dondurulur (yaw 45)
+		_uv.append(Vector2(0.5, 0.5) + q.rotated(-PI / 4) * 0.5)
+
+
+func guncelle(dt: float) -> void:
+	_t += dt
+	queue_redraw()
+
+
+func _nokta(y: Vector3) -> Vector2:
+	var u := Vector2((y.x - _alan[0]) / _alan[2] - 0.5, (y.z - _alan[1]) / _alan[2] - 0.5)
+	return size * 0.5 + u.rotated(PI / 4) * size.x
+
+
+func _icinde(p: Vector2) -> bool:
+	return p.distance_to(size * 0.5) < size.x * 0.5 - 8.0
+
+
+func _draw() -> void:
+	if _daire.is_empty() or dunya == null:
+		return
+	draw_colored_polygon(_daire, Color.WHITE, _uv, _doku)
+	var m := size * 0.5
+	var r := size.x * 0.5
+	for i in [0.36, 0.70]:
+		draw_arc(m, r * i, 0, TAU, 48, Color(0.4, 0.85, 1.0, 0.16), 2.0)
+	# tarama isini
+	var a := fmod(_t * 1.1, TAU)
+	for i in 14:
+		var b := a - i * 0.045
+		draw_colored_polygon([m, m + Vector2(cos(b), sin(b)) * r, m + Vector2(cos(b - 0.047), sin(b - 0.047)) * r], Color(0.35, 0.9, 1.0, 0.16 * (1.0 - i / 14.0)))
+	# kamera gorus alani
+	var g := get_viewport_rect().size
+	var kose: PackedVector2Array = []
+	for q in [Vector2(0, 0), Vector2(g.x, 0), g, Vector2(0, g.y)]:
+		var p := _nokta(dunya.kamera.zemin_noktasi(q))
+		var f := p - m
+		if f.length() > r - 3.0:
+			p = m + f.normalized() * (r - 3.0)
+		kose.append(p)
+	kose.append(kose[0])
+	draw_polyline(kose, Color(1, 1, 1, 0.8), 2.5)
+	for k in sim.kamyonlar:
+		var y := sim.yol.konum(k.s)
+		var p := _nokta(Vector3(y.x, 0, y.y))
+		if _icinde(p):
+			draw_circle(p, 3.6, Color(1.0, 0.85, 0.35))
+	var v := _nokta(dunya.vinc.position)
+	draw_rect(Rect2(v - Vector2(5, 5), Vector2(10, 10)), Color(0.45, 0.80, 1.0))
+	for gv in dunya.gemiler.values():
+		var renk := Tema.UYARI if gv.gemi.durum == Gemi.Durum.DEMIR else Tema.IYI
+		var p := _nokta(gv.position)
+		if not _icinde(p):
+			continue
+		var on := (_nokta(gv.to_global(Vector3(0, 0, 45))) - p).normalized()
+		var yan := on.orthogonal()
+		draw_colored_polygon([p + on * 15.0, p + yan * 6.0 - on * 11.0, p - yan * 6.0 - on * 11.0], renk)
+		if gv.gemi.durum == Gemi.Durum.DEMIR:
+			var u := fmod(_t, 1.2) / 1.2
+			draw_arc(p, 10.0 + 22.0 * u, 0, TAU, 24, Color(renk, 1.0 - u), 3.0)
+	draw_arc(m, r - 2.0, 0, TAU, 72, Tema.CIZGI, 5.0, true)
+
+
+func _gui_input(o: InputEvent) -> void:
+	if (o is InputEventMouseButton and o.button_index == MOUSE_BUTTON_LEFT and o.pressed) or (o is InputEventMouseMotion and o.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		var u: Vector2 = ((o.position - size * 0.5) / size.x).rotated(-PI / 4) + Vector2(0.5, 0.5)
+		git.emit(Vector3(_alan[0] + u.x * _alan[2], 0, _alan[1] + u.y * _alan[2]))
+		accept_event()

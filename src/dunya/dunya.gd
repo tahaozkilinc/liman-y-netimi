@@ -19,8 +19,8 @@ var ortam: Environment
 
 var _kamyonlar := {}
 var _su: ShaderMaterial
+var _su_kapak: MeshInstance3D
 var _rihtim_isaret: Node3D
-var _rihtim_etiket: Label3D
 var _rihtim_m: StandardMaterial3D
 var _secim: Node3D
 var _secim_m: StandardMaterial3D
@@ -80,6 +80,7 @@ func _ortam_kur() -> void:
 	add_child(we)
 	gunes = DirectionalLight3D.new()
 	gunes.shadow_enabled = true
+	gunes.light_specular = 0.45
 	gunes.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	gunes.shadow_bias = 0.06
 	gunes.shadow_normal_bias = 1.6
@@ -109,12 +110,25 @@ func _su_kur() -> void:
 	_su.set_shader_parameter("kiyi", load("res://assets/dokular/kiyi.png"))
 	var a: Array = Veri.uretim["kiyi_alani"]
 	_su.set_shader_parameter("kiyi_alani", Vector3(a[0], a[1], a[2]))
+	# Bagli geminin acik ambarlarindan deniz gorunmesin diye su, rihtimda delikli kurulur;
+	# delik gemi yokken ayri bir parcayla kapanir.
+	var r: Dictionary = Veri.harita["rihtimlar"][0]
+	var delik := Rect2(r["x"] - 5.6, r["z"] - 30.0, 11.2, 60.0)
+	var dis := Rect2(-2000, -2300, 4200, 2600)
+	_su_parca(Rect2(dis.position, Vector2(delik.position.x - dis.position.x, dis.size.y)))
+	_su_parca(Rect2(delik.end.x, dis.position.y, dis.end.x - delik.end.x, dis.size.y))
+	_su_parca(Rect2(delik.position.x, dis.position.y, delik.size.x, delik.position.y - dis.position.y))
+	_su_parca(Rect2(delik.position.x, delik.end.y, delik.size.x, dis.end.y - delik.end.y))
+	_su_kapak = _su_parca(delik)
+
+
+func _su_parca(r: Rect2) -> MeshInstance3D:
+	r = r.grow(0.05)
 	var p := PlaneMesh.new()
-	p.size = Vector2(4200, 2600)
-	p.subdivide_width = 7
-	p.subdivide_depth = 5
+	p.size = r.size
 	var o := Malzeme.ornek(p, self, _su, false)
-	o.position = Vector3(100, Veri.harita["su_y"], -1000)
+	o.position = Vector3(r.get_center().x, Veri.harita["su_y"], r.get_center().y)
+	return o
 
 
 func _isiklar_kur() -> void:
@@ -183,18 +197,6 @@ func _rihtim_kur(r: Dictionary) -> void:
 	var im := _parlak(Color(0.25, 0.7, 1.0, 0.16))
 	var o := Malzeme.ornek(ic, _rihtim_isaret, im, false)
 	o.position.y = -0.1
-	_rihtim_etiket = Label3D.new()
-	_rihtim_etiket.font = load("res://assets/fontlar/RobotoCondensed-Bold.ttf")
-	_rihtim_etiket.font_size = 96
-	_rihtim_etiket.pixel_size = 0.05
-	_rihtim_etiket.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_rihtim_etiket.no_depth_test = true
-	_rihtim_etiket.outline_size = 22
-	_rihtim_etiket.outline_modulate = Color(0.04, 0.10, 0.16, 0.85)
-	_rihtim_etiket.modulate = Color(0.75, 0.93, 1.0)
-	_rihtim_etiket.text = tr(r["ad"]) + "\n" + tr("DOKUN_SEC")
-	_rihtim_etiket.position = Vector3(0, 8, 0)
-	_rihtim_isaret.add_child(_rihtim_etiket)
 	_rihtim_isaret.visible = false
 	_secim_m = _parlak(Color(0.32, 0.80, 1.0, 0.9))
 	_secim = _kose_isareti(21, 106, 10, 0.7, _secim_m)
@@ -254,6 +256,7 @@ func guncelle(dt: float, sim_dt: float) -> void:
 			y.guncelle(dt, sim_dt)
 	var rg := sim.rihtimdaki_gemi()
 	var gg: GemiGorsel = gemiler.get(rg.no) if rg else null
+	_su_kapak.visible = rg == null or not rg.rihtimda()
 	if rg:
 		vinc.boya(rg.yuk, Veri.yukler[rg.yuk])
 	if sim.hat_yuk != "" and sim.hat_yuk != _hat:
@@ -359,8 +362,16 @@ func rihtim_goster(ac: bool) -> void:
 	_rihtim_isaret.visible = ac
 
 
+func rihtim_acik() -> bool:
+	return _rihtim_isaret.visible
+
+
 func rihtim_yeri() -> Vector3:
 	return _rihtim_isaret.position
+
+
+func kamyon_gorsel(no: int) -> KamyonGorsel:
+	return _kamyonlar.get(no)
 
 
 func secim_goster(g: GemiGorsel) -> void:

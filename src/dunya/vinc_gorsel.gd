@@ -72,12 +72,9 @@ static func toz_yap(renk: Color, adet: int, boy: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(boy, boy)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_texture = load("res://assets/dokular/hale.png")
-	m.vertex_color_use_as_albedo = true
+	var m := Malzeme.golgeli("toz")
+	m.set_shader_parameter("hale", load("res://assets/dokular/hale.png"))
+	m.set_shader_parameter("renk", renk)
 	q.material = m
 	p.mesh = q
 	p.amount = adet
@@ -100,7 +97,6 @@ static func toz_yap(renk: Color, adet: int, boy: float) -> CPUParticles3D:
 	e.add_point(Vector2(0, 0.35))
 	e.add_point(Vector2(1, 1.0))
 	p.scale_amount_curve = e
-	p.color = renk
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 0.9))
 	g.set_color(1, Color(1, 1, 1, 0.0))
