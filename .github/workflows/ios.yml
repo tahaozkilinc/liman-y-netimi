@@ -139,7 +139,7 @@ jobs:
           # 1) gercek oyun: acilis nerede vakit geciriyor
           (xcrun simctl launch --console-pty "$ID" "$PAKET" > cikti/ekran/gunluk1.txt 2>&1 &) ; sleep 100
           P=$(pgrep -f "LimanUstasi.app/LimanUstasi" | head -1); sample "$P" 4 -file "$RUNNER_TEMP/ornek.txt" >/dev/null 2>&1 || true
-          echo "ORNEK"; grep -n "Thread_" "$RUNNER_TEMP/ornek.txt" | head -3; sed -n '/Call graph/,/Thread_.*[^m]$/p' "$RUNNER_TEMP/ornek.txt" | cut -c1-230 | head -90 || true
+          echo "ORNEK"; grep -n "Thread_" "$RUNNER_TEMP/ornek.txt" | head -3; sed -n '/Call graph/,$p' "$RUNNER_TEMP/ornek.txt" | cut -c1-260 | head -120 || true
           xcrun simctl io "$ID" screenshot cikti/ekran/ios1.png
           xcrun simctl terminate "$ID" "$PAKET" || true
           # 2) magaza koprusu: 3B sahne olmadan, ayni uygulama
