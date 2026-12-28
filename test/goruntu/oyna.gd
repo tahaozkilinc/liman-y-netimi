@@ -139,6 +139,11 @@ func _adim(a: Dictionary) -> void:
 			q["bas"] = -1.0e9
 	if a.has("fisek"):
 		ana.dunya.havai_fisek(Vector3(a["fisek"][0], 0, a["fisek"][1]))
+	if a.has("kic"):
+		# gemiyi kic tarafindan izle: baca dumani
+		var gg: GemiGorsel = ana.dunya.gemiler.values()[0]
+		var y := gg.to_global(Vector3(0, 10, -30))
+		k.odakla(y, float(a["kic"]), 0.1)
 	if a.has("simsek"):
 		ana.sim.olaylar.firtina = true
 		ana.dunya._simsek_t = 0.0

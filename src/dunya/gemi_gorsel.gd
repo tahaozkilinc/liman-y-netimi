@@ -72,7 +72,7 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 	add_child(_iz)
 	_iz.kur(34 if g.dokme() else (54 if g.dev() else 42), 95)
 	_iz.position = Vector3(0, 0.12, 5.0 - yari.y)
-	_duman = VincGorsel.toz_yap(Color(0.42, 0.44, 0.47, 0.22), 16, 5.0)
+	_duman = VincGorsel.toz_yap(Color(0.30, 0.31, 0.34, 0.75), 20, 6.5)
 	_duman.emission_sphere_radius = 0.6
 	_duman.explosiveness = 0.0
 	_duman.lifetime = 4.5
@@ -80,7 +80,10 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 	_duman.direction = Vector3.UP
 	_duman.spread = 14.0
 	_duman.initial_velocity_min = 2.5
-	_duman.scale_amount_max = 2.0
+	_duman.initial_velocity_max = 4.0
+	_duman.damping_min = 0.2
+	_duman.damping_max = 0.4
+	_duman.scale_amount_max = 1.8
 	add_child(_duman)
 	_duman.position = Vector3(0, 24.8, -65.2) if g.dev() else (Vector3(0, 20.0, -53.5) if g.konteyner() else (Vector3(0, 18.5, -52.7) if g.sivi() else Vector3(0, 15.2, -42.7)))
 	for s in [1, -1]:
