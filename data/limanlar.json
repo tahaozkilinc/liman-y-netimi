@@ -5,7 +5,7 @@
   "limanlar": [
     {"id": "ana", "ad": "LIMAN_ANA", "aciklama": "LIMAN_ANA_A"},
     {
-      "id": "mercan", "ad": "LIMAN_MERCAN", "aciklama": "LIMAN_MERCAN_A", "boyut": 6518132, "sha256": "67ac30c651139df1cfcd7cd897000dc50b7bda6cdbde29c62ba715be01ea4c30",
+      "id": "mercan", "ad": "LIMAN_MERCAN", "aciklama": "LIMAN_MERCAN_A", "boyut": 6852884, "sha256": "23f24957ce7f6b041ef6b93b1eb65d3fec7843662433c85edc1aba4ae2842d04",
       "fiyat": {"misir": 0.96, "soya": 1.12, "aycicegi": 1.12, "melas": 1.15},
       "basla": {"seviye": 16, "para": 900000, "gelistirme_sv": 13, "acik": []},
       "su": ["226a80", "358fa0", "7accc0"],
@@ -15,7 +15,7 @@
         "baslangic_3": {"x": 84, "z": -20, "uzaklik": 980}, "baslangic_4": {"x": 30, "z": -20, "uzaklik": 1100}}}
     },
     {
-      "id": "fiyort", "ad": "LIMAN_FIYORT", "aciklama": "LIMAN_FIYORT_A", "boyut": 5077332, "sha256": "fee74ca86b651aab14f7940099eb14e10ddd95c1fed6acaec74c2e3bfa452c94",
+      "id": "fiyort", "ad": "LIMAN_FIYORT", "aciklama": "LIMAN_FIYORT_A", "boyut": 5611348, "sha256": "8536105669f1569307b8ab5b156d28c65919303b7e7020f4795cf9e92388968b",
       "fiyat": {"misir": 1.12, "soya": 1.05, "yag": 1.1, "kimyasal": 1.15},
       "basla": {"seviye": 23, "para": 1600000, "gelistirme_sv": 17, "acik": ["konteyner"]},
       "su": ["1f3f50", "35606f", "7fa3a4"],

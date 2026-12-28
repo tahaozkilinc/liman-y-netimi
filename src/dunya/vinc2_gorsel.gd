@@ -86,7 +86,7 @@ func gelisim(kademe: int, sv: int) -> void:
 	var a := Malzeme.aglar("vinc2")
 	for i in 3:
 		_parca[i].mesh = a["%s_%d" % [["ayak", "ust", "bom"][i], kademe]]
-	_pano.text = "SV %d" % sv
+	_pano.text = TranslationServer.translate("SV").to_upper() + " %d" % sv
 	_pano.modulate = Color(0.12, 0.2, 0.3)
 
 

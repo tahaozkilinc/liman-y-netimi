@@ -68,7 +68,7 @@ func gelisim(kademe: int, sv: int) -> void:
 	_govde.mesh = Malzeme.aglar("vinc")["govde_%d" % kademe]
 	var x: float = [-25.0, -30.0, -33.0][kademe]
 	for i in 2:
-		_pano[i].text = "SV %d" % sv
+		_pano[i].text = TranslationServer.translate("SV").to_upper() + " %d" % sv
 		_pano[i].modulate = [Color(0.25, 0.27, 0.3), Color(0.10, 0.32, 0.55), Color.WHITE][kademe]
 		_pano[i].position = Vector3(x, 30.0, 3.78) if i == 0 else Vector3(x + 5.58, 30.0, 0)
 		_pano[i].rotation.y = 0.0 if i == 0 else PI / 2

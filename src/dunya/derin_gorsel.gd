@@ -126,7 +126,7 @@ func gelisim(kademe: int, sv: int, kutla: bool) -> void:
 	for q in _vinc:
 		q["g"].mesh = Malzeme.aglar("derin")["govde_%d" % kademe]
 		var l: Label3D = q["pano"]
-		l.text = "SV %d" % sv
+		l.text = TranslationServer.translate("SV").to_upper() + " %d" % sv
 		l.modulate = [Color(0.25, 0.27, 0.3), Color.WHITE, Color.WHITE][kademe]
 		l.position = Vector3([-26.0, -28.0, -30.0][kademe], 34.0, 3.78)
 		if kutla:

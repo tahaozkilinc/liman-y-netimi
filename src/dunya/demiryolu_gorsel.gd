@@ -53,6 +53,9 @@ func kur(s: LimanSim) -> void:
 			b.rotation.y = q[2]
 			b.scale.x = (en * 2.0 + 0.4) / 3.9
 			l.append(b)
+			var dk := Malzeme.ornek(Malzeme.aglar("bariyer")["direk"], self)
+			dk.position = b.position
+			dk.rotation.y = q[2]
 			for i in 2:
 				var m := StandardMaterial3D.new()
 				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

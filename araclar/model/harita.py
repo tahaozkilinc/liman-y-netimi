@@ -485,6 +485,11 @@ def yamac_yolu(m, yuzey):
     for _ in range(3):
         Y[1:-1] = np.maximum(Y[1:-1], (Y[:-2] + Y[2:]) / 2)
     asf, bet = rgb('86817a'), rgb('b7ab96')
+
+    def alt(y, p):
+        """Gomulen ayak boyu; altindan tunel geciyorsa tavani delmez."""
+        return min(6.0, y - 5.9) if any(abs(p[0] - x) < w + 4 for x, w in TUNEL) and p[1] < TUNEL_Z + 56 else 6.0
+
     for i in range(len(P) - 1):
         a0, a1 = P[i] - N[i] * en, P[i] + N[i] * en
         b0, b1 = P[i + 1] - N[i + 1] * en, P[i + 1] + N[i + 1] * en
@@ -494,7 +499,7 @@ def yamac_yolu(m, yuzey):
         m.dortgen(*(q if n[1] > 0 else q[::-1]), 'bitum', asf, 2, 1)
         for u, v in ((a0, b0), (b1, a1)):
             yu, yv = (ya, yb) if u is a0 else (yb, ya)
-            q = [(u[0], yu - 6, u[1]), (v[0], yv - 6, v[1]), (v[0], yv, v[1]), (u[0], yu, u[1])]
+            q = [(u[0], yu - alt(yu, u), u[1]), (v[0], yv - alt(yv, v), v[1]), (v[0], yv, v[1]), (u[0], yu, u[1])]
             n = np.cross(np.subtract(q[1], q[0]), np.subtract(q[3], q[0]))
             dis = (u - P[i]) if u is a0 else (u - P[i + 1])
             m.dortgen(*(q if n[0] * dis[0] + n[2] * dis[1] > 0 else [q[1], q[0], q[3], q[2]]), 'beton', bet, 2, 1)
@@ -1632,9 +1637,13 @@ def hareketli():
     y, t = M.yelkenli(), M.tekne_kucuk()
     glb_yaz(os.path.join(MODEL, 'tekneler.glb'), [('yelkenli', golge_pisir([y], None, mesafe=3)[0], (0, 0, 0)), ('balikci', golge_pisir([t], None, mesafe=3)[0], (0, 0, 0))])
     bar = Ag()
-    bar.cubuk((0, 0, 0), (3.9, 0, 0), 0.16, renk=(1, 1, 1), bolge='cizgili')
-    bar.kutu(-0.2, -1.1, 0, 0.6, 1.4, 0.6, 'duz', M.SARI)
-    glb_yaz(os.path.join(MODEL, 'bariyer.glb'), [('bariyer', bar, (0, 0, 0))])
+    bar.cubuk((-0.2, 0, 0), (3.9, 0, 0), 0.16, renk=(1, 1, 1), bolge='cizgili')
+    bar.kutu(-0.62, -0.22, 0, 0.7, 0.44, 0.2, 'duz', rgb('3a4046'))    # karsi agirlik kolla doner
+    direk = Ag()                                                      # ayak yerde sabit kalir
+    direk.kutu(-0.05, -1.15, 0.36, 0.55, 1.5, 0.44, 'duz', M.SARI)
+    direk.kutu(-0.05, 0.35, 0.36, 0.63, 0.08, 0.52, 'duz', rgb('3a4046'))
+    direk.kutu(-0.05, -1.15, 0.36, 0.8, 0.12, 0.7, 'duz', rgb('8b8f92'))
+    glb_yaz(os.path.join(MODEL, 'bariyer.glb'), [('bariyer', bar, (0, 0, 0)), ('direk', direk, (0, 0, 0))])
     yk = M.gemi_yukleyici()
     for q, y in zip(yk[:2], (0.0, None)):
         golge_pisir([q], y, mesafe=7, taban=0.3)

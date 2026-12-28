@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Oyun ici arayuz: ust cubuk, gorevler, radar, bilgi karti, bildirim seridi, sekmeler, ayarlar.
 
 signal hiz_degisti(h: float)
+signal dil_degisti(d: String)
 signal kalite_degisti(k: String)
 signal yeniden_baslat
 signal kaydet_iste
@@ -49,6 +50,8 @@ var _serit_k: PanelContainer
 var _serit_kuyruk: Array = []
 var _serit_t := 9.0
 var _fps: Label
+const DILLER := {"": "", "tr": "Türkçe", "en": "English"}   ## bos: telefonun dili
+var dil := ""
 var _ayar: Control
 var _ayar_dugme := {}
 var _bosluk: Control
@@ -594,6 +597,16 @@ func _ayar_kur() -> Control:
 		b.pressed.connect(kalite_sec.bind(q[0]))
 		h.add_child(b)
 		_ayar_dugme[q[0]] = b
+	v.add_child(Tema.yazi(tr("AYAR_DIL"), 30, Tema.SOLUK))
+	var hd := Tema.kutu_satir(12)
+	v.add_child(hd)
+	for q in DILLER:
+		var b := Tema.dugme(tr("DIL_OTO") if q == "" else DILLER[q])
+		b.pressed.connect(func() -> void:
+			if dil != q:
+				dil_degisti.emit(q))
+		hd.add_child(b)
+		_ayar_dugme["dil_" + q] = b
 	var f := Tema.dugme("")
 	f.pressed.connect(func() -> void: fps_sec(not fps_goster))
 	v.add_child(f)
@@ -972,6 +985,9 @@ func fps_sec(a: bool) -> void:
 
 
 func ayar_tazele() -> void:
+	for q in DILLER:
+		var bu: bool = q == dil
+		Tema.dugme_stili(_ayar_dugme["dil_" + q], "", Color(0.10, 0.45, 0.76) if bu else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if bu else Tema.CIZGI)
 	for k in ["oto", "dusuk", "yuksek"]:
 		var sec: bool = k == kalite
 		Tema.dugme_stili(_ayar_dugme[k], "", Color(0.10, 0.45, 0.76) if sec else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if sec else Tema.CIZGI)

@@ -1,899 +1,903 @@
-keys,tr
-OYUN_ADI,LİMAN USTASI
-YUK_MISIR,Mısır
-YUK_SOYA,Soya
-YUK_AYCICEGI,Ayçiçeği
-VINC_KEPCELI,Kepçeli Rıhtım Vinci
-HAVA_ACIK,Açık
-HAVA_BULUTLU,Bulutlu
-HAVA_YAGMUR,Yağmurlu
-RIHTIM_1,RIHTIM 1
-BOLGE_DOKME,Dökme Yük İskelesi
-BOLGE_KONTEYNER,KONTEYNER TERMİNALİ
-BOLGE_SIVI,SIVI YÜK TERMİNALİ
-BOLGE_DEMIRYOLU,DEMİRYOLU
-BOLGE_DERIN_SU,DERİN SU RIHTIMI
-KILITLI,Kilitli
-KILITLI_ACIKLAMA,Bu arsa şimdilik boş. Oyunun sonraki aşamasında buraya kurulum yapılabilecek.
-BILDIRIM_YAGMUR,Yağmur başladı: ıslanan tahıl değer kaybeder
-BILDIRIM_YAGMUR_BITTI,Yağmur dindi
-BILDIRIM_GEMI_GELIYOR,{0} yaklaşıyor ({1})
-BILDIRIM_DEMIRDE,{0} demirledi: rıhtım bekliyor
-BILDIRIM_YANASIYOR,{0} Rıhtım {1} için yanaşıyor
-BILDIRIM_BOSALTMA_BASLADI,{0}: boşaltma başladı
-BILDIRIM_GEMI_BITTI,{0} zamanında bitti: prim {1}
-BILDIRIM_DEPO_DOLU,Silolar dolu: bant durdu. Satışı aç ya da silo kur
-GOREVLER,Aktif Görevler
-GOREV_GEMI_SEC,Demirdeki gemiye dokun
-GOREV_RIHTIM_VER,Gemiyi Rıhtım 1'e al
-GOREV_GEMI_BITIR,İlk gemiyi tamamla
-GOREV_TAMAM,Görev tamamlandı
-DURUM_GIRIS,LİMANA GELİYOR
-DURUM_DEMIR,DEMİRDE BEKLİYOR
-DURUM_YANASMA,YANAŞIYOR
-DURUM_BAGLAMA,BAĞLANIYOR
-DURUM_CALISMA,BOŞALTILIYOR
-DURUM_KAPAMA,AMBARLAR KAPANIYOR
-DURUM_AYRILMA,AYRILIYOR
-TONAJ,Tonaj
-HIZ,Hız
-KALAN_SURE,Kalan süre
-TASINAN,Taşınan
-CEVRIM,Çevrim
-AMBAR,Ambar
-KANTAR,Yük
-DEGER,Değer
-BIRIM_TON_SAAT,t/saat
-RIHTIMA_AL_1,Rıhtım 1'e Al
-RIHTIMA_AL_2,Rıhtım 2'ye Al
-TAKIP_ET,Takip Et
-YAGMURDA_DUR,Yağmurda: Dur
-YAGMURDA_DEVAM,Yağmurda: Devam
-YAGMURDA_ACIK_DUR,Yağmur başlayınca ambarlar kapanır ve mal kuru kalır.
-YAGMURDA_ACIK_DEVAM,Yağmurda çalışma sürer ama ıslanan mal %{0} değer kaybeder.
-DEPO_BASLIK,TAHIL SİLOLARI
-DEPO_BOS,Boş
-KAMYON_BASLIK,TAHIL KAMYONU
-KAMYON_GELIYOR,Kantara geliyor
-KAMYON_TARTI,Kantarda tartılıyor
-KAMYON_DOLUMA,Doluma gidiyor
-KAMYON_DOLUM,Silodan yükleniyor
-KAMYON_KANTARA,Çıkış kantarına gidiyor
-KAMYON_GIDIYOR,Limandan çıkıyor
-BEKLE_GEMI,Gemi bekliyor
-BEKLE_YAGMUR,Yağmur nedeniyle durdu
-BEKLE_HAT,Bandın boşalması bekleniyor
-BEKLE_KAPAK,Ambar kapağı açılıyor
-BEKLE_BUNKER,Bunker dolu
-BEKLE_BITTI,Boşaltma bitti
-KOPRU,Ambar değiştiriyor
-CALISIYOR,Çalışıyor
-SEKME_LIMAN,Liman
-SEKME_GEMI,Gemi
-AYARLAR,Ayarlar
-AYAR_SES,Ses
-SES_EFEKT,Oyun sesleri
-SES_ORTAM,Deniz ve ortam
-SES_ACIK,açık
-SES_KAPALI,kapalı
-GORUNTU,Görüntü kalitesi
-KALITE_OTO,Otomatik
-KALITE_DUSUK,Düşük
-KALITE_YUKSEK,Yüksek
-FPS_GOSTER,Kare hızını göster
-SURUM,"Müzik, efektler ve mağaza"
-KAPAT,Kapat
-DK,dk
-AY_1,Ocak
-AY_2,Şubat
-AY_3,Mart
-AY_4,Nisan
-AY_5,Mayıs
-AY_6,Haziran
-AY_7,Temmuz
-AY_8,Ağustos
-AY_9,Eylül
-AY_10,Ekim
-AY_11,Kasım
-AY_12,Aralık
-IPUCU_DOLU,Rıhtım dolu. Gemiyi şimdiden sıraya alabilirsin; boşalınca kendisi yanaşır.
-DEMIR_ETIKET,rıhtım bekliyor
-RIHTIM_ETIKET,RIHTIM {0}: dokun ve seç
-SILO_TOPLAM,Toplam stok
-SILO_DEGER,Stok değeri
-GEMI_YOK,Şu an limanda gemi yok
-RIHTIM_SEC_IPUCU,Gemi rıhtım bekliyor. Mavi işaretli rıhtıma dokun ya da aşağıdan seç.
-DURAKLADI,DURAKLATILDI
-CIKIS_TEKRAR,Çıkmak için bir kez daha bas
-BOLGE_RIHTIM2,2. RIHTIM
-BOLGE_KUZEY,KUZEY SAHASI
-SONRAKI_3,Aşama 3'te açılır
-SONRAKI_4,Aşama 4'te açılır
-SONRAKI_5,Aşama 5'te açılır
-TABELA_ALT,BOŞ ARSA
-RIHTIM_2,RIHTIM 2
-VINC_DONER,Döner Rıhtım Vinci
-SEVIYE,Seviye
-SV,Sv
-LIMAN_SEVIYESI,Liman seviyesi
-GUN,Gün
-TAMAM,Tamam
-DEVAM,Devam
-KUR,Kur
-YOK,Yok
-SAAT_KISA,sa
-INSAAT,İnşaat
-KURULMADI,yok
-ARSA_HAZIR,Kuruluma hazır
-ACIKLAMA_RIHTIM2,"İkinci gemi yeri, döner vinç ve kendi kamyon hattı. Yük silolara girmeden doğrudan kamyona dolar ve o anki fiyattan satılır."
-BILDIRIM_SIRAYA,{0} sıraya alındı: Rıhtım {1} boşalınca yanaşacak
-BILDIRIM_GEMI_GEC,{0} geç bitti: demuraj {1}
-BILDIRIM_GUN_BITTI,Gün bitti. Günün sonucu: {0}
-BILDIRIM_INSAAT,İnşaat bitti: {0}
-BILDIRIM_INSAAT_BASLADI,İnşaat başladı: {0}
-BILDIRIM_GELISTI,{0} geliştirildi: seviye {1}
-BILDIRIM_SOZLESME,Sözleşme imzalandı: gemileri yolda
-BILDIRIM_SOZLESME_BITTI,Sözleşme tamamlandı: ikramiye {0}
-BILDIRIM_MUDUR_SATTI,Müdür silolar dolduğu için satışı açtı: {0}
-GOREV_VINC_GELISTIR,Geliştir'den rıhtım vincini güçlendir
-GOREV_TON_100,100 ton mısır boşalt
-GOREV_KAMYON_10,10 kamyon yükleyip gönder
-GOREV_FILO,Kamyon filosunu büyüt
-GOREV_ZAMANINDA,2 gemiyi zamanında bitir
-GOREV_TUT,Piyasa'da bir malı Tut ya da Sat
-GOREV_SOZLESME,İlk sözleşmeni imzala
-GOREV_SOZLESME_BITIR,Bir sözleşmeyi tamamla
-GOREV_BANT,Konveyör bandını hızlandır
-GOREV_SILO,3. siloyu kur
-GOREV_RIHTIM2,2. rıhtımı kur
-GOREV_RIHTIM2_GEMI,2. rıhtıma 2 gemi al
-GOREV_MUDUR,Müdür işe al
-GOREV_GEMI_10,10 gemi tamamla
-GOREV_SOZLESME_3,3 sözleşme tamamla
-GOREV_GEMI_25,25 gemi tamamla
-GOREV_ZAMANINDA_15,15 gemiyi zamanında bitir
-GOREV_SEVIYE_17,Seviye 17'ye ulaş
-SIRADA,LİMAN AĞZINDA SIRADA
-SIRA_ETIKET,Rıhtım {0} sırasında
-SIRAYA_AL_1,Rıhtım 1 Sırası
-SIRAYA_AL_2,Rıhtım 2 Sırası
-IPUCU_SIRADA,Sırada: Rıhtım {0} boşalınca yanaşacak.
-SOZLESMELI,Sözleşme gemisi
-SERBEST,Serbest süre
-GECIKME,Gecikme
-PRIM,Prim
-DEMURAJ,Demuraj
-KEPCE,Kepçe
-BEKLE_KAMYON,Huni dolu: kamyon bekliyor
-BEKLE_DEPO,Silolar dolu: bekliyor
-SEKME_PIYASA,Piyasa
-SEKME_GELISTIR,Geliştir
-SEKME_SOZLESME,Sözleşme
-PIYASA_BASLIK,Depo ve Piyasa
-KASA_BASLIK,Kasa
-SILOLARI_GOR,Siloları Gör
-KIRA_OZET,Depo kirası: günde {0}
-PIYASA_IPUCU,"Fiyat düşükken depoda tut, yükselince sat."
-SAT,Satılsın
-TUT,Depoda Tut
-YUKSELIYOR,yükseliyor
-DUSUYOR,düşüyor
-YATAY,yatay
-IMZALA,İmzala
-IKRAMIYE,İkramiye
-PRIM_AZAMI,Gemi başı prim en çok
-CEZA_AZAMI,Gemi başı demuraj en çok
-TEKLIF_SURE,Yeni teklifler {0} sonra
-SZ_GUVENLI,Güvenli Sözleşme
-SZ_DENGELI,Dengeli Sözleşme
-SZ_RISKLI,Riskli Sözleşme
-SZ_OZET,"{0} gemi {1}, her biri yaklaşık {2} ton"
-SZ_KILITLI,Sözleşmeler liman seviyesi {0} olunca açılır. O zamana kadar serbest gemiler gelir.
-SZ_ACIKLAMA,"Tek bir sözleşme imzalayabilirsin; gemileri sırayla gelir. Sıkı sürede erken bitirirsen prim, gecikirsen demuraj çıkar."
-SZ_HAK_SINIRSIZ,"Gecikme cezası yok, ikramiye her durumda ödenir."
-SZ_HAK,{0} gemi gecikse bile ikramiye tam ödenir. Sonraki her gecikme yarısını götürür.
-SZ_HAK_YOK,Geciken her gemi ikramiyenin yarısını götürür.
-SZ_BITEN,Biten gemi
-SZ_GECIKEN,Geciken gemi
-SZ_BEKLENEN,Beklenen ikramiye
-SZ_SURUYOR,Sözleşme bitince yeni teklifler gelir.
-BUGUN,Bugün
-SON_GUNLER,Son günler (yatırım hariç)
-KASA_SATIS,Mal satışı
-KASA_PRIM,Erken bitirme primi
-KASA_SOZLESME,Sözleşme ikramiyesi
-KASA_ODUL,Görev ve seviye ödülü
-KASA_CEVRIMDISI,Kapalıyken gelir
-KASA_DEMURAJ,Demuraj
-KASA_KIRA,Depo kirası
-KASA_ISLETME,İşletme gideri
-KASA_YATIRIM,Yatırım
-HOSGELDIN,Tekrar hoş geldin!
-HOSGELDIN_SURE,Sen yokken liman {0} çalıştı
-HOSGELDIN_AZAMI,Kapalıyken en çok 8 saatlik gelir birikir.
-HOSGELDIN_MUDUR,Müdür işe alınca bu gelir artar.
-GL_VINC1,Rıhtım Vinci
-GL_KAMYON1,Kamyon Filosu
-GL_BANT,Konveyör Bandı
-GL_SILO,Yeni Silo
-GL_RIHTIM2,2. Rıhtım
-GL_MUDUR,Müdür Ofisi
-GL_VINC2,Döner Vinç
-GL_KAMYON2,2. Rıhtım Filosu
-GL_ORTU,Yağmur Örtüsü
-GL_DOLUM,Kamyon Dolum Ağzı
-GL_ROMORKOR,Güçlü Römorkör
-GL_ACENTE,Gemi Acentesi
-GLO_MUDUR_1,Gemileri boş rıhtıma kendisi alır
-GLO_MUDUR_2,Silolar dolunca satışı kendisi açar
-GEREK_RIHTIM2,2. rıhtım gerek
-ETKI_KEPCE,Kepçe
-ETKI_CEVRIM,Çevrim
-ETKI_KAMYON,Kamyon
-ETKI_BANT,Taşıma
-ETKI_SILO,Silo sayısı
-ETKI_CEVRIMDISI,Kapalıyken gelir
-ETKI_ISLAK,Islanan malda kayıp
-ETKI_AGIZ,Dolum ağzı
-ETKI_DOLUM,Dolum hızı
-ETKI_YANASMA,Yanaşma
-ETKI_TONAJ,Gemi yükü artışı
-CEVRIMDISI_SAAT,Kapalıyken saatlik
-CEVRIMDISI_AZAMI,En çok
-MUDUR_ACIK,Müdür görevde: demirdeki gemileri uygun rıhtıma alır.
-MUDUR_KAPALI,Müdür izinde: gemileri sen yanaştırıyorsun.
-MUDUR_DUR,Yönetimi Bana Ver
-MUDUR_BASLA,Müdür Yönetsin
-AC_VINC1,Kepçeli rıhtım vinci
-AC_PIYASA,Piyasa: Sat ya da Tut. Yeni yük: soya
-AC_SOZLESME,"Sözleşmeler: güvenli, dengeli, riskli"
-AC_BANT,Konveyör bandı geliştirmesi
-AC_SILO,3. silo kurulabilir
-AC_AYCICEGI,Yeni yük: ayçiçeği
-AC_DOLUM,İkinci kamyon dolum ağzı
-AC_RIHTIM2,2. rıhtım ve 4. silo kurulabilir
-AC_ORTU,İkinci rıhtım vinci ve yağmur örtüsü
-AC_MUDUR,Müdür ofisi: liman sensiz de çalışsın
-AC_VINC2,Döner vinç ve 2. filo geliştirmesi
-AC_ROMORKOR,Güçlü römorkörler: daha hızlı yanaşma
-AC_ACENTE,Gemi acentesi: daha büyük yükler
-AC_SILO5,5. silo kurulabilir
-AC_SILO6,6. silo kurulabilir
-AC_BANT_SON,En hızlı bant ve en iyi müdür
-AC_KONTEYNER,Konteyner terminali kurulabilir
-KAYIT_BILGI,Oyun 20 saniyede bir kendiliğinden kaydedilir; iki yedek saklanır.
-KAYIT_KALICI_DEGIL,Bu tarayıcı kayıt saklamıyor: sayfa kapanınca liman baştan başlar.
-KAYIT_YEDEKTEN,Son kayıt bozuktu; liman yedekten açıldı
-KAYIT_BOZUK,Kayıt okunamadı; liman baştan başladı
-MENU_ALT,"Gemileri yanaştır, malı doğru zamanda sat, limanını büyüt"
-MENU_BASLA,OYNA
-MENU_DEVAM,DEVAM ET
-MENU_YENI,Yeni Oyun
-MENU_YENI_ONAY,Kayıt silinir! Tekrar dokun
-MENU_GEMI,Biten gemi
-MENU_DON,Ana ekrana dön
-ITIBAR,İtibar
-ITIBAR_NOT,"Zamanında bitirdikçe yükselir, gecikince ve gemi kaçınca düşer. Şu an gemi yükü ve ikramiyeler {0}."
-ITIBAR_GEMI,"Biten gemi {0}, kaçan gemi {1}, toplam {2} ton boşaltıldı."
-SABIR,Kaptan
-RUH_0,Sakin
-RUH_1,Sabırsız
-RUH_2,Çok sinirli!
-SABIR_NOT,"Kaptan en çok {0} daha bekler, sonra yüküyle gider."
-KACTI_ETIKET,"Beklemekten bıktı, gidiyor"
-KACTI_NOT,Bu gemi çok beklediği için yükünü boşaltmadan gitti. İtibarın düştü.
-DURUM_KACTI,KIZIP GİTTİ
-BILDIRIM_SABIR_1,{0} beklemekten sıkıldı: ona rıhtım ver
-BILDIRIM_SABIR_2,{0} çok sinirli: birazdan çekip gidecek!
-BILDIRIM_KACTI,"{0} kızıp gitti: {2} ton {1} kaçtı, itibar -{3}"
-SATIS_SERIT,{0} satıldı: {1} t x ${2} = {3}
-SATIS_ISLAK,ıslak mal: %{0} düşük
-MAL_DEGERI,Mal değeri
-GUN_RAPORU,{0}. gün bitti
-GUN_NET,günün net kazancı (yatırım hariç)
-GUN_PRIM,Prim ve demuraj
-GUN_GIDER,Kira ve işletme gideri
-GUN_GEMI,Zamanında / geç biten gemi
-GUN_KACAN,Kızıp giden gemi
-GL_VINC1B,İkinci Rıhtım Vinci
-ETKI_ACIK_RIHTIM2,"İkinci gemi yeri, döner vinç ve doğrudan kamyona yükleme"
-ETKI_ACIK_VINC1B,"Rıhtım 1'e ikinci vinç: iki vinç aynı gemiyi birlikte boşaltır, bant hızlanır"
-BEKLE_DIGER,Diğer vinç bitiriyor
-AYAR_BILDIRIM,Telefon bildirimleri
-BILDIRIM_ACIK,Açık: gemi gelince haber ver
-BILDIRIM_KAPALI,Kapalı
-BILDIRIM_ENGELLI,Telefon ayarlarından izin ver
-BILDIRIM_SOR_BASLIK,Limanından haber al
-BILDIRIM_SOR,"Oyun kapalıyken gemi rıhtım beklediğinde, boşaltma ya da inşaat bittiğinde telefonuna bildirim gelsin mi?"
-BILDIRIM_EVET,"Evet, haber ver"
-BILDIRIM_HAYIR,Şimdi değil
-TB_DEMIRDE,"{0} limana geldi, rıhtım bekliyor"
-TB_BEKLIYOR,{0} hâlâ rıhtım bekliyor
-TB_GEMI_BITTI,{0} tamamlandı: {1} kazandın
-TB_GEMI_GEC,{0} geç bitti: {1} demuraj
-TB_DEPO,"Silolar doldu, boşaltma durdu. Satışı aç"
-TB_INSAAT,İnşaat bitti: {0}
-TB_KASA,Kasada 8 saatlik gelir birikti. Al ve limanını büyüt
-HOSGELDIN_IS,"Bu sırada {0} gemi bitti, {1} ton mal satıldı"
-KACAN_DEGER,Kaçan mal
-AC_VINC_SON,Dökme vinçlerin son seviyeleri
-AC_CEKICI,STS vinç ve terminal çekicisi geliştirmesi
-AC_TOS,Saha yazılımı: daha az yanlış istif
-AC_SOGUK,İkinci soğutmalı bölme ve daha hızlı STS vinç
-AC_STS2,İkinci STS vinci ve daha geniş saha
-AC_KAPI,Tır kapısı ve daha hızlı istif makineleri
-AC_STS,Saha yazılımı artık hatayı kendisi düzeltir
-AC_SAHA,Dört kat istif ve büyük çekici filosu
-AC_SOGUK3,Üçüncü soğutmalı bölme
-AC_STS_SON,En hızlı STS vinçler
-AC_SAHA_SON,En geniş saha ve en büyük çekici filosu
-AC_TOS_SON,En iyi saha yazılımı ve istif makineleri
-AC_SIVI,Sıvı yük terminali kurulabilir
-YUK_KONTEYNER,Konteyner
-RIHTIM_3,RIHTIM 3
-RIHTIMA_AL_3,Rıhtım 3'e Al
-SIRAYA_AL_3,Rıhtım 3 Sırası
-ACIKLAMA_KONTEYNER,"Kendi rıhtımı, STS vinci, saha istifi, istif makineleri ve soğutmalı bölmesi olan terminal. Kutu başına taşıma ücreti kazanırsın. Dikkat: yanlış istiflenen soğutmalı kutu ısınır."
-BILDIRIM_KGEMI_GELIYOR,{0} yaklaşıyor ({1} konteyner)
-BILDIRIM_KGEMI_BASLADI,{0}: konteynerler indiriliyor
-BILDIRIM_KACTI_K,"{0} kızıp gitti: {2} kutuluk iş kaçtı, itibar -{3}"
-BILDIRIM_YANLIS_ISTIF,Yanlış istif: soğutmalı kutu fişsiz yerde ısınıyor! Sahaya dokun
-BILDIRIM_BOZULDU,Soğutmalı kutu bozuldu: ceza {0}
-BILDIRIM_DUZELDI,Soğutmalı kutu fişe takıldı
-BILDIRIM_DUZELT_BASLADI,İstif makinesi yanlış kutuyu soğutmalı bölmeye taşıyacak
-BILDIRIM_DUZENLE_BASLADI,Saha düzenleniyor: gömülü kutular üste alınıyor
-TB_YANLIS_ISTIF,Yanlış istif: soğutmalı bir kutu ısınıyor. Sahayı düzelt
-KUTU,Konteyner
-KUTU_KISA,kutu
-KUTU_ADET,{0} kutu
-KUTU_INECEK,İnecek: {0} kutu
-KUTU_BINECEK,Binecek: {0} kutu
-HAREKET,Kutu başı süre
-TASIMA_BEDELI,Taşıma bedeli
-STS_BASLIK,STS VİNÇLERİ
-VINC_SAYISI,Vinç
-CEKICI_SAYISI,Çekici
-KUTU_INDIRIYOR,Gemiden indiriyor
-KUTU_YUKLUYOR,Gemiye yüklüyor
-KOPRU_BOLME,Bölme değiştiriyor
-KOPRU_ENGEL,Diğer vince yol veriyor
-BEKLE_CEKICI,Çekici bekliyor
-BEKLE_SAHA,Saha dolu: bekliyor
-DARBOGAZ_STS,Şu an en yavaş halka vinç. STS vinci geliştir ya da ikinci vinci kur.
-DARBOGAZ_MAKINE,Şu an en yavaş halka istif makineleri. Onları geliştir ya da istif kuralını Hızlı yap.
-DARBOGAZ_CEKICI,Şu an en yavaş halka çekiciler. Vinç kutuyu koyacak araç bekliyor: çekici ekle.
-DARBOGAZ_SAHA,Saha dolmak üzere. Yeni bölme aç ya da tır kapısını büyüt.
-SAHA_BASLIK,KONTEYNER SAHASI
-YANLIS_ISTIF,YANLIŞ İSTİF
-SAHA_KUTU,Doluluk
-SAHA_SOGUK,Soğutmalı yer
-SAHA_GOMULU,Gömülü kutu
-SAHA_TIR,Bekleyen tır
-SAHA_IHRAC,Gemi bekleyen
-SAHA_YANLIS,Yanlış istif
-SAHA_NOT_YANLIS,Fişsiz yerde soğutmalı kutu var. {0} içinde düzeltilmezse bozulur ve ceza ödersin.
-SAHA_NOT_DUZELIYOR,Yanlış kutu soğutmalı bölmeye taşınıyor. Kalan süre {0}.
-SAHA_NOT_HIZLI,"Hızlı istif: kutu en yakın yere konur, gemi çabuk biter. Ama kutular gömülür, tırlar bekler ve yanlış istif artar."
-SAHA_NOT_DUZENLI,"Düzenli istif: önce çıkacak kutu üste konur, tırlar çabuk döner. Gemi biraz daha yavaş boşalır."
-SAHA_DUZELT,Yanlışı Düzelt
-SAHA_DUZENLE,Düzenle
-SAHA_DUZENLENIYOR,Düzenleniyor
-KURAL_HIZLI,İstif: Hızlı
-KURAL_DUZENLI,İstif: Düzenli
-ETIKET_ISINIYOR,Soğutmalı kutu ısınıyor
-MAK_ISTIF,İstifliyor
-SZ_OZET_KUTU,"{0} gemi {1}, her biri yaklaşık {2} kutu"
-KASA_KONTEYNER,Konteyner taşıma
-GL_KONTEYNER,Konteyner Terminali
-GL_STS,STS Vinç
-GL_STS2,İkinci STS Vinci
-GL_ISTIFCI,İstif Makineleri
-GL_CEKICI,Terminal Çekicileri
-GL_SAHA,İstif Sahası
-GL_SOGUK,Soğutmalı Bölme
-GL_KAPI,Tır Kapısı
-GL_TOS,Saha Yazılımı
-GLO_TOS_2,Yanlış istifi kendisi düzeltir
-GEREK_KONTEYNER,Terminal gerek
-ETKI_ACIK_KONTEYNER,"3. rıhtım, STS vinç, istif sahası ve soğutmalı bölme"
-ETKI_ACIK_STS2,İki vinç aynı gemiyi birlikte boşaltır
-ETKI_HIZ,Hız
-ETKI_CEKICI,Çekici
-ETKI_BOLME,Bölme
-ETKI_KAT,Kat
-ETKI_SOGUK,Fişli bölme
-ETKI_KAPI,Aynı anda tır
-ETKI_HATA,Yanlış istif olasılığı
-GOREV_KONTEYNER,Konteyner terminalini kur
-GOREV_KGEMI,İlk konteyner gemisini tamamla
-GOREV_KUTU_60,60 konteyner indir
-GOREV_TIR_30,30 tırı kapıdan uğurla
-GOREV_IHRAC_20,Gemilere 20 kutu yükle
-GOREV_DUZELT,Yanlış istiflenen bir kutuyu kurtar
-GOREV_STS2,İkinci STS vincini kur
-GOREV_KZAMAN_5,5 konteyner gemisini zamanında bitir
-GOREV_KUTU_400,400 konteyner indir
-GOREV_SEVIYE_30,Seviye 30'a ulaş
-YUK_YAG,Bitkisel yağ
-YUK_MELAS,Melas
-YUK_KIMYASAL,Kimyasal
-RIHTIM_4,RIHTIM 4
-RIHTIMA_AL_4,Rıhtım 4'e Al
-SIRAYA_AL_4,Rıhtım 4 Sırası
-ACIKLAMA_SIVI,"Tanker rıhtımı, yükleme kolları, pompa, boru hattı ve üç tank. Bitkisel yağ, melas ve kimyasal gelir; tanker kamyonlarıyla satılır. Dikkat: tank yıkanmadan başka ürün konursa karışır, yıpranan boru sızdırır."
-ACIKLAMA_DEMIRYOLU,"Sıvı vagonlarına dolum köprüsü ve konteynerler için ray vinci. Tren tek seferde çok mal götürür, sıvı %15 pahalıya satılır."
-AC_POMPA,Pompa ve tank yıkama geliştirmesi
-AC_TANK4,4. tank ve sağlam boru hattı
-AC_VANA,Vana otomasyonu ve ikinci dolum kolu
-AC_DEMIRYOLU,Demiryolu istasyonu kurulabilir
-AC_VAGON,Daha uzun trenler ve hızlı lokomotif
-AC_BORU,Çelik boru hattı ve kendi kapanan vanalar
-AC_TANK5,5. tank ve daha hızlı ray vinci
-AC_LOKOMOTIF,Modern lokomotif ve en hızlı tank yıkama
-AC_TANKER,En büyük tanker filosu
-AC_VANA_SON,"6. tank, en güçlü pompa, en iyi vana sistemi"
-AC_ISTASYON,En uzun trenler ve en hızlı istasyon
-GL_SIVI,Sıvı Yük Terminali
-GL_POMPA,Pompa İstasyonu
-GL_BORU,Boru Hattı
-GL_TANK,Depolama Tankı
-GL_TEMIZLIK,Tank Yıkama
-GL_VANA,Vana Otomasyonu
-GL_KAMYON3,Tanker Kamyonları
-GL_DEMIRYOLU,Demiryolu İstasyonu
-GL_VAGON,Vagonlar
-GL_LOKOMOTIF,Lokomotif
-GL_ISTASYON,Dolum Köprüsü ve Ray Vinci
-GEREK_SIVI,Sıvı terminal gerek
-GEREK_DEMIRYOLU,İstasyon gerek
-ETKI_ACIK_SIVI,"4. rıhtım, yükleme kolları, pompa ve üç tank"
-ETKI_ACIK_DEMIRYOLU,Sıvı treni ve konteyner treni
-ETKI_POMPA,Akış
-ETKI_BORU,Boru ömrü
-ETKI_ONARIM,Onarım
-ETKI_TANK,Tank
-ETKI_TEMIZLIK,Yıkama
-ETKI_VANA,Yanlış vana riski
-ETKI_TANKER,Kamyon
-ETKI_KOL,Dolum kolu
-ETKI_VAGON_S,Sıvı vagonu
-ETKI_VAGON_K,Konteyner vagonu
-ETKI_RAY_DOLUM,Dolum
-ETKI_RAY_VINC,Ray vinci
-GLO_VANA_2,Yanlış vana kendiliğinden kapanır
-GOREV_SIVI,Sıvı yük terminalini kur
-GOREV_TANKER_GEMI,İlk tankeri boşalt
-GOREV_VANA_KAPAT,Yanlış açılan vanayı kapat
-GOREV_ONARIM,Sızan boruyu onar
-GOREV_TANK_TEMIZLE,2 tank yıka
-GOREV_SIVI_6000,6.000 ton sıvı boşalt
-GOREV_TANKER_40,40 tanker kamyonu yolla
-GOREV_DEMIRYOLU,Demiryolu istasyonunu kur
-GOREV_TREN_1,İlk sıvı trenini yolla
-GOREV_KUTU_TRENI,2 konteyner treni yolla
-GOREV_TANKER_ZAMAN,5 tankeri zamanında bitir
-GOREV_TREN_15,15 tren yolla
-GOREV_SIVI_40000,40.000 ton sıvı boşalt
-GOREV_SEVIYE_42,Seviye 42'ye ulaş
-SV_BOS,Tanker bekleniyor
-SV_BAGLI,Kollar bağlanıyor
-SV_POMPA,Pompalıyor
-SV_YANLIS,Yanlış vana açık!
-SV_ONARIM,Boru onarılıyor
-SV_BAKIM,Boru bakımda
-SV_TEMIZLIK,Tank yıkanıyor
-SV_DOLU,Uygun tank yok
-SV_SIZINTI,Boru sızdırıyor!
-SIVI_BASLIK,Sıvı Yük Terminali
-TANKER_BASLIK,Tanker Kamyonu
-BOLME,Bölme
-POMPA,Akış
-BORU_SAGLIK,Boru sağlığı
-TANK_TOPLAM,Tanklar
-TANK_TEMIZ,Temiz
-TANK_KIRLI,Kirli
-TANK_YIKANIYOR,Yıkama {0}
-TANK_YIKA,Tank {0} Yıka
-TANK_OZET,Sıvı tankları: {0} / {1} t
-VANA_KAPAT,VANAYI KAPAT
-BORU_ONAR,Boruyu Onar
-BORU_BAKIM,Boru Bakımı
-SIPARIS,Sipariş
-SIPARIS_KARISIK,Karışık
-KURAL_TITIZ,Tank: Önce Yıka
-KURAL_CABUK,Tank: Hemen Doldur
-SIVI_NOT_VANA,Ürün yanlışlıkla Tank {0} içine akıyor ve karışıyor. Hemen kapat!
-SIVI_NOT_SIZINTI,"Boru delindi, ürün yere akıyor. {0} içinde onarılmazsa {1} çevre cezası kesilir."
-SIVI_NOT_ONARIM,Ekip boruyu onarıyor: {0}. Bu sürede pompa durur.
-SIVI_NOT_DOLU,"Pompa durdu: bu ürüne uygun boş tank yok. Piyasada satışı aç, bir tankı yıka ya da yeni tank kur."
-SIVI_NOT_TITIZ,Kirli tank önce yıkanır: ürün temiz kalır ama gemi biraz bekler.
-SIVI_NOT_HIZLI,"Kirli tank hemen doldurulur: gemi beklemez ama ürün karışır, daha ucuza satılır."
-SATIS_KARISIK,karışmış ürün: %{0} düşük
-TREN_SIVI,Sıvı Treni
-TREN_KUTU,Konteyner Treni
-TREN_YOK,Yolda değil
-TREN_DURDU,Sefer durduruldu
-TREN_GELIYOR,Geliyor
-TREN_YUKLENIYOR,Yükleniyor
-TREN_GIDIYOR,Yola çıktı
-VAGON_SAYISI,Vagon
-TREN_YUK,Yük
-TREN_URUN,Ürün
-TREN_BEKLEYEN,Sahada hazır
-TREN_SEFER,Toplam sefer
-TREN_NOT_SIVI,"Tanklarda yeterli ürün olunca gelir, dolunca kendi kalkar. Tankları kamyondan hızlı boşaltır."
-TREN_NOT_KUTU,Sahadaki ithal kutuları toplar. Tır göndermekten %70 daha çok kazandırır.
-TREN_YOLLA,Erken Yolla
-SEFER_ACIK,Seferler: Açık
-SEFER_KAPALI,Seferler: Kapalı
-ETIKET_VANA,YANLIŞ VANA
-ETIKET_DOKUN,Dokun
-ETIKET_YIKAMA,Yıkanıyor
-ETIKET_SIZINTI,SIZINTI
-ETIKET_ONARIM,Onarılıyor
-KASA_SIVI,Sıvı satışı
-KASA_DEMIRYOLU,Demiryolu geliri
-KASA_CEZA,Çevre cezası
-GUN_DEMIRYOLU,Bunun trenle geleni
-BILDIRIM_POMPA_BASLADI,{0}: pompa çalıştı
-BILDIRIM_VANA,Yanlış vana! Ürün Tank {0} içine akıyor. Tanka dokun ve kapat
-BILDIRIM_VANA_KAPANDI,Vana kapandı. {0} ton ürün karıştı
-BILDIRIM_VANA_OTO,Vana geç fark edildi: {0} ton ürün karıştı
-BILDIRIM_SIZINTI,Boru sızdırıyor! Terminale dokun ve onar
-BILDIRIM_ONARIM,Onarım ekibi yola çıktı
-BILDIRIM_ONARILDI,Boru onarıldı. {0} ton ürün döküldü
-BILDIRIM_CEVRE_CEZA,Sızıntı onarılmadı: {0} çevre cezası
-BILDIRIM_BAKIM_BASLADI,Boru bakımı başladı
-BILDIRIM_BAKIM_BITTI,Boru hattı yenilendi
-BILDIRIM_TEMIZLIK,"Tank {0} kirli, önce yıkanıyor"
-BILDIRIM_TANK_DOLU,{0} için uygun tank yok. Pompa bekliyor
-BILDIRIM_KIRLI_TANK,Ürün kirli tanka girdi: değeri %{0} düştü
-BILDIRIM_KUTU_TRENI,{0} kutuluk tren yola çıktı: {1}
-BILDIRIM_TREN_YOLLANDI,Tren hazırlanıp kalkacak
-TB_TANK,"{0} için uygun tank kalmadı, pompa durdu"
-MENU_GUN,{0} gündür bu limanı siz işletiyorsunuz
-MENU_GUN_ILK,Bu limanı işletmeye bugün başladınız
-MENU_GUN_KISA,Gün
-MENU_LIMANLAR,Limanlar
-LIMANLAR,LİMANLAR
-LIMANLAR_A,"Her limanın kasası, seviyesi ve kaydı ayrıdır. İndirdiğiniz liman internetsiz oynanır."
-LIMANLAR_GERI,Geri
-LIMAN_ANA,Poyraz Limanı
-LIMAN_ANA_A,"İlk limanınız. Tek rıhtımla başlar, siz büyütürsünüz."
-LIMAN_MERCAN,Mercan Körfezi
-LIMAN_MERCAN_A,"Gökdelenlerin önünde tropik bir liman. İki rıhtım hazır; soya, ayçiçeği ve melas burada daha pahalıya satılır."
-LIMAN_FIYORT,Buzkaya Fiyordu
-LIMAN_FIYORT_A,"Karlı dağların arasında büyük bir kuzey limanı. Konteyner terminali hazır; mısır, soya, yağ ve kimyasal burada daha pahalı."
-LIMAN_DURUM,"Seviye {0}, {1}. gün, kasa {2}"
-LIMAN_YENI,Henüz oynamadınız
-LIMAN_BURADA,Şu an buradasınız
-LIMAN_OYNA,BU LİMANDA OYNA
-LIMAN_INDIR,İNDİR ({0} MB)
-LIMAN_INIYOR,İndiriliyor: %{0}
-LIMAN_VAZGEC,Vazgeç
-LIMAN_SIL,Sil
-LIMAN_SIL_ONAY,Silinsin mi? Kayıt kalır
-LIMAN_HATA_BAG,"İndirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."
-LIMAN_HATA_YER,Telefonda yer açıp tekrar deneyin.
-LIMAN_HATA_BOZUK,İndirilen dosya eksik geldi. Tekrar deneyin.
-LIMAN_ACILMADI,"Bu limanın dosyası açılamadı, Limanlar sayfasından yeniden indirin."
-SEKME_EKIP,Ekip
-VAZGEC,Vazgeç
-RIHTIM_5,RIHTIM 5
-RIHTIMA_AL_5,Rıhtım 5'e Al
-SIRAYA_AL_5,Rıhtım 5 Sırası
-BEKLE_YIGIN,Yığın sahası dolu: bekliyor
-EKIP_BASLIK,Ekip
-EKIP_ACIKLAMA,"Ekip limanı senin yerine yönetir ama hata da yapar ve para kaybettirir. Eğitim zekayı artırır, zeka arttıkça hata azalır. İstediğin işi ""Kendim"" yapıp kendin yönetebilirsin."
-EKIP_MAAS,Maaş: günde {0}
-EKIP_OPERASYON,Operasyon Şefi
-EKIP_SATIS,Satış Sorumlusu
-EKIP_TEKNIK,Teknik Şef
-EKIP_SOZLESME,Sözleşme Uzmanı
-EKIP_IS_OPERASYON,Gemileri boş rıhtıma alır
-EKIP_IS_SATIS,Malı ne zaman satacağına karar verir
-EKIP_IS_TEKNIK,"Arıza, sızıntı, fırtına gibi olayları çözer"
-EKIP_IS_SOZLESME,Biten sözleşmenin yerine yenisini imzalar
-EKIP_KILITLI,Müdür Ofisi {0}. kademe ile gelir (seviye {1})
-EKIP_DURUM,"Hata payı %{0}. {1} karar verdi, {2} hata yaptı. Kaybettirdiği: {3}"
-EKIP_EGIT,Eğit {0} ({1})
-EKIP_EGITIMDE,Eğitimde {0}
-EKIP_USTA,Usta
-EKIP_OTO,Otomatik
-EKIP_BEN,Kendim
-ZEKA,Zeka
-MUDUR_NOT,Ofisteki ekip limanı senin yerine yönetir. Kimin ne yapacağını ve eğitimlerini Ekip sayfasından ayarla.
-BILDIRIM_EKIP_GELDI,{0} işe başladı. Ekip sayfasından eğitebilirsin.
-BILDIRIM_EGITIM,"{0} eğitimi bitirdi, zekası {1} oldu"
-BILDIRIM_EKIP_COZDU,Teknik Şef halletti: {0}
-BILDIRIM_HATA_OPERASYON,"{0} hata yaptı: {2} evrakları karıştı, {1} gitti"
-BILDIRIM_HATA_SATIS,{0} acele etti: {2} bir süre ucuza satılıyor
-BILDIRIM_HATA_TEKNIK,{0} yanlış karar verdi ({2}): {1} zarar
-BILDIRIM_HATA_SOZLESME,{0} kötü anlaşma yaptı: {1} zarar
-HEDEF_BASLIK,Hedefler
-HEDEF_ROZET,{0} ödül hazır
-HEDEF_AC,Tümü
-GUNLUK_BASLIK,Günlük görevler
-GUNLUK_SERI,{0} gün üst üste
-GUNLUK_KILITLI,Seviye {0} olunca her gün üç yeni görev gelir
-GUNLUK_TAMAM,Tamam
-HAFTA_BASLIK,Haftanın gemisi
-HAFTA_CAGIR,Gemiyi Çağır
-HAFTA_KILITLI,Seviye {0} olunca her hafta büyük bir gemi gelir
-HAFTA_YOK,Yeni gemi gelecek hafta.
-HAFTA_HAZIR,Büyük yüklü özel bir gemi limanını bekliyor. Zamanında boşaltırsan {0} ödül var.
-HAFTA_YOLDA,Gemi yolda ya da limanda. Zamanında bitir: {0}
-HAFTA_BITTI,Bu haftanın gemisi tamam. Yenisi pazartesi gelir.
-BASARIM_BASLIK,Başarımlar
-BASARIM_YILDIZ,Yıldız {0}/{1}
-BASARIM_AL,Al {0}
-BILDIRIM_HAFTA_HAZIR,Haftanın gemisi hazır. Hedefler sayfasından çağır.
-BILDIRIM_HAFTA_YOLDA,Haftanın gemisi yola çıktı
-BILDIRIM_HAFTA_KACTI,"Haftanın gemisi beklemekten vazgeçti, ödül gitti"
-BILDIRIM_HAFTA_BITTI,Haftanın gemisi tamam: {0} ödül
-BILDIRIM_GUNLUK,Günlük görev tamam: {1}
-BILDIRIM_GUNLUK_HEPSI,Bugünün üç görevi de bitti: {0} ek ödül
-OZEL_GEMI,HAFTANIN GEMİSİ
-GN_GEMI,{0} gemi boşalt
-GN_ZAMANINDA,{0} gemiyi zamanında bitir
-GN_GELIR,{0} dolar kazan
-GN_TON,{0} ton yük boşalt
-GN_KAMYON,{0} kamyon yükle
-GN_GELISTIR,{0} geliştirme yap
-GN_SOZLESME,{0} sözleşme tamamla
-GN_OLAY,{0} liman olayı çöz
-GN_KUTU,{0} konteyner indir
-GN_KGEMI,{0} konteyner gemisi bitir
-GN_TANKER,{0} tanker gemisi bitir
-GN_DEV,{0} dev gemi bitir
-BS_GEMI,{0} gemi boşalt
-BS_ZAMANINDA,{0} gemiyi zamanında bitir
-BS_TON,{0} ton yük boşalt
-BS_GELIR,Toplam {0} dolar kazan
-BS_SEVIYE,Seviye {0} ol
-BS_BOLGE,{0} yeni bölge aç
-BS_GELISTIRME,{0} geliştirme yap
-BS_SOZLESME,{0} sözleşme tamamla
-BS_OLAY,{0} liman olayı çöz
-BS_GOREV,{0} günlük görev bitir
-BS_EKIP,Bir çalışanı zeka {0} yap
-BS_KUTU,{0} konteyner indir
-BS_TANKER,{0} tanker gemisi bitir
-BS_HAFTA,{0} haftanın gemisi bitir
-BS_DEV,{0} dev gemi bitir
-DEVIR_BASLIK,Limanı devret
-DEVIR_DUGME,Devret ve Yeni Ülkede Başla
-DEVIR_KILITLI,Seviye {0} olunca limanını devredip kalıcı bonusla yeni bir ülkede başlayabilirsin.
-DEVIR_HAZIR,Limanını devredebilirsin: {0} bonus puanı. Yeni limanda baştan başlarsın ama bonus hep kalır.
-DEVIR_BONUS,"Kalıcı bonusların: gelir +%{0}, deneyim +%{1}, geliştirme -%{2}"
-DEVIR_SOR,Kalıcı bonusunu seç. Bütün limanlarında geçerli olur.
-DEVIR_EMIN,Emin misin?
-DEVIR_EMIN_A,"{0} devredilecek: parası, yapıları ve seviyesi sıfırlanır. Bu geri alınamaz."
-DEVIR_EVET,Devret
-DEVIR_YAZILAMADI,"Bonus kaydedilemedi, liman devredilmedi. Telefonda yer aç ve tekrar dene."
-DV_GELIR,Gelir +%{0}
-DV_XP,Deneyim +%{0}
-DV_INDIRIM,Geliştirme ücreti -%{0}
-OLAY_GOR,Göster
-OLAY_DURDU,durdu
-OLAY_EKIP,Seçmezsen Teknik Şef karar verecek.
-OLAY_ARIZA,Vinç arızası
-OLAY_ARIZA_A,"Rıhtım {1} vinci bozuldu, {0} bekliyor."
-OLAY_ARIZA_S,Rıhtım {1} vinci onarılıyor.
-OLAY_ARIZA_0,Dış servis: hızlı {0}
-OLAY_ARIZA_1,Kendi ekibin: yavaş {0}
-OLAY_GUMRUK,Gümrük kontrolü
-OLAY_GUMRUK_A,Müfettişler {0} gemisini incelemek istiyor.
-OLAY_GUMRUK_S,"{0} kontrol ediliyor, iş durdu."
-OLAY_GUMRUK_0,Müşavir tut: hızlı {0}
-OLAY_GUMRUK_1,Kontrolü bekle: ceza çıkabilir
-OLAY_FIRTINA,Fırtına
-OLAY_FIRTINA_A,Sert rüzgar geliyor. Vinçleri bağla ya da riske girip çalış.
-OLAY_FIRTINA_S,Fırtına sürüyor.
-OLAY_FIRTINA_0,Vinçleri bağla: iş durur
-OLAY_FIRTINA_1,Çalış: hasar olabilir
-OLAY_FIRSAT,Alıcı teklifi
-OLAY_FIRSAT_A,Bir alıcı {2} için piyasanın %18 üstünde fiyat veriyor.
-OLAY_FIRSAT_S,Satış sürüyor.
-OLAY_FIRSAT_0,Kabul et ve sat
-OLAY_FIRSAT_1,Depoda tut
-OLAY_GREV,Grev uyarısı
-OLAY_GREV_A,"İşçiler zam istiyor, anlaşma olmazsa iş yavaşlar."
-OLAY_GREV_S,"Grev var, liman yavaş çalışıyor."
-OLAY_GREV_0,Zammı ver {0}
-OLAY_GREV_1,Pazarlık et {0}
-BILDIRIM_ARIZA_0,"Dış servis yolda, Rıhtım {0} az sonra çalışır"
-BILDIRIM_ARIZA_1,Kendi ekibin Rıhtım {0} vincini onarıyor
-BILDIRIM_GUMRUK_0,Gümrük müşaviri işlemi hızlandırdı
-BILDIRIM_GUMRUK_1,"Kontrol başladı, evraklar temiz"
-BILDIRIM_GUMRUK_CEZA,"Kontrolde eksik evrak çıktı, ceza yazıldı"
-BILDIRIM_FIRTINA_0,"Vinçler bağlandı, fırtınanın geçmesi bekleniyor"
-BILDIRIM_FIRTINA_1,Fırtınada çalışma sürüyor
-BILDIRIM_FIRTINA_HASAR,Fırtına vince zarar verdi: {0}
-BILDIRIM_FIRTINA_BITTI,Fırtına geçti
-BILDIRIM_FIRSAT_0,Teklif kabul: {0} yüksek fiyattan satılıyor
-BILDIRIM_FIRSAT_1,Teklif geri çevrildi
-BILDIRIM_GREV_0,"Zam verildi, iş sürüyor"
-BILDIRIM_GREV_ANLASMA,"Pazarlık tuttu, grev olmadı"
-BILDIRIM_GREV_BASLADI,"Pazarlık tutmadı, grev başladı"
-BILDIRIM_GREV_BITTI,Grev bitti
-BILDIRIM_OLAY_DEVAM,Rıhtım {0} yeniden çalışıyor
-BILDIRIM_OLAY_GEC,"{0}: karar verilmedi, iş oluruna bırakıldı"
-BILDIRIM_DEV_GELIYOR,"Dev gemi geliyor: {0}, {1}"
-BILDIRIM_YIGIN_DOLU,"Derin su yığınları doldu, boşaltma durdu"
-BILDIRIM_TOZ_CEZA,Kömür tozu şikayeti: {0} ceza. Sulamayı aç
-GL_DERIN,Derin Su Rıhtımı
-GL_DVINC,Dev Köprü Vinçler
-GL_DBANT,Fabrika Bandı
-GL_DYIGIN,Yığın Sahası
-ETKI_ACIK,Terminal
-ETKI_YIGIN,Yığın sayısı
-ETKI_YIGIN_TON,Yığın başına
-GEREK_DERIN,Derin su rıhtımı gerek
-ACIKLAMA_DERIN,"İki köprü vinci, yığın sahası ve fabrikaya giden bant. Dev gemilerle kömür, demir ve bakır cevheri gelir, bantla fabrikaya satılır. Dikkat: sulama kapalıysa toz cezası gelir."
-YUK_KOMUR,Kömür
-YUK_CEVHER,Demir cevheri
-YUK_BAKIR,Bakır cevheri
-YIGIN,Yığın {0}
-YIGIN_OZET,Derin su yığınları: {0} / {1} t
-FABRIKA_BANDI,Fabrika bandı
-TOZ,Toz
-SULAMA_ACIK,Sulama: Açık
-SULAMA_KAPALI,Sulama: Kapalı
-SULAMA_ACIK_A,"Yığınlar sulanıyor: ton başına su parası ödersin, toz kalkmaz."
-SULAMA_KAPALI_A,Sulama kapalı: su parası yok ama toz birikir. Dolunca {0} ceza gelir.
-KASA_DERIN,Derin su satışı
-KASA_OLAY,Olay ve ekip hatası
-AC_DERIN,"Derin su rıhtımı: dev gemiler, kömür ve cevher"
-AC_DVINC,Dev köprü vinçleri geliştirmesi
-AC_DEVIR,"Limanı devret, kalıcı bonusla yeni ülkede başla"
-AC_DBANT,Hızlı fabrika bandı
-AC_DYIGIN,3. yığın sahası
-AC_BAKIR,Yeni yük: bakır cevheri
-AC_DVINC2,58 tonluk kepçeler
-AC_DBANT2,Daha geniş fabrika bandı
-AC_DYIGIN2,4. yığın sahası
-AC_DVINC3,70 tonluk kepçeler
-AC_DBANT3,En hızlı fabrika bandı
-AC_DYIGIN3,En büyük yığınlar
-AC_DVINC4,84 tonluk kepçeler
-AC_EFSANE,Efsane liman ustası
-TB_GUNLUK,Yeni günlük görevler geldi. Ödülleri kaçırma
-TB_HAFTA,Haftanın büyük gemisi geldi. Çağır ve ödülü al
-TB_HAFTA_BEKLIYOR,Haftanın gemisi hâlâ seni bekliyor
-TB_EGITIM,"{0} eğitimini bitirdi, daha az hata yapacak"
-TB_OLAY,{0}: kararını bekliyor
-TB_DON_1,"Gemiler limanda sıra bekliyor, kaptanlar seni soruyor"
-TB_DON_3,"Limanın üç gündür ustasız. Kasadaki geliri al, bir gemi yanaştır"
-TB_DON_7,Bir hafta oldu. Yeni haftanın gemisi ve günlük ödüller seni bekliyor
-AC_USTA,Dev gemilere bir seviye kaldı
-DEVIR_DERIN,Limanını devretmek için önce derin su rıhtımını kur.
-KASA_DESTEK,Mağaza ve sponsor
-SES_MUZIK,Müzik
-SES_TITRESIM,Titreşim
-REKLAM_GIZLILIK,Reklam gizlilik seçenekleri
-DUKKAN_BASLIK,Mağaza
-DUKKAN_ODUL_BASLIK,Ödüllü videolar
-DUKKAN_ODUL_A,İzlemek tamamen isteğe bağlı. Oyun hiçbir zaman kendiliğinden reklam açmaz.
-DUKKAN_ODUL_YOK,Şu an hazır video yok. Videolar için internet bağlantısı gerekir.
-DUKKAN_ODUL_BITTI,Bugünkü hakların bitti. Yarın yenilenir.
-DUKKAN_ODUL_SEVIYE,Ödüllü videolar seviye {0} olunca açılır.
-ODUL_SPONSOR_AD,Sponsor desteği
-ODUL_SPONSOR_A,Kasana {0} eklenir.
-ODUL_USTA_AD,Usta ekip
-ODUL_USTA_A,Süren inşaat ve eğitimler hemen biter. Kalan: {0}
-ODUL_KALAN,Bugün kalan hak: {0}
-ODUL_IZLE,İzle
-ODUL_AL,Al
-ODUL_KAPALI,Video izle: +{0}
-ODUL_KAPALI_AL,Ek kazancını al: +{0}
-ODUL_OLDU,Teşekkürler! Kasana {0} eklendi
-ODUL_USTA_OLDU,Usta ekip geldi: inşaat ve eğitimler tamamlandı
-DUKKAN_SATIS_BASLIK,Satın almalar
-DUKKAN_SATIS_A,Para paketleri limanının güncel kazancına göre büyür.
-DUKKAN_MAGAZA,Mağazaya şu an ulaşılamıyor. İnternet bağlantını kontrol et.
-DUKKAN_GERI,Satın almaları geri yükle
-DUKKAN_NOT,Bütün oyun satın alma yapmadan ve internetsiz oynanabilir.
-DUKKAN_SENDE,Sende var
-DUKKAN_BEKLE,Bekleniyor
-DUKKAN_KAPALI,Bu telefonda satın alma kapalı
-DUKKAN_ODEME,Ödeme tamamlanamadı
-DUKKAN_BEKLIYOR,Satın alma onay bekliyor. Onaylanınca hesabına işlenir
-DUKKAN_GERI_HATA,Geri yükleme yapılamadı. Biraz sonra yeniden dene.
-DUKKAN_GERI_TAMAM,Geri yükleme tamamlandı
-DUKKAN_REKLAM_VAZGECTI,Video bitmeden kapatıldı. Ödül verilmedi
-DUKKAN_REKLAM_HATA,Video açılamadı. Hakkın duruyor
-URUN_REKLAMSIZ,Reklamsız paket
-URUN_REKLAMSIZ_A,Bütün video ödüllerini izlemeden alırsın. Kalıcıdır.
-URUN_KASA1,Küçük kasa
-URUN_KASA2,Orta kasa
-URUN_KASA3,Büyük kasa
-TESEKKUR,Teşekkürler!
-OLAY_TIR,Tır yolda kaldı
-OLAY_TIR_A,"Bir tırın lastiği patladı, arkasında sıra uzuyor."
-OLAY_TIR_S,"Tır onarılıyor, arkadakiler bekliyor."
-OLAY_TIR_0,Çekici çağır: hızlı {0}
-OLAY_TIR_1,Şoför halletsin: yavaş
-BILDIRIM_TIR_0,"Çekici geldi, yol birazdan açılıyor"
-BILDIRIM_TIR_1,"Şoför lastiği değiştiriyor, sıra bekleyecek"
-BILDIRIM_TIR_YOLDA,"Tır yola çıktı, sıra ilerliyor"
-BILDIRIM_TIR_BEKLEDI,Kapıda çok bekleyen şoförlere {0} bekleme parası ödendi
-TIR_SIRA,Tır sırası: {0}
-TIR_EVRAK,Evrak eksik
-TIR_FAZLA,"Fazla yük, yeniden tartılıyor"
-KAMYON_ARIZA,Yolda kaldı
-KAMYON_SIRADA,Kapıda sıra bekliyor
-YUK_PIRINC,Pirinç
-YUK_KAHVE,Kahve
-GL_IHRACAT,Gemi Yükleme Hattı
-GL_ATOLYE,Bakım Atölyesi
-ETKI_YUKLEME,Yükleme
-ETKI_ATOLYE,Onarım kısalır
-ETKI_ACIK_IHRACAT,"Silodaki malı gemiye yükler. Siparişler piyasadan pahalıya alınır"
-AC_IHRACAT,"Gemi yükleme hattı: silodaki malı ihraç et"
-AC_ATOLYE,Bakım atölyesi ve saha yazılımı
-AC_PIRINC,"Yeni yük: pirinç. İkinci soğutmalı bölme"
-AC_YUKLEME2,"Daha hızlı gemi yükleme, tır kapısı ve istif makineleri"
-AC_KAHVE,"Yeni yük: kahve. Dört kat istif"
-AC_YUKLEME3,En hızlı gemi yükleme ve STS vinçler
-GOREV_IHRACAT,Gemi yükleme hattını kur
-GOREV_IHRACAT_1,İlk ihracat gemini yükle
-GOREV_IHRACAT_4,4 ihracat gemisi yükle
-GOREV_ATOLYE,Bakım atölyesini kur
-GOREV_OLAY_8,8 liman olayını çöz
-GOREV_SOZLESME_6,6 sözleşme bitir
-GOREV_IHRACAT_TON,12.000 ton mal ihraç et
-GOREV_KZAMAN_15,15 konteyner gemisini zamanında bitir
-GOREV_KAMYON_600,600 kamyon yolla
-GOREV_IHRAC_200,200 ihraç konteyneri yükle
-GOREV_GEMI_80,80 gemi tamamla
-GN_IHRACAT,{0} ihracat gemisi yükle
-BS_IHRACAT,{0} ihracat gemisi yükle
-OLAY_ELEKTRIK,Elektrik kesintisi
-OLAY_ELEKTRIK_A,Şebeke çöktü. Jeneratör kirala ya da vinçler yavaş çalışsın.
-OLAY_ELEKTRIK_S,"Elektrik zayıf, vinçler yavaş çalışıyor."
-OLAY_ELEKTRIK_0,Jeneratör kirala {0}
-OLAY_ELEKTRIK_1,Bekle: iş yavaşlar
-BILDIRIM_ELEKTRIK_0,Jeneratörler devrede
-BILDIRIM_ELEKTRIK_1,Vinçler zayıf elektrikle çalışıyor
-BILDIRIM_ELEKTRIK_GELDI,"Elektrik geldi, vinçler tam hızda"
-OLAY_DENETIM,Liman denetimi
-OLAY_DENETIM_A,Bakanlık denetçileri kapıda. Hazırlık yaparsan itibarın artar.
-OLAY_DENETIM_S,Denetim sürüyor.
-OLAY_DENETIM_0,Hazırlan {0}
-OLAY_DENETIM_1,Olduğu gibi göster: riskli
-BILDIRIM_DENETIM_IYI,"Denetim iyi geçti, itibarın arttı"
-BILDIRIM_DENETIM_CEZA,"Denetçiler eksik buldu, itibarın düştü"
-KASA_IHRACAT,Dökme ihracat
-BILDIRIM_IHRACAT_TEKLIF,"İhracat siparişi: {0} ton {1}. Sözleşme sayfasına bak"
-BILDIRIM_IHRACAT_GEMI,"{0} {1} almaya geliyor"
-BILDIRIM_IHRACAT_IPTAL,"Mal yetişmedi, ihracat siparişi iptal oldu"
-BILDIRIM_YUKLEME_BASLADI,{0}: yükleme başladı
-BILDIRIM_HATA_IHRACAT,{0} ihracat siparişini kaçırdı
-IH_BASLIK,İhracat siparişi
-IH_ACIKLAMA,"Alıcı, silolarındaki malı bu sabit fiyattan alacak. Kabul edersen mal kamyonlara verilmez, gemi için birikir."
-IH_OZET,{0} ton {1}
-IH_FIYAT,Sabit fiyat
-IH_PIYASA,Bugünkü piyasa
-IH_TUTAR,Toplam
-IH_GECERLI,Teklif süresi
-IH_KABUL,Kabul et
-IH_REDDET,Reddet
-IH_BIRIKEN,Biriken mal
-IH_KALAN_SURE,Kalan süre
-IH_TOPLA,Mal birikiyor
-IH_HAZIR,"Mal hazır, gemi çağrılıyor"
-IH_GEMI,{0} yükleniyor
-IH_YOLDA,{0} limana geliyor
-IH_YOK,Yeni ihracat siparişi bekleniyor.
-IH_KUR,"Gemi yükleme hattını kurarsan silolarındaki malı ihraç edebilirsin (seviye {0})."
-IH_BOS,Bekliyor
-IH_BITTI,Yükleme bitti
-IH_DURDU,Durdu
-IH_BANT,Bant boşalıyor
-IH_YURUYOR,Yükleyici ambar değiştiriyor
-IH_HAZIRLIK,Bant doluyor
-IH_MAL_YOK,Siloda mal kalmadı
-IH_YUKLUYOR,Yüklüyor
-IHRACAT_GEMISI,İhracat
-DURUM_YUKLEME,YÜKLENİYOR
+keys,tr,en
+OYUN_ADI,LİMAN USTASI,LİMAN USTASI
+YUK_MISIR,Mısır,Corn
+YUK_SOYA,Soya,Soybeans
+YUK_AYCICEGI,Ayçiçeği,Sunflower seed
+VINC_KEPCELI,Kepçeli Rıhtım Vinci,Grab Quay Crane
+HAVA_ACIK,Açık,Clear
+HAVA_BULUTLU,Bulutlu,Cloudy
+HAVA_YAGMUR,Yağmurlu,Rainy
+RIHTIM_1,RIHTIM 1,BERTH 1
+BOLGE_DOKME,Dökme Yük İskelesi,Bulk Cargo Pier
+BOLGE_KONTEYNER,KONTEYNER TERMİNALİ,CONTAINER TERMINAL
+BOLGE_SIVI,SIVI YÜK TERMİNALİ,LIQUID TERMINAL
+BOLGE_DEMIRYOLU,DEMİRYOLU,RAILWAY
+BOLGE_DERIN_SU,DERİN SU RIHTIMI,DEEP WATER BERTH
+KILITLI,Kilitli,Locked
+KILITLI_ACIKLAMA,Bu arsa şimdilik boş. Oyunun sonraki aşamasında buraya kurulum yapılabilecek.,This lot is empty for now. You will be able to build here later in the game.
+BILDIRIM_YAGMUR,Yağmur başladı: ıslanan tahıl değer kaybeder,Rain has started: wet grain loses value
+BILDIRIM_YAGMUR_BITTI,Yağmur dindi,The rain has stopped
+BILDIRIM_GEMI_GELIYOR,{0} yaklaşıyor ({1}),{0} is approaching ({1})
+BILDIRIM_DEMIRDE,{0} demirledi: rıhtım bekliyor,{0} has anchored: waiting for a berth
+BILDIRIM_YANASIYOR,{0} Rıhtım {1} için yanaşıyor,{0} is docking at Berth {1}
+BILDIRIM_BOSALTMA_BASLADI,{0}: boşaltma başladı,{0}: unloading started
+BILDIRIM_GEMI_BITTI,{0} zamanında bitti: prim {1},{0} finished on time: bonus {1}
+BILDIRIM_DEPO_DOLU,Silolar dolu: bant durdu. Satışı aç ya da silo kur,Silos are full: the belt stopped. Start selling or build a silo
+GOREVLER,Aktif Görevler,Active Tasks
+GOREV_GEMI_SEC,Demirdeki gemiye dokun,Tap the ship at anchor
+GOREV_RIHTIM_VER,Gemiyi Rıhtım 1'e al,Bring the ship to Berth 1
+GOREV_GEMI_BITIR,İlk gemiyi tamamla,Complete your first ship
+GOREV_TAMAM,Görev tamamlandı,Task completed
+DURUM_GIRIS,LİMANA GELİYOR,ENTERING PORT
+DURUM_DEMIR,DEMİRDE BEKLİYOR,WAITING AT ANCHOR
+DURUM_YANASMA,YANAŞIYOR,DOCKING
+DURUM_BAGLAMA,BAĞLANIYOR,MOORING
+DURUM_CALISMA,BOŞALTILIYOR,UNLOADING
+DURUM_KAPAMA,AMBARLAR KAPANIYOR,CLOSING HATCHES
+DURUM_AYRILMA,AYRILIYOR,DEPARTING
+TONAJ,Tonaj,Tonnage
+HIZ,Hız,Speed
+KALAN_SURE,Kalan süre,Time left
+TASINAN,Taşınan,Moved
+CEVRIM,Çevrim,Cycle
+AMBAR,Ambar,Hold
+KANTAR,Yük,Load
+DEGER,Değer,Value
+BIRIM_TON_SAAT,t/saat,t/h
+RIHTIMA_AL_1,Rıhtım 1'e Al,To Berth 1
+RIHTIMA_AL_2,Rıhtım 2'ye Al,To Berth 2
+TAKIP_ET,Takip Et,Follow
+YAGMURDA_DUR,Yağmurda: Dur,In rain: Stop
+YAGMURDA_DEVAM,Yağmurda: Devam,In rain: Continue
+YAGMURDA_ACIK_DUR,Yağmur başlayınca ambarlar kapanır ve mal kuru kalır.,"When rain starts, hatches close and the cargo stays dry."
+YAGMURDA_ACIK_DEVAM,Yağmurda çalışma sürer ama ıslanan mal %{0} değer kaybeder.,"Work goes on in the rain, but wet cargo loses {0}% of its value."
+DEPO_BASLIK,TAHIL SİLOLARI,GRAIN SILOS
+DEPO_BOS,Boş,Empty
+KAMYON_BASLIK,TAHIL KAMYONU,GRAIN TRUCK
+KAMYON_GELIYOR,Kantara geliyor,Heading to the scale
+KAMYON_TARTI,Kantarda tartılıyor,Being weighed
+KAMYON_DOLUMA,Doluma gidiyor,Going to load
+KAMYON_DOLUM,Silodan yükleniyor,Loading from the silo
+KAMYON_KANTARA,Çıkış kantarına gidiyor,Going to the exit scale
+KAMYON_GIDIYOR,Limandan çıkıyor,Leaving the port
+BEKLE_GEMI,Gemi bekliyor,Waiting for a ship
+BEKLE_YAGMUR,Yağmur nedeniyle durdu,Stopped by rain
+BEKLE_HAT,Bandın boşalması bekleniyor,Waiting for the belt to clear
+BEKLE_KAPAK,Ambar kapağı açılıyor,Opening the hatch
+BEKLE_BUNKER,Bunker dolu,Hopper is full
+BEKLE_BITTI,Boşaltma bitti,Unloading finished
+KOPRU,Ambar değiştiriyor,Changing holds
+CALISIYOR,Çalışıyor,Working
+SEKME_LIMAN,Liman,Port
+SEKME_GEMI,Gemi,Ships
+AYARLAR,Ayarlar,Settings
+AYAR_SES,Ses,Sound
+SES_EFEKT,Oyun sesleri,Game sounds
+SES_ORTAM,Deniz ve ortam,Sea and ambience
+SES_ACIK,açık,on
+SES_KAPALI,kapalı,off
+GORUNTU,Görüntü kalitesi,Graphics quality
+KALITE_OTO,Otomatik,Auto
+KALITE_DUSUK,Düşük,Low
+KALITE_YUKSEK,Yüksek,High
+FPS_GOSTER,Kare hızını göster,Show frame rate
+SURUM,"İhracat, tır sırası ve İngilizce","Export, truck lines and English"
+KAPAT,Kapat,Close
+DK,dk,min
+AY_1,Ocak,January
+AY_2,Şubat,February
+AY_3,Mart,March
+AY_4,Nisan,April
+AY_5,Mayıs,May
+AY_6,Haziran,June
+AY_7,Temmuz,July
+AY_8,Ağustos,August
+AY_9,Eylül,September
+AY_10,Ekim,October
+AY_11,Kasım,November
+AY_12,Aralık,December
+IPUCU_DOLU,Rıhtım dolu. Gemiyi şimdiden sıraya alabilirsin; boşalınca kendisi yanaşır.,The berth is busy. You can queue the ship now; it will dock by itself when the berth is free.
+DEMIR_ETIKET,rıhtım bekliyor,waiting for a berth
+RIHTIM_ETIKET,RIHTIM {0}: dokun ve seç,BERTH {0}: tap to select
+SILO_TOPLAM,Toplam stok,Total stock
+SILO_DEGER,Stok değeri,Stock value
+GEMI_YOK,Şu an limanda gemi yok,No ships in port right now
+RIHTIM_SEC_IPUCU,Gemi rıhtım bekliyor. Mavi işaretli rıhtıma dokun ya da aşağıdan seç.,The ship is waiting for a berth. Tap the blue marked berth or choose below.
+DURAKLADI,DURAKLATILDI,PAUSED
+CIKIS_TEKRAR,Çıkmak için bir kez daha bas,Press again to exit
+BOLGE_RIHTIM2,2. RIHTIM,2ND BERTH
+BOLGE_KUZEY,KUZEY SAHASI,NORTH YARD
+SONRAKI_3,Aşama 3'te açılır,Opens in Stage 3
+SONRAKI_4,Aşama 4'te açılır,Opens in Stage 4
+SONRAKI_5,Aşama 5'te açılır,Opens in Stage 5
+TABELA_ALT,BOŞ ARSA,EMPTY LOT
+RIHTIM_2,RIHTIM 2,BERTH 2
+VINC_DONER,Döner Rıhtım Vinci,Slewing Quay Crane
+SEVIYE,Seviye,Level
+SV,Sv,Lv
+LIMAN_SEVIYESI,Liman seviyesi,Port level
+GUN,Gün,Day
+TAMAM,Tamam,OK
+DEVAM,Devam,Continue
+KUR,Kur,Build
+YOK,Yok,None
+SAAT_KISA,sa,h
+INSAAT,İnşaat,Construction
+KURULMADI,yok,none
+ARSA_HAZIR,Kuruluma hazır,Ready to build
+ACIKLAMA_RIHTIM2,"İkinci gemi yeri, döner vinç ve kendi kamyon hattı. Yük silolara girmeden doğrudan kamyona dolar ve o anki fiyattan satılır.",A second ship berth with a slewing crane and its own truck line. Cargo goes straight into trucks without entering the silos and is sold at the current price.
+BILDIRIM_SIRAYA,{0} sıraya alındı: Rıhtım {1} boşalınca yanaşacak,{0} queued: it will dock when Berth {1} is free
+BILDIRIM_GEMI_GEC,{0} geç bitti: demuraj {1},{0} finished late: demurrage {1}
+BILDIRIM_GUN_BITTI,Gün bitti. Günün sonucu: {0},The day is over. Result: {0}
+BILDIRIM_INSAAT,İnşaat bitti: {0},Construction finished: {0}
+BILDIRIM_INSAAT_BASLADI,İnşaat başladı: {0},Construction started: {0}
+BILDIRIM_GELISTI,{0} geliştirildi: seviye {1},{0} upgraded: level {1}
+BILDIRIM_SOZLESME,Sözleşme imzalandı: gemileri yolda,Contract signed: ships are on the way
+BILDIRIM_SOZLESME_BITTI,Sözleşme tamamlandı: ikramiye {0},Contract completed: bonus {0}
+BILDIRIM_MUDUR_SATTI,Müdür silolar dolduğu için satışı açtı: {0},"Silos were full, so the manager started selling: {0}"
+GOREV_VINC_GELISTIR,Geliştir'den rıhtım vincini güçlendir,Strengthen the quay crane in Upgrade
+GOREV_TON_100,100 ton mısır boşalt,Unload 100 tons of corn
+GOREV_KAMYON_10,10 kamyon yükleyip gönder,Load and send 10 trucks
+GOREV_FILO,Kamyon filosunu büyüt,Expand the truck fleet
+GOREV_ZAMANINDA,2 gemiyi zamanında bitir,Finish 2 ships on time
+GOREV_TUT,Piyasa'da bir malı Tut ya da Sat,Set a cargo to Hold or Sell in Market
+GOREV_SOZLESME,İlk sözleşmeni imzala,Sign your first contract
+GOREV_SOZLESME_BITIR,Bir sözleşmeyi tamamla,Complete a contract
+GOREV_BANT,Konveyör bandını hızlandır,Speed up the conveyor belt
+GOREV_SILO,3. siloyu kur,Build the 3rd silo
+GOREV_RIHTIM2,2. rıhtımı kur,Build the 2nd berth
+GOREV_RIHTIM2_GEMI,2. rıhtıma 2 gemi al,Bring 2 ships to the 2nd berth
+GOREV_MUDUR,Müdür işe al,Hire a manager
+GOREV_GEMI_10,10 gemi tamamla,Complete 10 ships
+GOREV_SOZLESME_3,3 sözleşme tamamla,Complete 3 contracts
+GOREV_GEMI_25,25 gemi tamamla,Complete 25 ships
+GOREV_ZAMANINDA_15,15 gemiyi zamanında bitir,Finish 15 ships on time
+GOREV_SEVIYE_17,Seviye 17'ye ulaş,Reach level 17
+SIRADA,LİMAN AĞZINDA SIRADA,QUEUED AT THE ENTRANCE
+SIRA_ETIKET,Rıhtım {0} sırasında,In line for Berth {0}
+SIRAYA_AL_1,Rıhtım 1 Sırası,Queue: Berth 1
+SIRAYA_AL_2,Rıhtım 2 Sırası,Queue: Berth 2
+IPUCU_SIRADA,Sırada: Rıhtım {0} boşalınca yanaşacak.,Queued: it will dock when Berth {0} is free.
+SOZLESMELI,Sözleşme gemisi,Contract ship
+SERBEST,Serbest süre,Free time
+GECIKME,Gecikme,Delay
+PRIM,Prim,Bonus
+DEMURAJ,Demuraj,Demurrage
+KEPCE,Kepçe,Grab
+BEKLE_KAMYON,Huni dolu: kamyon bekliyor,Hopper full: waiting for a truck
+BEKLE_DEPO,Silolar dolu: bekliyor,Silos full: waiting
+SEKME_PIYASA,Piyasa,Market
+SEKME_GELISTIR,Geliştir,Upgrade
+SEKME_SOZLESME,Sözleşme,Contracts
+PIYASA_BASLIK,Depo ve Piyasa,Storage and Market
+KASA_BASLIK,Kasa,Finances
+SILOLARI_GOR,Siloları Gör,View Silos
+KIRA_OZET,Depo kirası: günde {0},Storage rent: {0} per day
+PIYASA_IPUCU,"Fiyat düşükken depoda tut, yükselince sat.","Hold in storage while the price is low, sell when it rises."
+SAT,Satılsın,Sell
+TUT,Depoda Tut,Hold
+YUKSELIYOR,yükseliyor,rising
+DUSUYOR,düşüyor,falling
+YATAY,yatay,steady
+IMZALA,İmzala,Sign
+IKRAMIYE,İkramiye,Contract bonus
+PRIM_AZAMI,Gemi başı prim en çok,Max bonus per ship
+CEZA_AZAMI,Gemi başı demuraj en çok,Max demurrage per ship
+TEKLIF_SURE,Yeni teklifler {0} sonra,New offers in {0}
+SZ_GUVENLI,Güvenli Sözleşme,Safe Contract
+SZ_DENGELI,Dengeli Sözleşme,Balanced Contract
+SZ_RISKLI,Riskli Sözleşme,Risky Contract
+SZ_OZET,"{0} gemi {1}, her biri yaklaşık {2} ton","{0} ships of {1}, about {2} tons each"
+SZ_KILITLI,Sözleşmeler liman seviyesi {0} olunca açılır. O zamana kadar serbest gemiler gelir.,"Contracts open at port level {0}. Until then, independent ships will come."
+SZ_ACIKLAMA,"Tek bir sözleşme imzalayabilirsin; gemileri sırayla gelir. Sıkı sürede erken bitirirsen prim, gecikirsen demuraj çıkar.",You can sign one contract at a time; its ships arrive one after another. On a tight schedule you earn a bonus for finishing early and pay demurrage for delays.
+SZ_HAK_SINIRSIZ,"Gecikme cezası yok, ikramiye her durumda ödenir.","No delay penalty, the contract bonus is always paid."
+SZ_HAK,{0} gemi gecikse bile ikramiye tam ödenir. Sonraki her gecikme yarısını götürür.,The full bonus is paid even if {0} ships are late. Each further delay halves it.
+SZ_HAK_YOK,Geciken her gemi ikramiyenin yarısını götürür.,Each late ship halves the contract bonus.
+SZ_BITEN,Biten gemi,Ships done
+SZ_GECIKEN,Geciken gemi,Late ships
+SZ_BEKLENEN,Beklenen ikramiye,Expected bonus
+SZ_SURUYOR,Sözleşme bitince yeni teklifler gelir.,New offers come when the contract ends.
+BUGUN,Bugün,Today
+SON_GUNLER,Son günler (yatırım hariç),Recent days (without investments)
+KASA_SATIS,Mal satışı,Cargo sales
+KASA_PRIM,Erken bitirme primi,Early finish bonus
+KASA_SOZLESME,Sözleşme ikramiyesi,Contract bonus
+KASA_ODUL,Görev ve seviye ödülü,Task and level rewards
+KASA_CEVRIMDISI,Kapalıyken gelir,Income while away
+KASA_DEMURAJ,Demuraj,Demurrage
+KASA_KIRA,Depo kirası,Storage rent
+KASA_ISLETME,İşletme gideri,Operating costs
+KASA_YATIRIM,Yatırım,Investments
+HOSGELDIN,Tekrar hoş geldin!,Welcome back!
+HOSGELDIN_SURE,Sen yokken liman {0} çalıştı,The port worked for {0} while you were away
+HOSGELDIN_AZAMI,Kapalıyken en çok 8 saatlik gelir birikir.,Up to 8 hours of income builds up while you are away.
+HOSGELDIN_MUDUR,Müdür işe alınca bu gelir artar.,Hire a manager to increase this income.
+GL_VINC1,Rıhtım Vinci,Quay Crane
+GL_KAMYON1,Kamyon Filosu,Truck Fleet
+GL_BANT,Konveyör Bandı,Conveyor Belt
+GL_SILO,Yeni Silo,New Silo
+GL_RIHTIM2,2. Rıhtım,2nd Berth
+GL_MUDUR,Müdür Ofisi,Manager's Office
+GL_VINC2,Döner Vinç,Slewing Crane
+GL_KAMYON2,2. Rıhtım Filosu,2nd Berth Fleet
+GL_ORTU,Yağmur Örtüsü,Rain Cover
+GL_DOLUM,Kamyon Dolum Ağzı,Truck Loading Spout
+GL_ROMORKOR,Güçlü Römorkör,Stronger Tugboat
+GL_ACENTE,Gemi Acentesi,Ship Agency
+GLO_MUDUR_1,Gemileri boş rıhtıma kendisi alır,Brings ships to free berths by itself
+GLO_MUDUR_2,Silolar dolunca satışı kendisi açar,Starts selling when silos are full
+GEREK_RIHTIM2,2. rıhtım gerek,Needs 2nd berth
+ETKI_KEPCE,Kepçe,Grab
+ETKI_CEVRIM,Çevrim,Cycle
+ETKI_KAMYON,Kamyon,Trucks
+ETKI_BANT,Taşıma,Transport
+ETKI_SILO,Silo sayısı,Silos
+ETKI_CEVRIMDISI,Kapalıyken gelir,Income while away
+ETKI_ISLAK,Islanan malda kayıp,Wet cargo loss
+ETKI_AGIZ,Dolum ağzı,Loading spouts
+ETKI_DOLUM,Dolum hızı,Loading speed
+ETKI_YANASMA,Yanaşma,Docking
+ETKI_TONAJ,Gemi yükü artışı,Ship cargo increase
+CEVRIMDISI_SAAT,Kapalıyken saatlik,Hourly while away
+CEVRIMDISI_AZAMI,En çok,At most
+MUDUR_ACIK,Müdür görevde: demirdeki gemileri uygun rıhtıma alır.,The manager is on duty and brings anchored ships to suitable berths.
+MUDUR_KAPALI,Müdür izinde: gemileri sen yanaştırıyorsun.,The manager is off: you dock the ships yourself.
+MUDUR_DUR,Yönetimi Bana Ver,Let Me Manage
+MUDUR_BASLA,Müdür Yönetsin,Let the Manager Run It
+AC_VINC1,Kepçeli rıhtım vinci,Grab quay crane
+AC_PIYASA,Piyasa: Sat ya da Tut. Yeni yük: soya,Market: Sell or Hold. New cargo: soybeans
+AC_SOZLESME,"Sözleşmeler: güvenli, dengeli, riskli","Contracts: safe, balanced, risky"
+AC_BANT,Konveyör bandı geliştirmesi,Conveyor belt upgrade
+AC_SILO,3. silo kurulabilir,3rd silo can be built
+AC_AYCICEGI,Yeni yük: ayçiçeği,New cargo: sunflower seed
+AC_DOLUM,İkinci kamyon dolum ağzı,Second truck loading spout
+AC_RIHTIM2,2. rıhtım ve 4. silo kurulabilir,2nd berth and 4th silo can be built
+AC_ORTU,İkinci rıhtım vinci ve yağmur örtüsü,Second quay crane and rain cover
+AC_MUDUR,Müdür ofisi: liman sensiz de çalışsın,Manager's office: the port runs without you
+AC_VINC2,Döner vinç ve 2. filo geliştirmesi,Slewing crane and 2nd fleet upgrades
+AC_ROMORKOR,Güçlü römorkörler: daha hızlı yanaşma,Stronger tugboats: faster docking
+AC_ACENTE,Gemi acentesi: daha büyük yükler,Ship agency: larger cargoes
+AC_SILO5,5. silo kurulabilir,5th silo can be built
+AC_SILO6,6. silo kurulabilir,6th silo can be built
+AC_BANT_SON,En hızlı bant ve en iyi müdür,Fastest belt and best manager
+AC_KONTEYNER,Konteyner terminali kurulabilir,Container terminal can be built
+KAYIT_BILGI,Oyun 20 saniyede bir kendiliğinden kaydedilir; iki yedek saklanır.,The game saves itself every 20 seconds and keeps two backups.
+KAYIT_KALICI_DEGIL,Bu tarayıcı kayıt saklamıyor: sayfa kapanınca liman baştan başlar.,This browser does not keep saves: the port restarts when the page is closed.
+KAYIT_YEDEKTEN,Son kayıt bozuktu; liman yedekten açıldı,The last save was damaged; the port was restored from a backup
+KAYIT_BOZUK,Kayıt okunamadı; liman baştan başladı,The save could not be read; the port started over
+MENU_ALT,"Gemileri yanaştır, malı doğru zamanda sat, limanını büyüt","Dock ships, sell cargo at the right time, grow your port"
+MENU_BASLA,OYNA,PLAY
+MENU_DEVAM,DEVAM ET,CONTINUE
+MENU_YENI,Yeni Oyun,New Game
+MENU_YENI_ONAY,Kayıt silinir! Tekrar dokun,Your save will be deleted! Tap again
+MENU_GEMI,Biten gemi,Ships done
+MENU_DON,Ana ekrana dön,Back to main screen
+ITIBAR,İtibar,Reputation
+ITIBAR_NOT,"Zamanında bitirdikçe yükselir, gecikince ve gemi kaçınca düşer. Şu an gemi yükü ve ikramiyeler {0}.","Rises when you finish on time, falls when ships are late or leave. Ship cargo and bonuses are now {0}."
+ITIBAR_GEMI,"Biten gemi {0}, kaçan gemi {1}, toplam {2} ton boşaltıldı.","{0} ships done, {1} ships lost, {2} tons unloaded in total."
+SABIR,Kaptan,Captain
+RUH_0,Sakin,Calm
+RUH_1,Sabırsız,Impatient
+RUH_2,Çok sinirli!,Very angry!
+SABIR_NOT,"Kaptan en çok {0} daha bekler, sonra yüküyle gider.","The captain will wait {0} more at most, then leave with the cargo."
+KACTI_ETIKET,"Beklemekten bıktı, gidiyor","Tired of waiting, leaving"
+KACTI_NOT,Bu gemi çok beklediği için yükünü boşaltmadan gitti. İtibarın düştü.,This ship waited too long and left without unloading. Your reputation dropped.
+DURUM_KACTI,KIZIP GİTTİ,LEFT ANGRY
+BILDIRIM_SABIR_1,{0} beklemekten sıkıldı: ona rıhtım ver,{0} is tired of waiting: give it a berth
+BILDIRIM_SABIR_2,{0} çok sinirli: birazdan çekip gidecek!,{0} is very angry and about to leave!
+BILDIRIM_KACTI,"{0} kızıp gitti: {2} ton {1} kaçtı, itibar -{3}","{0} left angry: {2} tons of {1} lost, reputation -{3}"
+SATIS_SERIT,{0} satıldı: {1} t x ${2} = {3},{0} sold: {1} t x ${2} = {3}
+SATIS_ISLAK,ıslak mal: %{0} düşük,wet cargo: {0}% less
+MAL_DEGERI,Mal değeri,Cargo value
+GUN_RAPORU,{0}. gün bitti,Day {0} is over
+GUN_NET,günün net kazancı (yatırım hariç),net profit of the day (without investments)
+GUN_PRIM,Prim ve demuraj,Bonuses and demurrage
+GUN_GIDER,Kira ve işletme gideri,Rent and operating costs
+GUN_GEMI,Zamanında / geç biten gemi,Ships on time / late
+GUN_KACAN,Kızıp giden gemi,Ships that left angry
+GL_VINC1B,İkinci Rıhtım Vinci,Second Quay Crane
+ETKI_ACIK_RIHTIM2,"İkinci gemi yeri, döner vinç ve doğrudan kamyona yükleme","Second ship berth, slewing crane and direct truck loading"
+ETKI_ACIK_VINC1B,"Rıhtım 1'e ikinci vinç: iki vinç aynı gemiyi birlikte boşaltır, bant hızlanır","Second crane for Berth 1: two cranes unload the same ship, the belt speeds up"
+BEKLE_DIGER,Diğer vinç bitiriyor,The other crane is finishing
+AYAR_BILDIRIM,Telefon bildirimleri,Phone notifications
+BILDIRIM_ACIK,Açık: gemi gelince haber ver,On: tell me when a ship arrives
+BILDIRIM_KAPALI,Kapalı,Off
+BILDIRIM_ENGELLI,Telefon ayarlarından izin ver,Allow it in phone settings
+BILDIRIM_SOR_BASLIK,Limanından haber al,News from your port
+BILDIRIM_SOR,"Oyun kapalıyken gemi rıhtım beklediğinde, boşaltma ya da inşaat bittiğinde telefonuna bildirim gelsin mi?","Would you like a notification when a ship is waiting, or when unloading or construction is finished while the game is closed?"
+BILDIRIM_EVET,"Evet, haber ver","Yes, notify me"
+BILDIRIM_HAYIR,Şimdi değil,Not now
+TB_DEMIRDE,"{0} limana geldi, rıhtım bekliyor",{0} has arrived and is waiting for a berth
+TB_BEKLIYOR,{0} hâlâ rıhtım bekliyor,{0} is still waiting for a berth
+TB_GEMI_BITTI,{0} tamamlandı: {1} kazandın,{0} is done: you earned {1}
+TB_GEMI_GEC,{0} geç bitti: {1} demuraj,{0} finished late: {1} demurrage
+TB_DEPO,"Silolar doldu, boşaltma durdu. Satışı aç",Silos are full and unloading stopped. Start selling
+TB_INSAAT,İnşaat bitti: {0},Construction finished: {0}
+TB_KASA,Kasada 8 saatlik gelir birikti. Al ve limanını büyüt,8 hours of income is waiting. Collect it and grow your port
+HOSGELDIN_IS,"Bu sırada {0} gemi bitti, {1} ton mal satıldı",Meanwhile {0} ships were done and {1} tons of cargo sold
+KACAN_DEGER,Kaçan mal,Lost cargo
+AC_VINC_SON,Dökme vinçlerin son seviyeleri,Final levels of the bulk cranes
+AC_CEKICI,STS vinç ve terminal çekicisi geliştirmesi,STS crane and terminal tractor upgrades
+AC_TOS,Saha yazılımı: daha az yanlış istif,Yard software: fewer stacking mistakes
+AC_SOGUK,İkinci soğutmalı bölme ve daha hızlı STS vinç,Second reefer block and faster STS crane
+AC_STS2,İkinci STS vinci ve daha geniş saha,Second STS crane and a larger yard
+AC_KAPI,Tır kapısı ve daha hızlı istif makineleri,Truck gate and faster stacking machines
+AC_STS,Saha yazılımı artık hatayı kendisi düzeltir,The yard software now fixes mistakes by itself
+AC_SAHA,Dört kat istif ve büyük çekici filosu,Four-high stacking and a large tractor fleet
+AC_SOGUK3,Üçüncü soğutmalı bölme,Third reefer block
+AC_STS_SON,En hızlı STS vinçler,Fastest STS cranes
+AC_SAHA_SON,En geniş saha ve en büyük çekici filosu,Largest yard and largest tractor fleet
+AC_TOS_SON,En iyi saha yazılımı ve istif makineleri,Best yard software and stacking machines
+AC_SIVI,Sıvı yük terminali kurulabilir,Liquid terminal can be built
+YUK_KONTEYNER,Konteyner,Containers
+RIHTIM_3,RIHTIM 3,BERTH 3
+RIHTIMA_AL_3,Rıhtım 3'e Al,To Berth 3
+SIRAYA_AL_3,Rıhtım 3 Sırası,Queue: Berth 3
+ACIKLAMA_KONTEYNER,"Kendi rıhtımı, STS vinci, saha istifi, istif makineleri ve soğutmalı bölmesi olan terminal. Kutu başına taşıma ücreti kazanırsın. Dikkat: yanlış istiflenen soğutmalı kutu ısınır.","A terminal with its own berth, STS crane, stacking yard, stacking machines and reefer block. You earn a fee per container. Careful: a reefer stacked in the wrong place warms up."
+BILDIRIM_KGEMI_GELIYOR,{0} yaklaşıyor ({1} konteyner),{0} is approaching ({1} containers)
+BILDIRIM_KGEMI_BASLADI,{0}: konteynerler indiriliyor,{0}: unloading containers
+BILDIRIM_KACTI_K,"{0} kızıp gitti: {2} kutuluk iş kaçtı, itibar -{3}","{0} left angry: a {2}-container job lost, reputation -{3}"
+BILDIRIM_YANLIS_ISTIF,Yanlış istif: soğutmalı kutu fişsiz yerde ısınıyor! Sahaya dokun,Wrong stacking: a reefer is warming up without power! Tap the yard
+BILDIRIM_BOZULDU,Soğutmalı kutu bozuldu: ceza {0},A reefer spoiled: fine {0}
+BILDIRIM_DUZELDI,Soğutmalı kutu fişe takıldı,The reefer is plugged in
+BILDIRIM_DUZELT_BASLADI,İstif makinesi yanlış kutuyu soğutmalı bölmeye taşıyacak,A stacker will move the misplaced box to the reefer block
+BILDIRIM_DUZENLE_BASLADI,Saha düzenleniyor: gömülü kutular üste alınıyor,Tidying the yard: buried boxes are moved to the top
+TB_YANLIS_ISTIF,Yanlış istif: soğutmalı bir kutu ısınıyor. Sahayı düzelt,Wrong stacking: a reefer is warming up. Fix the yard
+KUTU,Konteyner,Containers
+KUTU_KISA,kutu,boxes
+KUTU_ADET,{0} kutu,{0} boxes
+KUTU_INECEK,İnecek: {0} kutu,To unload: {0} boxes
+KUTU_BINECEK,Binecek: {0} kutu,To load: {0} boxes
+HAREKET,Kutu başı süre,Time per box
+TASIMA_BEDELI,Taşıma bedeli,Handling fee
+STS_BASLIK,STS VİNÇLERİ,STS CRANES
+VINC_SAYISI,Vinç,Cranes
+CEKICI_SAYISI,Çekici,Tractors
+KUTU_INDIRIYOR,Gemiden indiriyor,Unloading from ship
+KUTU_YUKLUYOR,Gemiye yüklüyor,Loading onto ship
+KOPRU_BOLME,Bölme değiştiriyor,Changing bays
+KOPRU_ENGEL,Diğer vince yol veriyor,Giving way to the other crane
+BEKLE_CEKICI,Çekici bekliyor,Waiting for a tractor
+BEKLE_SAHA,Saha dolu: bekliyor,Yard full: waiting
+DARBOGAZ_STS,Şu an en yavaş halka vinç. STS vinci geliştir ya da ikinci vinci kur.,The crane is the slowest link now. Upgrade the STS crane or build the second one.
+DARBOGAZ_MAKINE,Şu an en yavaş halka istif makineleri. Onları geliştir ya da istif kuralını Hızlı yap.,The stacking machines are the slowest link now. Upgrade them or set stacking to Fast.
+DARBOGAZ_CEKICI,Şu an en yavaş halka çekiciler. Vinç kutuyu koyacak araç bekliyor: çekici ekle.,The tractors are the slowest link now. The crane has nowhere to put boxes: add tractors.
+DARBOGAZ_SAHA,Saha dolmak üzere. Yeni bölme aç ya da tır kapısını büyüt.,The yard is almost full. Open a new block or enlarge the truck gate.
+SAHA_BASLIK,KONTEYNER SAHASI,CONTAINER YARD
+YANLIS_ISTIF,YANLIŞ İSTİF,WRONG STACKING
+SAHA_KUTU,Doluluk,Occupancy
+SAHA_SOGUK,Soğutmalı yer,Reefer slots
+SAHA_GOMULU,Gömülü kutu,Buried boxes
+SAHA_TIR,Bekleyen tır,Trucks waiting
+SAHA_IHRAC,Gemi bekleyen,Waiting for ship
+SAHA_YANLIS,Yanlış istif,Misplaced
+SAHA_NOT_YANLIS,Fişsiz yerde soğutmalı kutu var. {0} içinde düzeltilmezse bozulur ve ceza ödersin.,"There is a reefer without power. If it is not fixed within {0}, it spoils and you pay a fine."
+SAHA_NOT_DUZELIYOR,Yanlış kutu soğutmalı bölmeye taşınıyor. Kalan süre {0}.,The misplaced box is being moved to the reefer block. Time left {0}.
+SAHA_NOT_HIZLI,"Hızlı istif: kutu en yakın yere konur, gemi çabuk biter. Ama kutular gömülür, tırlar bekler ve yanlış istif artar.","Fast stacking: boxes go to the nearest slot and ships finish quickly. But boxes get buried, trucks wait and mistakes increase."
+SAHA_NOT_DUZENLI,"Düzenli istif: önce çıkacak kutu üste konur, tırlar çabuk döner. Gemi biraz daha yavaş boşalır.",Neat stacking: boxes that leave first go on top and trucks turn around fast. Ships unload a little slower.
+SAHA_DUZELT,Yanlışı Düzelt,Fix Mistake
+SAHA_DUZENLE,Düzenle,Tidy Up
+SAHA_DUZENLENIYOR,Düzenleniyor,Tidying up
+KURAL_HIZLI,İstif: Hızlı,Stacking: Fast
+KURAL_DUZENLI,İstif: Düzenli,Stacking: Neat
+ETIKET_ISINIYOR,Soğutmalı kutu ısınıyor,Reefer warming up
+MAK_ISTIF,İstifliyor,Stacking
+SZ_OZET_KUTU,"{0} gemi {1}, her biri yaklaşık {2} kutu","{0} ships of {1}, about {2} boxes each"
+KASA_KONTEYNER,Konteyner taşıma,Container handling
+GL_KONTEYNER,Konteyner Terminali,Container Terminal
+GL_STS,STS Vinç,STS Crane
+GL_STS2,İkinci STS Vinci,Second STS Crane
+GL_ISTIFCI,İstif Makineleri,Stacking Machines
+GL_CEKICI,Terminal Çekicileri,Terminal Tractors
+GL_SAHA,İstif Sahası,Stacking Yard
+GL_SOGUK,Soğutmalı Bölme,Reefer Block
+GL_KAPI,Tır Kapısı,Truck Gate
+GL_TOS,Saha Yazılımı,Yard Software
+GLO_TOS_2,Yanlış istifi kendisi düzeltir,Fixes wrong stacking by itself
+GEREK_KONTEYNER,Terminal gerek,Needs terminal
+ETKI_ACIK_KONTEYNER,"3. rıhtım, STS vinç, istif sahası ve soğutmalı bölme","3rd berth, STS crane, stacking yard and reefer block"
+ETKI_ACIK_STS2,İki vinç aynı gemiyi birlikte boşaltır,Two cranes unload the same ship together
+ETKI_HIZ,Hız,Speed
+ETKI_CEKICI,Çekici,Tractors
+ETKI_BOLME,Bölme,Blocks
+ETKI_KAT,Kat,Tiers
+ETKI_SOGUK,Fişli bölme,Reefer blocks
+ETKI_KAPI,Aynı anda tır,Trucks at once
+ETKI_HATA,Yanlış istif olasılığı,Stacking mistake chance
+GOREV_KONTEYNER,Konteyner terminalini kur,Build the container terminal
+GOREV_KGEMI,İlk konteyner gemisini tamamla,Complete your first container ship
+GOREV_KUTU_60,60 konteyner indir,Unload 60 containers
+GOREV_TIR_30,30 tırı kapıdan uğurla,Send 30 trucks through the gate
+GOREV_IHRAC_20,Gemilere 20 kutu yükle,Load 20 boxes onto ships
+GOREV_DUZELT,Yanlış istiflenen bir kutuyu kurtar,Rescue a misplaced box
+GOREV_STS2,İkinci STS vincini kur,Build the second STS crane
+GOREV_KZAMAN_5,5 konteyner gemisini zamanında bitir,Finish 5 container ships on time
+GOREV_KUTU_400,400 konteyner indir,Unload 400 containers
+GOREV_SEVIYE_30,Seviye 30'a ulaş,Reach level 30
+YUK_YAG,Bitkisel yağ,Vegetable oil
+YUK_MELAS,Melas,Molasses
+YUK_KIMYASAL,Kimyasal,Chemicals
+RIHTIM_4,RIHTIM 4,BERTH 4
+RIHTIMA_AL_4,Rıhtım 4'e Al,To Berth 4
+SIRAYA_AL_4,Rıhtım 4 Sırası,Queue: Berth 4
+ACIKLAMA_SIVI,"Tanker rıhtımı, yükleme kolları, pompa, boru hattı ve üç tank. Bitkisel yağ, melas ve kimyasal gelir; tanker kamyonlarıyla satılır. Dikkat: tank yıkanmadan başka ürün konursa karışır, yıpranan boru sızdırır.","Tanker berth, loading arms, pump, pipeline and three tanks. Vegetable oil, molasses and chemicals arrive and are sold by tanker trucks. Careful: an unwashed tank contaminates a new product, and a worn pipe leaks."
+ACIKLAMA_DEMIRYOLU,"Sıvı vagonlarına dolum köprüsü ve konteynerler için ray vinci. Tren tek seferde çok mal götürür, sıvı %15 pahalıya satılır.","A filling bridge for tank wagons and a rail crane for containers. A train carries a lot in one trip, and liquids sell for 15% more."
+AC_POMPA,Pompa ve tank yıkama geliştirmesi,Pump and tank washing upgrades
+AC_TANK4,4. tank ve sağlam boru hattı,4th tank and a stronger pipeline
+AC_VANA,Vana otomasyonu ve ikinci dolum kolu,Valve automation and a second filling arm
+AC_DEMIRYOLU,Demiryolu istasyonu kurulabilir,Railway station can be built
+AC_VAGON,Daha uzun trenler ve hızlı lokomotif,Longer trains and a faster locomotive
+AC_BORU,Çelik boru hattı ve kendi kapanan vanalar,Steel pipeline and self-closing valves
+AC_TANK5,5. tank ve daha hızlı ray vinci,5th tank and a faster rail crane
+AC_LOKOMOTIF,Modern lokomotif ve en hızlı tank yıkama,Modern locomotive and fastest tank washing
+AC_TANKER,En büyük tanker filosu,Largest tanker truck fleet
+AC_VANA_SON,"6. tank, en güçlü pompa, en iyi vana sistemi","6th tank, strongest pump, best valve system"
+AC_ISTASYON,En uzun trenler ve en hızlı istasyon,Longest trains and fastest station
+GL_SIVI,Sıvı Yük Terminali,Liquid Terminal
+GL_POMPA,Pompa İstasyonu,Pump Station
+GL_BORU,Boru Hattı,Pipeline
+GL_TANK,Depolama Tankı,Storage Tank
+GL_TEMIZLIK,Tank Yıkama,Tank Washing
+GL_VANA,Vana Otomasyonu,Valve Automation
+GL_KAMYON3,Tanker Kamyonları,Tanker Trucks
+GL_DEMIRYOLU,Demiryolu İstasyonu,Railway Station
+GL_VAGON,Vagonlar,Wagons
+GL_LOKOMOTIF,Lokomotif,Locomotive
+GL_ISTASYON,Dolum Köprüsü ve Ray Vinci,Filling Bridge and Rail Crane
+GEREK_SIVI,Sıvı terminal gerek,Needs liquid terminal
+GEREK_DEMIRYOLU,İstasyon gerek,Needs station
+ETKI_ACIK_SIVI,"4. rıhtım, yükleme kolları, pompa ve üç tank","4th berth, loading arms, pump and three tanks"
+ETKI_ACIK_DEMIRYOLU,Sıvı treni ve konteyner treni,Liquid train and container train
+ETKI_POMPA,Akış,Flow
+ETKI_BORU,Boru ömrü,Pipe life
+ETKI_ONARIM,Onarım,Repair
+ETKI_TANK,Tank,Tanks
+ETKI_TEMIZLIK,Yıkama,Washing
+ETKI_VANA,Yanlış vana riski,Wrong valve risk
+ETKI_TANKER,Kamyon,Trucks
+ETKI_KOL,Dolum kolu,Filling arms
+ETKI_VAGON_S,Sıvı vagonu,Tank wagons
+ETKI_VAGON_K,Konteyner vagonu,Container wagons
+ETKI_RAY_DOLUM,Dolum,Filling
+ETKI_RAY_VINC,Ray vinci,Rail crane
+GLO_VANA_2,Yanlış vana kendiliğinden kapanır,A wrong valve closes by itself
+GOREV_SIVI,Sıvı yük terminalini kur,Build the liquid terminal
+GOREV_TANKER_GEMI,İlk tankeri boşalt,Unload your first tanker
+GOREV_VANA_KAPAT,Yanlış açılan vanayı kapat,Close a wrongly opened valve
+GOREV_ONARIM,Sızan boruyu onar,Repair a leaking pipe
+GOREV_TANK_TEMIZLE,2 tank yıka,Wash 2 tanks
+GOREV_SIVI_6000,6.000 ton sıvı boşalt,"Unload 6,000 tons of liquid"
+GOREV_TANKER_40,40 tanker kamyonu yolla,Send 40 tanker trucks
+GOREV_DEMIRYOLU,Demiryolu istasyonunu kur,Build the railway station
+GOREV_TREN_1,İlk sıvı trenini yolla,Send your first liquid train
+GOREV_KUTU_TRENI,2 konteyner treni yolla,Send 2 container trains
+GOREV_TANKER_ZAMAN,5 tankeri zamanında bitir,Finish 5 tankers on time
+GOREV_TREN_15,15 tren yolla,Send 15 trains
+GOREV_SIVI_40000,40.000 ton sıvı boşalt,"Unload 40,000 tons of liquid"
+GOREV_SEVIYE_42,Seviye 42'ye ulaş,Reach level 42
+SV_BOS,Tanker bekleniyor,Waiting for a tanker
+SV_BAGLI,Kollar bağlanıyor,Connecting the arms
+SV_POMPA,Pompalıyor,Pumping
+SV_YANLIS,Yanlış vana açık!,Wrong valve open!
+SV_ONARIM,Boru onarılıyor,Repairing the pipe
+SV_BAKIM,Boru bakımda,Pipe maintenance
+SV_TEMIZLIK,Tank yıkanıyor,Washing the tank
+SV_DOLU,Uygun tank yok,No suitable tank
+SV_SIZINTI,Boru sızdırıyor!,The pipe is leaking!
+SIVI_BASLIK,Sıvı Yük Terminali,Liquid Terminal
+TANKER_BASLIK,Tanker Kamyonu,Tanker Truck
+BOLME,Bölme,Compartment
+POMPA,Akış,Flow
+BORU_SAGLIK,Boru sağlığı,Pipe condition
+TANK_TOPLAM,Tanklar,Tanks
+TANK_TEMIZ,Temiz,Clean
+TANK_KIRLI,Kirli,Dirty
+TANK_YIKANIYOR,Yıkama {0},Washing {0}
+TANK_YIKA,Tank {0} Yıka,Wash Tank {0}
+TANK_OZET,Sıvı tankları: {0} / {1} t,Liquid tanks: {0} / {1} t
+VANA_KAPAT,VANAYI KAPAT,CLOSE THE VALVE
+BORU_ONAR,Boruyu Onar,Repair the Pipe
+BORU_BAKIM,Boru Bakımı,Pipe Maintenance
+SIPARIS,Sipariş,Order
+SIPARIS_KARISIK,Karışık,Mixed
+KURAL_TITIZ,Tank: Önce Yıka,Tank: Wash First
+KURAL_CABUK,Tank: Hemen Doldur,Tank: Fill Now
+SIVI_NOT_VANA,Ürün yanlışlıkla Tank {0} içine akıyor ve karışıyor. Hemen kapat!,The product is flowing into Tank {0} by mistake and mixing. Close it now!
+SIVI_NOT_SIZINTI,"Boru delindi, ürün yere akıyor. {0} içinde onarılmazsa {1} çevre cezası kesilir.","The pipe is broken and product is spilling. If it is not repaired within {0}, you get a {1} environmental fine."
+SIVI_NOT_ONARIM,Ekip boruyu onarıyor: {0}. Bu sürede pompa durur.,The crew is repairing the pipe: {0}. The pump stops meanwhile.
+SIVI_NOT_DOLU,"Pompa durdu: bu ürüne uygun boş tank yok. Piyasada satışı aç, bir tankı yıka ya da yeni tank kur.","The pump stopped: no empty tank suits this product. Start selling in Market, wash a tank or build a new one."
+SIVI_NOT_TITIZ,Kirli tank önce yıkanır: ürün temiz kalır ama gemi biraz bekler.,A dirty tank is washed first: the product stays clean but the ship waits a little.
+SIVI_NOT_HIZLI,"Kirli tank hemen doldurulur: gemi beklemez ama ürün karışır, daha ucuza satılır.","A dirty tank is filled at once: the ship does not wait, but the product mixes and sells for less."
+SATIS_KARISIK,karışmış ürün: %{0} düşük,mixed product: {0}% less
+TREN_SIVI,Sıvı Treni,Liquid Train
+TREN_KUTU,Konteyner Treni,Container Train
+TREN_YOK,Yolda değil,Not on the way
+TREN_DURDU,Sefer durduruldu,Service stopped
+TREN_GELIYOR,Geliyor,Arriving
+TREN_YUKLENIYOR,Yükleniyor,Loading
+TREN_GIDIYOR,Yola çıktı,Departed
+VAGON_SAYISI,Vagon,Wagons
+TREN_YUK,Yük,Load
+TREN_URUN,Ürün,Product
+TREN_BEKLEYEN,Sahada hazır,Ready in yard
+TREN_SEFER,Toplam sefer,Total trips
+TREN_NOT_SIVI,"Tanklarda yeterli ürün olunca gelir, dolunca kendi kalkar. Tankları kamyondan hızlı boşaltır.",Comes when the tanks hold enough product and leaves when full. It empties tanks faster than trucks.
+TREN_NOT_KUTU,Sahadaki ithal kutuları toplar. Tır göndermekten %70 daha çok kazandırır.,Collects import boxes from the yard. Earns 70% more than sending trucks.
+TREN_YOLLA,Erken Yolla,Send Early
+SEFER_ACIK,Seferler: Açık,Service: On
+SEFER_KAPALI,Seferler: Kapalı,Service: Off
+ETIKET_VANA,YANLIŞ VANA,WRONG VALVE
+ETIKET_DOKUN,Dokun,Tap
+ETIKET_YIKAMA,Yıkanıyor,Washing
+ETIKET_SIZINTI,SIZINTI,LEAK
+ETIKET_ONARIM,Onarılıyor,Repairing
+KASA_SIVI,Sıvı satışı,Liquid sales
+KASA_DEMIRYOLU,Demiryolu geliri,Railway income
+KASA_CEZA,Çevre cezası,Environmental fines
+GUN_DEMIRYOLU,Bunun trenle geleni,"Of this, by train"
+BILDIRIM_POMPA_BASLADI,{0}: pompa çalıştı,{0}: the pump is running
+BILDIRIM_VANA,Yanlış vana! Ürün Tank {0} içine akıyor. Tanka dokun ve kapat,Wrong valve! Product is flowing into Tank {0}. Tap the tank and close it
+BILDIRIM_VANA_KAPANDI,Vana kapandı. {0} ton ürün karıştı,Valve closed. {0} tons of product mixed
+BILDIRIM_VANA_OTO,Vana geç fark edildi: {0} ton ürün karıştı,The valve was noticed late: {0} tons of product mixed
+BILDIRIM_SIZINTI,Boru sızdırıyor! Terminale dokun ve onar,The pipe is leaking! Tap the terminal and repair it
+BILDIRIM_ONARIM,Onarım ekibi yola çıktı,The repair crew is on the way
+BILDIRIM_ONARILDI,Boru onarıldı. {0} ton ürün döküldü,Pipe repaired. {0} tons of product spilled
+BILDIRIM_CEVRE_CEZA,Sızıntı onarılmadı: {0} çevre cezası,The leak was not repaired: {0} environmental fine
+BILDIRIM_BAKIM_BASLADI,Boru bakımı başladı,Pipe maintenance started
+BILDIRIM_BAKIM_BITTI,Boru hattı yenilendi,The pipeline has been renewed
+BILDIRIM_TEMIZLIK,"Tank {0} kirli, önce yıkanıyor",Tank {0} is dirty and is being washed first
+BILDIRIM_TANK_DOLU,{0} için uygun tank yok. Pompa bekliyor,No suitable tank for {0}. The pump is waiting
+BILDIRIM_KIRLI_TANK,Ürün kirli tanka girdi: değeri %{0} düştü,Product went into a dirty tank: its value fell {0}%
+BILDIRIM_KUTU_TRENI,{0} kutuluk tren yola çıktı: {1},A train with {0} boxes departed: {1}
+BILDIRIM_TREN_YOLLANDI,Tren hazırlanıp kalkacak,The train will get ready and leave
+TB_TANK,"{0} için uygun tank kalmadı, pompa durdu","No suitable tank left for {0}, the pump stopped"
+MENU_GUN,{0} gündür bu limanı siz işletiyorsunuz,You have been running this port for {0} days
+MENU_GUN_ILK,Bu limanı işletmeye bugün başladınız,You started running this port today
+MENU_GUN_KISA,Gün,Day
+MENU_LIMANLAR,Limanlar,Ports
+LIMANLAR,LİMANLAR,PORTS
+LIMANLAR_A,"Her limanın kasası, seviyesi ve kaydı ayrıdır. İndirdiğiniz liman internetsiz oynanır.","Each port has its own money, level and save. A downloaded port can be played offline."
+LIMANLAR_GERI,Geri,Back
+LIMAN_ANA,Poyraz Limanı,Poyraz Port
+LIMAN_ANA_A,"İlk limanınız. Tek rıhtımla başlar, siz büyütürsünüz.",Your first port. It starts with a single berth and you make it grow.
+LIMAN_MERCAN,Mercan Körfezi,Mercan Bay
+LIMAN_MERCAN_A,"Gökdelenlerin önünde tropik bir liman. İki rıhtım hazır; soya, ayçiçeği ve melas burada daha pahalıya satılır.","A tropical port in front of skyscrapers. Two berths are ready; soybeans, sunflower seed and molasses sell for more here."
+LIMAN_FIYORT,Buzkaya Fiyordu,Buzkaya Fjord
+LIMAN_FIYORT_A,"Karlı dağların arasında büyük bir kuzey limanı. Konteyner terminali hazır; mısır, soya, yağ ve kimyasal burada daha pahalı.","A large northern port among snowy mountains. The container terminal is ready; corn, soybeans, oil and chemicals sell for more here."
+LIMAN_DURUM,"Seviye {0}, {1}. gün, kasa {2}","Level {0}, day {1}, money {2}"
+LIMAN_YENI,Henüz oynamadınız,Not played yet
+LIMAN_BURADA,Şu an buradasınız,You are here now
+LIMAN_OYNA,BU LİMANDA OYNA,PLAY IN THIS PORT
+LIMAN_INDIR,İNDİR ({0} MB),DOWNLOAD ({0} MB)
+LIMAN_INIYOR,İndiriliyor: %{0},Downloading: {0}%
+LIMAN_VAZGEC,Vazgeç,Cancel
+LIMAN_SIL,Sil,Delete
+LIMAN_SIL_ONAY,Silinsin mi? Kayıt kalır,Delete it? Your save stays
+LIMAN_HATA_BAG,İndirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.,Download failed. Check your internet connection and try again.
+LIMAN_HATA_YER,Telefonda yer açıp tekrar deneyin.,Free up space on your phone and try again.
+LIMAN_HATA_BOZUK,İndirilen dosya eksik geldi. Tekrar deneyin.,The downloaded file is incomplete. Try again.
+LIMAN_ACILMADI,"Bu limanın dosyası açılamadı, Limanlar sayfasından yeniden indirin.",This port's file could not be opened. Download it again from Ports.
+SEKME_EKIP,Ekip,Team
+VAZGEC,Vazgeç,Cancel
+RIHTIM_5,RIHTIM 5,BERTH 5
+RIHTIMA_AL_5,Rıhtım 5'e Al,To Berth 5
+SIRAYA_AL_5,Rıhtım 5 Sırası,Queue: Berth 5
+BEKLE_YIGIN,Yığın sahası dolu: bekliyor,Stockyard full: waiting
+EKIP_BASLIK,Ekip,Team
+EKIP_ACIKLAMA,"Ekip limanı senin yerine yönetir ama hata da yapar ve para kaybettirir. Eğitim zekayı artırır, zeka arttıkça hata azalır. İstediğin işi ""Kendim"" yapıp kendin yönetebilirsin.","The team runs the port for you, but it also makes mistakes and loses money. Training raises smarts, and smarter people make fewer mistakes. Set any job to ""Myself"" to run it on your own."
+EKIP_MAAS,Maaş: günde {0},Salary: {0} per day
+EKIP_OPERASYON,Operasyon Şefi,Operations Chief
+EKIP_SATIS,Satış Sorumlusu,Sales Manager
+EKIP_TEKNIK,Teknik Şef,Technical Chief
+EKIP_SOZLESME,Sözleşme Uzmanı,Contract Expert
+EKIP_IS_OPERASYON,Gemileri boş rıhtıma alır,Brings ships to free berths
+EKIP_IS_SATIS,Malı ne zaman satacağına karar verir,Decides when to sell cargo
+EKIP_IS_TEKNIK,"Arıza, sızıntı, fırtına gibi olayları çözer","Handles breakdowns, leaks, storms and similar events"
+EKIP_IS_SOZLESME,Biten sözleşmenin yerine yenisini imzalar,Signs a new contract when one ends
+EKIP_KILITLI,Müdür Ofisi {0}. kademe ile gelir (seviye {1}),Comes with Manager's Office stage {0} (level {1})
+EKIP_DURUM,"Hata payı %{0}. {1} karar verdi, {2} hata yaptı. Kaybettirdiği: {3}",Mistake rate {0}%. Made {1} decisions and {2} mistakes. Money lost: {3}
+EKIP_EGIT,Eğit {0} ({1}),Train {0} ({1})
+EKIP_EGITIMDE,Eğitimde {0},In training {0}
+EKIP_USTA,Usta,Master
+EKIP_OTO,Otomatik,Automatic
+EKIP_BEN,Kendim,Myself
+ZEKA,Zeka,Smarts
+MUDUR_NOT,Ofisteki ekip limanı senin yerine yönetir. Kimin ne yapacağını ve eğitimlerini Ekip sayfasından ayarla.,"The office team runs the port for you. Set who does what, and their training, on the Team page."
+BILDIRIM_EKIP_GELDI,{0} işe başladı. Ekip sayfasından eğitebilirsin.,{0} started work. You can train them on the Team page.
+BILDIRIM_EGITIM,"{0} eğitimi bitirdi, zekası {1} oldu","{0} finished training, smarts are now {1}"
+BILDIRIM_EKIP_COZDU,Teknik Şef halletti: {0},The Technical Chief handled it: {0}
+BILDIRIM_HATA_OPERASYON,"{0} hata yaptı: {2} evrakları karıştı, {1} gitti","{0} made a mistake: papers of {2} got mixed up, {1} lost"
+BILDIRIM_HATA_SATIS,{0} acele etti: {2} bir süre ucuza satılıyor,{0} rushed: {2} is selling cheaply for a while
+BILDIRIM_HATA_TEKNIK,{0} yanlış karar verdi ({2}): {1} zarar,{0} made a wrong decision ({2}): {1} lost
+BILDIRIM_HATA_SOZLESME,{0} kötü anlaşma yaptı: {1} zarar,{0} made a bad deal: {1} lost
+HEDEF_BASLIK,Hedefler,Goals
+HEDEF_ROZET,{0} ödül hazır,{0} rewards ready
+HEDEF_AC,Tümü,All
+GUNLUK_BASLIK,Günlük görevler,Daily tasks
+GUNLUK_SERI,{0} gün üst üste,{0} days in a row
+GUNLUK_KILITLI,Seviye {0} olunca her gün üç yeni görev gelir,Three new tasks come every day from level {0}
+GUNLUK_TAMAM,Tamam,Done
+HAFTA_BASLIK,Haftanın gemisi,Ship of the week
+HAFTA_CAGIR,Gemiyi Çağır,Call the Ship
+HAFTA_KILITLI,Seviye {0} olunca her hafta büyük bir gemi gelir,A large ship comes every week from level {0}
+HAFTA_YOK,Yeni gemi gelecek hafta.,The next ship comes next week.
+HAFTA_HAZIR,Büyük yüklü özel bir gemi limanını bekliyor. Zamanında boşaltırsan {0} ödül var.,A special ship with a large cargo is waiting for your port. Unload it on time for a {0} reward.
+HAFTA_YOLDA,Gemi yolda ya da limanda. Zamanında bitir: {0},The ship is on its way or in port. Finish on time: {0}
+HAFTA_BITTI,Bu haftanın gemisi tamam. Yenisi pazartesi gelir.,This week's ship is done. The next one comes on Monday.
+BASARIM_BASLIK,Başarımlar,Achievements
+BASARIM_YILDIZ,Yıldız {0}/{1},Stars {0}/{1}
+BASARIM_AL,Al {0},Get {0}
+BILDIRIM_HAFTA_HAZIR,Haftanın gemisi hazır. Hedefler sayfasından çağır.,The ship of the week is ready. Call it from Goals.
+BILDIRIM_HAFTA_YOLDA,Haftanın gemisi yola çıktı,The ship of the week is on its way
+BILDIRIM_HAFTA_KACTI,"Haftanın gemisi beklemekten vazgeçti, ödül gitti","The ship of the week gave up waiting, the reward is lost"
+BILDIRIM_HAFTA_BITTI,Haftanın gemisi tamam: {0} ödül,Ship of the week done: {0} reward
+BILDIRIM_GUNLUK,Günlük görev tamam: {1},Daily task done: {1}
+BILDIRIM_GUNLUK_HEPSI,Bugünün üç görevi de bitti: {0} ek ödül,All three tasks of today are done: {0} extra reward
+OZEL_GEMI,HAFTANIN GEMİSİ,SHIP OF THE WEEK
+GN_GEMI,{0} gemi boşalt,Unload {0} ships
+GN_ZAMANINDA,{0} gemiyi zamanında bitir,Finish {0} ships on time
+GN_GELIR,{0} dolar kazan,Earn {0} dollars
+GN_TON,{0} ton yük boşalt,Unload {0} tons of cargo
+GN_KAMYON,{0} kamyon yükle,Load {0} trucks
+GN_GELISTIR,{0} geliştirme yap,Make {0} upgrades
+GN_SOZLESME,{0} sözleşme tamamla,Complete {0} contracts
+GN_OLAY,{0} liman olayı çöz,Solve {0} port events
+GN_KUTU,{0} konteyner indir,Unload {0} containers
+GN_KGEMI,{0} konteyner gemisi bitir,Finish {0} container ships
+GN_TANKER,{0} tanker gemisi bitir,Finish {0} tankers
+GN_DEV,{0} dev gemi bitir,Finish {0} giant ships
+BS_GEMI,{0} gemi boşalt,Unload {0} ships
+BS_ZAMANINDA,{0} gemiyi zamanında bitir,Finish {0} ships on time
+BS_TON,{0} ton yük boşalt,Unload {0} tons of cargo
+BS_GELIR,Toplam {0} dolar kazan,Earn {0} dollars in total
+BS_SEVIYE,Seviye {0} ol,Reach level {0}
+BS_BOLGE,{0} yeni bölge aç,Open {0} new areas
+BS_GELISTIRME,{0} geliştirme yap,Make {0} upgrades
+BS_SOZLESME,{0} sözleşme tamamla,Complete {0} contracts
+BS_OLAY,{0} liman olayı çöz,Solve {0} port events
+BS_GOREV,{0} günlük görev bitir,Finish {0} daily tasks
+BS_EKIP,Bir çalışanı zeka {0} yap,Raise an employee to smarts {0}
+BS_KUTU,{0} konteyner indir,Unload {0} containers
+BS_TANKER,{0} tanker gemisi bitir,Finish {0} tankers
+BS_HAFTA,{0} haftanın gemisi bitir,Finish {0} ships of the week
+BS_DEV,{0} dev gemi bitir,Finish {0} giant ships
+DEVIR_BASLIK,Limanı devret,Hand over the port
+DEVIR_DUGME,Devret ve Yeni Ülkede Başla,Hand Over and Start in a New Country
+DEVIR_KILITLI,Seviye {0} olunca limanını devredip kalıcı bonusla yeni bir ülkede başlayabilirsin.,At level {0} you can hand over your port and start in a new country with a permanent bonus.
+DEVIR_HAZIR,Limanını devredebilirsin: {0} bonus puanı. Yeni limanda baştan başlarsın ama bonus hep kalır.,"You can hand over your port: {0} bonus points. You start over in the new port, but the bonus stays forever."
+DEVIR_BONUS,"Kalıcı bonusların: gelir +%{0}, deneyim +%{1}, geliştirme -%{2}","Your permanent bonuses: income +{0}%, experience +{1}%, upgrades -{2}%"
+DEVIR_SOR,Kalıcı bonusunu seç. Bütün limanlarında geçerli olur.,Choose your permanent bonus. It applies in all your ports.
+DEVIR_EMIN,Emin misin?,Are you sure?
+DEVIR_EMIN_A,"{0} devredilecek: parası, yapıları ve seviyesi sıfırlanır. Bu geri alınamaz.","{0} will be handed over: its money, buildings and level are reset. This cannot be undone."
+DEVIR_EVET,Devret,Hand Over
+DEVIR_YAZILAMADI,"Bonus kaydedilemedi, liman devredilmedi. Telefonda yer aç ve tekrar dene.","The bonus could not be saved, so the port was not handed over. Free up space on your phone and try again."
+DV_GELIR,Gelir +%{0},Income +{0}%
+DV_XP,Deneyim +%{0},Experience +{0}%
+DV_INDIRIM,Geliştirme ücreti -%{0},Upgrade cost -{0}%
+OLAY_GOR,Göster,Show
+OLAY_DURDU,durdu,stopped
+OLAY_EKIP,Seçmezsen Teknik Şef karar verecek.,"If you do not choose, the Technical Chief will decide."
+OLAY_ARIZA,Vinç arızası,Crane breakdown
+OLAY_ARIZA_A,"Rıhtım {1} vinci bozuldu, {0} bekliyor.","The crane at Berth {1} broke down, {0} is waiting."
+OLAY_ARIZA_S,Rıhtım {1} vinci onarılıyor.,The crane at Berth {1} is being repaired.
+OLAY_ARIZA_0,Dış servis: hızlı {0},Outside service: fast {0}
+OLAY_ARIZA_1,Kendi ekibin: yavaş {0},Your own crew: slow {0}
+OLAY_GUMRUK,Gümrük kontrolü,Customs inspection
+OLAY_GUMRUK_A,Müfettişler {0} gemisini incelemek istiyor.,Inspectors want to examine {0}.
+OLAY_GUMRUK_S,"{0} kontrol ediliyor, iş durdu.","{0} is being inspected, work stopped."
+OLAY_GUMRUK_0,Müşavir tut: hızlı {0},Hire a broker: fast {0}
+OLAY_GUMRUK_1,Kontrolü bekle: ceza çıkabilir,Wait it out: may bring a fine
+OLAY_FIRTINA,Fırtına,Storm
+OLAY_FIRTINA_A,Sert rüzgar geliyor. Vinçleri bağla ya da riske girip çalış.,Strong wind is coming. Secure the cranes or take the risk and work.
+OLAY_FIRTINA_S,Fırtına sürüyor.,The storm goes on.
+OLAY_FIRTINA_0,Vinçleri bağla: iş durur,Secure the cranes: work stops
+OLAY_FIRTINA_1,Çalış: hasar olabilir,Keep working: may cause damage
+OLAY_FIRSAT,Alıcı teklifi,Buyer's offer
+OLAY_FIRSAT_A,Bir alıcı {2} için piyasanın %18 üstünde fiyat veriyor.,A buyer offers 18% above market for {2}.
+OLAY_FIRSAT_S,Satış sürüyor.,The sale is under way.
+OLAY_FIRSAT_0,Kabul et ve sat,Accept and sell
+OLAY_FIRSAT_1,Depoda tut,Keep in storage
+OLAY_GREV,Grev uyarısı,Strike warning
+OLAY_GREV_A,"İşçiler zam istiyor, anlaşma olmazsa iş yavaşlar.","Workers want a raise. Without a deal, work slows down."
+OLAY_GREV_S,"Grev var, liman yavaş çalışıyor.","There is a strike, the port is working slowly."
+OLAY_GREV_0,Zammı ver {0},Give the raise {0}
+OLAY_GREV_1,Pazarlık et {0},Negotiate {0}
+BILDIRIM_ARIZA_0,"Dış servis yolda, Rıhtım {0} az sonra çalışır","Outside service is on the way, Berth {0} will work soon"
+BILDIRIM_ARIZA_1,Kendi ekibin Rıhtım {0} vincini onarıyor,Your crew is repairing the crane at Berth {0}
+BILDIRIM_GUMRUK_0,Gümrük müşaviri işlemi hızlandırdı,The customs broker sped things up
+BILDIRIM_GUMRUK_1,"Kontrol başladı, evraklar temiz","The inspection started, the papers are in order"
+BILDIRIM_GUMRUK_CEZA,"Kontrolde eksik evrak çıktı, ceza yazıldı","The inspection found missing papers, a fine was issued"
+BILDIRIM_FIRTINA_0,"Vinçler bağlandı, fırtınanın geçmesi bekleniyor","Cranes are secured, waiting for the storm to pass"
+BILDIRIM_FIRTINA_1,Fırtınada çalışma sürüyor,Work goes on in the storm
+BILDIRIM_FIRTINA_HASAR,Fırtına vince zarar verdi: {0},The storm damaged a crane: {0}
+BILDIRIM_FIRTINA_BITTI,Fırtına geçti,The storm has passed
+BILDIRIM_FIRSAT_0,Teklif kabul: {0} yüksek fiyattan satılıyor,Offer accepted: {0} is selling at a high price
+BILDIRIM_FIRSAT_1,Teklif geri çevrildi,The offer was turned down
+BILDIRIM_GREV_0,"Zam verildi, iş sürüyor","The raise was given, work goes on"
+BILDIRIM_GREV_ANLASMA,"Pazarlık tuttu, grev olmadı","The negotiation worked, no strike"
+BILDIRIM_GREV_BASLADI,"Pazarlık tutmadı, grev başladı","The negotiation failed, the strike started"
+BILDIRIM_GREV_BITTI,Grev bitti,The strike is over
+BILDIRIM_OLAY_DEVAM,Rıhtım {0} yeniden çalışıyor,Berth {0} is working again
+BILDIRIM_OLAY_GEC,"{0}: karar verilmedi, iş oluruna bırakıldı","{0}: no decision was made, things took their course"
+BILDIRIM_DEV_GELIYOR,"Dev gemi geliyor: {0}, {1}","A giant ship is coming: {0}, {1}"
+BILDIRIM_YIGIN_DOLU,"Derin su yığınları doldu, boşaltma durdu","Deep water stockpiles are full, unloading stopped"
+BILDIRIM_TOZ_CEZA,Kömür tozu şikayeti: {0} ceza. Sulamayı aç,Coal dust complaint: {0} fine. Turn on sprinkling
+GL_DERIN,Derin Su Rıhtımı,Deep Water Berth
+GL_DVINC,Dev Köprü Vinçler,Giant Bridge Cranes
+GL_DBANT,Fabrika Bandı,Factory Belt
+GL_DYIGIN,Yığın Sahası,Stockyard
+ETKI_ACIK,Terminal,Terminal
+ETKI_YIGIN,Yığın sayısı,Stockpiles
+ETKI_YIGIN_TON,Yığın başına,Per stockpile
+GEREK_DERIN,Derin su rıhtımı gerek,Needs deep water berth
+ACIKLAMA_DERIN,"İki köprü vinci, yığın sahası ve fabrikaya giden bant. Dev gemilerle kömür, demir ve bakır cevheri gelir, bantla fabrikaya satılır. Dikkat: sulama kapalıysa toz cezası gelir.","Two bridge cranes, a stockyard and a belt to the factory. Giant ships bring coal, iron ore and copper ore, sold to the factory by belt. Careful: without sprinkling you get dust fines."
+YUK_KOMUR,Kömür,Coal
+YUK_CEVHER,Demir cevheri,Iron ore
+YUK_BAKIR,Bakır cevheri,Copper ore
+YIGIN,Yığın {0},Stockpile {0}
+YIGIN_OZET,Derin su yığınları: {0} / {1} t,Deep water stockpiles: {0} / {1} t
+FABRIKA_BANDI,Fabrika bandı,Factory belt
+TOZ,Toz,Dust
+SULAMA_ACIK,Sulama: Açık,Sprinkling: On
+SULAMA_KAPALI,Sulama: Kapalı,Sprinkling: Off
+SULAMA_ACIK_A,"Yığınlar sulanıyor: ton başına su parası ödersin, toz kalkmaz.",Stockpiles are sprinkled: you pay for water per ton and there is no dust.
+SULAMA_KAPALI_A,Sulama kapalı: su parası yok ama toz birikir. Dolunca {0} ceza gelir.,"Sprinkling is off: no water cost, but dust builds up. When it is full, you get a {0} fine."
+KASA_DERIN,Derin su satışı,Deep water sales
+KASA_OLAY,Olay ve ekip hatası,Events and team mistakes
+AC_DERIN,"Derin su rıhtımı: dev gemiler, kömür ve cevher","Deep water berth: giant ships, coal and ore"
+AC_DVINC,Dev köprü vinçleri geliştirmesi,Giant bridge crane upgrade
+AC_DEVIR,"Limanı devret, kalıcı bonusla yeni ülkede başla","Hand over the port, start in a new country with a permanent bonus"
+AC_DBANT,Hızlı fabrika bandı,Faster factory belt
+AC_DYIGIN,3. yığın sahası,3rd stockyard
+AC_BAKIR,Yeni yük: bakır cevheri,New cargo: copper ore
+AC_DVINC2,58 tonluk kepçeler,58-ton grabs
+AC_DBANT2,Daha geniş fabrika bandı,Wider factory belt
+AC_DYIGIN2,4. yığın sahası,4th stockyard
+AC_DVINC3,70 tonluk kepçeler,70-ton grabs
+AC_DBANT3,En hızlı fabrika bandı,Fastest factory belt
+AC_DYIGIN3,En büyük yığınlar,Largest stockpiles
+AC_DVINC4,84 tonluk kepçeler,84-ton grabs
+AC_EFSANE,Efsane liman ustası,Legendary harbor master
+TB_GUNLUK,Yeni günlük görevler geldi. Ödülleri kaçırma,New daily tasks are here. Do not miss the rewards
+TB_HAFTA,Haftanın büyük gemisi geldi. Çağır ve ödülü al,The big ship of the week is here. Call it and get the reward
+TB_HAFTA_BEKLIYOR,Haftanın gemisi hâlâ seni bekliyor,The ship of the week is still waiting for you
+TB_EGITIM,"{0} eğitimini bitirdi, daha az hata yapacak",{0} finished training and will make fewer mistakes
+TB_OLAY,{0}: kararını bekliyor,{0}: waiting for your decision
+TB_DON_1,"Gemiler limanda sıra bekliyor, kaptanlar seni soruyor",Ships are waiting in line and captains are asking for you
+TB_DON_3,"Limanın üç gündür ustasız. Kasadaki geliri al, bir gemi yanaştır",Your port has been without its master for three days. Collect the income and dock a ship
+TB_DON_7,Bir hafta oldu. Yeni haftanın gemisi ve günlük ödüller seni bekliyor,It has been a week. A new ship of the week and daily rewards are waiting for you
+AC_USTA,Dev gemilere bir seviye kaldı,One level left until giant ships
+DEVIR_DERIN,Limanını devretmek için önce derin su rıhtımını kur.,"To hand over your port, first build the deep water berth."
+KASA_DESTEK,Mağaza ve sponsor,Store and sponsor
+SES_MUZIK,Müzik,Music
+SES_TITRESIM,Titreşim,Vibration
+REKLAM_GIZLILIK,Reklam gizlilik seçenekleri,Ad privacy options
+DUKKAN_BASLIK,Mağaza,Store
+DUKKAN_ODUL_BASLIK,Ödüllü videolar,Reward videos
+DUKKAN_ODUL_A,İzlemek tamamen isteğe bağlı. Oyun hiçbir zaman kendiliğinden reklam açmaz.,Watching is completely optional. The game never opens an ad by itself.
+DUKKAN_ODUL_YOK,Şu an hazır video yok. Videolar için internet bağlantısı gerekir.,No video is ready right now. Videos need an internet connection.
+DUKKAN_ODUL_BITTI,Bugünkü hakların bitti. Yarın yenilenir.,You have used today's videos. They renew tomorrow.
+DUKKAN_ODUL_SEVIYE,Ödüllü videolar seviye {0} olunca açılır.,Reward videos open at level {0}.
+ODUL_SPONSOR_AD,Sponsor desteği,Sponsor support
+ODUL_SPONSOR_A,Kasana {0} eklenir.,Adds {0} to your money.
+ODUL_USTA_AD,Usta ekip,Expert crew
+ODUL_USTA_A,Süren inşaat ve eğitimler hemen biter. Kalan: {0},Current construction and training finish at once. Time left: {0}
+ODUL_KALAN,Bugün kalan hak: {0},Left today: {0}
+ODUL_IZLE,İzle,Watch
+ODUL_AL,Al,Get
+ODUL_KAPALI,Video izle: +{0},Watch a video: +{0}
+ODUL_KAPALI_AL,Ek kazancını al: +{0},Get your extra income: +{0}
+ODUL_OLDU,Teşekkürler! Kasana {0} eklendi,Thank you! {0} was added to your money
+ODUL_USTA_OLDU,Usta ekip geldi: inşaat ve eğitimler tamamlandı,The expert crew came: construction and training are done
+DUKKAN_SATIS_BASLIK,Satın almalar,Purchases
+DUKKAN_SATIS_A,Para paketleri limanının güncel kazancına göre büyür.,Money packs grow with your port's current income.
+DUKKAN_MAGAZA,Mağazaya şu an ulaşılamıyor. İnternet bağlantını kontrol et.,The store cannot be reached right now. Check your internet connection.
+DUKKAN_GERI,Satın almaları geri yükle,Restore purchases
+DUKKAN_NOT,Bütün oyun satın alma yapmadan ve internetsiz oynanabilir.,The whole game can be played without purchases and without internet.
+DUKKAN_SENDE,Sende var,Owned
+DUKKAN_BEKLE,Bekleniyor,Waiting
+DUKKAN_KAPALI,Bu telefonda satın alma kapalı,Purchases are disabled on this phone
+DUKKAN_ODEME,Ödeme tamamlanamadı,The payment could not be completed
+DUKKAN_BEKLIYOR,Satın alma onay bekliyor. Onaylanınca hesabına işlenir,The purchase is waiting for approval. It will be added once approved
+DUKKAN_GERI_HATA,Geri yükleme yapılamadı. Biraz sonra yeniden dene.,Restore failed. Try again a little later.
+DUKKAN_GERI_TAMAM,Geri yükleme tamamlandı,Restore completed
+DUKKAN_REKLAM_VAZGECTI,Video bitmeden kapatıldı. Ödül verilmedi,The video was closed early. No reward given
+DUKKAN_REKLAM_HATA,Video açılamadı. Hakkın duruyor,The video could not be opened. You can still watch it later
+URUN_REKLAMSIZ,Reklamsız paket,No-ads pack
+URUN_REKLAMSIZ_A,Bütün video ödüllerini izlemeden alırsın. Kalıcıdır.,Get all video rewards without watching. Permanent.
+URUN_KASA1,Küçük kasa,Small money pack
+URUN_KASA2,Orta kasa,Medium money pack
+URUN_KASA3,Büyük kasa,Large money pack
+TESEKKUR,Teşekkürler!,Thank you!
+OLAY_TIR,Tır yolda kaldı,Truck broke down
+OLAY_TIR_A,"Bir tırın lastiği patladı, arkasında sıra uzuyor.",A truck has a flat tire and the line behind it is growing.
+OLAY_TIR_S,"Tır onarılıyor, arkadakiler bekliyor.","The truck is being repaired, the ones behind are waiting."
+OLAY_TIR_0,Çekici çağır: hızlı {0},Call a tow truck: fast {0}
+OLAY_TIR_1,Şoför halletsin: yavaş,Let the driver fix it: slow
+BILDIRIM_TIR_0,"Çekici geldi, yol birazdan açılıyor","The tow truck is here, the road opens soon"
+BILDIRIM_TIR_1,"Şoför lastiği değiştiriyor, sıra bekleyecek","The driver is changing the tire, the line will wait"
+BILDIRIM_TIR_YOLDA,"Tır yola çıktı, sıra ilerliyor","The truck is moving again, the line goes on"
+BILDIRIM_TIR_BEKLEDI,Kapıda çok bekleyen şoförlere {0} bekleme parası ödendi,{0} waiting fee paid to drivers held too long at the gate
+TIR_SIRA,Tır sırası: {0},Truck line: {0}
+TIR_EVRAK,Evrak eksik,Missing papers
+TIR_FAZLA,"Fazla yük, yeniden tartılıyor","Overloaded, weighing again"
+KAMYON_ARIZA,Yolda kaldı,Broken down
+KAMYON_SIRADA,Kapıda sıra bekliyor,Waiting in line at the gate
+YUK_PIRINC,Pirinç,Rice
+YUK_KAHVE,Kahve,Coffee
+GL_IHRACAT,Gemi Yükleme Hattı,Ship Loading Line
+GL_ATOLYE,Bakım Atölyesi,Maintenance Workshop
+ETKI_YUKLEME,Yükleme,Loading
+ETKI_ATOLYE,Onarım kısalır,Shorter repairs
+ETKI_ACIK_IHRACAT,Silodaki malı gemiye yükler. Siparişler piyasadan pahalıya alınır,Loads silo cargo onto ships. Export orders pay more than the market
+AC_IHRACAT,Gemi yükleme hattı: silodaki malı ihraç et,Ship loading line: export the cargo in your silos
+AC_ATOLYE,Bakım atölyesi ve saha yazılımı,Maintenance workshop and yard software
+AC_PIRINC,Yeni yük: pirinç. İkinci soğutmalı bölme,New cargo: rice. Second reefer block
+AC_YUKLEME2,"Daha hızlı gemi yükleme, tır kapısı ve istif makineleri","Faster ship loading, truck gate and stacking machines"
+AC_KAHVE,Yeni yük: kahve. Dört kat istif,New cargo: coffee. Four-high stacking
+AC_YUKLEME3,En hızlı gemi yükleme ve STS vinçler,Fastest ship loading and STS cranes
+GOREV_IHRACAT,Gemi yükleme hattını kur,Build the ship loading line
+GOREV_IHRACAT_1,İlk ihracat gemini yükle,Load your first export ship
+GOREV_IHRACAT_4,4 ihracat gemisi yükle,Load 4 export ships
+GOREV_ATOLYE,Bakım atölyesini kur,Build the maintenance workshop
+GOREV_OLAY_8,8 liman olayını çöz,Solve 8 port events
+GOREV_SOZLESME_6,6 sözleşme bitir,Finish 6 contracts
+GOREV_IHRACAT_TON,12.000 ton mal ihraç et,"Export 12,000 tons of cargo"
+GOREV_KZAMAN_15,15 konteyner gemisini zamanında bitir,Finish 15 container ships on time
+GOREV_KAMYON_600,600 kamyon yolla,Send 600 trucks
+GOREV_IHRAC_200,200 ihraç konteyneri yükle,Load 200 export containers
+GOREV_GEMI_80,80 gemi tamamla,Complete 80 ships
+GN_IHRACAT,{0} ihracat gemisi yükle,Load {0} export ships
+BS_IHRACAT,{0} ihracat gemisi yükle,Load {0} export ships
+OLAY_ELEKTRIK,Elektrik kesintisi,Power cut
+OLAY_ELEKTRIK_A,Şebeke çöktü. Jeneratör kirala ya da vinçler yavaş çalışsın.,The grid is down. Rent a generator or let the cranes work slowly.
+OLAY_ELEKTRIK_S,"Elektrik zayıf, vinçler yavaş çalışıyor.","Power is weak, the cranes are working slowly."
+OLAY_ELEKTRIK_0,Jeneratör kirala {0},Rent a generator {0}
+OLAY_ELEKTRIK_1,Bekle: iş yavaşlar,Wait: work slows down
+BILDIRIM_ELEKTRIK_0,Jeneratörler devrede,The generators are running
+BILDIRIM_ELEKTRIK_1,Vinçler zayıf elektrikle çalışıyor,The cranes are working on weak power
+BILDIRIM_ELEKTRIK_GELDI,"Elektrik geldi, vinçler tam hızda","Power is back, the cranes are at full speed"
+OLAY_DENETIM,Liman denetimi,Port audit
+OLAY_DENETIM_A,Bakanlık denetçileri kapıda. Hazırlık yaparsan itibarın artar.,Ministry auditors are at the gate. Prepare well and your reputation rises.
+OLAY_DENETIM_S,Denetim sürüyor.,The audit is under way.
+OLAY_DENETIM_0,Hazırlan {0},Prepare {0}
+OLAY_DENETIM_1,Olduğu gibi göster: riskli,Show it as it is: risky
+BILDIRIM_DENETIM_IYI,"Denetim iyi geçti, itibarın arttı","The audit went well, your reputation rose"
+BILDIRIM_DENETIM_CEZA,"Denetçiler eksik buldu, itibarın düştü","The auditors found faults, your reputation fell"
+KASA_IHRACAT,Dökme ihracat,Bulk export
+BILDIRIM_IHRACAT_TEKLIF,İhracat siparişi: {0} ton {1}. Sözleşme sayfasına bak,Export order: {0} tons of {1}. See the Contracts page
+BILDIRIM_IHRACAT_GEMI,{0} {1} almaya geliyor,{0} is coming to pick up {1}
+BILDIRIM_IHRACAT_IPTAL,"Mal yetişmedi, ihracat siparişi iptal oldu","The cargo was not ready in time, the export order was cancelled"
+BILDIRIM_YUKLEME_BASLADI,{0}: yükleme başladı,{0}: loading started
+BILDIRIM_HATA_IHRACAT,{0} ihracat siparişini kaçırdı,{0} missed an export order
+IH_BASLIK,İhracat siparişi,Export order
+IH_ACIKLAMA,"Alıcı, silolarındaki malı bu sabit fiyattan alacak. Kabul edersen mal kamyonlara verilmez, gemi için birikir.","The buyer takes cargo from your silos at this fixed price. If you accept, the cargo is saved for the ship and not given to trucks."
+IH_OZET,{0} ton {1},{0} tons of {1}
+IH_FIYAT,Sabit fiyat,Fixed price
+IH_PIYASA,Bugünkü piyasa,Market today
+IH_TUTAR,Toplam,Total
+IH_GECERLI,Teklif süresi,Offer valid for
+IH_KABUL,Kabul et,Accept
+IH_REDDET,Reddet,Decline
+IH_BIRIKEN,Biriken mal,Cargo saved
+IH_KALAN_SURE,Kalan süre,Time left
+IH_TOPLA,Mal birikiyor,Saving up cargo
+IH_HAZIR,"Mal hazır, gemi çağrılıyor","Cargo ready, calling the ship"
+IH_GEMI,{0} yükleniyor,Loading {0}
+IH_YOLDA,{0} limana geliyor,{0} is on its way
+IH_YOK,Yeni ihracat siparişi bekleniyor.,Waiting for a new export order.
+IH_KUR,Gemi yükleme hattını kurarsan silolarındaki malı ihraç edebilirsin (seviye {0}).,Build the ship loading line to export the cargo in your silos (level {0}).
+IH_BOS,Bekliyor,Waiting
+IH_BITTI,Yükleme bitti,Loading finished
+IH_DURDU,Durdu,Stopped
+IH_BANT,Bant boşalıyor,Belt is emptying
+IH_YURUYOR,Yükleyici ambar değiştiriyor,Loader is changing holds
+IH_HAZIRLIK,Bant doluyor,Belt is filling
+IH_MAL_YOK,Siloda mal kalmadı,No cargo left in the silo
+IH_YUKLUYOR,Yüklüyor,Loading
+IHRACAT_GEMISI,İhracat,Export
+DURUM_YUKLEME,YÜKLENİYOR,LOADING
+BIRIM_SN,sn,s
+BIRIM_TSN,t/sn,t/s
+AYAR_DIL,Dil,Language
+DIL_OTO,Telefonun dili,Phone language

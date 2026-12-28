@@ -28,6 +28,7 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	var c := ConfigFile.new()
 	var ayar_var := c.load(AYAR) == OK
+	dil_ayarla(c.get_value("oyun", "dil", "") if kayitli else OS.get_environment("DIL").rpad(1, "t").rpad(2, "r"))
 	var acildi := true
 	if kayitli:
 		acildi = Veri.liman_sec(c.get_value("oyun", "liman", "ana"))
@@ -51,6 +52,8 @@ func _ready() -> void:
 	arayuz = Arayuz.new()
 	add_child(arayuz)
 	arayuz.dukkan = dukkan
+	arayuz.dil = c.get_value("oyun", "dil", "")
+	arayuz.dil_degisti.connect(_dil_sec)
 	arayuz.kur(sim, dunya)
 	ses = Ses.new()
 	add_child(ses)
@@ -215,6 +218,21 @@ func _bastan() -> void:
 	get_tree().reload_current_scene()
 
 
+## Bos dil telefonun dilidir; cevirisi olmayan dillerde Ingilizce acilir.
+static func dil_ayarla(d: String) -> void:
+	var t := OS.get_locale_language()
+	TranslationServer.set_locale(d if d != "" else (t if t in ["tr", "en"] else "en"))
+
+
+func _dil_sec(d: String) -> void:
+	arayuz.dil = d
+	_dogrudan = not arayuz.menude()
+	kaydet()
+	_ayar_yaz()
+	kayitli = false
+	get_tree().reload_current_scene()
+
+
 ## Baska limana gecer: bu liman kaydedilir, sahne o limanla yeniden kurulur.
 func _liman_sec(id: String) -> void:
 	kaydet()
@@ -263,6 +281,7 @@ func _ayar_yaz(liman := "") -> void:
 	c.set_value("ses", "ortam", arayuz.ortam)
 	c.set_value("ses", "muzik", arayuz.muzik)
 	c.set_value("ses", "titresim", arayuz.titresim)
+	c.set_value("oyun", "dil", arayuz.dil)
 	c.set_value("oyun", "liman", liman if liman != "" else Veri.liman)
 	c.save(AYAR)
 

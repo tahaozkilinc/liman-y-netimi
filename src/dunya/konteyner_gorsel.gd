@@ -121,7 +121,7 @@ func gelisim(id: String, kademe: int, sv: int, yeni: bool) -> void:
 		"sts":
 			for s in _sts:
 				s["g"].mesh = _a["sts_%d" % kademe]
-				s["p"].text = "SV %d" % (sv + 1)
+				s["p"].text = TranslationServer.translate("SV").to_upper() + " %d" % (sv + 1)
 				if yeni:
 					VincGorsel.kutla(s["n"], s["n"].position + Vector3(0, 24, -4), 26.0)
 		"istifci":

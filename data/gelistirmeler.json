@@ -163,8 +163,8 @@
       "etki": [["ETKI_TONAJ", "tonaj", "%", 0]],
       "seviyeler": [{"tonaj": 0}, {"sv": 13, "maliyet": 420000, "sure": 0, "tonaj": 10}, {"sv": 15, "maliyet": 700000, "sure": 0, "tonaj": 20}, {"sv": 17, "maliyet": 1100000, "sure": 0, "tonaj": 30}]
     },
-    {"id": "ihracat", "ad": "GL_IHRACAT", "simge": "gemi", "gerek": "silo", "yer": [6, 8, -100, 200], "etki": [["ETKI_ACIK", "acik", "", 0], ["ETKI_YUKLEME", "ton_sn", "t/sn", 0]], "seviyeler": [{"acik": 0, "ton_sn": 0}, {"sv": 11, "maliyet": 420000, "sure": 45, "acik": 1, "ton_sn": 5}, {"sv": 19, "maliyet": 1500000, "sure": 0, "acik": 1, "ton_sn": 8}, {"sv": 23, "maliyet": 3000000, "sure": 0, "acik": 1, "ton_sn": 11}, {"sv": 27, "maliyet": 5200000, "sure": 0, "acik": 1, "ton_sn": 15}]},
-    {"id": "atolye", "ad": "GL_ATOLYE", "simge": "gelistir", "yer": [-58, 5, -90, 160], "etki": [["ETKI_ATOLYE", "kisalma", "%", 0]], "seviyeler": [{"kisalma": 0}, {"sv": 20, "maliyet": 1500000, "sure": 0, "kisalma": 25}, {"sv": 24, "maliyet": 3600000, "sure": 0, "kisalma": 45}, {"sv": 28, "maliyet": 6200000, "sure": 0, "kisalma": 60}]},
+    {"id": "ihracat", "ad": "GL_IHRACAT", "simge": "gemi", "gerek": "silo", "yer": [6, 8, -100, 200], "etki": [["ETKI_ACIK", "acik", "", 0], ["ETKI_YUKLEME", "ton_sn", "t/sn", 0]], "seviyeler": [{"acik": 0, "ton_sn": 0}, {"sv": 11, "maliyet": 420000, "sure": 45, "acik": 1, "ton_sn": 5}, {"sv": 19, "maliyet": 1100000, "sure": 0, "acik": 1, "ton_sn": 8}, {"sv": 23, "maliyet": 2200000, "sure": 0, "acik": 1, "ton_sn": 11}, {"sv": 27, "maliyet": 3900000, "sure": 0, "acik": 1, "ton_sn": 15}]},
+    {"id": "atolye", "ad": "GL_ATOLYE", "simge": "gelistir", "yer": [-58, 5, -90, 160], "etki": [["ETKI_ATOLYE", "kisalma", "%", 0]], "seviyeler": [{"kisalma": 0}, {"sv": 20, "maliyet": 1100000, "sure": 0, "kisalma": 25}, {"sv": 24, "maliyet": 2700000, "sure": 0, "kisalma": 45}, {"sv": 28, "maliyet": 4600000, "sure": 0, "kisalma": 60}]},
     {
       "id": "konteyner",
       "ad": "GL_KONTEYNER",
@@ -173,7 +173,7 @@
       "etki": [["ETKI_ACIK", "acik", "", 0]],
       "seviyeler": [
         {"acik": 0},
-        {"sv": 18, "maliyet": 6500000, "sure": 90, "acik": 1}
+        {"sv": 18, "maliyet": 5000000, "sure": 90, "acik": 1}
       ]
     },
     {
@@ -186,10 +186,10 @@
       "etki": [["ETKI_HIZ", "hiz", "x", 2]],
       "seviyeler": [
         {"hiz": 1.0},
-        {"sv": 19, "maliyet": 1600000, "sure": 0, "hiz": 1.2},
-        {"sv": 21, "maliyet": 2600000, "sure": 20, "hiz": 1.45},
-        {"sv": 24, "maliyet": 4200000, "sure": 25, "hiz": 1.75},
-        {"sv": 27, "maliyet": 6400000, "sure": 30, "hiz": 2.1}
+        {"sv": 19, "maliyet": 1000000, "sure": 0, "hiz": 1.2},
+        {"sv": 21, "maliyet": 1600000, "sure": 20, "hiz": 1.45},
+        {"sv": 24, "maliyet": 2500000, "sure": 25, "hiz": 1.75},
+        {"sv": 27, "maliyet": 3800000, "sure": 30, "hiz": 2.1}
       ]
     },
     {
@@ -201,7 +201,7 @@
       "etki": [["ETKI_ACIK", "acik", "", 0]],
       "seviyeler": [
         {"acik": 0},
-        {"sv": 22, "maliyet": 5200000, "sure": 60, "acik": 1}
+        {"sv": 22, "maliyet": 3100000, "sure": 60, "acik": 1}
       ]
     },
     {
@@ -214,11 +214,11 @@
       "etki": [["ETKI_HIZ", "hiz", "x", 2]],
       "seviyeler": [
         {"hiz": 1.0},
-        {"sv": 18, "maliyet": 1000000, "sure": 0, "hiz": 1.2},
-        {"sv": 20, "maliyet": 1900000, "sure": 0, "hiz": 1.45},
-        {"sv": 23, "maliyet": 3400000, "sure": 0, "hiz": 1.75},
-        {"sv": 26, "maliyet": 5400000, "sure": 0, "hiz": 2.1},
-        {"sv": 29, "maliyet": 8000000, "sure": 0, "hiz": 2.5}
+        {"sv": 18, "maliyet": 600000, "sure": 0, "hiz": 1.2},
+        {"sv": 20, "maliyet": 1100000, "sure": 0, "hiz": 1.45},
+        {"sv": 23, "maliyet": 2000000, "sure": 0, "hiz": 1.75},
+        {"sv": 26, "maliyet": 3200000, "sure": 0, "hiz": 2.1},
+        {"sv": 29, "maliyet": 4800000, "sure": 0, "hiz": 2.5}
       ]
     },
     {
@@ -231,10 +231,10 @@
       "etki": [["ETKI_CEKICI", "adet", "", 0]],
       "seviyeler": [
         {"adet": 3},
-        {"sv": 19, "maliyet": 1200000, "sure": 0, "adet": 4},
-        {"sv": 22, "maliyet": 2600000, "sure": 0, "adet": 5},
-        {"sv": 25, "maliyet": 4400000, "sure": 0, "adet": 6},
-        {"sv": 28, "maliyet": 6600000, "sure": 0, "adet": 8}
+        {"sv": 19, "maliyet": 700000, "sure": 0, "adet": 4},
+        {"sv": 22, "maliyet": 1600000, "sure": 0, "adet": 5},
+        {"sv": 25, "maliyet": 2600000, "sure": 0, "adet": 6},
+        {"sv": 28, "maliyet": 4000000, "sure": 0, "adet": 8}
       ]
     },
     {
@@ -246,11 +246,11 @@
       "etki": [["ETKI_BOLME", "bolme", "", 0], ["ETKI_KAT", "kat", "", 0]],
       "seviyeler": [
         {"bolme": 4, "kat": 3},
-        {"sv": 19, "maliyet": 1400000, "sure": 15, "bolme": 5, "kat": 3},
-        {"sv": 20, "maliyet": 2000000, "sure": 15, "bolme": 6, "kat": 3},
-        {"sv": 22, "maliyet": 3000000, "sure": 20, "bolme": 7, "kat": 3},
-        {"sv": 25, "maliyet": 4600000, "sure": 20, "bolme": 8, "kat": 4},
-        {"sv": 28, "maliyet": 7000000, "sure": 25, "bolme": 9, "kat": 4}
+        {"sv": 19, "maliyet": 800000, "sure": 15, "bolme": 5, "kat": 3},
+        {"sv": 20, "maliyet": 1200000, "sure": 15, "bolme": 6, "kat": 3},
+        {"sv": 22, "maliyet": 1800000, "sure": 20, "bolme": 7, "kat": 3},
+        {"sv": 25, "maliyet": 2800000, "sure": 20, "bolme": 8, "kat": 4},
+        {"sv": 28, "maliyet": 4200000, "sure": 25, "bolme": 9, "kat": 4}
       ]
     },
     {
@@ -262,8 +262,8 @@
       "etki": [["ETKI_SOGUK", "bolme", "", 0]],
       "seviyeler": [
         {"bolme": 1},
-        {"sv": 21, "maliyet": 2800000, "sure": 20, "bolme": 2},
-        {"sv": 26, "maliyet": 5600000, "sure": 20, "bolme": 3}
+        {"sv": 21, "maliyet": 1700000, "sure": 20, "bolme": 2},
+        {"sv": 26, "maliyet": 3400000, "sure": 20, "bolme": 3}
       ]
     },
     {
@@ -275,9 +275,9 @@
       "etki": [["ETKI_KAPI", "tir", "", 0]],
       "seviyeler": [
         {"tir": 3},
-        {"sv": 20, "maliyet": 1600000, "sure": 0, "tir": 4},
-        {"sv": 23, "maliyet": 3200000, "sure": 0, "tir": 5},
-        {"sv": 26, "maliyet": 5000000, "sure": 0, "tir": 7}
+        {"sv": 20, "maliyet": 1000000, "sure": 0, "tir": 4},
+        {"sv": 23, "maliyet": 1900000, "sure": 0, "tir": 5},
+        {"sv": 26, "maliyet": 3000000, "sure": 0, "tir": 7}
       ]
     },
     {
@@ -290,9 +290,9 @@
       "etki": [["ETKI_HATA", "hata", "%", 0]],
       "seviyeler": [
         {"hata": 9, "oto": 0},
-        {"sv": 20, "maliyet": 1800000, "sure": 0, "hata": 6, "oto": 0},
-        {"sv": 24, "maliyet": 4000000, "sure": 0, "hata": 3, "oto": 1},
-        {"sv": 29, "maliyet": 7600000, "sure": 0, "hata": 1, "oto": 1}
+        {"sv": 20, "maliyet": 1100000, "sure": 0, "hata": 6, "oto": 0},
+        {"sv": 24, "maliyet": 2400000, "sure": 0, "hata": 3, "oto": 1},
+        {"sv": 29, "maliyet": 4600000, "sure": 0, "hata": 1, "oto": 1}
       ]
     },
     {"id": "sivi", "ad": "GL_SIVI", "simge": "damla", "yer": [-118, 6, -92, 420], "etki": [["ETKI_ACIK", "acik", "", 0]], "seviyeler": [{"acik": 0}, {"sv": 30, "maliyet": 14000000, "sure": 100, "acik": 1}]},
@@ -301,7 +301,7 @@
     {"id": "tank", "ad": "GL_TANK", "simge": "depo", "gerek": "sivi", "yer": [-108, 6, -76, 240], "etki": [["ETKI_TANK", "adet", "", 0]], "seviyeler": [{"adet": 3}, {"sv": 32, "maliyet": 8000000, "sure": 50, "adet": 4}, {"sv": 37, "maliyet": 13000000, "sure": 55, "adet": 5}, {"sv": 40, "maliyet": 19000000, "sure": 60, "adet": 6}]},
     {"id": "temizlik", "ad": "GL_TEMIZLIK", "simge": "temizlik", "gerek": "sivi", "yer": [-128, 4, -84, 210], "etki": [["ETKI_TEMIZLIK", "sure", "sn", 0]], "seviyeler": [{"sure": 55}, {"sv": 31, "maliyet": 3000000, "sure": 40}, {"sv": 34, "maliyet": 6000000, "sure": 26}, {"sv": 38, "maliyet": 10000000, "sure": 15}]},
     {"id": "vana", "ad": "GL_VANA", "ozel": "GLO_VANA_", "simge": "bilgi", "gerek": "sivi", "yer": [-94, 5, -58, 180], "etki": [["ETKI_VANA", "hata", "%", 0]], "seviyeler": [{"hata": 16, "oto": 0}, {"sv": 33, "maliyet": 4500000, "sure": 0, "hata": 9, "oto": 0}, {"sv": 36, "maliyet": 9000000, "sure": 0, "hata": 4, "oto": 1}, {"sv": 40, "maliyet": 15000000, "sure": 0, "hata": 1, "oto": 1}]},
-    {"id": "kamyon3", "gorunum": [0, 1, 1, 2, 2], "ad": "GL_KAMYON3", "simge": "kamyon", "gerek": "sivi", "yer": [-84, 3, -72, 190], "etki": [["ETKI_TANKER", "azami", "", 0], ["ETKI_KOL", "kol", "", 0]], "seviyeler": [{"azami": 6, "kol": 1}, {"sv": 31, "maliyet": 3500000, "sure": 0, "azami": 8, "kol": 1}, {"sv": 33, "maliyet": 6500000, "sure": 25, "azami": 10, "kol": 2}, {"sv": 36, "maliyet": 10000000, "sure": 0, "azami": 12, "kol": 2}, {"sv": 39, "maliyet": 14000000, "sure": 0, "azami": 14, "kol": 2}]},
+    {"id": "kamyon3", "gorunum": [0, 1, 1, 2, 2], "ad": "GL_KAMYON3", "simge": "kamyon", "gerek": "sivi", "yer": [-84, 3, -72, 190], "etki": [["ETKI_TANKER", "azami", "", 0], ["ETKI_KOL", "kol", "", 0]], "seviyeler": [{"azami": 6, "kol": 1}, {"sv": 31, "maliyet": 3500000, "sure": 0, "azami": 8, "kol": 1}, {"sv": 33, "maliyet": 5000000, "sure": 25, "azami": 10, "kol": 2}, {"sv": 36, "maliyet": 10000000, "sure": 0, "azami": 12, "kol": 2}, {"sv": 39, "maliyet": 14000000, "sure": 0, "azami": 14, "kol": 2}]},
     {"id": "demiryolu", "ad": "GL_DEMIRYOLU", "simge": "tren", "gerek": "sivi", "yer": [-20, 4, 112, 520], "etki": [["ETKI_ACIK", "acik", "", 0]], "seviyeler": [{"acik": 0}, {"sv": 34, "maliyet": 26000000, "sure": 110, "acik": 1}]},
     {"id": "vagon", "ad": "GL_VAGON", "simge": "tren", "gerek": "demiryolu", "yer": [-180, 3, 106, 330], "etki": [["ETKI_VAGON_S", "sivi", "", 0], ["ETKI_VAGON_K", "kutu", "", 0]], "seviyeler": [{"sivi": 6, "kutu": 4}, {"sv": 35, "maliyet": 8000000, "sure": 0, "sivi": 8, "kutu": 5}, {"sv": 38, "maliyet": 13000000, "sure": 0, "sivi": 10, "kutu": 6}, {"sv": 41, "maliyet": 20000000, "sure": 0, "sivi": 12, "kutu": 7}]},
     {"id": "lokomotif", "gorunum": [0, 1, 2], "ad": "GL_LOKOMOTIF", "simge": "tren", "gerek": "demiryolu", "yer": [-122, 3, 106, 240], "etki": [["ETKI_HIZ", "hiz", "x", 2]], "seviyeler": [{"hiz": 1.0}, {"sv": 35, "maliyet": 7000000, "sure": 0, "hiz": 1.25}, {"sv": 38, "maliyet": 14000000, "sure": 0, "hiz": 1.6}]},

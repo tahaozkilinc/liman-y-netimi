@@ -41,6 +41,7 @@ var _gelisim := {}          ## id -> gosterilen seviye
 var _secim: Node3D
 var _secim_m: StandardMaterial3D
 var _bariyer: Array = [[], [], []]
+var _bariyer_a: Array = [[], [], []]   ## acilma orani, 0 kapali, 1 acik
 var _tarti: Array[Label3D] = []
 var _yagmur_m: ShaderMaterial
 var _yagmur_r: ColorRect
@@ -463,15 +464,16 @@ func _kantar_kur(no: int, k: Dictionary, kulube_x: float, kok: Node3D) -> void:
 			var q: Array = k["bariyer"][i]
 			b.position = Vector3(q[0], 1.15, q[1])
 			b.rotation.y = q[2]
-			_bariyer[no].append(b)
-			continue
-		var y: Array = k["kantar_giris" if i == 0 else "kantar_cikis"]
-		if i == 0:
-			b.position = Vector3(y[0] + 2.3, 1.15, y[1] - 9.4)
-			b.rotation.y = PI
 		else:
-			b.position = Vector3(y[0] - 2.3, 1.15, y[1] + 9.4)
+			var y: Array = k["kantar_giris" if i == 0 else "kantar_cikis"]
+			b.position = Vector3(y[0] + (2.3 if i == 0 else -2.3), 1.15, y[1] + (-9.4 if i == 0 else 9.4))
+			b.rotation.y = PI if i == 0 else 0.0
+		# ayak yerde kalir, yalniz kol kalkar
+		var d := Malzeme.ornek(Malzeme.aglar("bariyer")["direk"], kok)
+		d.position = b.position
+		d.rotation.y = b.rotation.y
 		_bariyer[no].append(b)
+		_bariyer_a[no].append(0.0)
 	var t := Label3D.new()
 	t.font = Tema.kalin()
 	t.font_size = 80
@@ -583,10 +585,11 @@ func _kamyon_guncelle(dt: float) -> void:
 			elif k.durum == Kamyon.Durum.GIDIYOR and k.s < h.s_tarti2 + 24.0:
 				acik[1] = true
 			if k.durum == Kamyon.Durum.TARTI_DOLU and h.no < _tarti.size():
-				_tarti[h.no].text = ("%.1f t" % (k.ton * minf(k.t / 0.7, 1.0))).replace(".", ",")
+				_tarti[h.no].text = Tema.sayi(k.ton * minf(k.t / 0.7, 1.0), 1) + " t"
 		for i in _bariyer[h.no].size():
-			var a := deg_to_rad(78.0) if acik[i] else 0.0
-			_bariyer[h.no][i].rotation.z = lerpf(_bariyer[h.no][i].rotation.z, a, 1.0 - exp(-dt * 6.0))
+			var a: float = move_toward(_bariyer_a[h.no][i], 1.0 if acik[i] else 0.0, dt / 0.9)
+			_bariyer_a[h.no][i] = a
+			_bariyer[h.no][i].rotation.z = deg_to_rad(84.0) * smoothstep(0.0, 1.0, a)
 	for no in _kamyonlar.keys():
 		if not var_olan.has(no):
 			_kamyonlar[no].queue_free()

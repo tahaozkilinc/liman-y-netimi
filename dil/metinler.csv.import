@@ -6,10 +6,10 @@ uid="uid://b52yl8qanjgv7"
 
 [deps]
 
-files=["res://dil/metinler.tr.translation"]
+files=["res://dil/metinler.tr.translation", "res://dil/metinler.en.translation"]
 
 source_file="res://dil/metinler.csv"
-dest_files=["res://dil/metinler.tr.translation"]
+dest_files=["res://dil/metinler.tr.translation", "res://dil/metinler.en.translation"]
 
 [params]
 

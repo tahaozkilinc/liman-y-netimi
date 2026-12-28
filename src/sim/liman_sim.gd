@@ -15,7 +15,7 @@ signal gun_bitti(g: Dictionary)
 const KUME := 1.0 / 15.0
 const SAKLA := ["zaman", "para", "toplam_ton", "satilan_ton", "gelen_ton", "biten_gemi", "bant_kayma", "bant_artik", "hava", "hava_sure",
 	"hava_ilk", "yagmur", "bulut", "ruzgar", "yagmurda_devam", "mudur_acik", "xp", "liman_seviyesi", "defter", "gunler", "toplam_gelir",
-	"gelir_dk", "_dk_net", "_dk_t", "_gun", "_gemi_no", "_kamyon_no", "_gemi_bekle", "_son_ad", "_sozlesme_sira", "_dolu_t", "bant_dolu_sebep",
+	"gelir_dk", "_dk_net", "_dk_t", "_gun", "_gemi_no", "_kamyon_no", "_gemi_bekle", "_son_adlar", "_sozlesme_sira", "_dolu_t", "_sira_t", "bant_dolu_sebep",
 	"itibar", "kacan_gemi", "satislar", "satis_gun", "gemi_gun", "_gemi_bekle_k", "_gemi_bekle_s", "_gemi_bekle_d",
 	"ek_fiyat", "ozel_gemi", "alinan_islem"]
 ## Kasa defteri kalemleri.
@@ -95,7 +95,7 @@ var _gemi_bekle_d := 0.0
 var _sozlesme_sira := 0
 var _bant_giris_z := 0.0
 var _hucre_rihtim := 0
-var _son_ad := ""
+var _son_adlar := []           ## son gelen gemilerin adlari; hemen tekrarlanmaz
 var _dolu_t := 0.0
 var _sira_t := 0.0          ## bekleme parasi haberinin arasi
 var _d: Dictionary
@@ -657,6 +657,17 @@ func rihtim_ver(g: Gemi, n := 0) -> bool:
 	return true
 
 
+## Son 16 gemide kullanilmamis bir ad.
+func _ad_sec(l: Array) -> String:
+	var ad: String = l[rng.randi() % l.size()]
+	while _son_adlar.has(ad):
+		ad = l[rng.randi() % l.size()]
+	_son_adlar.append(ad)
+	if _son_adlar.size() > 16:
+		_son_adlar.pop_front()
+	return ad
+
+
 func gemi_uret(kutulu := false) -> Gemi:
 	if kutulu:
 		return _konteyner_uret()
@@ -671,8 +682,7 @@ func gemi_uret(kutulu := false) -> Gemi:
 		g.yuk = "misir"
 		ton = _d["ilk_gemi_ton"]
 	else:
-		while g.ad == "" or g.ad == _son_ad:
-			g.ad = _g["adlar"][rng.randi() % _g["adlar"].size()]
+		g.ad = _ad_sec(_g["adlar"])
 		g.yuk = rastgele_yuk()
 	if ozel_gemi and not derin.acik and _gemi_no > 1:
 		ozel_gemi = false
@@ -690,7 +700,6 @@ func gemi_uret(kutulu := false) -> Gemi:
 	g.serbest = a["serbest"] if g.sozlesme else sozlesme.serbest_sure(ton, norm_hizi(), tip) * (float(hedef._d["haftalik"]["sure_c"]) if g.ozel else 1.0)
 	g.prim_c = sozlesme.tur(tip)["prim"]
 	g.ceza_c = sozlesme.tur(tip)["ceza"]
-	_son_ad = g.ad
 	gelen_ton += g.toplam()
 	g.gec(Gemi.Durum.GIRIS, _d["gemi_sureleri"]["giris"])
 	if _gemi_no == 1:
@@ -705,9 +714,7 @@ func _ihracat_gemisi() -> Gemi:
 	var g := Gemi.new()
 	_gemi_no += 1
 	g.no = _gemi_no
-	while g.ad == "" or g.ad == _son_ad:
-		g.ad = _g["adlar"][rng.randi() % _g["adlar"].size()]
-	_son_ad = g.ad
+	g.ad = _ad_sec(_g["adlar"])
 	g.yuk = s["yuk"]
 	g.yukle = true
 	g.fiyat = s["fiyat"]
@@ -739,9 +746,7 @@ func _konteyner_uret() -> Gemi:
 	g.no = _gemi_no
 	g.model = _g["konteyner_modeller"][_gemi_no % _g["konteyner_modeller"].size()]
 	g.yuk = "konteyner"
-	while g.ad == "" or g.ad == _son_ad:
-		g.ad = _g["konteyner_adlar"][rng.randi() % _g["konteyner_adlar"].size()]
-	_son_ad = g.ad
+	g.ad = _ad_sec(_g["konteyner_adlar"])
 	var n := ortalama_kutu() * rng.randf_range(1.0 - _d["gemi_ton_sapma"], 1.0 + _d["gemi_ton_sapma"])
 	var tip := "spot"
 	var a := sozlesme.aktif
@@ -767,9 +772,7 @@ func _tanker_uret(q: Dictionary) -> Gemi:
 	g.tur = "sivi"
 	g.yuk = q["yuk"]
 	g.model = _g["sivi_modeller"][_gemi_no % _g["sivi_modeller"].size()]
-	while g.ad == "" or g.ad == _son_ad:
-		g.ad = _g["sivi_adlar"][rng.randi() % _g["sivi_adlar"].size()]
-	_son_ad = g.ad
+	g.ad = _ad_sec(_g["sivi_adlar"])
 	var ton := roundf(float(q["ton"]) / 10.0) * 10.0
 	var tip := "spot"
 	if q["sozlesme"]:
@@ -797,9 +800,7 @@ func _dev_uret(q: Dictionary) -> Gemi:
 	g.tur = "dev"
 	g.yuk = q["yuk"]
 	g.model = _g["dev_modeller"][_gemi_no % _g["dev_modeller"].size()]
-	while g.ad == "" or g.ad == _son_ad:
-		g.ad = _g["dev_adlar"][rng.randi() % _g["dev_adlar"].size()]
-	_son_ad = g.ad
+	g.ad = _ad_sec(_g["dev_adlar"])
 	g.ozel = ozel_gemi
 	ozel_gemi = false
 	var ton := roundf(float(q["ton"]) / 10.0) * 10.0

@@ -91,12 +91,12 @@ static func etki_yazisi(gl: Gelistirme, g: Dictionary) -> String:
 			m.append(t)
 			continue
 		var x: float = ilk[e[1]]
-		var on: String = "%" if e[2] == "%" else ""
-		var bir: String = (" " + e[2]) if e[2] != "" and on == "" else ""
+		var y: bool = e[2] == "%"
+		var bir: String = (" " + Tema.birim(e[2])) if e[2] != "" and not y else ""
 		if son.is_empty():
-			m.append("%s %s%s%s" % [t, on, Tema.sayi(x, e[3]), bir])
+			m.append("%s %s%s" % [t, Tema.yuzde(x) if y else Tema.sayi(x, e[3]), bir])
 		elif float(son[e[1]]) != x:
-			m.append("%s %s%s > %s%s%s" % [t, on, Tema.sayi(x, e[3]), on, Tema.sayi(float(son[e[1]]), e[3]), bir])
+			m.append("%s %s > %s%s" % [t, Tema.yuzde(x) if y else Tema.sayi(x, e[3]), Tema.yuzde(float(son[e[1]])) if y else Tema.sayi(float(son[e[1]]), e[3]), bir])
 	var o: String = g.get("ozel", "")
 	if o != "" and not son.is_empty():
 		var k: String = o + str(gl.seviye[g["id"]] + 1)

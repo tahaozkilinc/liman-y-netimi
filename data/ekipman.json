@@ -11,7 +11,7 @@
   "bunker": {"kapasite": 110},
   "bant": {"hiz": 5.0, "hucre_boy": 2.0, "asansor_boy": 36},
   "silo": {"kapasite": 600},
-  "kamyon": {"kapasite": 28, "hiz": 12.0, "ivme": 5.0, "takip": 16.0, "cikis_araligi_sn": 4.6, "tarti_sn": 1.3, "asgari_yuk": 10, "huni_ton_sn": 7.0,
+  "kamyon": {"kapasite": 28, "hiz": 12.0, "ivme": 5.0, "takip": 16.0, "cikis_araligi_sn": 4.6, "tarti_sn": 0.7, "asgari_yuk": 10, "huni_ton_sn": 7.0,
     "sira": 3, "yolda_pay": 1, "evrak_olasi": 0.05, "fazla_olasi": 0.04, "aksilik_sn": 9.0, "ucret_sn": 75.0, "ucret_dk": 0.05},
   "kapak_suresi_sn": 3.0,
   "vinc2": {

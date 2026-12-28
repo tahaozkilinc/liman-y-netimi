@@ -3,7 +3,7 @@ extends RefCounted
 ## Sivi yuk terminali: pompa, boru hatti, tanklar, temizlik, yanlis vana ve sizinti.
 ## Tank: {"yuk", "ton", "kalite", "son" icinden en son gecen urun ("" temiz), "yik" kalan yikama suresi}
 
-const SAKLA := ["siparis", "titiz", "asinma", "_esik", "sizinti", "onarim", "bakim", "vana", "_vana_t", "_vana_plan", "_vana_ogrendi", "_gemi_no", "dokulen", "kirlenen",
+const SAKLA := ["siparis", "hedef", "titiz", "asinma", "_esik", "sizinti", "onarim", "bakim", "vana", "_vana_t", "_vana_plan", "_vana_ogrendi", "_gemi_no", "dokulen", "kirlenen",
 	"toplam", "neden", "_dolu_t", "olcum", "_siz_say"]
 
 var acik := false

@@ -154,17 +154,37 @@ static func bosluk() -> Control:
 
 
 # ------------------------------------------------------------------ sayi bicimleri (Turkce)
+static func _tr_mi() -> bool:
+	return TranslationServer.get_locale().begins_with("tr")
+
+
+## Turkcede %45, diger dillerde 45%.
+static func yuzde(x: float) -> String:
+	var n := int(roundf(x))
+	return ("%%%d" if _tr_mi() else "%d%%") % n
+
+
+## Kisa para yaziminda bin ve milyon ekleri.
+static func kisa_ek(milyon: bool) -> String:
+	return (" Mn" if milyon else " B") if _tr_mi() else ("M" if milyon else "K")
+
+
+## Veri dosyalarindaki birimler Turkcedir; gosterirken cevrilir.
+static func birim(b: String) -> String:
+	return {"sn": TranslationServer.translate("BIRIM_SN"), "t/sn": TranslationServer.translate("BIRIM_TSN")}.get(b, b)
+
+
 static func sayi(x: float, ondalik := 0) -> String:
 	var m := ("%." + str(ondalik) + "f") % absf(x)
 	var p := m.split(".")
 	var t := p[0]
 	var s := ""
 	while t.length() > 3:
-		s = "." + t.right(3) + s
+		s = ("." if _tr_mi() else ",") + t.right(3) + s
 		t = t.left(t.length() - 3)
 	s = t + s
 	if p.size() > 1:
-		s += "," + p[1]
+		s += ("," if _tr_mi() else ".") + p[1]
 	return ("-" if x < 0.0 and s.trim_prefix("0") != "" else "") + s
 
 

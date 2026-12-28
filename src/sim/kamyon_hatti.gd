@@ -7,6 +7,8 @@ var yol: Yol
 var kamyonlar: Array[Kamyon] = []
 var azami := 5
 var agiz := 1                       ## acik dolum agzi sayisi
+const BARIYER_SN := 0.8
+
 var s_tarti1 := 0.0
 var s_tarti2 := 0.0
 var s_dolum: Array[float] = []
@@ -77,6 +79,9 @@ func dolumdaki(a: int) -> Kamyon:
 func yolla(kno: int) -> bool:
 	if _bekle > 0.0 or kamyonlar.size() >= azami + int(_e["sira"]):
 		return false
+	# kuyruk yolun basina kadar uzadiysa yeni tir cikmaz
+	if not kamyonlar.is_empty() and kamyonlar[-1].s < float(_e["takip"]):
+		return false
 	var y := Kamyon.new()
 	y.no = kno
 	y.v = _e["hiz"]
@@ -133,6 +138,7 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 				# sahada yer yoksa sira kapida uzar
 				if k.t >= _e["tarti_sn"] + k.ek and ic < maxi(azami - int(_e["yolda_pay"]), 2):
 					k.durum = Kamyon.Durum.DOLUMA
+					k.t = 0.0
 					k.ek = 0.0
 					ic += 1
 			Kamyon.Durum.DOLUMA:
@@ -161,6 +167,13 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 					k.ek = 0.0
 					sat.call(k)
 					k.durum = Kamyon.Durum.GIDIYOR
+					k.t = 0.0
+		# bariyer kalkana kadar kantarda bekler
+		if k.t < BARIYER_SN:
+			if k.durum == Kamyon.Durum.DOLUMA and k.s < s_tarti1 + 1.0:
+				hedef = s_tarti1
+			elif k.durum == Kamyon.Durum.GIDIYOR and k.s < s_tarti2 + 1.0:
+				hedef = s_tarti2
 		if k.ariza > 0.0:
 			k.ariza = maxf(0.0, k.ariza - dt)
 			hedef = k.s

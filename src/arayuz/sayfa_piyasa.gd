@@ -139,7 +139,7 @@ func _tazele() -> void:
 		s["stok"].text = "%s t" % Tema.sayi(ton) if ton < 0.5 else "%s t = %s" % [Tema.sayi(ton), Tema.para(ton * sim.fiyat(id) * sim.stok_kalite(id))]
 		s["fiyat"].text = "$%s/t" % Tema.sayi(sim.fiyat(id), 1)
 		var e := sim.piyasa.egilim(id)
-		s["yon"].text = "%s%%%d  %s" % ["+" if c >= 1.0 else "-", int(roundf(absf(c - 1.0) * 100.0)), tr(["DUSUYOR", "YATAY", "YUKSELIYOR"][e + 1])]
+		s["yon"].text = "%s%s  %s" % ["+" if c >= 1.0 else "-", Tema.yuzde(absf(c - 1.0) * 100.0), tr(["DUSUYOR", "YATAY", "YUKSELIYOR"][e + 1])]
 		var renk: Color = [Tema.KOTU, Tema.SOLUK, Tema.IYI][e + 1]
 		s["yon"].add_theme_color_override("font_color", renk)
 		s["egri"].koy(sim.piyasa.gecmis[id], Tema.IYI if c >= 1.0 else Tema.UYARI)

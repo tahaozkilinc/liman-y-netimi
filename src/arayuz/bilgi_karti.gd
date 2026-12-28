@@ -306,13 +306,13 @@ func _derin() -> void:
 	var d := sim.derin
 	_baslik.text = tr("GL_DERIN")
 	var o := d.ton() / maxf(d.kapasite(), 1.0)
-	_dur("%%%d" % int(roundf(o * 100.0)), Tema.KOTU if o > 0.9 else (Tema.UYARI if o > 0.7 else Tema.VURGU))
+	_dur(Tema.yuzde(o * 100.0), Tema.KOTU if o > 0.9 else (Tema.UYARI if o > 0.7 else Tema.VURGU))
 	var l := []
 	for i in d.yigin.size():
 		var q: Dictionary = d.yigin[i]
 		l.append([tr("YIGIN").format([i + 1]) if q["ton"] < 0.5 else Veri.yukler[q["yuk"]]["ad"], "%s t" % Tema.sayi(q["ton"]) if q["ton"] >= 0.5 else tr("DEPO_BOS"), Tema.YAZI if q["ton"] < d.kap * 0.95 else Tema.UYARI])
-	l.append(["FABRIKA_BANDI", "%s t/sn" % Tema.sayi(d.bant_sn if d.bant_hiz > 0.5 else 0.0, 1)])
-	l.append(["TOZ", "%%%d" % int(roundf(d.toz * 100.0)), Tema.IYI if d.toz < 0.4 else (Tema.UYARI if d.toz < 0.75 else Tema.KOTU)])
+	l.append(["FABRIKA_BANDI", ("%s " + Tema.birim("t/sn")) % Tema.sayi(d.bant_sn if d.bant_hiz > 0.5 else 0.0, 1)])
+	l.append(["TOZ", Tema.yuzde(d.toz * 100.0), Tema.IYI if d.toz < 0.4 else (Tema.UYARI if d.toz < 0.75 else Tema.KOTU)])
 	_hucreler(l)
 	_not.visible = true
 	_not.text = tr("SULAMA_ACIK_A" if d.sulama else "SULAMA_KAPALI_A").format([Tema.para(float(Veri.derin["toz"]["ceza"]))])
@@ -332,7 +332,7 @@ func _dev_vinc() -> void:
 	_hucreler([
 		["VINC_SAYISI", "2"],
 		["ETKI_KEPCE", "%s t" % Tema.sayi(d.kepce)],
-		["HIZ", "%s t/sn" % Tema.sayi(d.hiz() if c else 0.0, 1)],
+		["HIZ", ("%s " + Tema.birim("t/sn")) % Tema.sayi(d.hiz() if c else 0.0, 1)],
 		["KALAN_SURE", _sure_yaz(sim.kalan_sure(g)) if g and g.durum == Gemi.Durum.CALISMA else "-"],
 		["TASINAN", "%s t" % Tema.sayi(d.toplam)],
 		["MAL_DEGERI", Tema.para(g.kazanc if g else 0.0)]])
@@ -388,7 +388,7 @@ func _gemi(g: Gemi) -> void:
 	var pr := sim.prim_hesabi(g, ek)
 	_hucreler([
 		["KUTU" if kon else "TONAJ", "%s / %s%s" % [Tema.sayi(bos), Tema.sayi(g.toplam()), "" if kon else " t"]],
-		["SABIR", tr("RUH_%d" % ruh), ruh_renk] if demir else (["HAREKET", "%s sn" % Tema.sayi(sim.konteyner.hareket_sn(), 1)] if kon else ["POMPA", "%s t/sn" % Tema.sayi(sim.sivi.olcum if calis else sim.sivi.hiz(g.yuk), 1)] if g.sivi() else ["ETKI_YUKLEME", "%s t/sn" % Tema.sayi(sim.ihracat.akis if calis else sim.ihracat.ton_sn, 1)] if g.yukle else ["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(g.rihtim) if calis else 0.0), tr("BIRIM_TON_SAAT")]]),
+		["SABIR", tr("RUH_%d" % ruh), ruh_renk] if demir else (["HAREKET", ("%s " + Tema.birim("sn")) % Tema.sayi(sim.konteyner.hareket_sn(), 1)] if kon else ["POMPA", ("%s " + Tema.birim("t/sn")) % Tema.sayi(sim.sivi.olcum if calis else sim.sivi.hiz(g.yuk), 1)] if g.sivi() else ["ETKI_YUKLEME", ("%s " + Tema.birim("t/sn")) % Tema.sayi(sim.ihracat.akis if calis else sim.ihracat.ton_sn, 1)] if g.yukle else ["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(g.rihtim) if calis else 0.0), tr("BIRIM_TON_SAAT")]]),
 		["KALAN_SURE", kal],
 		["KACAN_DEGER", Tema.para(g.kalan() * (g.fiyat if g.yukle else sim.fiyat(g.yuk))), Tema.KOTU] if g.kacti else ["TASIMA_BEDELI" if kon else "MAL_DEGERI", Tema.para(g.toplam() * (g.fiyat if g.yukle else sim.fiyat(g.yuk)) if g.durum < Gemi.Durum.CALISMA else g.kazanc)],
 		["GECIKME" if gec else "SERBEST", _sure_yaz(absf(g.serbest - g.gecen)), Tema.KOTU if gec else (Tema.UYARI if g.gecen > g.serbest * 0.75 else Tema.YAZI)],
@@ -432,7 +432,7 @@ func _sts() -> void:
 		top += int(q["tasinan"])
 	_hucreler([
 		["VINC_SAYISI", str(k.vincler.size())],
-		["HAREKET", "%s sn" % Tema.sayi(k.hareket_sn(), 1)],
+		["HAREKET", ("%s " + Tema.birim("sn")) % Tema.sayi(k.hareket_sn(), 1)],
 		["TASINAN", tr("KUTU_ADET").format([Tema.sayi(top)])],
 		["CEKICI_SAYISI", str(k.cekiciler.size())],
 		["KALAN_SURE", _sure_yaz(sim.kalan_sure(g)) if g and g.durum == Gemi.Durum.CALISMA else "-"],
@@ -453,7 +453,7 @@ func _saha() -> void:
 	var yan := k.yanlislar()
 	var gom := k.gomulu()
 	if yan.is_empty():
-		_dur("%%%d" % int(roundf(o * 100.0)))
+		_dur(Tema.yuzde(o * 100.0))
 	else:
 		_dur(tr("YANLIS_ISTIF"), Tema.KOTU)
 	var tir := k.bekleyen_tir()
@@ -499,7 +499,7 @@ func _vinc(n: int) -> void:
 	_dolgu(_cubuk, Veri.yukler[g.yuk]["renk_c"] if g else Tema.VURGU, g.oran() if g else 0.0)
 	_hucreler([
 		["KEPCE", "%s t" % Tema.sayi(v.kapasite)],
-		["CEVRIM", "%s sn" % Tema.sayi(isk.cevrim_sn, 1)],
+		["CEVRIM", ("%s " + Tema.birim("sn")) % Tema.sayi(isk.cevrim_sn, 1)],
 		["TASINAN", "%s t" % Tema.sayi(v.tasinan)],
 		["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(n)), tr("BIRIM_TON_SAAT")]],
 		["KALAN_SURE", _sure_yaz(sim.kalan_sure(g)) if g and g.durum == Gemi.Durum.CALISMA else "-"],
@@ -524,7 +524,7 @@ func _depo() -> void:
 		if dolu:
 			deger += s["ton"] * sim.fiyat(s["yuk"]) * s["kalite"]
 	var t := sim.silo_toplam()
-	_dur("%%%d" % int(roundf(t / sim.silo_kapasite() * 100.0)))
+	_dur(Tema.yuzde(t / sim.silo_kapasite() * 100.0))
 	_hucreler([
 		["SILO_TOPLAM", "%s / %s t" % [Tema.sayi(t), Tema.sayi(sim.silo_kapasite())]],
 		["SILO_DEGER", Tema.para(deger), Tema.IYI]])
@@ -566,7 +566,7 @@ func _sivi(n: int) -> void:
 		_silolar[i][1].add_theme_color_override("font_color", Tema.KOTU if s.vana.get("tank", -1) == i else (Tema.VURGU if i == n else Tema.YAZI))
 		var alt: String = tr("TANK_YIKANIYOR").format([_sure_yaz(q["yik"])]) if q["yik"] > 0.0 else (tr(Veri.yukler[q["yuk"]]["ad"]) if dolu else tr("TANK_KIRLI" if kir else "TANK_TEMIZ"))
 		if dolu and q["kalite"] < 0.97:
-			alt = "%%%d" % int(roundf(q["kalite"] * 100.0))
+			alt = Tema.yuzde(q["kalite"] * 100.0)
 		_silolar[i][2].text = alt
 		_silolar[i][2].add_theme_color_override("font_color", Tema.UYARI if kir or (dolu and q["kalite"] < 0.97) else Tema.SOLUK)
 	var deger := 0.0
@@ -575,8 +575,8 @@ func _sivi(n: int) -> void:
 			deger += q["ton"] * sim.fiyat(q["yuk"]) * q["kalite"]
 	var sag := s.boru_sagligi()
 	_hucreler([
-		["POMPA", "%s t/sn" % Tema.sayi(s.olcum if s.akis > 0.0 else s.ton_sn, 1)],
-		["BORU_SAGLIK", "%%%d" % int(roundf(sag * 100.0)), Tema.IYI if sag > 0.5 else (Tema.UYARI if sag > 0.2 else Tema.KOTU)],
+		["POMPA", ("%s " + Tema.birim("t/sn")) % Tema.sayi(s.olcum if s.akis > 0.0 else s.ton_sn, 1)],
+		["BORU_SAGLIK", Tema.yuzde(sag * 100.0), Tema.IYI if sag > 0.5 else (Tema.UYARI if sag > 0.2 else Tema.KOTU)],
 		["TANK_TOPLAM", "%s / %s t" % [Tema.sayi(s.ton()), Tema.sayi(s.kapasite())]],
 		["SILO_DEGER", Tema.para(deger), Tema.IYI]])
 	_not.visible = true

@@ -3,7 +3,7 @@ extends RefCounted
 ## Dokme ihracat: siparis gelir, silodaki mal biriktirilir, bos gemi yanasir ve yukleyici doldurur.
 ## siparis: {"yuk", "ton", "fiyat", "t", "asama": teklif | topla | gemi, "gemi": ad}
 
-const SAKLA := ["siparis", "_bekle", "z", "kol", "hazirlik", "toplam", "toplam_gemi", "_bos_t"]
+const SAKLA := ["siparis", "hedef", "_bekle", "z", "kol", "hazirlik", "toplam", "toplam_gemi", "_bos_t"]
 
 var acik := false
 var siparis := {}
