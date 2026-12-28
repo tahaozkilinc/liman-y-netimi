@@ -5,7 +5,7 @@ extends Node3D
 const MENTESE := Vector3(7.0, 12.9, 0)
 const BOY := 13.6
 const DIREK := Vector3(3.6, 17.4, 0)
-const KALKIK := 1.05
+const KALKIK := 0.88
 
 var _kol: Node3D
 var _boru: MeshInstance3D

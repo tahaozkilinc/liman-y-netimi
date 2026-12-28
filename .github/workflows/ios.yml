@@ -25,13 +25,20 @@ env:
 
 jobs:
   derle:
-    runs-on: macos-26
-    timeout-minutes: 40
+    # Godot'nun benzetici kitapligi yalniz x86_64: deneme Intel makinede yapilir
+    runs-on: ${{ contains(github.event.head_commit.message, 'DENEME') && 'macos-15-intel' || 'macos-26' }}
+    timeout-minutes: 60
     outputs:
       anahtar: ${{ steps.apple.outputs.anahtar }}
       yapim: ${{ steps.apple.outputs.yapim }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: En yeni Xcode 26
+        if: runner.arch == 'X64'
+        run: |
+          ls -d /Applications/Xcode_26*; xcrun simctl list runtimes
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
 
       - name: Apple anahtari ve uygulama kaydi
         id: apple
@@ -79,6 +86,7 @@ jobs:
           python3 araclar/ios/proje_ayari.py sonra cikti/ios
 
       - name: Arsivle (imzasiz)
+        if: runner.arch != 'X64'
         run: |
           xcodebuild -version
           set -o pipefail
@@ -115,12 +123,12 @@ jobs:
       - name: iPhone benzeticisinde ac
         if: steps.apple.outputs.anahtar != 'var'
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 30
         run: |
           set -o pipefail
           xcodebuild -project cikti/ios/LimanUstasi.xcodeproj -scheme LimanUstasi -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" build \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 \
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 \
             | tee "$RUNNER_TEMP/benz.txt" | grep -E "error:|BUILD" || { tail -40 "$RUNNER_TEMP/benz.txt"; exit 1; }
           APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app)
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
@@ -128,7 +136,7 @@ jobs:
           xcrun simctl install "$ID" "$APP"
           mkdir -p cikti/ekran
           KAP=$(xcrun simctl get_app_container "$ID" "$PAKET" data)/Documents
-          (xcrun simctl launch --console-pty "$ID" "$PAKET" > cikti/ekran/gunluk.txt 2>&1 &) ; sleep 25
+          (xcrun simctl launch --console-pty "$ID" "$PAKET" > cikti/ekran/gunluk.txt 2>&1 &) ; sleep 45
           xcrun simctl io "$ID" screenshot cikti/ekran/ios1.png; sleep 15
           # magaza koprusu: deneme reklami yukleniyor ve ekrana geliyor mu
           iste() { echo "$2" > "$KAP/gecici.json"; mv "$KAP/gecici.json" "$KAP/dukkan_istek_$1.json"; }

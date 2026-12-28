@@ -23,7 +23,8 @@ TEKNİK KURALLAR
 - Tek parmakla sürükle, iki parmakla yakınlaştır, dokununca kamera yaklaşır.
 - Oyun internetsiz çalışır. Kayıt otomatik ve yedeklidir.
 - Sayılar ve dengeler koddan ayrı veri dosyalarında durur (data klasörü).
-- Dil Türkçedir, metinler dil/metinler.csv dosyasındadır; İngilizce için yeni sütun yeter.
+- Diller: Türkçe ve İngilizce. Metinler dil/metinler.csv dosyasındadır, her dil bir sütundur. Oyun telefonun
+  dilinde açılır (Türkçe değilse İngilizce), Ayarlar'dan değiştirilir.
 
 ANA DÖNGÜ
 Gemi demir yerine gelir, rıhtım seçilir, yanaşır, yük boşaltılır, mal depolanır,
@@ -152,6 +153,17 @@ Uygulama arka plana geçerken limanın kopyası ileri sarılır, olaylar zamanl�
 telefona verilir (src/bildirimler.gd). İnternet gerekmez. İzin, ilk gemi bitince sorulur.
 iOS kodu araclar/ios/bildirim.mm, Android kodu araclar/android/Bildirim.java dosyasındadır.
 Tarayıcı sürümünde bildirim yoktur.
+
+İHRACAT, TIR SIRASI VE ORTA OYUN (0.8.0)
+
+- Gemi yükleme hattı (seviye 11): silodaki mal ihracat siparişiyle gemiye yüklenir. Fiyat sabittir ve
+  piyasadan yüksektir. Mal süresinde birikmezse sipariş iptal olur. Kod: src/sim/ihracat.gd, data/ihracat.json.
+- Gemi boyu ve ambar sayısı tonajla değişir: küçük gemi 1, orta gemi 2, büyük gemi 3 ambar.
+- Tırlar kapıda sıra olur; bazılarında evrak eksik ya da yük fazla çıkar, bazısı yolda kalır. Uzun bekleyen
+  şoföre bekleme parası ödenir.
+- Seviye 18-30 arasına pirinç, kahve, bakım atölyesi, yükleme hattı kademeleri, elektrik kesintisi, liman
+  denetimi ve yeni görevler eklendi; bu aralıktaki yatırımlar ucuzladı.
+- Gemi adları data/gemiler.json dosyasındadır; son 16 geminin adı tekrar gelmez.
 
 SES, EFEKT, REKLAM VE SATIN ALMA (Aşama 6, 0.8.0)
 Müzik ve bütün sesler araclar/ses/uret.py ile üretilir, hazır kayıt yoktur. Oyun sesleri, ortam,
