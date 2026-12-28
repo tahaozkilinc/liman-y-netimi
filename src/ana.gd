@@ -54,6 +54,7 @@ func _ready() -> void:
 	arayuz.yeniden_baslat.connect(_bastan)
 	arayuz.kaydet_iste.connect(kaydet)
 	arayuz.devret.connect(_devret)
+	sim.seviye_atladi.connect(func(_sv: int, _o: float) -> void: _gun_bak())
 	arayuz.ana_ekran_iste.connect(func() -> void:
 		kaydet()
 		arayuz.menu_ac(true))

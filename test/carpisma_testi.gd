@@ -1,6 +1,6 @@
 extends Node
 ## Hareketli hicbir sey bir digerinin icinden gecmemeli: gemiler, romorkorler, tekneler, kamyonlar, yol trafigi.
-## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: LIMAN, TOHUM, DK, HIZ=1|2|3, KUR=0|1|2|3; 2: konteyner terminali, 3: sivi terminali ve demiryolu da acik)
+## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: LIMAN, TOHUM, DK, HIZ=1|2|3, KUR=0..4; 2: konteyner terminali, 3: sivi terminali ve demiryolu, 4: derin su rihtimi da acik)
 ## Sabit yapilarla cakisma icin: python3 araclar/yol_denetimi.py
 
 const ADIM := 1.0 / 15.0
@@ -24,20 +24,25 @@ func _ready() -> void:
 		sim.liman_seviyesi = 17
 		for id in {"rihtim2": 1, "vinc1": 8, "vinc1b": 1, "bant": 5, "silo": 3, "dolum": 2, "kamyon1": 7, "kamyon2": 3, "vinc2": 4, "romorkor": 3}:
 			sim.gl.seviye[id] = {"rihtim2": 1, "vinc1": 8, "vinc1b": 1, "bant": 5, "silo": 3, "dolum": 2, "kamyon1": 7, "kamyon2": 3, "vinc2": 4, "romorkor": 3}[id]
-		if OS.get_environment("KUR") in ["2", "3"]:
+		if OS.get_environment("KUR") in ["2", "3", "4"]:
 			sim.liman_seviyesi = 30
 			for id in ["konteyner", "sts2"]:
 				sim.gl.seviye[id] = 1
 			if tohum % 2:
 				for id in ["sts", "istifci", "cekici", "saha", "soguk", "kapi"]:
 					sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
-		if OS.get_environment("KUR") == "3":
+		if OS.get_environment("KUR") in ["3", "4"]:
 			sim.liman_seviyesi = 41
 			for id in ["sivi", "demiryolu"]:
 				sim.gl.seviye[id] = 1
 			if tohum % 2:
 				for id in ["pompa", "tank", "kamyon3", "vagon", "lokomotif", "istasyon"]:
 					sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
+		if OS.get_environment("KUR") == "4":
+			sim.liman_seviyesi = 50
+			sim.gl.seviye["derin"] = 1
+			for id in ["dvinc", "dbant", "dyigin"]:
+				sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
 		sim._uygula()
 	sim._gemi_no = 3
 	var d := Dunya.new()
@@ -65,6 +70,9 @@ func _ready() -> void:
 				if g.durum in [Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA, Gemi.Durum.BAGLAMA]:
 					y.append("%s r%d %s %.2f" % [d.gemiler[g.no].position.round(), g.rihtim, Gemi.Durum.keys()[g.durum], g.ilerleme()])
 			print("%.0f rom %s %s | %s" % [i * ADIM * hiz, d.cevre._rom[0]["n"].position.round(), d.cevre._rom[1]["n"].position.round(), y])
+		if OS.get_environment("IZ_ROM") != "" and absf(i * ADIM * hiz - float(OS.get_environment("IZ_ROM"))) < 5.0:
+			var gk: Array = d.gemiler.values().filter(func(q: GemiGorsel) -> bool: return q.gemi.durum in [Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA])
+			print("%.1f %s | %s" % [i * ADIM * hiz, range(2).map(func(j: int) -> String: return "%s %.0f" % [Vector2(d.cevre._rom[j]["n"].position.x, d.cevre._rom[j]["n"].position.z), rad_to_deg(d.cevre._rom[j]["n"].rotation.y)]), gk.map(func(q: GemiGorsel) -> String: return "%s %.0f %.2f" % [Vector2(q.position.x, q.position.z), rad_to_deg(q.rotation.y), q.gemi.ilerleme()])])
 		if i % 3 == 0 or hiz > 1.0:
 			_bak(d, i * ADIM * hiz)
 	print("gemi %d, kacan %d" % [gemi_say.size(), sim.kacan_gemi])

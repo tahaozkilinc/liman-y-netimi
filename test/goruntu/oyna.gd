@@ -119,6 +119,17 @@ func _adim(a: Dictionary) -> void:
 		sm._uygula()
 		for g in sm.gorev.liste.slice(0, int(d.get("gorev", 0))):
 			sm.gorev.biten[g["id"]] = -99.0
+	if a.has("olay"):
+		ana.sim.olaylar.aktif = {}
+		ana.sim.olaylar.baslat(a["olay"], ana.sim)
+	if a.has("dev_gemi"):
+		var dg: Gemi = ana.sim._dev_uret({"yuk": "cevher", "ton": 9000})
+		ana.sim.rihtim_ver(dg, 4)
+	if a.has("gun"):
+		ana._gun_bak()
+	if a.has("bitsin"):
+		for q in ana.sim.hedef.gunluk:
+			q["bas"] = -1.0e9
 	if a.has("sizinti"):
 		ana.sim.sivi.sizinti = {"t": 5.0, "yer": int(a["sizinti"]), "ton": 6.0}
 	if a.has("vana"):

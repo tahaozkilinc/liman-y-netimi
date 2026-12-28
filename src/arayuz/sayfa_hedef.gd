@@ -132,7 +132,7 @@ func _tazele() -> void:
 	var p := sim.devir_puani()
 	_devir_k.visible = sim.liman_seviyesi >= 30 or sim.bonus.values().max() > 0
 	_devir_b.visible = p > 0
-	_devir_l.text = tr("DEVIR_HAZIR").format([p]) if p > 0 else tr("DEVIR_KILITLI").format([int(d["devir"]["sv"])])
+	_devir_l.text = tr("DEVIR_HAZIR").format([p]) if p > 0 else tr("DEVIR_KILITLI" if sim.liman_seviyesi < int(d["devir"]["sv"]) else "DEVIR_DERIN").format([int(d["devir"]["sv"])])
 	if sim.bonus.values().max() > 0:
 		_devir_l.text += "\n" + tr("DEVIR_BONUS").format([_yuzde("gelir"), _yuzde("xp"), int(roundf(sim.gl.indirim * 100.0))])
 	_sag.text = tr("BASARIM_YILDIZ").format([h.yildiz(), h.basarimlar().size() * 3])

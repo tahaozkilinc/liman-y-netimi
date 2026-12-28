@@ -63,7 +63,7 @@ func guncelle(dt: float) -> void:
 		if not var_olan.has(id):
 			_satir[id]["kok"].queue_free()
 			_satir.erase(id)
-	visible = not aktif.is_empty() or n > 0 or not sim.hedef.gunluk.is_empty()
+	visible = not aktif.is_empty() or (not _dar and (n > 0 or not sim.hedef.gunluk.is_empty()))
 
 
 func _satir_ekle(g: Dictionary) -> void:
@@ -96,6 +96,7 @@ func _satir_guncelle(g: Dictionary) -> void:
 	var s: Dictionary = _satir[g["id"]]
 	if g.has("gunluk"):
 		var q: Dictionary = g["gunluk"]
+		s["ad"].text = SayfaHedef.gunluk_yazi(q, sim)
 		s["say"].text = "+" + SayfaKasa.GunGrafigi.kisa(q["odul"])
 		s["cubuk"].value = sim.hedef.ilerleme(q, sim) / q["hedef"]
 		s["simge"].texture = Tema.simge_doku("saat")

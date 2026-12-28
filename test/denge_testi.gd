@@ -70,6 +70,8 @@ func _init() -> void:
 				print("TIKANDI gun %d oturum %d: kutu %d/%d ihrac %d bozuk yanlis %d tir %s" % [g + 1, o + 1, ko.kutu_sayisi(), ko.kapasite(), ko.kutu_sayisi(1), ko.yanlislar().size(), ko.tirlar.map(func(q): return [int(q["s"]), q["durum"], q["yer"]])])
 				if OS.get_environment("AYRINTI") != "": print("   gemi ", s.gemiler.map(func(q: Gemi) -> Array: return [q.yuk, q.durum, q.rihtim, q.kutular.size(), q.ihrac, q.yuklenen.size()]), " vinc ", ko.vincler.map(func(q): return [q["neden"], q["faz"]]), " makine ", ko.makine.map(func(q): return [q["gorev"], q["is"], q["kutu"]]))
 				if OS.get_environment("AYRINTI") != "": print("   cekici ", ko.cekiciler.map(func(q): return [int(q["s"]), q["is"], q["kutu"].size(), q["vinc"]]), " aktif ", s.sozlesme.aktif)
+			if OS.get_environment("GEMI") != "" and g + 1 >= int(OS.get_environment("GEMI")):
+				print("  %d.%d gemiler %s vinc %s silo %.0f/%.0f durma %s tempo %s firtina %s tut %s" % [g + 1, o + 1, s.gemiler.map(func(q: Gemi) -> Array: return [q.ad, q.yuk, Gemi.Durum.keys()[q.durum], q.rihtim, q.ozel, int(q.kalan()), int(q.toplam())]), s.iskeleler.map(func(q): return q.vinc.get("neden", "") if q.vinc is Dictionary else str(q.vinc.neden if "neden" in q.vinc else "")), s.silo_toplam(), s.silo_kapasite(), s.olaylar.durma, s.olaylar.tempo, s.olaylar.aktif, s.piyasa.tut])
 			kutu0 = kt
 			bos_oturum = bos_oturum + 1 if alinan.size() + acilan.size() == yeni else 0
 			azami_bos = maxi(azami_bos, bos_oturum)

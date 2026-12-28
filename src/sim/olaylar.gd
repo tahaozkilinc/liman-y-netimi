@@ -71,10 +71,15 @@ func _calisan(sim: LimanSim) -> Array:
 	return sim.gemiler.filter(func(g: Gemi) -> bool: return g.durum == Gemi.Durum.CALISMA and g.oran() < 0.6 and not durma.has(g.rihtim))
 
 
+## Tanker rihtiminda vinc yoktur, oraya vinc arizasi gelmez.
+func _duracak(tur: String, sim: LimanSim) -> Array:
+	return _calisan(sim).filter(func(g: Gemi) -> bool: return tur != "ariza" or not g.sivi())
+
+
 func _olur(tur: String, sim: LimanSim) -> bool:
 	match tur:
 		"ariza", "gumruk":
-			return not _calisan(sim).is_empty()
+			return not _duracak(tur, sim).is_empty()
 		"firsat":
 			return _bol_mal(sim) != ""
 	return true
@@ -101,7 +106,7 @@ func baslat(tur: String, sim: LimanSim) -> void:
 	aktif = {"tur": tur, "asama": "karar", "t": 0.0, "sure": 0.0, "rihtim": -1, "gemi": "", "yuk": "", "secim": -1, "olcek": o,
 		"ucret": q["ucret_dk"].map(func(x: float) -> float: return roundf(x * o / 100.0) * 100.0)}
 	if tur in ["ariza", "gumruk"]:
-		var l := _calisan(sim)
+		var l := _duracak(tur, sim)
 		if l.is_empty():
 			aktif = {}
 			return

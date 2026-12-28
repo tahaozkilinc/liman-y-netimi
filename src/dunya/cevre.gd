@@ -239,6 +239,11 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 					var sn := absf(sin(g.rotation.y))
 					p = g.position + Vector3((1.0 if i == 0 else -1.0) * maxf(g.yari.y * 0.59 * sn, 9.0), 0, -(g.yari.y * c + g.yari.x * sn + PAY_ARKA + yari.y))
 					yon = 0.0
+					# batida kalan romorkor yetisemez: gemi donusunu bitirene kadar bekleme yerinde durur
+					if gm.ilerleme() > 0.25 and gm.ilerleme() < 0.93 and _rom[i]["n"].position.x < 74.0 and _rom[i]["n"].position.z > g.position.z:
+						var bk: Array = _bekleme(i)
+						hedefler[i] = [Vector2(bk[0], bk[1]), deg_to_rad(bk[2])]
+						continue
 					if gm.ilerleme() < 0.72:
 						# gemi donerken supurecegi suyun disinda, dogu tarafinda bekler
 						hedefler[i] = [Vector2(142.0 + 19.0 * i, -112.0), PI]
@@ -296,6 +301,9 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 		if p.distance_to(h[0]) > 9.0 and L > 0.5:
 			aci = atan2(d.x, d.y)
 		var aci0 := n.rotation.y
+		# duvar dibinde yan donemez, duvara paralel gider
+		if p.x - su.position.x < yari.y + 1.5 or su.end.x - p.x < yari.y + 1.5:
+			aci = PI * roundf(aci0 / PI)
 		n.rotation.y = lerp_angle(n.rotation.y, aci, 1.0 - exp(-dt * 1.9))
 		n.rotation.z = sin(_t * 1.3 + i * 2.0) * 0.022
 		# hicbir govdenin icine giremez: gemiler, diger romorkor, rihtim duvarlari
@@ -307,7 +315,8 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 		var pay := Vector2(absf(cos(ac)) * yari.x + absf(sin(ac)) * yari.y, absf(sin(ac)) * yari.x + absf(cos(ac)) * yari.y)
 		var ic := Rect2(su.position.x + pay.x, su.position.y, su.size.x - 2.0 * pay.x, su.size.y - pay.y)
 		# once genis payla, sikisirsa dar payla itilir
-		for bosluk: float in [PAY - 0.6, 0.5]:
+		# yerinde bekleyen romorkor yanindan gecen gemi icin duvara itilmez
+		for bosluk: float in ([0.5] if L < 1.0 and bagli[i] == null else [PAY - 0.6, 0.5]):
 			var q := p
 			var rahat := false
 			for tur in 14:
@@ -342,10 +351,31 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 				p += DenizYolu.itme(DenizYolu.kutu(p, n.rotation.y, yari.x + 0.3, yari.y + 0.3), k) * 1.02
 			if p == ilk:
 				break
+		# itilince karaya ya da oteki romorkore degdiyse: once donmeden kayar, o da olmazsa eski yerinde kalir
+		var yeni := DenizYolu.kutu(p, n.rotation.y, yari.x, yari.y)
+		if not _suda(yeni, su) or oteki.any(func(k: Dictionary) -> bool: return DenizYolu.itme(yeni, k) != Vector2.ZERO):
+			for yer: Vector2 in [p, Vector2(n.position.x, n.position.z)]:
+				var dene := DenizYolu.kutu(yer, aci0, yari.x, yari.y)
+				if _suda(dene, su) and (gemi + oteki).all(func(k: Dictionary) -> bool: return DenizYolu.itme(dene, k) == Vector2.ZERO):
+					p = yer
+					n.rotation.y = aci0
+					break
+			var son := DenizYolu.kutu(p, n.rotation.y, yari.x, yari.y)
+			for k in oteki:
+				var it := DenizYolu.itme(son, k) * 1.05
+				if it != Vector2.ZERO and gemi.all(func(g: Dictionary) -> bool: return DenizYolu.itme(DenizYolu.kutu(p + it, n.rotation.y, yari.x, yari.y), g) == Vector2.ZERO):
+					p += it
 		r["kutu"] = DenizYolu.kutu(p, n.rotation.y, yari.x, yari.y)
 		n.position = Vector3(p.x, _h["su_y"] - 0.25 + sin(_t * 1.6 + i) * 0.1, p.y)
 		r["iz"].guncelle(maxf(r["v"], 6.5 if hedefler[i] and L < 6.0 and dt > 0 else 0.0), dt)
 		_halat(r, bagli[i], olc)
+
+
+## Kutu iki yandaki ve guneydeki duvarlara degmiyor mu?
+func _suda(k: Dictionary, su: Rect2) -> bool:
+	var c: float = absf(k["x"].x) * k["a"] + absf(k["z"].x) * k["b"]
+	var d: float = absf(k["x"].y) * k["a"] + absf(k["z"].y) * k["b"]
+	return k["p"].x - c >= su.position.x and k["p"].x + c <= su.end.x and k["p"].y + d <= su.end.y
 
 
 ## Romorkorun gemiye bagli halati: gemiye bakan ucundan bordaya gerilir.

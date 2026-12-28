@@ -1044,6 +1044,11 @@ func _vinc(isk: Iskele, v: Vinc, dt: float) -> void:
 				# kalan ambarda diger vinc calisiyor
 				v.neden = "BEKLE_DIGER"
 				v.faz = Vinc.Faz.BEKLE
+				# ortada durup digerinin yolunu kapatmasin, kendi ucuna cekilir
+				if isk.kopru_hizi > 0.0:
+					var uc := move_toward(v.z, isk.ambar_yeri(0 if v == isk.vinc else 2, v), isk.kopru_hizi * dt)
+					if isk.yol_acik(v, uc):
+						v.z = uc
 				return
 			var hz := isk.ambar_yeri(v.hedef, v)
 			if isk.kopru_hizi > 0.0 and absf(v.z - hz) > 0.01:
