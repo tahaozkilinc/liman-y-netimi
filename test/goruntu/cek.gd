@@ -38,11 +38,23 @@ func _ready() -> void:
 				var bg := s.bekleyen_gemi()
 				if bg and bg.rihtim < 0:
 					s.rihtim_ver(bg, s.onerilen_rihtim(bg))
+		if p.has("gun_kapat"):
+			ana.arayuz.pencere.kapat()
+		if p.has("yanlis"):
+			var ko := s.konteyner
+			ko.yigin[int(ko.kuru.keys()[3]) * 3 + 1] = [ko._kutu(s, true, false)]
+			ko.surum += 1
+		if p.has("kgemi"):
+			for g in s.gemiler:
+				if g.konteyner():
+					ana.arayuz.gemi_sec(g)
 		if p.has("saat"):
 			var gun: float = Veri.denge["gun_suresi_sn"]
 			var hedef := fposmod(float(p["saat"]) - s.gun_saati(), 24.0)
 			s.zaman += hedef / 24.0 * gun
 		var k: LimanKamera = ana.dunya.kamera
+		if p.has("birak"):
+			k.birak()
 		if p.has("x"):
 			k.birak()
 			k.hedef = Vector3(p["x"], p.get("y", 0.0), p["z"])
@@ -50,7 +62,9 @@ func _ready() -> void:
 			k.takip = func() -> Vector3: return Vector3(p["x"], p.get("y", 0.0), p["z"])
 		for a in p.get("yap", []):
 			ana.arayuz.callv(a[0], a.slice(1))
+		# bekleme kareleri cizilmez; yalniz son kareler cizilir
 		for i in int(p.get("kare", 30)):
+			RenderingServer.render_loop_enabled = i >= int(p.get("kare", 30)) - 5
 			s.ilerlet(1.0 / 30.0)
 			ana.dunya.guncelle(1.0 / 30.0, 1.0 / 30.0)
 			if ana.arayuz and ana.arayuz.has_method("guncelle"):

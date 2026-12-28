@@ -87,6 +87,9 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	radar.git.connect(func(y: Vector3) -> void:
 		dunya.kamera.birak()
 		dunya.kamera.odakla(y, dunya.kamera.uzaklik, 0.25))
+	# gorev kalmayinca da radar sagda dursun
+	gorev.visibility_changed.connect(func() -> void:
+		radar.size_flags_horizontal = Control.SIZE_FILL if gorev.visible else Control.SIZE_SHRINK_END | Control.SIZE_EXPAND)
 	h.add_child(radar)
 	_fps = Tema.yazi("", 26, Tema.IYI, true)
 	_fps.visible = false
@@ -578,13 +581,13 @@ func takip() -> void:
 			var gv: GemiGorsel = dunya.gemiler.get(g.no)
 			if gv == null:
 				return
-			if g.durum == Gemi.Durum.DEMIR:
+			if g.konteyner():
+				k.izle(func() -> Vector3: return gv.global_position + Vector3(0, 9, 0) if is_instance_valid(gv) else k.hedef, 380.0)
+			elif g.durum == Gemi.Durum.DEMIR:
 				# gemi ve rihtimlar ayni karede gorunsun
 				k.birak()
 				var iki := sim.iskeleler[1].acik
 				var o := (dunya.rihtim_yeri(0) + dunya.rihtim_yeri(1)) * 0.5 if iki else dunya.rihtim_yeri(0)
-				if g.konteyner():
-					o = dunya.rihtim_yeri(2)
 				k.odakla((gv.position + o) * 0.5 + Vector3(4, 0, 8), 800.0 if iki else 690.0)
 			else:
 				k.izle(func() -> Vector3: return gv.global_position + Vector3(0, 9, 0) if is_instance_valid(gv) else k.hedef, 270.0)

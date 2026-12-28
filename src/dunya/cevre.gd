@@ -168,6 +168,16 @@ func _romorkorler(gorseller: Dictionary, dt: float) -> void:
 				# burnu donene kadar biraz acikta durur
 				x += yan * clampf(absf(angle_difference(_rom[i]["n"].rotation.y, yon)) * 5.0, 0.0, 3.0)
 				var p: Vector3 = g.to_global(Vector3(x, 0, z))
+				if gm.rihtim == 2 and it:
+					# 3. rihtim: gemi donerek yanasir, romorkorler hep arkasinda (acik su tarafinda) kalip iter;
+					# onunde kalan romorkor bekleme yerine cekilir, gemi gecince arkasina gecer
+					var c := absf(cos(g.rotation.y))
+					var sn := absf(sin(g.rotation.y))
+					p = g.position + Vector3((1.0 if i == 0 else -1.0) * maxf(g.yari.y * 0.59 * sn, 9.0), 0, -(g.yari.y * c + g.yari.x * sn + 0.2 + yari.y))
+					yon = 0.0
+					if _rom[i]["n"].position.z > g.position.z - (40.0 if g.position.z < -34.0 else 13.0 + yari.x):
+						hedefler[i] = null
+						continue
 				hedefler[i] = [Vector2(p.x, p.z), yon]
 	var su := Rect2(_h["rihtim_kenar"][0] + 6.0, -330.0, _h["rihtim_kenar"][1] - _h["rihtim_kenar"][0] - 12.0, 324.0)
 	for i in 2:

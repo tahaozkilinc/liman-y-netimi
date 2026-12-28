@@ -9,8 +9,8 @@ Oyun aşama aşama yazılır. Her aşamanın sonunda oynanabilir sürüm verilir
 onay alınmadan sonraki aşamaya geçilmez.
 
   Aşama 1  Tek rıhtım, tek vinç, dökme yük, 3D ve canlı boşaltma   (onaylandı)
-  Aşama 2  Ekonomi, geliştirmeler, kayıt   (teslim edildi, onay bekliyor)
-  Aşama 3  Konteyner
+  Aşama 2  Ekonomi, geliştirmeler, kayıt   (onaylandı)
+  Aşama 3  Konteyner   (teslim edildi, onay bekliyor)
   Aşama 4  Sıvı yük
   Aşama 5  Olaylar, görevler, 30 gün dengesi (benzetim betiğiyle denetlenir ve raporlanır)
   Aşama 6  Ses, efekt, reklam ve satın alma
@@ -75,6 +75,24 @@ YÖNETİM (0.3.0)
 - Gün sonu raporu: satışlar, giderler, gemiler ve net kazanç.
 - Görünüm: vinçler, bant, kamyon filosu ve römorkörler gelişim seviyesine göre değişir
   (data/gelistirmeler.json, gorunum). Rıhtım 1'e ikinci vinç kurulabilir; iki vinç aynı gemide çalışır.
+
+KONTEYNER TERMİNALİ (Aşama 3, 0.4.0)
+- Seviye 18'de boş arsaya kurulur: 3. rıhtım, STS vinç, üç katlı istif sahası, iki istif makinesi,
+  terminal çekicileri, soğutmalı bölme ve tır kapısı. Sayılar data/konteyner.json dosyasındadır.
+- Akış: gemi, STS vinç, çekici, istif makinesi, saha, tır. İhraç kutuları ters yönde gemiye yüklenir.
+  Kazanç kutu başına taşıma ücretidir; soğutmalı kutu daha çok kazandırır.
+- Yanlış istif: soğutmalı kutu fişsiz yere konursa ısınır, düzeltilmezse bozulur ve ceza getirir.
+  Oyuncu sahaya dokunup düzeltir; saha yazılımı hatayı azaltır, ikinci seviyede kendisi düzeltir.
+- İstif kuralı: Düzenli (tırlar çabuk döner) ya da Hızlı (gemi çabuk biter, kutular gömülür).
+- Dokuz geliştirme: terminal, STS vinç, ikinci STS vinci, istif makineleri, çekiciler, saha,
+  soğutmalı bölme, tır kapısı, saha yazılımı.
+- Konteyner gemileri ayrı demir yerinde bekler ve yalnız 3. rıhtıma yanaşır. Gemi boyu sahanın
+  kapasitesine göre sınırlanır.
+
+DENETİMLER
+  test/benzetim_testi.gd    süreç, kayıt ve yedek       test/konteyner_testi.gd  terminal
+  test/denge_testi.gd       gün gün denge denemesi      test/bildirim_testi.gd   bildirim planı
+  test/carpisma_testi.tscn  hareketli araçlar           araclar/yol_denetimi.py  yollar ve yapılar
 
 TELEFON BİLDİRİMLERİ
 Uygulama arka plana geçerken limanın kopyası ileri sarılır, olaylar zamanlı yerel bildirim olarak

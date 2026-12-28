@@ -89,11 +89,11 @@ def tir(y, s, ileri, geri, dorse):
         [kutu(p, aci(p, o), 1.25, -1.6, 4.9), kutu(p, aci(y(max(s - geri, 0)), p), 1.25, dorse, 0.9)]
 
 
-def engeller(kurulu):
+def engeller(kurulu, kont=False):
     """[(ad, sekil)] kurulu: rihtim2 acik mi"""
     d = []
     dosya = ['bolge_dokme', 'bolge_idare', 'sehir_guney', 'sehir_guney2', 'sehir_bati', 'dalgakiran', 'tepeler',
-             'bos_konteyner', 'bos_sivi', 'bos_demiryolu', 'bos_kuzey', 'bos_derin_su', 'bolge_rihtim2' if kurulu else 'bos_rihtim2']
+             'bolge_konteyner' if kont else 'bos_konteyner', 'bos_sivi', 'bos_demiryolu', 'bos_kuzey', 'bos_derin_su', 'bolge_rihtim2' if kurulu else 'bos_rihtim2']
     for f in dosya:
         for ad, m in aglar(f).items():
             d += [(ad, g) for g in golge(m, 0.45, 3.7)]
@@ -127,9 +127,9 @@ def yaz(baslik, vurus):
 
 def main():
     hata = 0
-    for kurulu in (False, True):
-        print('2. rihtim', 'kurulu' if kurulu else 'bos arsa')
-        en = engeller(kurulu)
+    for kurulu, kont in ((False, False), (True, False), (True, True)):
+        print('2. rihtim', 'kurulu' if kurulu else 'bos arsa', '- konteyner terminali', 'kurulu' if kont else 'bos arsa')
+        en = engeller(kurulu, kont)
         agac = STRtree([g for _, g in en])
 
         def dene(baslik, sekiller):
@@ -144,10 +144,24 @@ def main():
         for ad in ('kamyon_yolu', 'kamyon_yolu_2') if kurulu else ('kamyon_yolu',):
             y = Yol(H[ad]['noktalar'], H[ad]['kose_yaricap'])
             dene(ad, [g for s in np.arange(0, y.L - 5, 0.7) for g in tir(y, s, 3.2, 8.0, -8.8)])
+        if kont:
+            k = H['konteyner']
+            y = Yol(k['tir_yolu']['noktalar'], k['tir_yolu']['kose_yaricap'])
+            dene('konteyner tir yolu', [g for s in np.arange(6, y.L - 5, 0.7) for g in tir(y, s, 3.0, 8.0, -11.0)])
+            x0, z0, x1, z1 = k['halka_kutu'] if 'halka_kutu' in k else (0, 0, 0, 0)
+            hal = k['halka']
+            hp = hal['noktalar'] if isinstance(hal, dict) else hal
+            hy = Yol(hp + hp[1:2], hal.get('kose', 6) if isinstance(hal, dict) else 6)
+            dene('terminal cekicisi', [g for s in np.arange(12, hy.L - 5, 0.7) for g in tir(hy, s, 3.0, 8.0, -11.0)])
+            for z in k['istif_z']:
+                dene('istif makinesi z %d' % z, [kutu((x, z + dz), a, 2.0, -5.0, 3.0) for x in np.arange(26, 184, 2.0) for a in (0, math.pi / 2, math.pi, -math.pi / 2) for dz in (-3, 0, 3)])
+            sx = k['sts']['park']
+            dene('sts ayaklari', [box(x - 11.2, z - 1, x + 11.2, z + 1) for x in np.arange(40, max(sx) + 1, 4.0) for z in (4, 22)])
+            dene('saha kutulari', [box(k['bolme']['x0'] + b * k['bolme']['ara'] - 6.1, z - 1.4, k['bolme']['x0'] + b * k['bolme']['ara'] + 6.1, z + 1.4) for b in range(k['bolme']['adet']) for z in k['sira_z']])
         gor = set()
         for t in H['trafik']:
             k = (t['tur'], str(t['yol']))
-            if k in gor or (kurulu and t.get('bolge_yok') == 'rihtim2'):
+            if k in gor or (kurulu and t.get('bolge_yok') == 'rihtim2') or (kont and t.get('bolge_yok') == 'konteyner'):
                 continue
             gor.add(k)
             y = Yol(t['yol'], 10)

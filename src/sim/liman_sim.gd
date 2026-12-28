@@ -478,11 +478,16 @@ func rihtimdaki_gemi(n: int) -> Gemi:
 	return null
 
 
+## Demirdeki gemi; once rihtimi secilmemis olan.
 func bekleyen_gemi() -> Gemi:
+	var ilk: Gemi = null
 	for g in gemiler:
 		if g.durum == Gemi.Durum.DEMIR:
-			return g
-	return null
+			if g.rihtim < 0:
+				return g
+			if ilk == null:
+				ilk = g
+	return ilk
 
 
 func rihtim_acik(n: int) -> bool:
@@ -602,12 +607,14 @@ func _konteyner_uret() -> Gemi:
 	return g
 
 
+## Saha kuculdukce gemiler de kucuk gelir; yoksa sahaya sigmayan gemi hic cagrilamaz.
 func ortalama_kutu() -> float:
-	return seviye_verisi("kutu") * itibar_carpani()
+	return minf(seviye_verisi("kutu") * itibar_carpani(), konteyner.kapasite() * 0.5)
 
 
+## Terminali gec kuran oyuncu da ilk gemilerini yetistirebilsin: sure, eldeki makinelerin hizindan cok kopmaz.
 func kutu_serbest(hareket: float, tip: String) -> float:
-	return sozlesme.serbest_sure(hareket, 1.0 / seviye_verisi("kutu_sn"), tip)
+	return sozlesme.serbest_sure(hareket, 1.0 / maxf(seviye_verisi("kutu_sn"), konteyner.hareket_sn() * 0.75), tip)
 
 
 ## Bitirme primi (+) ya da demuraj (-). Is surerken o anki duruma gore tahmindir.
@@ -629,7 +636,7 @@ func _gemiler(dt: float) -> void:
 				bekleyen_k += 1
 			else:
 				bekleyen += 1
-		if (g.durum == Gemi.Durum.GIRIS and g.ilerleme() < 0.5) or (g.durum == Gemi.Durum.AYRILMA and g.ilerleme() > 0.7):
+		if (g.durum == Gemi.Durum.GIRIS and g.ilerleme() < 0.5 and not g.konteyner()) or (g.durum == Gemi.Durum.AYRILMA and g.ilerleme() > 0.7):
 			agiz_dolu = true
 	if bekleyen < _gemi_ihtiyaci() and not agiz_dolu:
 		_gemi_bekle -= dt
@@ -637,11 +644,12 @@ func _gemiler(dt: float) -> void:
 			var g := gemi_uret()
 			_gemi_bekle = _d["gemi_araligi_sn"] * lerpf(_d["itibar"]["seyrek_c"], 1.0, clampf(itibar / 50.0, 0.0, 1.0))
 			bildirim.emit("BILDIRIM_GEMI_GELIYOR", [g.ad, "@" + _y[g.yuk]["ad"]], "bilgi")
-	if konteyner.acik and bekleyen_k == 0 and konteyner.yer_var(ortalama_kutu()):
+	# konteyner gemileri ayri demir yerine gelir, dokme siranin arkasinda beklemez
+	if konteyner.acik and bekleyen_k == 0 and not gemiler.any(func(q: Gemi) -> bool: return q.konteyner() and q.kacti) and konteyner.yer_var(ortalama_kutu()):
 		var r := rihtimdaki_gemi(2)
 		if r == null or r.durum == Gemi.Durum.KAPAMA or (r.durum == Gemi.Durum.CALISMA and kalan_sure(r) < _d["gemi_cagirma_sn"]):
 			_gemi_bekle_k -= dt
-			if _gemi_bekle_k <= 0.0 and not agiz_dolu and not gemiler.any(func(q: Gemi) -> bool: return q.durum == Gemi.Durum.GIRIS and q.ilerleme() < 0.5):
+			if _gemi_bekle_k <= 0.0:
 				var g := gemi_uret(true)
 				_gemi_bekle_k = float(konteyner._d["gemi_ara_sn"])
 				bildirim.emit("BILDIRIM_KGEMI_GELIYOR", [g.ad, g.kutular.size()], "bilgi")
@@ -664,7 +672,7 @@ func _gemiler(dt: float) -> void:
 					olay.emit("gemi_demirledi", 1)
 			Gemi.Durum.DEMIR:
 				if g.rihtim >= 0 and rihtim_bos(g.rihtim) and manevra_bos(g):
-					g.gec(Gemi.Durum.YANASMA, gl.deger("romorkor", "yanasma"))
+					g.gec(Gemi.Durum.YANASMA, gl.deger("romorkor", "yanasma") * (float(konteyner._d["yanasma_c"]) if g.konteyner() else 1.0))
 				else:
 					_sabir(g, dt)
 			Gemi.Durum.YANASMA:
@@ -739,7 +747,7 @@ func _gemi_ihtiyaci() -> int:
 
 func _onunde_var(g: Gemi) -> bool:
 	for q in gemiler:
-		if q.no < g.no and (q.durum <= Gemi.Durum.DEMIR or _demirden_cikiyor(q)):
+		if q.konteyner() == g.konteyner() and q.no < g.no and (q.durum <= Gemi.Durum.DEMIR or _demirden_cikiyor(q)):
 			return true
 	return false
 

@@ -596,7 +596,7 @@ def bos_arsa(ad):
         n = int((x1 - x0) * (z1 - z0) / (260 if ad != 'demiryolu' else 120))
         for i in range(n):
             x, z = x0 + 2 + r2.random() * (x1 - x0 - 4), z0 + 2 + r2.random() * (z1 - z0 - 4)
-            if ad == 'demiryolu' and abs(x + 38) < 9:
+            if ad == 'demiryolu' and min(abs(x + 38), abs(x - 112), abs(x - 190)) < 9:
                 continue
             u = r2.random()
             if u < 0.62:
@@ -811,7 +811,7 @@ def sehir():
         if abs(x + 38) > 14 and abs(x - 342) > 12 and abs(x - _ty[0][0]) > 8 and abs(x - _ty[5][0]) > 8:
             guney.ekle(M.agac(rng, 1), (x, 0, 147.4), rng.random() * 360, 0.85)
     for x in np.arange(-190, 420, 34):
-        x += 6 if min(abs(x - _ty[0][0]), abs(x - _ty[5][0])) < 8 else 0
+        x += next((8 if x >= t else -8 for t in (_ty[0][0], _ty[5][0]) if abs(x - t) < 8), 0)
         if abs(x + 38) > 14:
             lamba_koy(guney, x, 167.5, 90)
     for z in np.arange(16, 100, 28):

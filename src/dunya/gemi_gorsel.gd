@@ -83,20 +83,21 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 	var p := gemi.ilerleme()
 	var q := Vector3.ZERO
 	var r := maxi(gemi.rihtim, 0)
+	var ek := "_k" if gemi.konteyner() else ""      # konteyner gemilerinin demir yeri ayridir
 	match gemi.durum:
 		Gemi.Durum.GIRIS:
 			var h := 1.0 - pow(1.0 - p, 1.7)
 			_giris = h if _giris < 0.0 else lerpf(_giris, h, 1.0 - exp(-dt * 0.9))
-			q = Malzeme.poz(y["giris"], _giris)
+			q = Malzeme.poz(y["giris" + ek], _giris)
 		Gemi.Durum.DEMIR:
 			_giris = 1.0 if _giris < 0.0 else lerpf(_giris, 1.0, 1.0 - exp(-dt * 0.9))
-			q = Malzeme.poz(y["giris"], _giris)
+			q = Malzeme.poz(y["giris" + ek], _giris)
 			q.z += sin(_t * 0.13) * 1.6
 		Gemi.Durum.YANASMA:
 			q = Malzeme.poz(y["yanasma"][r], smoothstep(0.0, 1.0, p) * 0.5 + p * 0.5)
 			q.z += sin(_t * 0.13) * 1.6 * (1.0 - smoothstep(0.0, 0.1, p))
 		Gemi.Durum.AYRILMA:
-			q = Malzeme.poz(y["terk"] if gemi.kacti else y["ayrilma"][r], pow(p, 1.35))
+			q = Malzeme.poz(y["terk" + ek] if gemi.kacti else y["ayrilma"][r], pow(p, 1.35))
 		_:
 			q = Malzeme.poz(y["yanasma"][r], 1.0)
 	var draft := 1.0 if gemi.konteyner() else lerpf(1.75, 0.15, gemi.oran())

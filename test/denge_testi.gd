@@ -12,6 +12,7 @@ var bilgi := {}
 
 
 func _init() -> void:
+	var ms := Time.get_ticks_msec()
 	var tohum := int(OS.get_environment("TOHUM")) if OS.get_environment("TOHUM") != "" else 1
 	var gun := int(OS.get_environment("GUN")) if OS.get_environment("GUN") != "" else 10
 	var hiz := float(OS.get_environment("HIZ")) if OS.get_environment("HIZ") != "" else 2.0
@@ -23,7 +24,7 @@ func _init() -> void:
 	s.seviye_atladi.connect(func(sv: int, _o: float) -> void: acilan.append(sv))
 	s.bildirim.connect(func(a: String, _g: Array, _t: String) -> void: bilgi[a] = int(bilgi.get(a, 0)) + 1)
 	print("tohum %d, tarz %s, hiz %.1fx" % [tohum, tarz, hiz])
-	print("gun | seviye | kasa | satis | prim-ceza | sozlesme | gider | yatirim | kapaliyken | gemi (zamaninda) | alinan")
+	print("gun | seviye | kasa | satis | konteyner | prim-ceza | sozlesme | gider | yatirim | kapaliyken | gemi (zamaninda) | alinan")
 	var bos_oturum := 0
 	var azami_bos := 0
 	for g in gun:
@@ -47,9 +48,10 @@ func _init() -> void:
 			azami_bos = maxi(azami_bos, bos_oturum)
 			kap += s.uzakta_ilerle(ARALIK_SA[o] * 3600.0).get("tutar", 0.0)
 		var son := _toplamlar()
-		print("%3d | %2d | %s | %s | %s | %s | %s | %s | %s | %d (%d) | %s" % [g + 1, s.liman_seviyesi, _b(s.para), _b(son[0] - once[0]), _b(son[1] - once[1]),
+		print("%3d | %2d | %s | %s | %s | %s | %s | %s | %s | %s | %d (%d) | %s" % [g + 1, s.liman_seviyesi, _b(s.para), _b(son[0] - once[0]), _b(son[7] - once[7]), _b(son[1] - once[1]),
 			_b(son[2] - once[2]), _b(son[3] - once[3]), _b(son[4] - once[4]), _b(kap), son[5] - once[5], son[6] - once[6], ", ".join(PackedStringArray(alinan))])
 	print("yeni bir sey olmayan en uzun oturum dizisi: %d, kutle hatasi %.4f, bildirim: depo dolu %d, gec gemi %d, kacan gemi %d, itibar %.0f" % [azami_bos, s.kutle_hatasi(), bilgi.get("BILDIRIM_DEPO_DOLU", 0), bilgi.get("BILDIRIM_GEMI_GEC", 0), s.kacan_gemi, s.itibar])
+	print("sure %.0f sn; kutu ithal %d ihrac %d, bozulan %d, gec tir %d" % [(Time.get_ticks_msec() - ms) / 1000.0, s.konteyner.toplam_ithal, s.konteyner.toplam_ihrac, s.konteyner.bozulan, s.konteyner.gec_tir])
 	veri.free()
 	quit()
 
@@ -69,7 +71,7 @@ func _toplamlar() -> Array:
 	for a in s.defter:
 		k[a] = float(k.get(a, 0.0)) + s.defter[a]
 	return [k.get("satis", 0.0), k.get("prim", 0.0) + k.get("demuraj", 0.0), k.get("sozlesme", 0.0) + k.get("odul", 0.0), k.get("kira", 0.0) + k.get("isletme", 0.0),
-		k.get("yatirim", 0.0), s.biten_gemi, int(s.gorev.sayac.get("gemi_zamaninda", 0))]
+		k.get("yatirim", 0.0), s.biten_gemi, int(s.gorev.sayac.get("gemi_zamaninda", 0)), k.get("konteyner", 0.0)]
 
 
 func _b(x: float) -> String:
@@ -80,6 +82,8 @@ func _karar(tarz: String, bot: RandomNumberGenerator) -> void:
 	var g := s.bekleyen_gemi()
 	if g and g.rihtim < 0:
 		s.rihtim_ver(g, s.onerilen_rihtim(g))
+	if s.konteyner.acik and tarz != "tembel":
+		s.konteyner.duzelt_iste()
 	if s.sozlesme.aktif.is_empty() and not s.sozlesme.teklifler.is_empty():
 		s.sozlesme_imzala({"tembel": 0, "acele": 2}.get(tarz, [0, 1, 1, 1, 2][bot.randi() % 5]))
 	if s.liman_seviyesi >= 2:
@@ -87,7 +91,10 @@ func _karar(tarz: String, bot: RandomNumberGenerator) -> void:
 		for id in s.acik_yukler():
 			s.tut(id, tarz != "tembel" and s.piyasa.egilim(id) > 0 and s.piyasa.carpan[id] < 1.2 and dolu < 0.55)
 	# once acilis yatirimlari icin biriktir, yoksa en ucuzu al
-	for id in ["rihtim2", "mudur"]:
+	for id in ["rihtim2", "mudur", "konteyner", "sts2"]:
+		if s.gl.seviye[id] == 0 and s.gelistirme_durumu(id) == "":
+			alinan.append(id)
+			s.gelistir(id)
 		if s.gl.seviye[id] == 0 and s.gelistirme_durumu(id) == "para" and s.gl.sonraki(id)["maliyet"] < s.para * 4.0:
 			return
 	var en := ""

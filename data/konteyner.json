@@ -9,7 +9,7 @@
   "kutu_cikis_sn": [25, 230],
   "soguk_oran": 0.16,
   "ihrac_oran": 0.5,
-  "gemi_ara_sn": 45,
+  "yanasma_c": 1.6, "gemi_ara_sn": 45,
   "hata_hizli_c": 3.0,
   "hizli_c": 1.3,
   "duzenle_ucret": 6000,
