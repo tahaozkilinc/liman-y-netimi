@@ -1,0 +1,87 @@
+{
+ "_aciklama": "App Store sayfasi. Sinirlar: ad 30, alt 30, tanitim 170, anahtar 100, aciklama 4000 karakter. goruntu: ekran goruntulerinin ustundeki yazilar.",
+ "gizlilik": "https://github.com/tahaozkilinc/liman-y-netimi/blob/claude/inspiring-planck-1vop4q/magaza/gizlilik.txt",
+ "destek": "https://github.com/tahaozkilinc/liman-y-netimi/issues",
+ "diller": {
+  "tr": {
+   "ad": "Liman Ustası",
+   "alt": "Gemi, vinç ve konteyner oyunu",
+   "tanitim": "Küçük bir iskeleyi dev bir limana çevir. Gemileri yanaştır, yükü boşalt, malı doğru anda sat. İnternet gerekmez.",
+   "anahtar": "liman,gemi,vinç,konteyner,yönetim,simülasyon,kargo,tır,tren,işletme,tycoon,strateji,3d,çevrimdışı",
+   "aciklama": "Tek rıhtım, tek vinç ve boş arsalar. Gerisi sana kalmış.\n\nLiman Ustası, limanı baştan kurduğun 3D bir yönetim oyunudur. Gemiler demir yerine gelir, sen rıhtım verirsin, vinçler yükü boşaltır, tırlar ve trenler malı taşır. Kazandığın parayla limanı büyütürsün.\n\nLİMANINI BÜYÜT\n- Dökme yük iskelesi, konteyner terminali, sıvı yük terminali, demiryolu ve derin su rıhtımı\n- Mısırdan kahveye, konteynerden bitkisel yağa, kömürden bakır cevherine farklı yükler\n- Her geliştirmede görüntüsü de değişen vinçler ve tesisler\n- Silolarındaki malı gemilere yükleyip ihraç et\n\nKARARLARI SEN VER\n- Malı hemen sat ya da fiyat yükselene kadar depoda tut\n- Güvenli, dengeli ya da riskli sözleşme imzala\n- Fırtına, grev, vinç arızası ve gümrük kontrolünde yolunu seç\n- Ekibini eğit, işi onlara bırak; ama acemi ekip hata yapar\n\nHER GÜN YENİ BİR ŞEY\n- Günlük görevler, haftanın gemisi ve başarımlar\n- Üç ayrı liman; ikisi oyun içinden ücretsiz indirilir\n- Limanını devret, yeni ülkede kalıcı ödülle başla\n\nOyun internetsiz oynanır ve kendini kaydeder. Zorla açılan reklam yoktur.",
+   "goruntu": [
+    "Kendi limanını kur",
+    "Konteyner gemilerini boşalt",
+    "Dev gemileri karşıla",
+    "Fırtınada karar senin",
+    "Doğru anda sat, çok kazan",
+    "Yeni limanlara açıl",
+    "Tankerlerden trenlere"
+   ]
+  },
+  "en-US": {
+   "ad": "Liman Ustası: Port Tycoon",
+   "alt": "Ships, cranes and containers",
+   "tanitim": "Turn a small pier into a giant harbor. Dock ships, unload cargo and sell at the right moment. No internet needed.",
+   "anahtar": "harbor,ship,crane,container,cargo,management,simulator,truck,train,business,strategy,3d,offline,idle",
+   "aciklama": "One berth, one crane and a lot of empty land. The rest is up to you.\n\nLiman Ustası is a 3D management game where you build a harbor from scratch. Ships arrive and drop anchor, you give them a berth, cranes unload the cargo, trucks and trains carry it away. Spend what you earn to make your port grow.\n\nGROW YOUR PORT\n- Bulk pier, container terminal, liquid terminal, railway and deep water berth\n- Many cargoes: corn, coffee, containers, vegetable oil, coal, copper ore and more\n- Cranes and buildings that change their look with every upgrade\n- Load the goods in your silos onto ships and export them\n\nYOU MAKE THE CALLS\n- Sell cargo now or keep it in storage until the price rises\n- Sign a safe, balanced or risky contract\n- Choose your way through storms, strikes, crane breakdowns and customs checks\n- Train your team and let them run things; beginners do make mistakes\n\nSOMETHING NEW EVERY DAY\n- Daily tasks, the ship of the week and achievements\n- Three different ports; two of them are free downloads inside the game\n- Hand over your port and start in a new country with a permanent bonus\n\nThe game works offline and saves itself. No ad ever opens by itself.",
+   "goruntu": [
+    "Build your own port",
+    "Unload container ships",
+    "Welcome giant ships",
+    "A storm? You decide",
+    "Sell at the right moment",
+    "Open ports in new lands",
+    "From tankers to trains"
+   ]
+  },
+  "de-DE": {
+   "ad": "Liman Ustası: Hafen Tycoon",
+   "alt": "Schiffe, Kräne und Container",
+   "tanitim": "Mach aus einem kleinen Pier einen riesigen Hafen. Schiffe anlegen, Ladung löschen, im richtigen Moment verkaufen. Ohne Internet.",
+   "anahtar": "schiff,kran,fracht,manager,simulator,lkw,zug,wirtschaft,strategie,aufbauspiel,3d,offline,ladung",
+   "aciklama": "Ein Liegeplatz, ein Kran und viel freies Land. Der Rest liegt bei dir.\n\nLiman Ustası ist ein 3D-Aufbauspiel, in dem du einen Hafen von Grund auf baust. Schiffe kommen an und ankern, du gibst ihnen einen Liegeplatz, Kräne entladen die Ladung, Lkw und Züge bringen sie weg. Mit deinen Einnahmen wächst der Hafen.\n\nBAUE DEINEN HAFEN AUS\n- Schüttgut-Pier, Containerterminal, Tankterminal, Bahnhof und Tiefwasser-Pier\n- Viele Waren: Mais, Kaffee, Container, Pflanzenöl, Kohle, Kupfererz und mehr\n- Kräne und Anlagen, die mit jedem Ausbau anders aussehen\n- Belade Schiffe mit der Ware aus deinen Silos und exportiere sie\n\nDU ENTSCHEIDEST\n- Ware sofort verkaufen oder lagern, bis der Preis steigt\n- Einen sicheren, ausgewogenen oder riskanten Vertrag unterschreiben\n- Deinen Weg durch Sturm, Streik, Kranausfall und Zollkontrolle wählen\n- Dein Team schulen und arbeiten lassen; Anfänger machen aber Fehler\n\nJEDEN TAG ETWAS NEUES\n- Tagesaufgaben, das Schiff der Woche und Erfolge\n- Drei verschiedene Häfen; zwei davon lädst du im Spiel kostenlos\n- Übergib deinen Hafen und starte mit dauerhaftem Bonus in einem neuen Land\n\nDas Spiel läuft ohne Internet und speichert von selbst. Werbung öffnet sich nie von allein.",
+   "goruntu": [
+    "Baue deinen eigenen Hafen",
+    "Entlade Containerschiffe",
+    "Empfange Riesenschiffe",
+    "Sturm? Du entscheidest",
+    "Verkaufe im richtigen Moment",
+    "Entdecke neue Häfen",
+    "Von Tankern bis Zügen"
+   ]
+  },
+  "es-ES": {
+   "ad": "Liman Ustası: Puerto Tycoon",
+   "alt": "Barcos, grúas y contenedores",
+   "tanitim": "Convierte un pequeño muelle en un puerto gigante. Atraca barcos, descarga y vende en el momento justo. Sin internet.",
+   "anahtar": "barco,grúa,contenedor,carga,gestión,simulador,camión,tren,negocio,estrategia,3d,offline,muelle",
+   "aciklama": "Un muelle, una grúa y mucho terreno vacío. El resto depende de ti.\n\nLiman Ustası es un juego de gestión en 3D en el que construyes un puerto desde cero. Los barcos llegan y fondean, tú les das un muelle, las grúas descargan y los camiones y trenes se llevan la carga. Con lo que ganas, el puerto crece.\n\nHAZ CRECER TU PUERTO\n- Muelle de graneles, terminal de contenedores, terminal de líquidos, ferrocarril y muelle de aguas profundas\n- Muchas cargas: maíz, café, contenedores, aceite vegetal, carbón, mineral de cobre y más\n- Grúas e instalaciones que cambian de aspecto con cada mejora\n- Carga en barcos lo que guardas en los silos y expórtalo\n\nTÚ DECIDES\n- Vende ya o guarda la carga hasta que suba el precio\n- Firma un contrato seguro, equilibrado o arriesgado\n- Elige cómo superar tormentas, huelgas, averías e inspecciones\n- Forma a tu equipo y deja que trabaje; quien empieza comete errores\n\nALGO NUEVO CADA DÍA\n- Tareas diarias, el barco de la semana y logros\n- Tres puertos distintos; dos se descargan gratis dentro del juego\n- Traspasa tu puerto y empieza en otro país con una ventaja permanente\n\nEl juego funciona sin internet y se guarda solo. Ningún anuncio se abre por su cuenta.",
+   "goruntu": [
+    "Construye tu propio puerto",
+    "Descarga portacontenedores",
+    "Recibe barcos gigantes",
+    "¿Tormenta? Tú decides",
+    "Vende en el momento justo",
+    "Abre puertos en otros países",
+    "De buques cisterna a trenes"
+   ]
+  },
+  "fr-FR": {
+   "ad": "Liman Ustası : Port Tycoon",
+   "alt": "Navires, grues et conteneurs",
+   "tanitim": "Faites d'un petit quai un port géant. Accostez les navires, déchargez et vendez au bon moment. Sans internet.",
+   "anahtar": "navire,bateau,grue,conteneur,cargo,gestion,simulateur,camion,train,stratégie,3d,hors ligne,quai",
+   "aciklama": "Un quai, une grue et beaucoup de terrain vide. Le reste dépend de vous.\n\nLiman Ustası est un jeu de gestion en 3D où vous construisez un port à partir de rien. Les navires arrivent et jettent l'ancre, vous leur donnez un quai, les grues déchargent, les camions et les trains emportent la marchandise. Vos gains font grandir le port.\n\nAGRANDISSEZ VOTRE PORT\n- Quai vraquier, terminal à conteneurs, terminal liquides, chemin de fer et quai en eau profonde\n- De nombreuses cargaisons : maïs, café, conteneurs, huile végétale, charbon, minerai de cuivre et plus\n- Des grues et des installations qui changent à chaque amélioration\n- Chargez sur des navires le contenu de vos silos et exportez-le\n\nÀ VOUS DE DÉCIDER\n- Vendez tout de suite ou stockez jusqu'à ce que le prix monte\n- Signez un contrat sûr, équilibré ou risqué\n- Choisissez comment gérer tempêtes, grèves, pannes de grue et contrôles douaniers\n- Formez votre équipe et laissez-la travailler ; les débutants font des erreurs\n\nDU NOUVEAU CHAQUE JOUR\n- Tâches du jour, navire de la semaine et succès\n- Trois ports différents, dont deux à télécharger gratuitement dans le jeu\n- Cédez votre port et repartez dans un autre pays avec un bonus permanent\n\nLe jeu fonctionne sans internet et s'enregistre tout seul. Aucune pub ne s'ouvre d'elle-même.",
+   "goruntu": [
+    "Construisez votre port",
+    "Déchargez les porte-conteneurs",
+    "Accueillez des navires géants",
+    "Une tempête ? À vous de décider",
+    "Vendez au bon moment",
+    "Ouvrez de nouveaux ports",
+    "Des navires-citernes aux trains"
+   ]
+  }
+ }
+}

@@ -1,0 +1,34 @@
+name: App Store sayfasi
+
+# magaza/islem.txt degisince calisir. Son satiri "durum" ise yalniz okur, "yukle" ise taslagi doldurur.
+# Incelemeye gondermez.
+on:
+  push:
+    branches: [main, claude/inspiring-planck-1vop4q]
+    paths: [magaza/islem.txt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-sayfasi
+
+jobs:
+  sayfa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PAKET: com.limanustasi.oyun
+      ASC_ISSUER_ID: fb13bf8f-b06f-496e-a355-d93bde454120
+      ASC_KEY_ID: LXS3B5GAPY
+    steps:
+      - uses: actions/checkout@v5
+      - name: Magaza islemi
+        env:
+          ASC_P8: ${{ secrets.ASC_P8 }}
+        run: |
+          python3 araclar/ios/asc.py anahtar "$RUNNER_TEMP/asc/k.p8"
+          python3 -u araclar/ios/magaza.py "$(tail -n 1 magaza/islem.txt)" "$RUNNER_TEMP/asc/k.p8"
+      - name: Anahtari sil
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
