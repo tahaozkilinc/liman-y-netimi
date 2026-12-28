@@ -18,6 +18,8 @@ var vinc_b: VincGorsel        ## 1. rihtimin ikinci vinci
 var kont: KonteynerGorsel     ## konteyner terminali; kurulunca olusur
 var sivi: SiviGorsel          ## sivi terminali
 var derin: DerinGorsel        ## derin su rihtimi
+var fabrika: FabrikaGorsel    ## yem fabrikasi
+var yolcu: YolcuGorsel        ## yolcu terminali
 var ray: DemiryoluGorsel      ## demiryolu istasyonu
 var bant: BantGorsel
 var silo: SiloGorsel
@@ -267,6 +269,14 @@ func _dolu_kur(id: String) -> void:
 		derin = DerinGorsel.new()
 		k.add_child(derin)
 		derin.kur(sim)
+	elif id == "kuzey":
+		fabrika = FabrikaGorsel.new()
+		k.add_child(fabrika)
+		fabrika.kur(sim)
+	elif id == "yolcu":
+		yolcu = YolcuGorsel.new()
+		k.add_child(yolcu)
+		yolcu.kur(sim)
 	elif id == "rihtim2":
 		vinc2 = Vinc2Gorsel.new()
 		k.add_child(vinc2)
@@ -283,16 +293,19 @@ func _dolu_kur(id: String) -> void:
 
 ## Benzetimdeki kurulu/insaat durumunu sahneye yansitir; degisiklik yoksa hicbir sey yapmaz.
 func _yapilar() -> void:
-	var iz := "%s|%s%s%s%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.konteyner.acik, sim.sivi.acik, sim.demiryolu.acik, sim.derin.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
+	var iz := "%s|%s%s%s%s%s%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.konteyner.acik, sim.sivi.acik, sim.demiryolu.acik, sim.derin.acik, sim.fabrika.acik, sim.yolcu.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
 	if iz == _yapi_iz:
 		return
 	_yapi_iz = iz
-	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik, "sivi": sim.sivi.acik, "demiryolu": sim.demiryolu.acik, "derin_su": sim.derin.acik}
-	for id in _bolge:
+	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik, "sivi": sim.sivi.acik, "demiryolu": sim.demiryolu.acik, "derin_su": sim.derin.acik, "kuzey": sim.fabrika.acik, "yolcu": sim.yolcu.acik}
+	for b in Veri.harita["bolgeler"]:
+		var id: String = b["id"]
+		if not _bolge.has(id):
+			continue
 		var a: bool = acik.get(id, false)
 		if a and _bolge[id]["dolu"] == null:
 			_dolu_kur(id)
-		_bolge[id]["bos"].visible = not a and not sim.gl.insaat.has("derin" if id == "derin_su" else id)
+		_bolge[id]["bos"].visible = not a and not sim.gl.insaat.has(b.get("gelistirme", id))
 		if _bolge[id]["zemin"]:
 			_bolge[id]["zemin"].visible = not a
 	_ofis.visible = sim.gl.seviye["mudur"] > 0
@@ -324,10 +337,10 @@ func _gelisimler() -> void:
 		yukleyici = YukleyiciGorsel.new()
 		add_child(yukleyici)
 		yukleyici.kur(Veri.harita)
-	for id in ["ihracat", "vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc"]:
+	for id in ["ihracat", "vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc", "fhat", "fpaket", "ysalon", "ycarsi"]:
 		var sv: int = sim.gl.seviye[id]
 		if _gelisim.get(id, -1) == sv or (id == "vinc2" and vinc2 == null) or (kont == null and id in ["sts", "istifci", "cekici", "kapi"]) \
-				or (sivi == null and id in ["pompa", "boru", "kamyon3"]) or (ray == null and id in ["lokomotif", "istasyon"]) or (id == "dvinc" and derin == null):
+				or (sivi == null and id in ["pompa", "boru", "kamyon3"]) or (ray == null and id in ["lokomotif", "istasyon"]) or (id == "dvinc" and derin == null) or (id in ["fhat", "fpaket"] and fabrika == null) or (id in ["ysalon", "ycarsi"] and yolcu == null):
 			continue
 		var yeni: bool = _gelisim.has(id)
 		_gelisim[id] = sv
@@ -358,6 +371,10 @@ func _gelisimler() -> void:
 				sivi.gelisim(id, k, sv, yeni)
 			"dvinc":
 				derin.gelisim(k, sv + 1, yeni)
+			"fhat", "fpaket":
+				fabrika.gelisim(id, k, yeni)
+			"ysalon", "ycarsi":
+				yolcu.gelisim(id, k, yeni)
 			"lokomotif", "istasyon":
 				ray.gelisim(id, k, sv, yeni)
 
@@ -564,6 +581,10 @@ func guncelle(dt: float, sim_dt: float) -> void:
 		derin.guncelle(gemiler.get(sim.rihtimdaki_gemi(4).no) if sim.rihtimdaki_gemi(4) else null, sim_dt)
 	if ray:
 		ray.guncelle(sim_dt)
+	if fabrika:
+		fabrika.guncelle(sim_dt)
+	if yolcu:
+		yolcu.guncelle(sim_dt)
 	_hava_guncelle(dt)
 	_isaret_guncelle()
 
@@ -768,6 +789,13 @@ func sec(ekran: Vector2) -> Dictionary:
 			aday.append([Vector3(180, 31, vz), Vector3(230, 31, vz), 8.0, {"tur": "vinc", "no": 4}, 0.9])
 			aday.append([Vector3(210, 5, vz), Vector3(210, 26, vz), 8.0, {"tur": "vinc", "no": 4}, 0.9])
 		aday.append([Vector3(262, 4, -250), Vector3(262, 4, -190), 24.0, {"tur": "derin"}, 1.1])
+	if fabrika:
+		aday.append([Vector3(-108, 6, -218), Vector3(-60, 8, -224), 17.0, {"tur": "fabrika"}, 1.1])
+	if yolcu:
+		aday.append([Vector3(376, 4, -274), Vector3(376, 4, -250), 14.0, {"tur": "yolcu"}, 1.0])
+		aday.append([Vector3(366, 2, -300), Vector3(366, 2, -440), 7.0, {"tur": "yolcu"}, 1.1])
+		if yolcu.gemi.visible:
+			aday.append([yolcu.gemi.to_global(Vector3(0, 10, -55)), yolcu.gemi.to_global(Vector3(0, 8, 55)), 13.0, {"tur": "yolcu"}, 0.9])
 	if ray:
 		for t in ["kutu", "sivi"]:
 			var kt: Dictionary = sim.demiryolu.katar[t]

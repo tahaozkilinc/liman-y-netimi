@@ -8,6 +8,8 @@ var _t := 0.0
 var _panel: PanelContainer
 var _odul: Button
 var _dukkan: Dukkan
+var _bitince := Callable()        ## hikaye penceresi kapaninca
+var _secmeli := false             ## secim yapilmadan kapanmaz
 
 
 func _init() -> void:
@@ -29,8 +31,19 @@ func _init() -> void:
 
 
 func kapat() -> void:
+	if _secmeli:
+		return
 	visible = false
 	_odul = null
+	if _bitince.is_valid():
+		var c := _bitince
+		_bitince = Callable()
+		c.call(-1)
+
+
+## Hikaye okunurken oyun durur.
+func hikayede() -> bool:
+	return visible and (_secmeli or _bitince.is_valid())
 
 
 func _ac(kapat_sn: float) -> void:
@@ -38,6 +51,8 @@ func _ac(kapat_sn: float) -> void:
 		_icerik.remove_child(c)
 		c.queue_free()
 	_odul = null
+	_bitince = Callable()
+	_secmeli = false
 	_kapat_t = kapat_sn
 	_t = 0.0
 	visible = true
@@ -86,6 +101,8 @@ func gun_sonu(g: Dictionary) -> void:
 		_satir("tren", tr("GUN_DEMIRYOLU"), "+" + Tema.para(k["demiryolu"]), Tema.IYI)
 	if k.get("derin", 0.0) >= 1.0:
 		_satir("gemi", tr("KASA_DERIN"), "+" + Tema.para(k["derin"]), Tema.IYI)
+	if k.get("yolcu", 0.0) >= 1.0:
+		_satir("gemi", tr("KASA_YOLCU"), "+" + Tema.para(k["yolcu"]), Tema.IYI)
 	if k.get("olay", 0.0) <= -1.0:
 		_satir("uyari", tr("KASA_OLAY"), Tema.para(k["olay"]), Tema.KOTU)
 	if k.get("ceza", 0.0) <= -1.0:
@@ -136,6 +153,51 @@ func secim(simge: String, baslik: String, metin: String, liste: Array, cevap: Ca
 	var z := Tema.dugme(tr("VAZGEC"))
 	z.pressed.connect(kapat)
 	_icerik.add_child(z)
+
+
+## Hikaye bolumu: konusanin portresi, sozu ve varsa secenekler. secenek: [[metin, etki, renk]].
+func hikaye(kisi: String, bolum: String, metin: String, ek: Array, secenek: Array, cevap: Callable) -> void:
+	_ac(INF)
+	_bitince = cevap
+	_secmeli = not secenek.is_empty()
+	var h := Tema.kutu_satir(24)
+	_icerik.add_child(h)
+	var cer := PanelContainer.new()
+	cer.add_theme_stylebox_override("panel", Tema.kutu(Tema.ZEMIN2, 28, Color.TRANSPARENT, 0))
+	cer.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	cer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(cer)
+	var r := TextureRect.new()
+	r.texture = load("res://assets/portreler/%s.png" % kisi)
+	r.custom_minimum_size = Vector2(250, 250)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cer.add_child(r)
+	var v := Tema.kutu_sutun(8)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(v)
+	for q in [[bolum, 44, Tema.YAZI, true], [tr(Veri.hikaye["kisiler"][kisi]), 29, Tema.VURGU, true]]:
+		var l := Tema.yazi(q[0], q[1], q[2], q[3])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	var m := _orta(metin, 33, Tema.YAZI)
+	m.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for q in ek:
+		_satir(q[0], q[1], q[2], q[3])
+	if secenek.is_empty():
+		var b := Tema.dugme(tr("DEVAM"), true)
+		b.pressed.connect(kapat)
+		_icerik.add_child(b)
+	for i in secenek.size():
+		var s: Array = secenek[i]
+		var b := Tema.dugme(s[0] + ("\n" + s[1] if s[1] != "" else ""), i == 0)
+		b.pressed.connect(func() -> void:
+			_secmeli = false
+			_bitince = Callable()
+			kapat()
+			cevap.call(i))
+		_icerik.add_child(b)
 
 
 func hosgeldin(sn: float, tutar: float, mudur: bool, azami: bool, gemi: int, ton: float) -> void:

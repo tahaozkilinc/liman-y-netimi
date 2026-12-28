@@ -16,6 +16,8 @@ var _s_bekle := 0.0
 var _bekle := 0.0
 var gecit: Array = []               ## hemzemin gecitler: [giris s, cikis s]
 var gecit_kapali := false
+var engel: Array[Vector2] = []        ## seritteki araba ve otobusler: [arka s, on s]; gorunum yazar
+var kapi_dolu := false              ## hattin basinda araba var
 var rng: RandomNumberGenerator      ## bos ise kantarda aksilik cikmaz
 var bekleme_ucreti := 0             ## bu adimda bekleme parasi isteyen sofor sayisi
 var _e: Dictionary
@@ -53,6 +55,10 @@ func gecitte() -> bool:
 		for g in gecit:
 			if k.s + 5.2 > g[0] and k.s - 11.0 < g[1]:
 				return true
+	for q in engel:
+		for g in gecit:
+			if q.y > g[0] and q.x < g[1]:
+				return true
 	return false
 
 
@@ -77,7 +83,7 @@ func dolumdaki(a: int) -> Kamyon:
 
 
 func yolla(kno: int) -> bool:
-	if _bekle > 0.0 or kamyonlar.size() >= azami + int(_e["sira"]):
+	if _bekle > 0.0 or kapi_dolu or kamyonlar.size() >= azami + int(_e["sira"]):
 		return false
 	# kuyruk yolun basina kadar uzadiysa yeni tir cikmaz
 	if not kamyonlar.is_empty() and kamyonlar[-1].s < float(_e["takip"]):
@@ -185,6 +191,9 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 					hedef = minf(hedef, on)
 		# hareket: hedefte dur, onundekini takip et
 		var son := minf(hedef, on_s - float(_e["takip"]))
+		for q in engel:
+			if q.x > k.s + 4.0:
+				son = minf(son, q.x - 6.6)
 		var mes := maxf(0.0, son - k.s)
 		var v_izin := minf(_e["hiz"], sqrt(2.0 * _e["ivme"] * mes))
 		k.v = minf(v_izin, k.v + _e["ivme"] * dt)

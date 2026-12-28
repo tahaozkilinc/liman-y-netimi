@@ -135,7 +135,7 @@ func basarim_degeri(b: Dictionary, sim: LimanSim) -> float:
 		"#seviye":
 			return sim.liman_seviyesi
 		"#bolge":
-			return ["rihtim2", "konteyner", "sivi", "demiryolu", "derin"].filter(func(x: String) -> bool: return sim.gl.seviye[x] > 0).size()
+			return ["rihtim2", "konteyner", "sivi", "demiryolu", "derin", "fabrika", "yolcu"].filter(func(x: String) -> bool: return sim.gl.seviye[x] > 0).size()
 		"#zeka":
 			return Ekip.ROL.map(func(r: String) -> int: return sim.ekip.zeka[r]).min()
 		"#para":

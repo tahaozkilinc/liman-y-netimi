@@ -1904,3 +1904,72 @@ def dev_istif():
         m.cubuk((0, 18.8, 0), (h, 13.8 if h > 0 else 12.6, 0), 0.2, renk=y, uc=False)
     m.kutu(31.7, 12.4, 0, 1.4, 1.9, 1.8, 'metal', y, alt=True)
     return m
+
+
+def otobus(renk):
+    """Yolcu servisi; orijin ortada, on +z."""
+    m = Ag()
+    m.pahli_kutu(0, 0.35, 0, 2.5, 1.15, 10.6, 0.16, 'duz', renk)
+    m.pahli_kutu(0, 1.5, 0, 2.46, 1.35, 10.4, 0.2, 'kabin_cam', (0.8, 0.85, 0.9), 'duz', BEYAZ)
+    m.kutu(0, 2.85, -1.0, 1.5, 0.28, 4.0, 'izgara', rgb('d8d8d2'))
+    for s in (1, -1):
+        m.kutu(s * 0.85, 0.6, 5.28, 0.45, 0.24, 0.08, 'far', (1, 0.96, 0.8))
+        m.kutu(s * 0.85, 0.7, -5.28, 0.4, 0.24, 0.08, 'far', (1, 0.2, 0.15))
+    tekerler(m, 1.22, (3.4, -3.2), 0.48, 0.3)
+    return m
+
+
+YOLCU_L, YOLCU_B = 128.0, 18.0
+
+
+def yolcu_gemisi():
+    """Beyaz kruvaziyer: katli balkonlar, filikalar, havuz ve baca. On +z."""
+    m = Ag()
+    L, B, D = YOLCU_L, YOLCU_B, 6.4
+    ak, lac, cam = rgb('f6f4ee'), rgb('1f4e79'), rgb('dfe8ea')
+    tekne(m, L, B, D, ak, lac, guverte_renk=rgb('c9a06c'), bas=0.26, kic_dar=0.86, burun=0.07)
+    for s in (1, -1):
+        m.kutu(s * (B / 2 - 0.03), D * 0.72, -18, 0.16, 0.8, 64, 'duz', rgb('e8622a'))
+        for z in np.arange(-46, 13, 3.4):
+            m.kutu(s * (B / 2 - 0.02), D * 0.42, z, 0.14, 0.8, 0.9, 'kabin_cam', cam)
+    # katlar yukari dogru geri cekilir
+    y = D
+    for k, (z0, z1, w) in enumerate(((-54, 34, 16.6), (-54, 33, 16.6), (-52, 31, 16.2), (-50, 28, 15.6), (-46, 24, 14.6), (-30, 20, 12.0))):
+        m.kutu(0, y, (z0 + z1) / 2, w - 1.0, 2.7, z1 - z0 - 1, 'cam_serit', cam, doseme=(3.0, 2.7))
+        m.kutu(0, y + 2.45, (z0 + z1) / 2, w + 0.5, 0.32, z1 - z0 + 0.8, 'duz', ak, alt=True)
+        if 0 < k < 5:
+            for s in (1, -1):
+                for z in np.arange(z0 + 2, z1 - 1, 4.2):
+                    m.kutu(s * (w / 2 - 0.1), y, z, 0.7, 2.45, 0.14, 'duz', ak)
+                m.kutu(s * (w / 2 + 0.16), y, (z0 + z1) / 2, 0.08, 0.95, z1 - z0 - 1, 'kabin_cam', rgb('bcd6e2'))
+        y += 2.75
+    # kaptan koprusu
+    m.kutu(0, y - 5.5, 27, 19.6, 2.5, 3.2, 'kabin_cam', cam, ust='duz', ust_renk=ak)
+    # havuz guvertesi
+    yh = D + 5 * 2.75
+    m.kutu(0, yh, -38, 6.4, 0.5, 11, 'duz', ak)
+    m.kutu(0, yh + 0.42, -38, 5.2, 0.12, 9.6, 'duz', rgb('39a9cf'))
+    for s in (1, -1):
+        for z in np.arange(-44, -32, 1.9):
+            m.kutu(s * 5.2, yh, z, 1.8, 0.35, 0.8, 'duz', rgb('e8b04a') if int(z) % 2 else mavi_acik())
+    # filikalar
+    for s in (1, -1):
+        for z in np.arange(-40, 22, 10.5):
+            m.pahli_kutu(s * (B / 2 + 0.1), D + 0.4, z, 1.7, 1.5, 6.4, 0.4, 'duz', rgb('e8622a'), 'duz', ak)
+    # baca ve direk
+    m.pahli_kutu(0, y, -14, 5.2, 6.2, 8.2, 0.7, 'duz', lac)
+    m.kutu(0, y + 3.4, -14, 5.35, 1.2, 8.35, 'duz', rgb('e8622a'))
+    for q in (-1.2, 1.2):
+        m.silindir((q, y + 6, -15), (q, y + 7.6, -15.8), 0.55, 0.5, 8, renk=KOYU)
+    m.cubuk((0, y, 12), (0, y + 7, 11), 0.5, renk=ak)
+    m.kutu(0, y + 5, 11.3, 4.2, 0.3, 0.5, 'duz', ak)
+    m.silindir((-3.4, y, 4), (-3.4, y + 1.6, 4), 0.9, 1.3, 10, renk=ak)
+    m.silindir((3.4, y, 4), (3.4, y + 1.6, 4), 0.9, 1.3, 10, renk=ak)
+    # bas guvertesi
+    m.korkuluk([(6.6, D, 36), (3.4, D, 52), (0, D, 58), (-3.4, D, 52), (-6.6, D, 36)], 1.1, ak, 4.0, 0.1)
+    m.kutu(0, D, 44, 2.4, 0.9, 2.0, 'metal', GRI)
+    return m
+
+
+def mavi_acik():
+    return rgb('8cc4dc')

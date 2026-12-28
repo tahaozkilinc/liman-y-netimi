@@ -180,6 +180,21 @@ func _adim(a: Dictionary) -> void:
 			ana.arayuz.callv(a["cagir"][0], a["cagir"].slice(1))
 		else:
 			ana.arayuz.call(a["cagir"])
+	if a.has("hikaye"):
+		var hk: Hikaye = ana.sim.hikaye
+		ana.arayuz.pencere._secmeli = false
+		ana.arayuz.pencere._bitince = Callable()
+		ana.arayuz.pencere.kapat()
+		hk.sunu = {}
+		hk.gorev = {}
+		hk.sira = int(a["hikaye"])
+		hk._ara = 0.0
+	if a.has("hcevap"):
+		ana.arayuz.pencere._secmeli = false
+		var hc: Callable = ana.arayuz.pencere._bitince
+		ana.arayuz.pencere._bitince = Callable()
+		ana.arayuz.pencere.kapat()
+		hc.call(int(a["hcevap"]))
 	if a.has("acil"):
 		var ap: Vector2 = ana.arayuz.etiket.acil[0][0].get_center()
 		await _dokun(ap)

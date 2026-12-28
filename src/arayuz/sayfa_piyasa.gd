@@ -125,9 +125,9 @@ func _tazele() -> void:
 	for id in _satir:
 		var s: Dictionary = _satir[id]
 		var sv := int(Veri.yukler[id]["sv"])
-		var acik: bool = sv <= sim.liman_seviyesi and (sim.sivi.acik or not Veri.yukler[id].get("sivi", false)) and (sim.derin.acik or not Veri.yukler[id].get("derin", false))
+		var acik: bool = sv <= sim.liman_seviyesi and (sim.sivi.acik or not Veri.yukler[id].get("sivi", false)) and (sim.derin.acik or not Veri.yukler[id].get("derin", false)) and (sim.fabrika.acik or not Veri.yukler[id].get("uretim", false))
 		s["dugmeler"].visible = acik
-		s["satir"].visible = acik or (not sonraki and not Veri.yukler[id].get("sivi", false) and not Veri.yukler[id].get("derin", false))      # kilitlilerden yalniz siradaki
+		s["satir"].visible = acik or (not sonraki and not Veri.yukler[id].get("sivi", false) and not Veri.yukler[id].get("derin", false) and not Veri.yukler[id].get("uretim", false))      # kilitlilerden yalniz siradaki
 		sonraki = sonraki or not acik
 		if not acik:
 			s["stok"].text = "%s %d" % [tr("SEVIYE"), sv]
@@ -135,9 +135,10 @@ func _tazele() -> void:
 			s["yon"].text = tr("KILITLI")
 			continue
 		var c: float = sim.piyasa.carpan[id]
+		var pk := sim.fabrika.carpan if sim.uretim_mi(id) else 1.0
 		var ton := sim.stok(id)
-		s["stok"].text = "%s t" % Tema.sayi(ton) if ton < 0.5 else "%s t = %s" % [Tema.sayi(ton), Tema.para(ton * sim.fiyat(id) * sim.stok_kalite(id))]
-		s["fiyat"].text = "$%s/t" % Tema.sayi(sim.fiyat(id), 1)
+		s["stok"].text = "%s t" % Tema.sayi(ton) if ton < 0.5 else "%s t = %s" % [Tema.sayi(ton), Tema.para(ton * sim.fiyat(id) * pk * sim.stok_kalite(id))]
+		s["fiyat"].text = "$%s/t" % Tema.sayi(sim.fiyat(id) * pk, 1)
 		var e := sim.piyasa.egilim(id)
 		s["yon"].text = "%s%s  %s" % ["+" if c >= 1.0 else "-", Tema.yuzde(absf(c - 1.0) * 100.0), tr(["DUSUYOR", "YATAY", "YUKSELIYOR"][e + 1])]
 		var renk: Color = [Tema.KOTU, Tema.SOLUK, Tema.IYI][e + 1]

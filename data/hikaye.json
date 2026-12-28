@@ -1,0 +1,35 @@
+{
+  "_aciklama": "Hikaye bolumleri. sv: bolumun acildigi liman seviyesi. Metin anahtarlari: HK_<id>_B baslik, _M metin, _S0/_S1 secenek, _R0/_R1 secimden sonraki soz, _G gorev, _K gorev bitince, _Y sure dolunca. secim: para_dk (dakikalik gelir katı), itibar, fiyat [yuk, carpan, saniye], iz (sonraki bolumlerde sorulan puan). gorev: olay ve hedef; mutlak: bastan beri sayilir; sure: yaris suresi (sn).",
+  "ilk_sn": 3, "ara_sn": 80, "para_bekle_sn": 240,
+  "kisiler": {"rasim": "HK_RASIM", "defne": "HK_DEFNE", "elif": "HK_ELIF", "kenan": "HK_KENAN", "lale": "HK_LALE", "ingvar": "HK_INGVAR"},
+  "bolumler": {
+    "ana": [
+      {"id": "a1", "sv": 1, "kisi": "rasim"},
+      {"id": "a2", "sv": 3, "kisi": "elif", "secim": [{"para_dk": -4, "itibar": 3, "iz": {"soz": 1}}, {"para_dk": 5, "itibar": -2, "iz": {"borc": 1}}], "gorev": {"olay": "gemi_zamaninda", "hedef": 2, "odul_dk": 4}},
+      {"id": "a3", "sv": 6, "kisi": "kenan", "secim": [{"itibar": 1, "iz": {"soz": 1}}, {"itibar": 0, "iz": {"sert": 1}}]},
+      {"id": "a4", "sv": 8, "kisi": "defne", "gorev": {"olay": "bitti_rihtim2", "hedef": 1, "mutlak": true, "odul_dk": 5, "itibar": 2}},
+      {"id": "a5", "sv": 11, "kisi": "rasim", "gorev": {"olay": "ihracat_gemisi", "hedef": 1, "mutlak": true, "odul_dk": 5, "itibar": 2}},
+      {"id": "a6", "sv": 14, "kisi": "kenan", "secim": [{}, {"itibar": -2}], "gorev": {"olay": "gemi_tamamlandi", "hedef": 4, "sure": 780, "secim": 0, "odul_dk": 12, "itibar": 4, "ceza_dk": 4, "ceza_itibar": -2, "iz": {"yaris": 1}}},
+      {"id": "a7", "sv": 18, "kisi": "elif", "gorev": {"olay": "konteyner_gemisi", "hedef": 1, "mutlak": true, "odul_dk": 6, "itibar": 2}},
+      {"id": "a8", "sv": 22, "kisi": "defne", "secim": [{"para_dk": -8, "itibar": 5, "iz": {"soz": 1}}, {"itibar": -4, "iz": {"cimri": 1}}]},
+      {"id": "a9", "sv": 25, "kisi": "rasim", "gorev": {"olay": "yem_ton", "hedef": 500, "mutlak": true, "odul_dk": 8, "itibar": 2}},
+      {"id": "a10", "sv": 30, "kisi": "kenan", "secim": [{"para_dk": -5, "itibar": 5, "iz": {"soz": 1}}, {"para_dk": 6, "itibar": -3, "iz": {"sert": 1}}]},
+      {"id": "a11", "sv": 34, "kisi": "rasim", "gorev": {"olay": "tren_cikti", "hedef": 3, "mutlak": true, "odul_dk": 8, "itibar": 2}},
+      {"id": "a12", "sv": 39, "kisi": "elif", "gorev": {"olay": "yolcu_gemisi", "hedef": 2, "mutlak": true, "odul_dk": 10, "itibar": 3}},
+      {"id": "a13", "sv": 42, "kisi": "kenan", "secim": [{"para_dk": -14, "itibar": 8, "iz": {"soz": 2}}, {"para_dk": 16, "itibar": -5, "iz": {"cimri": 1}}]},
+      {"id": "a14", "sv": 45, "kisi": "defne", "gorev": {"olay": "dev_gemisi", "hedef": 3, "mutlak": true, "odul_dk": 12, "itibar": 3}},
+      {"id": "a15", "sv": 48, "kisi": "elif", "secim": [{"para_dk": -18, "itibar": 8, "iz": {"soz": 2}}, {"para_dk": 12, "iz": {"cimri": 1}}]},
+      {"id": "a16", "sv": 56, "kisi": "rasim", "son": {"iz": "soz", "en_az": 5}}
+    ],
+    "mercan": [
+      {"id": "m1", "sv": 1, "kisi": "lale", "gorev": {"olay": "gemi_zamaninda", "hedef": 5, "odul_dk": 6, "itibar": 2}},
+      {"id": "m2", "sv": 20, "kisi": "lale", "secim": [{"para_dk": -6, "itibar": 5}, {"para_dk": 8, "itibar": -4}]},
+      {"id": "m3", "sv": 26, "kisi": "lale", "gorev": {"olay": "gemi_tamamlandi", "hedef": 4, "sure": 900, "odul_dk": 15, "itibar": 5}}
+    ],
+    "fiyort": [
+      {"id": "f1", "sv": 1, "kisi": "ingvar", "gorev": {"olay": "konteyner_gemisi", "hedef": 2, "odul_dk": 6, "itibar": 2}},
+      {"id": "f2", "sv": 27, "kisi": "ingvar", "secim": [{"para_dk": -7, "itibar": 6}, {"itibar": -3}]},
+      {"id": "f3", "sv": 32, "kisi": "ingvar", "gorev": {"olay": "gemi_tamamlandi", "hedef": 5, "sure": 900, "odul_dk": 16, "itibar": 5}}
+    ]
+  }
+}

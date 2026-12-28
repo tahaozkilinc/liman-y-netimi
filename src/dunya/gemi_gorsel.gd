@@ -156,7 +156,7 @@ func durak(durum: Gemi.Durum, p: float) -> Vector3:
 			q = Malzeme.poz(y["yanasma"][r], smoothstep(0.0, 1.0, p) * 0.5 + p * 0.5)
 			q.z += sin(_t * 0.13) * 1.6 * (1.0 - smoothstep(0.0, 0.1, p))
 		Gemi.Durum.AYRILMA:
-			q = Malzeme.poz(y["terk" + ek] if gemi.kacti else y["ayrilma"][r], pow(p, 1.35))
+			q = Malzeme.poz(y["terk" + ek] if gemi.kacti else y["ayrilma"][r], Gemi.ayrilma_yolu(p))
 		_:
 			q = Malzeme.poz(y["yanasma"][r], 1.0)
 	return q

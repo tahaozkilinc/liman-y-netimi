@@ -93,7 +93,7 @@ def engeller(kurulu, kont=False, sivi=False):
     """[(ad, sekil)] kurulu: rihtim2 acik mi"""
     d = []
     dosya = ['bolge_dokme', 'bolge_idare', 'sehir_guney', 'sehir_guney2', 'sehir_bati', 'dalgakiran', 'tepeler',
-             'bolge_konteyner' if kont else 'bos_konteyner', 'bolge_sivi' if sivi else 'bos_sivi', 'bolge_demiryolu' if sivi else 'bos_demiryolu', 'bos_kuzey', 'bos_derin_su', 'bolge_rihtim2' if kurulu else 'bos_rihtim2']
+             'bolge_konteyner' if kont else 'bos_konteyner', 'bolge_sivi' if sivi else 'bos_sivi', 'bolge_demiryolu' if sivi else 'bos_demiryolu', 'bolge_kuzey' if kont else 'bos_kuzey', 'bolge_yolcu' if kont else 'bos_yolcu', 'bos_derin_su', 'bolge_rihtim2' if kurulu else 'bos_rihtim2']
     for f in dosya:
         for ad, m in aglar(f).items():
             d += [(ad, g) for g in golge(m, 0.45, 3.7)]

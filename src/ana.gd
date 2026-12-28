@@ -118,7 +118,7 @@ func _process(dt: float) -> void:
 		_kapaliyken(an - _son_an)
 	_son_an = an
 	dt = minf(dt, 0.1)
-	var sdt := dt * hiz if not arayuz.menude() and not dukkan.gosteriliyor else 0.0
+	var sdt := dt * hiz if not arayuz.menude() and not dukkan.gosteriliyor and not arayuz.pencere.hikayede() else 0.0
 	dukkan.guncelle(dt)
 	AudioServer.set_bus_mute(0, dukkan.gosteriliyor)
 	if sdt > 0.0:

@@ -156,7 +156,7 @@ func _hedef(i: int, is_: Array, sn: float) -> Array:
 			return _temas(g, g.simdi() if sn <= 0.0 else g.ileride(sn), i) + [true]
 		var c := _temas(g, g.durak(Gemi.Durum.YANASMA, sakin), i)
 		return [c[0] - Vector2(sin(c[1]), cos(c[1])) * 18.0, c[1], false]
-	if g and g.gemi.ilerleme() + sn / g.gemi.sure > 0.45:
+	if g and g.gemi.ilerleme() + sn / g.gemi.sure > 0.36:
 		# ayrilan geminin kicinin arkasindan, dumen suyunun iki yaninda
 		var q := g.ileride(sn)
 		if q.y > -230.0:
@@ -504,7 +504,9 @@ func _adim(i: int, p: Vector2, a: float, gemi: Array, dt: float) -> void:
 	for j: int in r["ekip"]:
 		if j != i:
 			oteki.append(DenizYolu.kutu(tek[j]["p"], tek[j]["a"], yari.x + 0.3, yari.y + 0.3))
-	var sabit := oteki + gemi.map(func(k: Dictionary) -> Dictionary: return DenizYolu.sis(k, 0.4, 0.4))
+	# yaslanma isi yokken gemiden biraz daha acik durur
+	var pay_g := 0.4 if r["faz"] == 1 or r["geri"] > 0.0 else 1.6
+	var sabit := oteki + gemi.map(func(k: Dictionary) -> Dictionary: return DenizYolu.sis(k, pay_g, pay_g))
 	for q: Array in [[p, a], [r["p"], a], [p, r["a"]]]:
 		if _bos(DenizYolu.kutu(q[0], q[1], yari.x, yari.y), su, sabit):
 			r["p"] = q[0]

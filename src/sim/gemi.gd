@@ -101,6 +101,11 @@ func oran() -> float:
 	return 1.0 - kalan() / maxf(toplam(), 1.0)
 
 
+## Ayrilmanin p aninda yolun ne kadari gecildi: rihtimdan agir agir acilir, acik denizde sabit hizla gider.
+static func ayrilma_yolu(p: float) -> float:
+	return 0.8 * pow(p / 0.7, 1.3) if p < 0.7 else lerpf(0.8, 1.0, (p - 0.7) / 0.3)
+
+
 func ilerleme() -> float:
 	return clampf(t / maxf(sure, 0.001), 0.0, 1.0)
 

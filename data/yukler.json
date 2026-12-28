@@ -6,6 +6,7 @@
     {"id": "aycicegi", "ad": "YUK_AYCICEGI", "renk": "6b6660", "renk2": "2c2a2b", "gelir_ton": 66, "agirlik": 2, "sv": 6},
     {"id": "pirinc", "ad": "YUK_PIRINC", "renk": "ece7d6", "renk2": "c9c2ac", "gelir_ton": 80, "agirlik": 2.5, "sv": 21},
     {"id": "kahve", "ad": "YUK_KAHVE", "renk": "7a4a2b", "renk2": "4a2a17", "gelir_ton": 125, "agirlik": 2, "sv": 25},
+    {"id": "yem", "ad": "YUK_YEM", "renk": "b8a05a", "renk2": "7f6a38", "gelir_ton": 150, "agirlik": 0, "sv": 25, "uretim": true},
     {"id": "konteyner", "ad": "YUK_KONTEYNER", "renk": "4f8fc0", "renk2": "c4563c", "gelir_ton": 7000, "agirlik": 0, "sv": 1, "kutu": true},
     {"id": "yag", "ad": "YUK_YAG", "renk": "e8c23a", "renk2": "c79a1e", "gelir_ton": 600, "agirlik": 3, "sv": 30, "sivi": true},
     {"id": "melas", "ad": "YUK_MELAS", "renk": "8a4a22", "renk2": "5c2f14", "gelir_ton": 400, "agirlik": 3, "sv": 30, "sivi": true},

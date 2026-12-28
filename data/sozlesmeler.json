@@ -6,7 +6,7 @@
   "ceza_orani": 0.16,
   "ceza_azami": 1.6,
   "serbest_carpani": 1.35,
-  "serbest_sabit_sn": 80,
+  "serbest_sabit_sn": 104,
   "spot": {"ton": 1.0, "sure": 1.25, "prim": 0.7, "ceza": 0.6},
   "turler": [
     {"id": "guvenli", "ad": "SZ_GUVENLI", "gemi": [2, 3], "ton": 0.9, "sure": 1.8, "prim": 0.4, "ceza": 0.0, "odul": 0.05, "hak": 99},

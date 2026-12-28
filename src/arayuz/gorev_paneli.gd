@@ -11,6 +11,7 @@ var _satir := {}
 var _liste: VBoxContainer
 var _baslik: HBoxContainer
 var _dar := false
+var hiz := 1.0
 
 
 func kur(s: LimanSim) -> void:
@@ -42,6 +43,9 @@ func dar(d: bool) -> void:
 
 func guncelle(dt: float) -> void:
 	var aktif := sim.gorev.guncelle(dt, sim.liman_seviyesi)
+	# suren hikaye gorevi en ustte durur
+	if not sim.hikaye.gorev.is_empty() and not _dar:
+		aktif = [{"id": "hk_" + sim.hikaye.gorev["id"], "hikaye": true, "ad": Hikaye.anahtar(sim.hikaye.gorev["id"], "G")}] + aktif.slice(0, 2)
 	# siradaki gorevler azalinca bosalan yeri gunluk gorevler doldurur
 	aktif = aktif.duplicate()
 	for q in sim.hedef.gunluk:
@@ -101,6 +105,18 @@ func _satir_guncelle(g: Dictionary) -> void:
 		s["cubuk"].value = sim.hedef.ilerleme(q, sim) / q["hedef"]
 		s["simge"].texture = Tema.simge_doku("saat")
 		s["simge"].self_modulate = Tema.SOLUK
+		return
+	if g.has("hikaye"):
+		if sim.hikaye.gorev.is_empty():
+			return
+		var hd := float(sim.hikaye.bolum(sim.hikaye.gorev["id"])["gorev"]["hedef"])
+		var de := sim.hikaye.gorev_deger(sim)
+		var ka := sim.hikaye.kalan()
+		s["say"].text = Tema.sure(ka / maxf(hiz, 1.0)) if ka >= 0.0 else "%s/%s" % [Tema.sayi(floorf(de)), Tema.sayi(hd)]
+		s["say"].add_theme_color_override("font_color", Tema.KOTU if ka >= 0.0 and ka < 120.0 else Tema.UYARI)
+		s["cubuk"].value = de / hd
+		s["simge"].texture = Tema.simge_doku("sozlesme")
+		s["simge"].self_modulate = Tema.UYARI
 		return
 	var h := float(g["hedef"])
 	var bitti: bool = sim.gorev.biten.has(g["id"])

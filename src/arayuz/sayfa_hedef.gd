@@ -3,6 +3,7 @@ extends Sayfa
 ## Gunluk gorevler, haftanin gemisi, basarimlar ve limani devretme.
 
 signal devret_iste
+signal bolum_oku(i: int)
 
 var _gunluk: VBoxContainer
 var _gun_l: Label
@@ -13,6 +14,8 @@ var _devir_k: PanelContainer
 var _devir_l: Label
 var _devir_b: Button
 var _bas := {}
+var _hk: Array = []               ## hikaye karti
+var _hk_n := -1
 var _gs: Array = []
 
 
@@ -54,6 +57,10 @@ func _kur() -> void:
 		sim.hedef.hafta_cagir(sim)
 		_tazele())
 	h[1].add_child(_hafta_b)
+	_hk = _kart("sozlesme", "HK_BASLIK")
+	_hk.append(_metin(_hk[1]))
+	_hk.append(Tema.kutu_sutun(8))
+	_hk[1].add_child(_hk[4])
 	var d := _kart("liman", "DEVIR_BASLIK", Tema.IYI)
 	_devir_k = d[0]
 	_devir_l = _metin(d[1])
@@ -128,6 +135,27 @@ func _tazele() -> void:
 		_hafta_l.text = tr("HAFTA_KILITLI").format([sv])
 	else:
 		_hafta_l.text = tr("HAFTA_" + h.haftalik.to_upper()).format([Tema.para(h.hafta_odulu(sim))])
+	# hikaye defteri: yeni bolum ustte
+	var hk := sim.hikaye
+	_hk[0].visible = not hk.gecmis.is_empty()
+	_hk[2].text = "%d/%d" % [hk.gecmis.size(), hk.liste.size()]
+	_hk[3].text = (tr("HK_BITTI") if hk.sira >= hk.liste.size() else tr("HK_SONRAKI").format([int(hk.liste[hk.sira]["sv"])])) + "\n" + tr("HK_NOT")
+	if _hk_n != hk.gecmis.size():
+		_hk_n = hk.gecmis.size()
+		for c in _hk[4].get_children():
+			c.queue_free()
+		for i in range(_hk_n - 1, -1, -1):
+			var bl := hk.bolum(hk.gecmis[i][0])
+			if bl.is_empty():
+				continue
+			var b := Tema.dugme("  %d. %s" % [i + 1, tr(Hikaye.anahtar(bl["id"], "B"))])
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.icon = load("res://assets/portreler/%s.png" % bl["kisi"])
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 60)
+			b.mouse_filter = Control.MOUSE_FILTER_PASS
+			b.pressed.connect(func() -> void: bolum_oku.emit(i))
+			_hk[4].add_child(b)
 	# devir
 	var p := sim.devir_puani()
 	_devir_k.visible = sim.liman_seviyesi >= 30 or sim.bonus.values().max() > 0

@@ -151,6 +151,13 @@ func _draw() -> void:
 		if gv.gemi.durum == Gemi.Durum.DEMIR:
 			var u := fmod(_t, 1.2) / 1.2
 			draw_arc(p, 10.0 + 22.0 * u, 0, TAU, 24, Color(renk, 1.0 - u), 3.0)
+	if dunya.yolcu and dunya.yolcu.gemi.visible:
+		var gy: Node3D = dunya.yolcu.gemi
+		var p := _nokta(gy.global_position)
+		if _icinde(p):
+			var on := (_nokta(gy.to_global(Vector3(0, 0, 45))) - p).normalized()
+			var yan := on.orthogonal()
+			draw_colored_polygon([p + on * 17.0, p + yan * 6.0 - on * 13.0, p - yan * 6.0 - on * 13.0], Color(0.95, 0.97, 1.0))
 	draw_arc(m, r - 2.0, 0, TAU, 72, Tema.CIZGI, 5.0, true)
 
 

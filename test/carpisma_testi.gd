@@ -1,12 +1,12 @@
 extends Node
 ## Hareketli hicbir sey bir digerinin icinden gecmemeli: gemiler, romorkorler, tekneler, kamyonlar, yol trafigi.
-## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: LIMAN, TOHUM, DK, HIZ=1|2|3, KUR=0..4; 2: konteyner terminali, 3: sivi terminali ve demiryolu, 4: derin su rihtimi da acik)
+## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: LIMAN, TOHUM, DK, HIZ=1|2|3, KUR=0..5; 2: konteyner terminali, 3: sivi terminali ve demiryolu, 4: derin su rihtimi, 5: fabrika ve yolcu terminali de acik)
 ## Sabit yapilarla cakisma icin: python3 araclar/yol_denetimi.py
 
 const ADIM := 1.0 / 15.0
 
 ## araclar/model/harita.py icindeki liman kara parcalari
-const KARA := [Rect2(-149.4, -264.4, 162.8, 409), Rect2(-149.4, 0.6, 479, 144), Rect2(198.6, -129.4, 131, 274), Rect2(196.6, -264.4, 103, 89), Rect2(300.6, -264.4, 29, 409)]
+const KARA := [Rect2(-149.4, -264.4, 162.8, 409), Rect2(-149.4, 0.6, 479, 144), Rect2(198.6, -129.4, 131, 274), Rect2(196.6, -264.4, 103, 89), Rect2(300.6, -264.4, 29, 409), Rect2(361.6, -454.0, 8.8, 180), Rect2(350.6, -290, 41, 60)]
 
 var _say := {}
 var _hrk := []                     ## romorkor hareketi: [hiz, yana hiz, donus derece/sn] (oyun saniyesiyle)
@@ -28,24 +28,30 @@ func _ready() -> void:
 		sim.liman_seviyesi = 17
 		for id in {"rihtim2": 1, "vinc1": 8, "vinc1b": 1, "bant": 5, "silo": 3, "dolum": 2, "kamyon1": 7, "kamyon2": 3, "vinc2": 4, "romorkor": 3}:
 			sim.gl.seviye[id] = {"rihtim2": 1, "vinc1": 8, "vinc1b": 1, "bant": 5, "silo": 3, "dolum": 2, "kamyon1": 7, "kamyon2": 3, "vinc2": 4, "romorkor": 3}[id]
-		if OS.get_environment("KUR") in ["2", "3", "4"]:
+		if OS.get_environment("KUR") in ["2", "3", "4", "5"]:
 			sim.liman_seviyesi = 30
 			for id in ["konteyner", "sts2"]:
 				sim.gl.seviye[id] = 1
 			if tohum % 2:
 				for id in ["sts", "istifci", "cekici", "saha", "soguk", "kapi"]:
 					sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
-		if OS.get_environment("KUR") in ["3", "4"]:
+		if OS.get_environment("KUR") in ["3", "4", "5"]:
 			sim.liman_seviyesi = 41
 			for id in ["sivi", "demiryolu"]:
 				sim.gl.seviye[id] = 1
 			if tohum % 2:
 				for id in ["pompa", "tank", "kamyon3", "vagon", "lokomotif", "istasyon"]:
 					sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
-		if OS.get_environment("KUR") == "4":
+		if OS.get_environment("KUR") in ["4", "5"]:
 			sim.liman_seviyesi = 50
 			sim.gl.seviye["derin"] = 1
 			for id in ["dvinc", "dbant", "dyigin"]:
+				sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
+		if OS.get_environment("KUR") == "5":
+			sim.liman_seviyesi = 56
+			for id in ["fabrika", "yolcu"]:
+				sim.gl.seviye[id] = 1
+			for id in ["fhat", "fpaket", "ysalon", "ycarsi"]:
 				sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
 		sim._uygula()
 	sim._gemi_no = 3
@@ -140,6 +146,11 @@ func _kutu(l: Array, tur: String, no: int, n: Node3D, en: float, arka: float, on
 	l.append({"tur": tur, "no": no, "p": p + z * (arka + on) * 0.5, "x": x, "z": z, "a": en, "b": (on - arka) * 0.5, "r": Vector2(en, (on - arka) * 0.5).length()})
 
 
+func _arac(l: Array, tur: String, no: int, q: Dictionary, en: float) -> void:
+	var z := Vector2(sin(q["a"]), cos(q["a"]))
+	l.append({"tur": tur, "no": no, "p": q["p"], "x": Vector2(z.y, -z.x), "z": z, "a": en, "b": q["boy"].y - 0.1, "r": q["boy"].length()})
+
+
 func _duz(l: Array, tur: String, no: int, p: Vector2, en: float, boy: float) -> void:
 	l.append({"tur": tur, "no": no, "p": p, "x": Vector2.RIGHT, "z": Vector2.DOWN, "a": en, "b": boy, "r": Vector2(en, boy).length()})
 
@@ -161,6 +172,8 @@ func _bak(d: Dunya, t: float) -> void:
 	var kara := []
 	for g in d.gemiler.values():
 		_kutu(su, "gemi" + ("_kacan" if g.gemi.kacti else ["_giris", "_demir", "_yanasma", "", "", "", "_ayrilma", ""][g.gemi.durum]), g.gemi.no, g, g.yari.x - 0.15, -g.yari.y, g.yari.y)
+	if d.yolcu and d.yolcu.gemi.visible:
+		_kutu(su, "kruvaziyer", 900, d.yolcu.gemi, YolcuGorsel.YARI.x - 0.15, -YolcuGorsel.YARI.y, YolcuGorsel.YARI.y)
 	for i in 3:
 		var n: Node3D = d.cevre.filo.tek[i]["n"]
 		if not n.visible:
@@ -205,6 +218,14 @@ func _bak(d: Dunya, t: float) -> void:
 			_kutu(kara, "trafik", 5000 + i, a["n"], 1.0 if a["d"] == null else 1.2, -2.2, 2.2 if a["d"] == null else 4.9)
 			if a["d"]:
 				_kutu(kara, "trafik", 5000 + i, a["d"], 1.2, -11.0, 0.9)
+	for i in d.cevre.servis.arac.size():
+		var a: Dictionary = d.cevre.servis.arac[i]
+		if a["durum"] != ServisYolu.EVDE:
+			_arac(kara, "oto", 6000 + i, a, 0.95)
+	for i in d.cevre.servis._otobus.size():
+		var a: Dictionary = d.cevre.servis._otobus[i]
+		if a["durum"] != ServisYolu.EVDE:
+			_arac(kara, "otobus", 6900 + i, a, 1.25)
 	var sabit := []
 	if d.kont:
 		var ko := d.sim.konteyner

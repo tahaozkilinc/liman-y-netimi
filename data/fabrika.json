@@ -1,0 +1,8 @@
+{
+  "_aciklama": "Yem fabrikasi. girdi: ogutulebilen tahillar. asgari_ton: silolarda bunun altina inilmez. kap_sn: urun silosu bu kadar saniyelik uretimi alir. ton_enerji: ton basina gider.",
+  "girdi": ["misir", "soya", "aycicegi"],
+  "asgari_ton": 60,
+  "kap_sn": 420,
+  "ton_enerji": 3,
+  "tecrube_ton": 0.05
+}

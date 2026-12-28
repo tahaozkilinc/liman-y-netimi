@@ -40,9 +40,12 @@
     {"id": "ihracat_ton", "ad": "GOREV_IHRACAT_TON", "olay": "ihracat_ton", "hedef": 12000, "gorununce": true, "sv": 23, "odul": 650000, "xp": 350},
     {"id": "kzaman_15", "ad": "GOREV_KZAMAN_15", "olay": "konteyner_zamaninda", "hedef": 15, "gorununce": true, "sv": 24, "odul": 800000, "xp": 400},
     {"id": "kamyon_600", "ad": "GOREV_KAMYON_600", "olay": "kamyon_cikti", "hedef": 600, "gorununce": true, "sv": 25, "odul": 900000, "xp": 400},
+    {"id": "fabrika", "ad": "GOREV_FABRIKA", "olay": "bitti_fabrika", "hedef": 1, "sv": 25, "odul": 500000, "xp": 250},
+    {"id": "yem_3000", "ad": "GOREV_YEM_3000", "olay": "yem_ton", "hedef": 3000, "gorununce": true, "sv": 25, "odul": 300000, "xp": 250},
     {"id": "ihrac_200", "ad": "GOREV_IHRAC_200", "olay": "ihrac_yuklendi", "hedef": 200, "gorununce": true, "sv": 26, "odul": 1100000, "xp": 500},
     {"id": "gemi_80", "ad": "GOREV_GEMI_80", "olay": "gemi_tamamlandi", "hedef": 80, "gorununce": true, "sv": 27, "odul": 1400000, "xp": 550},
     {"id": "seviye_30", "ad": "GOREV_SEVIYE_30", "olay": "seviye", "hedef": 29, "sv": 24, "odul": 1500000, "xp": 0},
+    {"id": "yem_20000", "ad": "GOREV_YEM_20000", "olay": "yem_ton", "hedef": 20000, "gorununce": true, "sv": 28, "odul": 800000, "xp": 400},
     {"id": "sivi", "ad": "GOREV_SIVI", "olay": "bitti_sivi", "hedef": 1, "sv": 30, "odul": 400000, "xp": 300},
     {"id": "tanker_gemi", "ad": "GOREV_TANKER_GEMI", "olay": "tanker_gemisi", "hedef": 1, "gorununce": true, "sv": 30, "odul": 400000, "xp": 250},
     {"id": "vana_kapat", "ad": "GOREV_VANA_KAPAT", "olay": "vana_kapatildi", "hedef": 1, "gorununce": true, "sv": 30, "odul": 300000, "xp": 200},
@@ -56,6 +59,18 @@
     {"id": "tanker_zaman_5", "ad": "GOREV_TANKER_ZAMAN", "olay": "tanker_zamaninda", "hedef": 5, "gorununce": true, "sv": 35, "odul": 900000, "xp": 500},
     {"id": "tren_15", "ad": "GOREV_TREN_15", "olay": "tren_cikti", "hedef": 15, "gorununce": true, "sv": 36, "odul": 1500000, "xp": 700},
     {"id": "sivi_40000", "ad": "GOREV_SIVI_40000", "olay": "sivi_ton", "hedef": 40000, "gorununce": true, "sv": 37, "odul": 2500000, "xp": 900},
-    {"id": "seviye_42", "ad": "GOREV_SEVIYE_42", "olay": "seviye", "hedef": 41, "sv": 37, "odul": 6000000, "xp": 0}
+    {"id": "seviye_42", "ad": "GOREV_SEVIYE_42", "olay": "seviye", "hedef": 41, "sv": 37, "odul": 6000000, "xp": 0},
+    {"id": "yolcu", "ad": "GOREV_YOLCU", "olay": "bitti_yolcu", "hedef": 1, "sv": 39, "odul": 2500000, "xp": 600},
+    {"id": "yolcu_3", "ad": "GOREV_YOLCU_3", "olay": "yolcu_mutlu", "hedef": 3, "gorununce": true, "sv": 39, "odul": 1500000, "xp": 500},
+    {"id": "tur_3", "ad": "GOREV_TUR_3", "olay": "sehir_turu", "hedef": 3, "gorununce": true, "sv": 40, "odul": 1500000, "xp": 500},
+    {"id": "yolcu_40000", "ad": "GOREV_YOLCU_40000", "olay": "yolcu", "hedef": 40000, "gorununce": true, "sv": 41, "odul": 3000000, "xp": 800},
+    {"id": "derin", "ad": "GOREV_DERIN", "olay": "bitti_derin", "hedef": 1, "sv": 43, "odul": 5000000, "xp": 800},
+    {"id": "dev_5", "ad": "GOREV_DEV_5", "olay": "dev_gemisi", "hedef": 5, "gorununce": true, "sv": 43, "odul": 3000000, "xp": 800},
+    {"id": "derin_60000", "ad": "GOREV_DERIN_60000", "olay": "derin_ton", "hedef": 60000, "gorununce": true, "sv": 44, "odul": 4000000, "xp": 900},
+    {"id": "tren_40", "ad": "GOREV_TREN_40", "olay": "tren_cikti", "hedef": 40, "gorununce": true, "sv": 46, "odul": 5000000, "xp": 900},
+    {"id": "sozlesme_15", "ad": "GOREV_SOZLESME_15", "olay": "sozlesme_bitti", "hedef": 15, "gorununce": true, "sv": 47, "odul": 5000000, "xp": 1000},
+    {"id": "yolcu_g20", "ad": "GOREV_YOLCU_G20", "olay": "yolcu_gemisi", "hedef": 20, "gorununce": true, "sv": 48, "odul": 7000000, "xp": 1200},
+    {"id": "derin_300000", "ad": "GOREV_DERIN_300000", "olay": "derin_ton", "hedef": 300000, "gorununce": true, "sv": 50, "odul": 9000000, "xp": 1500},
+    {"id": "seviye_56", "ad": "GOREV_SEVIYE_56", "olay": "seviye", "hedef": 55, "sv": 51, "odul": 20000000, "xp": 0}
   ]
 }

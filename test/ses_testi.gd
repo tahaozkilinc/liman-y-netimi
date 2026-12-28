@@ -10,7 +10,7 @@ func _ready() -> void:
 	ana.set_process(false)
 	var s: Ses = ana.ses
 	ana.dunya.kamera.hedef = ana.dunya.rihtim_yeri(0)
-	for i in 15 * 900:
+	for i in 15 * 1500:
 		ana.sim.ilerlet(1.0 / 15.0)
 		if i % 4 == 0:
 			for g in ana.sim.gemiler:

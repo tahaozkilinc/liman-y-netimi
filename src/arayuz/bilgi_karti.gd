@@ -176,7 +176,7 @@ func ac(t: String, n: Variant = null) -> void:
 	tur = t
 	nesne = n
 	visible = true
-	_cubuk.visible = t in ["gemi", "kamyon", "vinc", "saha", "tren"]
+	_cubuk.visible = t in ["gemi", "kamyon", "vinc", "saha", "tren", "fabrika", "yolcu"]
 	_ambar.visible = t == "gemi"
 	_silo.visible = t == "silo" or t == "sivi"
 	_izgara.visible = t != "bolge"
@@ -192,12 +192,12 @@ func ac(t: String, n: Variant = null) -> void:
 		_b_tren[q].visible = t == "tren"
 	_dugmeler2.visible = t == "sivi" or t == "tren"
 	_b_gelistir.visible = false
-	_b_sayfa.visible = t in ["vinc", "silo", "saha", "sivi", "tren", "derin"]
+	_b_sayfa.visible = t in ["vinc", "silo", "saha", "sivi", "tren", "derin", "fabrika", "yolcu"]
 	_sayfa = "piyasa" if t == "silo" else "gelistir"
 	_b_sayfa.text = tr("SEKME_PIYASA" if t == "silo" else "SEKME_GELISTIR")
 	_b_yagmur.visible = t == "vinc" or t == "gemi"
-	_b_takip.visible = not t in ["bolge", "yapi", "saha", "sivi", "derin"]
-	_simge.texture = Tema.simge_doku({"gemi": "gemi", "vinc": "vinc", "silo": "depo", "kamyon": "kamyon", "bolge": "kilit", "yapi": "mudur", "saha": "istif", "sivi": "damla", "tren": "tren", "derin": "liman"}[t])
+	_b_takip.visible = not t in ["bolge", "yapi", "saha", "sivi", "derin", "fabrika", "yolcu"]
+	_simge.texture = Tema.simge_doku({"gemi": "gemi", "vinc": "vinc", "silo": "depo", "kamyon": "kamyon", "bolge": "kilit", "yapi": "mudur", "saha": "istif", "sivi": "damla", "tren": "tren", "derin": "liman", "fabrika": "depo", "yolcu": "gemi"}[t])
 	guncelle()
 
 
@@ -237,6 +237,10 @@ func guncelle() -> void:
 			_mudur()
 		"derin":
 			_derin()
+		"fabrika":
+			_fabrika()
+		"yolcu":
+			_yolcu()
 		"silo":
 			_depo()
 		"kamyon":
@@ -315,6 +319,46 @@ func _derin() -> void:
 	_b_gelistir.disabled = false
 	_gelistir = "#sulama"
 	_b_gelistir.text = tr("SULAMA_ACIK" if d.sulama else "SULAMA_KAPALI")
+
+
+func _fabrika() -> void:
+	var f := sim.fabrika
+	_baslik.text = tr("GL_FABRIKA")
+	var d := "FABRIKA_DURDU" if not f.calis else ("FABRIKA_DOLU" if f.dolu() else ("FABRIKA_CALISIYOR" if f.girdi != "" else "FABRIKA_TAHIL_YOK"))
+	_dur(tr(d), Tema.IYI if d == "FABRIKA_CALISIYOR" else Tema.UYARI)
+	_dolgu(_cubuk, Veri.yukler["yem"]["renk_c"], f.stok / f.kapasite())
+	_hucreler([
+		["FABRIKA_STOK", "%s t" % Tema.sayi(f.stok)],
+		["FABRIKA_URETIM", ("%s " + Tema.birim("t/sn")) % Tema.sayi(f.hiz, 1)],
+		["FABRIKA_GIRDI", tr(Veri.yukler[f.girdi]["ad"]) if f.girdi != "" else "-"],
+		["FABRIKA_FIYAT", "$%s/t" % Tema.sayi(sim.fiyat("yem") * f.carpan, 1), Tema.IYI]])
+	_not.visible = true
+	_not.text = tr("FABRIKA_NOT")
+	_b_gelistir.visible = true
+	_b_gelistir.disabled = false
+	_gelistir = "#fabrika"
+	_b_gelistir.text = tr("FABRIKA_KAPAT" if f.calis else "FABRIKA_AC")
+
+
+func _yolcu() -> void:
+	var y := sim.yolcu
+	var vr := y.gemi_var()
+	_baslik.text = y.ad if vr else tr("GL_YOLCU")
+	_dur(tr("YD_%d" % y.durum), Tema.VURGU if vr else Tema.SOLUK)
+	_dolgu(_cubuk, Tema.VURGU, y.oran() if y.bagli() else (y.ilerleme() if vr else 0.0))
+	var m := y.memnun_carpani()
+	_hucreler([
+		["YOLCU_SAYISI", Tema.sayi(y.kisi) if vr else "-"],
+		["KALAN_SURE", _sure_yaz(y.kalan_sn()) if vr else "-"],
+		["YOLCU_MEMNUN", Tema.yuzde(m * 100.0) if vr else "-", Tema.IYI if m >= 1.0 else (Tema.UYARI if m > 0.8 else Tema.KOTU)],
+		["YOLCU_KAZANC", Tema.para(y.kazanc if vr else 0.0), Tema.IYI],
+		["YOLCU_TOPLAM", Tema.sayi(y.toplam_kisi)]])
+	_not.visible = true
+	_not.text = tr("YOLCU_NOT")
+	_b_gelistir.visible = y.tur or (y.durum >= YolcuTerminali.GELIYOR and y.durum <= YolcuTerminali.INIYOR)
+	_b_gelistir.disabled = not y.tur_olur(sim)
+	_gelistir = "#tur"
+	_b_gelistir.text = tr("YOLCU_TUR_VAR") if y.tur else "%s  %s" % [tr("YOLCU_TUR"), Tema.para(y.tur_ucreti(sim))]
 
 
 func _dev_vinc() -> void:

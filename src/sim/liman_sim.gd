@@ -19,7 +19,7 @@ const SAKLA := ["zaman", "para", "toplam_ton", "satilan_ton", "gelen_ton", "bite
 	"itibar", "kacan_gemi", "satislar", "satis_gun", "gemi_gun", "_gemi_bekle_k", "_gemi_bekle_s", "_gemi_bekle_d",
 	"ek_fiyat", "ozel_gemi", "alinan_islem"]
 ## Kasa defteri kalemleri.
-const GELIR := ["satis", "ihracat", "sivi", "konteyner", "demiryolu", "derin", "prim", "sozlesme", "odul", "cevrimdisi"]
+const GELIR := ["satis", "ihracat", "sivi", "konteyner", "demiryolu", "derin", "yolcu", "prim", "sozlesme", "odul", "cevrimdisi"]
 const GIDER := ["demuraj", "kira", "isletme", "olay", "ceza", "yatirim"]
 
 var rng := RandomNumberGenerator.new()
@@ -42,6 +42,9 @@ var konteyner := KonteynerSahasi.new()
 var sivi := SiviTerminali.new()
 var demiryolu := Demiryolu.new()
 var derin := DerinSu.new()
+var fabrika := Fabrika.new()
+var yolcu := YolcuTerminali.new()
+var hikaye := Hikaye.new()
 var ihracat := Ihracat.new()
 var olaylar := Olaylar.new()
 var ekip := Ekip.new()
@@ -161,10 +164,13 @@ func _init(veri: Object, tohum := 0) -> void:
 	sivi.kur(veri.sivi, _h["sivi"], _y)
 	demiryolu.kur(veri.demiryolu, dy)
 	derin.kur(veri.derin, _h["derin"], _h["rihtimlar"][4], _y)
+	fabrika.kur(veri.fabrika)
+	yolcu.kur(veri.yolcu, _h["yolcu"])
 	ihracat.kur(veri.ihracat, _h)
 	olaylar.kur(veri.olaylar)
 	ekip.kur(veri.ekip)
 	hedef.kur(veri.hedefler)
+	hikaye.kur(veri.hikaye, veri.liman)
 	gl.kur(veri.gelistirmeler)
 	sozlesme.kur(veri.sozlesmeler)
 	gorev.liste = veri.gorevler
@@ -196,6 +202,8 @@ func _uygula() -> void:
 	sivi.uygula(gl)
 	demiryolu.uygula(gl)
 	derin.uygula(gl)
+	fabrika.uygula(gl)
+	yolcu.uygula(gl)
 	hatlar[2].azami = int(gl.deger("kamyon3", "azami"))
 	hatlar[2].agiz = int(gl.deger("kamyon3", "kol"))
 
@@ -233,8 +241,11 @@ func _adim(dt: float) -> void:
 	sivi.ilerlet(dt, self)
 	derin.ilerlet(olaylar.vinc_dt(4, dt), dt, self)
 	demiryolu.ilerlet(dt, self)
+	fabrika.ilerlet(dt, self)
+	yolcu.ilerlet(dt, self)
 	ekip.ilerlet(dt, self)
 	hedef.ilerlet(dt, self)
+	hikaye.ilerlet(dt, self)
 	_kasa(dt)
 
 
@@ -318,6 +329,11 @@ func derin_mi(id: String) -> bool:
 	return _y[id].get("derin", false)
 
 
+## Gemiyle gelmeyen, limanda uretilen mal (yem).
+func uretim_mi(id: String) -> bool:
+	return _y[id].get("uretim", false)
+
+
 ## Itibarin gemi yukune ve ikramiyeye etkisi.
 func itibar_carpani() -> float:
 	var c: Array = _d["itibar"]["carpan"]
@@ -347,7 +363,7 @@ func norm_hizi() -> float:
 
 
 func acik_yukler() -> Array:
-	return _y.keys().filter(func(id: String) -> bool: return int(_y[id]["sv"]) <= liman_seviyesi and not _y[id].get("kutu", false) and not sivi_mi(id) and not derin_mi(id))
+	return _y.keys().filter(func(id: String) -> bool: return int(_y[id]["sv"]) <= liman_seviyesi and not _y[id].get("kutu", false) and not sivi_mi(id) and not derin_mi(id) and not uretim_mi(id))
 
 
 func rastgele_yuk() -> String:
@@ -375,7 +391,7 @@ func _kasa(dt: float) -> void:
 	var gun: float = _d["gun_suresi_sn"]
 	var gi: Dictionary = _d["gider"]
 	_isle("isletme", -(float(gi["gun"]) + float(gi["gelistirme_gun"]) * gl.toplam() + ekip.maas(self)) * dt / gun)
-	_isle("kira", -(silo_toplam() + sivi.ton()) * float(_p["kira_ton_gun"]) * dt / gun)
+	_isle("kira", -(silo_toplam() + sivi.ton() + fabrika.stok) * float(_p["kira_ton_gun"]) * dt / gun)
 	_isle("kira", -derin.ton() * float(_p["kira_ton_gun"]) * 0.5 * dt / gun)
 	_dk_t += dt
 	if _dk_t >= 60.0:
@@ -619,7 +635,7 @@ func rihtim_uygun(g: Gemi, n: int) -> bool:
 
 
 func bolge_acik(id: String) -> bool:
-	return id == "dokme" or (id == "ihracat" and ihracat.acik) or (id == "rihtim2" and iskeleler[1].acik) or (id == "konteyner" and konteyner.acik) or (id == "sivi" and sivi.acik) or (id == "demiryolu" and demiryolu.acik) or (id == "derin_su" and derin.acik)
+	return id == "dokme" or (id == "ihracat" and ihracat.acik) or (id == "rihtim2" and iskeleler[1].acik) or (id == "konteyner" and konteyner.acik) or (id == "sivi" and sivi.acik) or (id == "demiryolu" and demiryolu.acik) or (id == "derin_su" and derin.acik) or (id == "kuzey" and fabrika.acik) or (id == "yolcu" and yolcu.acik)
 
 
 func rihtim_bos(n: int) -> bool:
@@ -841,7 +857,7 @@ func _gemiler(dt: float) -> void:
 	var bekleyen_k := 0
 	var bekleyen_s := 0
 	var dev_var := gemiler.any(func(q: Gemi) -> bool: return q.dev())
-	var dev_manevra := gemiler.any(func(q: Gemi) -> bool: return q.dev() and (q.durum == Gemi.Durum.YANASMA or (q.durum == Gemi.Durum.AYRILMA and q.ilerleme() < 0.5 and not q.kacti)))
+	var dev_manevra := gemiler.any(func(q: Gemi) -> bool: return q.dev() and (q.durum == Gemi.Durum.YANASMA or (q.durum == Gemi.Durum.AYRILMA and q.ilerleme() < 0.4 and not q.kacti)))
 	var agiz_dolu := false      # liman agzinda ayni anda tek gemi olur
 	for g in gemiler:
 		if g.durum <= Gemi.Durum.DEMIR:
@@ -857,7 +873,7 @@ func _gemiler(dt: float) -> void:
 			continue
 		if g.dev():
 			continue
-		if (g.durum == Gemi.Durum.GIRIS and g.ilerleme() < 0.5 and not g.konteyner()) or (g.durum == Gemi.Durum.AYRILMA and g.ilerleme() > 0.7):
+		if (g.durum == Gemi.Durum.GIRIS and g.ilerleme() < 0.5 and not g.konteyner()) or (g.durum == Gemi.Durum.AYRILMA and g.ilerleme() > 0.57):
 			agiz_dolu = true
 	if bekleyen < _gemi_ihtiyaci() and not agiz_dolu:
 		_gemi_bekle -= dt
@@ -906,7 +922,7 @@ func _gemiler(dt: float) -> void:
 			Gemi.Durum.GIRIS:
 				# demir yeri doluysa liman agzinda bekler (yol orani yaklasik 0.3 = harita sira_orani)
 				var agizda := g.ilerleme() >= 0.27 and g.ilerleme() <= 0.3
-				g.sirada = agizda and (_onunde_var(g) or (dev_manevra and g.dokme()))
+				g.sirada = agizda and (_onunde_var(g) or (dev_manevra and g.dokme()) or (g.dokme() and _kutu_donuyor()))
 				if g.sirada:
 					g.t -= dt
 				if g.t >= g.sure:
@@ -962,7 +978,7 @@ func _sabir(g: Gemi, dt: float) -> void:
 	if g.uyari < s["uyari"].size() and g.sabir_orani() <= float(s["uyari"][g.uyari]):
 		g.uyari += 1
 		bildirim.emit("BILDIRIM_SABIR_%d" % g.uyari, [g.ad], "uyari")
-	if g.sabir <= 0.0 and manevra_bos(g):
+	if g.sabir <= 0.0 and manevra_bos(g) and not (g.konteyner() and _giriste_var()):
 		g.kacti = true
 		g.rihtim = -1
 		g.gec(Gemi.Durum.AYRILMA, _d["gemi_sureleri"]["ayrilma"])
@@ -982,9 +998,14 @@ func _giriste_var() -> bool:
 	return gemiler.any(func(q: Gemi) -> bool: return q.dokme() and not q.sirada and q.durum == Gemi.Durum.GIRIS and q.ilerleme() > 0.2)
 
 
+## Vazgecen konteyner gemisi liman agzinda enine donerken dokme gemi yanindan gecemez.
+func _kutu_donuyor() -> bool:
+	return gemiler.any(func(q: Gemi) -> bool: return q.konteyner() and q.kacti and q.ilerleme() < 0.7)
+
+
 ## Demirden ayrilan (kacan) gemi demir yerini bosaltana kadar yenisi yanasmaz.
 func _demirden_cikiyor(g: Gemi) -> bool:
-	return g.kacti and g.ilerleme() < 0.6
+	return g.kacti and g.ilerleme() < 0.49
 
 
 ## Bos ya da yakinda bosalacak rihtim sayisi: gemiler rihtim bosalirken gelir, demirde bosuna beklemez.
@@ -1218,6 +1239,8 @@ func silo_kapasite() -> float:
 
 
 func stok(yuk: String) -> float:
+	if uretim_mi(yuk):
+		return fabrika.stok
 	if derin_mi(yuk):
 		return derin.stok(yuk)
 	if sivi_mi(yuk):
@@ -1230,6 +1253,8 @@ func stok(yuk: String) -> float:
 
 
 func stok_kalite(yuk: String) -> float:
+	if uretim_mi(yuk):
+		return fabrika.kalite
 	if derin_mi(yuk):
 		return 1.0
 	if sivi_mi(yuk):
@@ -1334,6 +1359,8 @@ func _satilik_stok() -> float:
 	for s in silolar:
 		if s["yuk"] != "" and not piyasa.tut[s["yuk"]]:
 			t += s["ton"]
+	if not piyasa.tut["yem"]:
+		t += fabrika.stok
 	var a := ihracat.siparis
 	if not a.is_empty() and not piyasa.tut[a["yuk"]]:
 		t -= minf(ihracat.ayrilan(a["yuk"], self), stok(a["yuk"]))
@@ -1438,10 +1465,21 @@ func _doldur_silo(k: Kamyon, dt: float) -> bool:
 	var ke: Dictionary = _e["kamyon"]
 	var i := -1
 	if k.yuk == "":
-		i = _dolum_silosu()
-		if i >= 0:
-			k.yuk = silolar[i]["yuk"]
-	else:
+		# bir kamyonluk yem hazirsa once o gider, tahil arkasindan
+		if fabrika.stok >= ke["kapasite"] and not piyasa.tut["yem"]:
+			k.yuk = "yem"
+		else:
+			i = _dolum_silosu()
+			if i >= 0:
+				k.yuk = silolar[i]["yuk"]
+			elif fabrika.stok > ke["asgari_yuk"] and not piyasa.tut["yem"]:
+				k.yuk = "yem"
+	if k.yuk == "yem":
+		var y := fabrika.al(minf(gl.deger("dolum", "ton_sn") * dt, ke["kapasite"] - k.ton))
+		k.kalite = (k.kalite * k.ton + fabrika.kalite * y) / maxf(k.ton + y, 0.0001)
+		k.ton += y
+		return k.ton >= ke["kapasite"] - 0.001 or (y <= 0.0 and (k.ton >= ke["asgari_yuk"] or k.t > 9.0))
+	if i < 0 and k.yuk != "":
 		for j in silolar.size():
 			if silolar[j]["yuk"] == k.yuk and silolar[j]["ton"] > 0.01 and (i < 0 or silolar[j]["ton"] < silolar[i]["ton"]):
 				i = j
@@ -1494,7 +1532,7 @@ func _kamyon_sat(k: Kamyon) -> void:
 		if q.kamyonlar.has(k):
 			h = q
 	var p := h.yol.konum(k.s)
-	sat(k.yuk, k.ton, k.kalite, "sivi" if h.no == 2 else "satis", h.no, Vector3(p.x, 5.0, p.y))
+	sat(k.yuk, k.ton, k.kalite, "sivi" if h.no == 2 else "satis", h.no, Vector3(p.x, 5.0, p.y), fabrika.carpan if uretim_mi(k.yuk) else 1.0)
 	olay.emit("kamyon_cikti", 1)
 	if h.no == 2:
 		olay.emit("tanker_cikti", 1)
@@ -1580,7 +1618,7 @@ func vinc_hizi_saat(n: int) -> float:
 
 ## Kutle korunumu denetimi: gelen - (gemide + kepcede + hunide + bantta + siloda + kamyonda + satilan)
 func kutle_hatasi() -> float:
-	var t := bant_yuku() + silo_toplam() + satilan_ton + sivi.ton() + sivi.dokulen + demiryolu.sivi_ton() + derin.kutle()
+	var t := bant_yuku() + silo_toplam() + satilan_ton + sivi.ton() + sivi.dokulen + demiryolu.sivi_ton() + derin.kutle() + fabrika.stok
 	for isk in iskeleler:
 		t += isk.kepcede() + isk.bunker
 	for g in gemiler:
@@ -1641,6 +1679,9 @@ func kaydet() -> Dictionary:
 	d["ihracat"] = ihracat.kaydet()
 	d["demiryolu"] = demiryolu.kaydet()
 	d["derin"] = derin.kaydet()
+	d["fabrika"] = fabrika.kaydet()
+	d["yolcu"] = yolcu.kaydet()
+	d["hikaye"] = hikaye.kaydet()
 	d["olaylar"] = olaylar.kaydet()
 	d["ekip"] = ekip.kaydet()
 	d["hedef"] = hedef.kaydet()
@@ -1685,6 +1726,11 @@ func yukle(d: Dictionary) -> void:
 		hedef.yukle(d["hedef"])
 	elif not mudur_acik:
 		ekip.izin["operasyon"] = true          # eski kayitta mudur kapatilmisti
+	if d.has("fabrika"):
+		fabrika.yukle(d["fabrika"])
+		yolcu.yukle(d["yolcu"])
+	if d.has("hikaye"):
+		hikaye.yukle(d["hikaye"])
 	gemiler.clear()
 	for q in d["gemiler"]:
 		var g := Gemi.new()

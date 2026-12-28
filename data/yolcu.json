@@ -1,0 +1,10 @@
+{
+  "_aciklama": "Yolcu terminali. sureler 1x hizda saniye. ucret: yolcu basina liman ucreti. gezi_sn: herkes indikten sonra carsida gecen sure. plan_hiz: tarifede varsayilan yolcu/sn. memnun: [alt, ust] memnuniyet; kazanci bu carpan etkiler. tur: sehir turu.",
+  "giris_sn": 78, "ayrilma_sn": 76, "baglama_sn": 8, "ara_sn": 40, "ilk_sn": 12,
+  "ucret": 60, "gezi_sn": 45, "plan_hiz": 36,
+  "sapma": 0.15,
+  "memnun": [0.6, 1.25], "firtina_kayip_sn": 0.0012,
+  "tur": {"ucret_c": 0.10, "gezi_sn": 35, "harcama_c": 1.45},
+  "itibar": 0.5, "itibar_esik": 1.0, "xp_kisi": 0.09,
+  "adlar": ["Ada Yıldızı", "Mavi Rüya", "Güneş Kraliçesi", "Beyaz Martı", "Akdeniz Şarkısı", "Uzak Ufuklar", "İnci Körfez", "Yaz Rüzgarı", "Deniz Sarayı", "Altın Pusula", "Şafak Yolcusu", "Nova Horizon"]
+}

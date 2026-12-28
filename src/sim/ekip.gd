@@ -168,7 +168,7 @@ func _satis(dt: float, sim: LimanSim) -> void:
 	# depo tikandiysa beklemeden satar
 	var dolu := sim.bant_dolu_sebep or sim.silo_toplam() > sim.silo_kapasite() * 0.92
 	for id in sim.piyasa.tut:
-		if sim.piyasa.tut[id] and ((dolu and not sim.sivi_mi(id) and not sim.derin_mi(id)) or (sim.sivi_mi(id) and sim.sivi._dolu_t > 6.0) or (sim.derin_mi(id) and sim.derin._bekle > 4.0)):
+		if sim.piyasa.tut[id] and ((dolu and not sim.sivi_mi(id) and not sim.derin_mi(id) and not sim.uretim_mi(id)) or (sim.uretim_mi(id) and sim.fabrika.dolu()) or (sim.sivi_mi(id) and sim.sivi._dolu_t > 6.0) or (sim.derin_mi(id) and sim.derin._bekle > 4.0)):
 			sim.piyasa.tut[id] = false
 	_satis_t -= dt
 	if _satis_t > 0.0:
@@ -180,6 +180,8 @@ func _satis(dt: float, sim: LimanSim) -> void:
 		var oran := sim.silo_toplam() / sim.silo_kapasite()
 		if sim.sivi_mi(id):
 			oran = sim.sivi.ton() / maxf(sim.sivi.kapasite(), 1.0)
+		elif sim.uretim_mi(id):
+			oran = sim.fabrika.stok / maxf(sim.fabrika.kapasite(), 1.0)
 		elif sim.derin_mi(id):
 			oran = sim.derin.ton() / maxf(sim.derin.kapasite(), 1.0)
 		var dogru: bool = sim.piyasa.egilim(id) > 0 and sim.piyasa.carpan[id] < 1.15 and oran < 0.55

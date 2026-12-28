@@ -3,6 +3,7 @@ extends Node3D
 ## Romorkorler, isciler, yan yol trafigi, yelkenliler ve martilar.
 
 var filo: RomorkorFilo
+var servis: ServisYolu
 var _isci: Array = []
 var _trafik: Array = []
 var _tekne: Array = []
@@ -16,6 +17,9 @@ func kur(h: Dictionary) -> void:
 	filo = RomorkorFilo.new()
 	add_child(filo)
 	filo.kur(h)
+	servis = ServisYolu.new()
+	add_child(servis)
+	servis.kur(h)
 	var im := Malzeme.aglar("isci")
 	for i in h["isciler"].size():
 		var y: Array = h["isciler"][i]["yol"]
@@ -78,6 +82,8 @@ func _martilar() -> void:
 ## Acik bolgelere gore isciler.
 func bolge_acik(acik: Dictionary) -> void:
 	filo.tek[2]["n"].visible = acik.get("sivi", false)
+	if acik.get("yolcu", false):
+		servis.otobus_kur()
 	for a in _isci:
 		a["n"].visible = acik.get(a["bolge"], false)
 
@@ -88,6 +94,7 @@ func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) ->
 	for a in _isci:
 		if a["n"].visible:
 			_isci_yuru(a, sim_dt)
+	servis.guncelle(sim, sim_dt)
 	_trafik_yurut(sim, sim_dt)
 	for a in _trafik:
 		var s: float = a["s"] + 12.0
@@ -145,6 +152,13 @@ func _trafik_yurut(sim: LimanSim, dt: float) -> void:
 				else:
 					dolu.append(x)
 					break
+	for q in servis.hareketli:
+		var z: float = q["p"].y
+		var kuzeye := cos(q["a"]) < 0.0
+		if (kuzeye and z > 138.0 and z < 168.0 + 5.0 * maxf(q["v"], 8.0)) or (not kuzeye and z > 150.0 - 5.0 * maxf(q["v"], 5.0) and z < 178.0):
+			for x: Vector2 in kavsak:
+				if q["p"].x > x.x and q["p"].x < x.y:
+					dolu.append(x)
 	for a in _trafik:
 		var y: Yol = a["yol"]
 		var on := 4.9 if a["d"] else 2.2

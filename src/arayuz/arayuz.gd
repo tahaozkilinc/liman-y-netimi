@@ -65,6 +65,7 @@ var _t := 0.0
 var _gorev_gor := ""
 var _kay := 0.0
 var _geri_an := -9999
+var _hk_t := 0.0
 
 
 func kur(s: LimanSim, d: Dunya) -> void:
@@ -160,6 +161,7 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	_sayfa_ekle("ekip", SayfaEkip.new(), "mudur", "EKIP_BASLIK")
 	_sayfa_ekle("hedef", SayfaHedef.new(), "yildiz", "HEDEF_BASLIK")
 	sayfalar["hedef"].devret_iste.connect(_devir_sor)
+	sayfalar["hedef"].bolum_oku.connect(_bolum_oku)
 	_sayfa_ekle("kasa", SayfaKasa.new(), "kasa", "KASA_BASLIK")
 	if _dukkanli():
 		var sd := SayfaDukkan.new()
@@ -533,9 +535,62 @@ func _karttan_gelistir(id: String) -> void:
 		elif id == "#sulama":
 			sim.derin.sulama = not sim.derin.sulama
 			kart.guncelle()
+		elif id == "#fabrika":
+			sim.fabrika.calis = not sim.fabrika.calis
+			kart.guncelle()
+		elif id == "#tur":
+			sim.yolcu.tur_duzenle(sim)
+			kart.guncelle()
 	elif sim.gelistir(id):
 		sec_birak()
 		_alindi(id)
+
+
+# ------------------------------------------------------------------ hikaye
+## Siradaki hikaye penceresi, ekranda baska pencere ya da sayfa yokken acilir.
+func _hikaye(dt: float) -> void:
+	var h := sim.hikaye
+	_hk_t = 0.0 if h.sunu.is_empty() or pencere.visible or sayfa() != "" else _hk_t + dt
+	if _hk_t < 0.6:
+		return
+	_hk_t = 0.0
+	var id: String = h.sunu["id"]
+	var b := h.bolum(id)
+	if b.is_empty():
+		h.sunu = {}
+		return
+	var ek := []
+	var sec := []
+	if h.sunu["secimli"]:
+		for i in b["secim"].size():
+			var s: Dictionary = b["secim"][i]
+			var e := PackedStringArray()
+			var p := h.tutar(s, sim)
+			if p != 0.0:
+				e.append(("+" if p > 0.0 else "") + Tema.para(p))
+			if float(s.get("itibar", 0.0)) != 0.0:
+				e.append(("+ " if s["itibar"] > 0 else "- ") + tr("HK_ITIBAR"))
+			sec.append([tr(Hikaye.anahtar(id, "S%d" % i)), "   ".join(e)])
+	elif h.sunu["metin"] == "K" and float(b["gorev"].get("odul_dk", 0.0)) > 0.0:
+		ek.append(["hediye", tr("GOREV_TAMAM"), "+" + Tema.para(h.etki_dk(float(b["gorev"]["odul_dk"]), sim)), Tema.IYI])
+	if b.has("son") or h.sunu["metin"] == "K":
+		kutlama()
+	pencere.hikaye(b["kisi"], tr(Hikaye.anahtar(id, "B")), tr(Hikaye.anahtar(id, h.sunu["metin"])), ek, sec, func(n: int) -> void:
+		h.cevap(n, sim)
+		if not h.gorev.is_empty():
+			bildir(tr("HK_GOREV_YENI").format([tr(Hikaye.anahtar(id, "G"))]), "bilgi")
+		if b.has("son"):
+			dunya.havai_fisek(dunya.rihtim_yeri(0))
+		kaydet_iste.emit())
+
+
+## Defterden eski bir bolum yeniden okunur.
+func _bolum_oku(i: int) -> void:
+	var q: Array = sim.hikaye.gecmis[i]
+	var b := sim.hikaye.bolum(q[0])
+	if b.is_empty() or (not sim.hikaye.sunu.is_empty() and sim.hikaye.sunu["id"] == q[0]):
+		return
+	pencere.hikaye(b["kisi"], tr(Hikaye.anahtar(q[0], "B")), sim.hikaye.okunan(i), [], [], func(_n: int) -> void: pass)
 
 
 func _seviye_atladi(sv: int, odul: float) -> void:
@@ -711,6 +766,9 @@ func dokun(ekran: Vector2) -> void:
 		"derin":
 			_ac("derin")
 			takip()
+		"fabrika", "yolcu":
+			_ac(r["tur"])
+			takip()
 		"yapi":
 			_ac("yapi", r["id"])
 		"kamyon":
@@ -783,6 +841,12 @@ func sec_birak() -> void:
 func takip() -> void:
 	var k := dunya.kamera
 	match kart.tur:
+		"fabrika":
+			k.birak()
+			k.odakla(Vector3(-86, 0, -236), 360.0)
+		"yolcu":
+			k.birak()
+			k.odakla(Vector3(382, 0, -350), 560.0)
 		"derin":
 			k.birak()
 			k.odakla(Vector3(246, 0, -220), 300.0)
@@ -905,7 +969,7 @@ func _ogretici_hedef() -> Variant:
 
 ## Ogretici gorevinin istedigi sekme yanip soner.
 func _sekme_isareti() -> void:
-	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir", "ihracat": "gelistir", "atolye": "gelistir", "ihracat_1": "sozlesme", "ihracat_4": "sozlesme", "sozlesme_6": "sozlesme", "konteyner": "gelistir", "sts2": "gelistir", "sivi": "gelistir", "demiryolu": "gelistir", "derin": "gelistir", "egitim": "ekip",
+	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir", "ihracat": "gelistir", "atolye": "gelistir", "ihracat_1": "sozlesme", "ihracat_4": "sozlesme", "sozlesme_6": "sozlesme", "konteyner": "gelistir", "sts2": "gelistir", "sivi": "gelistir", "demiryolu": "gelistir", "derin": "gelistir", "fabrika": "gelistir", "yolcu": "gelistir", "egitim": "ekip",
 		"tut": "piyasa", "sozlesme": "sozlesme"}.get(_gorev_gor, "")
 	if ad == "gelistir" and not _rozet["gelistir"][0].visible:
 		ad = ""
@@ -1058,7 +1122,9 @@ func guncelle(dt: float) -> void:
 		takip()
 	if kart.tur == "gemi" and dunya.gemiler.has(kart.nesne.no):
 		dunya.secim_goster(dunya.gemiler[kart.nesne.no])
+	gorev.hiz = hiz
 	gorev.guncelle(dt)
+	_hikaye(dt)
 	olay_k.guncelle(not _sayfa_kap.visible and not kart.visible)
 	_gorev_gor = sim.gorev.siradaki(sim.liman_seviyesi)
 	_rozetler()
