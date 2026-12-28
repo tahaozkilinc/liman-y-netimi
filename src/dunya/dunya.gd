@@ -337,7 +337,7 @@ func _gelisimler() -> void:
 				if yeni:
 					VincGorsel.kutla(self, Vector3(-20, 10, -176), 36.0)
 			"romorkor":
-				cevre.romorkor_gelisim(k, sv)
+				cevre.filo.gelisim(k, sv)
 			"sts", "istifci", "cekici", "kapi":
 				kont.gelisim(id, k, sv, yeni)
 			"pompa", "boru", "kamyon3":

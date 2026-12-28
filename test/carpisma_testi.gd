@@ -9,6 +9,10 @@ const ADIM := 1.0 / 15.0
 const KARA := [Rect2(-149.4, -264.4, 162.8, 409), Rect2(-149.4, 0.6, 479, 144), Rect2(198.6, -129.4, 131, 274), Rect2(196.6, -264.4, 103, 89), Rect2(300.6, -264.4, 29, 409)]
 
 var _say := {}
+var _hrk := []                     ## romorkor hareketi: [hiz, yana hiz, donus derece/sn] (oyun saniyesiyle)
+var _on := {}
+var _it := {}                      ## rihtim -> [yanasan gemi, en az bir romorkorun yaslandigi]
+var _ity := {}
 
 
 func _ready() -> void:
@@ -58,6 +62,19 @@ func _ready() -> void:
 					sim.rihtim_ver(g, sim.onerilen_rihtim(g))
 		d.guncelle(ADIM, ADIM * hiz)
 		for g in sim.gemiler:
+			if g.durum == Gemi.Durum.YANASMA or g.durum == Gemi.Durum.BAGLAMA:
+				_ity[g.no] = [g.rihtim, _ity.get(g.no, [0, false])[1] or d.cevre.filo.tek.any(func(q: Dictionary) -> bool: return q["gemi"] == g.no)]
+		for j in 3:
+			var rn: Node3D = d.cevre.filo.tek[j]["n"]
+			if not rn.visible:
+				continue
+			var yp := Vector2(rn.position.x, rn.position.z)
+			if _on.has(j):
+				var hz: Vector2 = (yp - _on[j][0]) / (ADIM * hiz)
+				var pr := Vector2(sin(_on[j][1]), cos(_on[j][1]))
+				_hrk.append([hz.length(), absf(hz.cross(pr)), absf(rad_to_deg(angle_difference(_on[j][1], rn.rotation.y))) / (ADIM * hiz), hz.dot(pr)])
+			_on[j] = [yp, rn.rotation.y]
+		for g in sim.gemiler:
 			if not gemi_say.has(g.no) and d.gemiler.has(g.no):
 				# denetim kutusu gercek govdeden kucuk olmasin
 				var ab := (Malzeme.aglar(g.model)["govde"] as Mesh).get_aabb()
@@ -69,18 +86,49 @@ func _ready() -> void:
 			for g in sim.gemiler:
 				if g.durum in [Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA, Gemi.Durum.BAGLAMA]:
 					y.append("%s r%d %s %.2f" % [d.gemiler[g.no].position.round(), g.rihtim, Gemi.Durum.keys()[g.durum], g.ilerleme()])
-			print("%.0f rom %s %s | %s" % [i * ADIM * hiz, d.cevre._rom[0]["n"].position.round(), d.cevre._rom[1]["n"].position.round(), y])
-		if OS.get_environment("IZ_ROM") != "" and absf(i * ADIM * hiz - float(OS.get_environment("IZ_ROM"))) < 9.0:
-			var gk: Array = d.gemiler.values().filter(func(q: GemiGorsel) -> bool: return q.gemi.durum in [Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA])
-			print("%.1f %s | %s" % [i * ADIM * hiz, range(2).map(func(j: int) -> String: return "%s %.0f" % [Vector2(d.cevre._rom[j]["n"].position.x, d.cevre._rom[j]["n"].position.z), rad_to_deg(d.cevre._rom[j]["n"].rotation.y)]), gk.map(func(q: GemiGorsel) -> String: return "%s %.0f %.2f" % [Vector2(q.position.x, q.position.z), rad_to_deg(q.rotation.y), q.gemi.ilerleme()])])
+			print("%.0f rom %s %s | %s" % [i * ADIM * hiz, d.cevre.filo.tek[0]["n"].position.round(), d.cevre.filo.tek[1]["n"].position.round(), y])
+		if OS.get_environment("IZ_ROM") != "" and i % 15 == 0:
+			for g in sim.gemiler:
+				if g.durum in [Gemi.Durum.YANASMA, Gemi.Durum.BAGLAMA] and d.gemiler.has(g.no):
+					var is_: Dictionary = d.cevre.filo._isler.get(g.no, {})
+					print("%.0f r%d %s %.2f sakin %.2f | %s" % [i * ADIM * hiz, g.rihtim, d.gemiler[g.no].simdi().round(), g.ilerleme(), is_.get("sakin", -1), d.cevre.filo.tek.map(func(q: Dictionary) -> String: return "%s %.0f v%.1f faz%d gemi%d hedef%s ara%s" % [q["p"].round(), rad_to_deg(q["a"]), q["v"], q.get("faz", 0), q["gemi"], q.get("hedef", Vector2.ZERO).round(), d.cevre.filo._plan_yeri(q, 3.2).round()])])
+		if OS.get_environment("IZ_GEMI") != "" and absf(i * ADIM * hiz - float(OS.get_environment("IZ_GEMI"))) < 3.0:
+			print("%.1f %s" % [i * ADIM * hiz, d.gemiler.values().map(func(q: GemiGorsel) -> String: return "%s r%d d%d %.2f %s yari %s" % [q.gemi.model, q.gemi.rihtim, q.gemi.durum, q.gemi.ilerleme(), q.simdi().round(), q.yari])])
 		if i % 3 == 0 or hiz > 1.0:
 			_bak(d, i * ADIM * hiz)
+	var hr := _hrk.filter(func(q: Array) -> bool: return q[0] > 0.3)
+	for e in [[0, "hiz m/sn"], [1, "yana kayma m/sn"], [2, "donus derece/sn"]]:
+		var l := hr.map(func(q: Array) -> float: return q[e[0]])
+		l.sort()
+		if l.is_empty():
+			break
+		print("romorkor %-16s orta %5.1f  yuzde95 %5.1f  yuzde99 %5.1f  en cok %6.1f" % [e[1], l[l.size() / 2], l[int(l.size() * 0.95)], l[int(l.size() * 0.99)], l[-1]])
+	print("romorkor sicrama (30 m/sn ustu) %d, yuruyus %d adim" % [hr.filter(func(q: Array) -> bool: return q[0] > 30.0).size(), hr.size()])
+	for q in _ity.values():
+		var e: Array = _it.get_or_add(q[0], [0, 0])
+		e[0] += 1
+		e[1] += int(q[1])
+	var fl := d.cevre.filo
+	print("rota: %d kez, ortalama %.1f ms, en cok %.1f ms" % [fl.plan_say, fl.plan_us / 1000.0 / maxi(fl.plan_say, 1), fl.plan_en / 1000.0])
+	print("rihtim: [yanasan, romorkorun ittigi] ", _it)
 	print("gemi %d, kacan %d" % [gemi_say.size(), sim.kacan_gemi])
 	for k in _say:
 		var s: Dictionary = _say[k]
 		print("  CAKISMA %-28s %5d adim, ilk %.1f sn, yer %s" % [k, s["n"], s["t"], s["yer"].slice(0, 5)])
 	print("carpisma: ", "TAMAM" if _say.is_empty() else "%d TUR" % _say.size())
 	get_tree().quit(0 if _say.is_empty() else 1)
+
+
+## Gemi govdesinden rihtim duvarina kadar olan su (dunya eksenlerinde kutu).
+func _serit(g: GemiGorsel, rihtim: int) -> Dictionary:
+	var c := absf(cos(g.rotation.y))
+	var sn := absf(sin(g.rotation.y))
+	var yx: float = g.yari.x * c + g.yari.y * sn
+	var yz: float = g.yari.x * sn + g.yari.y * c
+	var r := Rect2(g.position.x - yx, g.position.z - yz, 2.0 * yx, 2.0 * yz)
+	var kenar: Array = Veri.harita["rihtim_kenar"]
+	r = r.expand([Vector2(kenar[0], g.position.z), Vector2(kenar[1], g.position.z), Vector2(g.position.x, 0.0), Vector2(-150.0, g.position.z), Vector2(kenar[1] - 2.0, g.position.z)][rihtim])
+	return DenizYolu.kutu(r.get_center(), 0.0, r.size.x * 0.5, r.size.y * 0.5)
 
 
 ## [tur, no, merkez, yon, yari en, arka, on]
@@ -114,10 +162,10 @@ func _bak(d: Dunya, t: float) -> void:
 	for g in d.gemiler.values():
 		_kutu(su, "gemi" + ("_kacan" if g.gemi.kacti else ["_giris", "_demir", "_yanasma", "", "", "", "_ayrilma", ""][g.gemi.durum]), g.gemi.no, g, g.yari.x - 0.15, -g.yari.y, g.yari.y)
 	for i in 3:
-		var n: Node3D = d.cevre._rom[i]["n"]
+		var n: Node3D = d.cevre.filo.tek[i]["n"]
 		if not n.visible:
 			continue
-		var o: float = d.cevre._rom[i]["g"].scale.x
+		var o: float = d.cevre.filo.tek[i]["g"].scale.x
 		_kutu(su, "romorkor", 1000 + i, n, 4.0 * o, -10.2 * o, 10.2 * o)
 	# denizdeki hicbir sey karaya ya da binaya girmemeli (rihtim duvari payi 0.6 m)
 	for q in su:
@@ -133,10 +181,10 @@ func _bak(d: Dunya, t: float) -> void:
 					_say[kk]["yer"].append(ky)
 	# romorkor, yanasan gemi ile rihtimin arasinda kalmamali
 	for g in d.gemiler.values():
-		if g.gemi.durum == Gemi.Durum.YANASMA and g.gemi.ilerleme() > 0.5:
-			var se: Dictionary = d.cevre._serit(g, g.gemi.rihtim)
+		if g.gemi.durum == Gemi.Durum.YANASMA and g.gemi.ilerleme() > 0.7:
+			var se: Dictionary = _serit(d.gemiler[g.gemi.no], g.gemi.rihtim)
 			for i in ([2] if g.gemi.rihtim == 3 else [0, 1]):
-				var n: Node3D = d.cevre._rom[i]["n"]
+				var n: Node3D = d.cevre.filo.tek[i]["n"]
 				if DenizYolu.icinde(se, Vector2(n.position.x, n.position.z)) and (g.gemi.rihtim != 2 or n.position.z > g.position.z):
 					var sk := "romorkor ARADA r%d" % g.gemi.rihtim
 					if not _say.has(sk):

@@ -2,15 +2,10 @@ class_name Cevre
 extends Node3D
 ## Romorkorler, isciler, yan yol trafigi, yelkenliler ve martilar.
 
-const PAY := 3.4               ## romorkorle gemi govdesi arasinda kalan su
-## Kameraya gore geminin arkasinda kalan yanda: yuksek govde arkasindaki suyu orter, bosluk ancak boyle gorunur
-const PAY_ARKA := 13.0
-
-var _rom: Array = []
+var filo: RomorkorFilo
 var _isci: Array = []
 var _trafik: Array = []
 var _tekne: Array = []
-var _arka := 1.0               ## kameranin baktigi yan: +x ya da -x
 var _marti: MultiMeshInstance3D
 var _h: Dictionary
 var _t := 0.0
@@ -18,30 +13,9 @@ var _t := 0.0
 
 func kur(h: Dictionary) -> void:
 	_h = h
-	_arka = signf(sin(deg_to_rad(h["kamera"]["yon"])))
-	for i in 3:
-		var n := Node3D.new()
-		add_child(n)
-		var gv := Malzeme.ornek(Malzeme.aglar("romorkor_" + ["a", "b", "b"][i])["govde"], n)
-		var z := DumenIzi.new()
-		n.add_child(z)
-		z.kur(13, 34)
-		z.position = Vector3(0, 0.15, -8.5)
-		var b: Array = _bekleme(i)
-		n.position = Vector3(b[0], h["su_y"], b[1])
-		n.rotation.y = deg_to_rad(b[2])
-		var ip := CylinderMesh.new()
-		ip.top_radius = 0.09
-		ip.bottom_radius = 0.09
-		ip.height = 1.0
-		ip.radial_segments = 5
-		ip.rings = 0
-		var im2 := StandardMaterial3D.new()
-		im2.albedo_color = Color(0.86, 0.80, 0.62)
-		var hl := Malzeme.ornek(ip, self, im2, false)
-		hl.visible = false
-		_rom.append({"n": n, "iz": z, "v": 0.0, "g": gv, "halat": hl})
-	_rom[2]["n"].visible = false
+	filo = RomorkorFilo.new()
+	add_child(filo)
+	filo.kur(h)
 	var im := Malzeme.aglar("isci")
 	for i in h["isciler"].size():
 		var y: Array = h["isciler"][i]["yol"]
@@ -78,12 +52,6 @@ func kur(h: Dictionary) -> void:
 	_martilar()
 
 
-func romorkor_gelisim(kademe: int, sv: int) -> void:
-	for i in 3:
-		_rom[i]["g"].mesh = Malzeme.aglar("romorkor_" + [["a", "b", "b"], ["c", "d", "c"]][kademe][i])["govde"]
-		_rom[i]["g"].scale = Vector3.ONE * (1.0 + 0.07 * sv)
-
-
 func _martilar() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -109,19 +77,14 @@ func _martilar() -> void:
 
 ## Acik bolgelere gore isciler.
 func bolge_acik(acik: Dictionary) -> void:
-	_rom[2]["n"].visible = acik.get("sivi", false)
+	filo.tek[2]["n"].visible = acik.get("sivi", false)
 	for a in _isci:
 		a["n"].visible = acik.get(a["bolge"], false)
 
 
 func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) -> void:
 	_t += sim_dt
-	# dokme ve konteyner gemilerinin iki romorkoru; tanker rihtiminin kendi romorkoru
-	var bati: Array = _h["rihtim_kenar"]
-	var a0: Array = _h["romorkor_sivi"]["alan"]
-	_romorkorler(gorseller, sim_dt, [0, 1], Rect2(bati[0] + 0.8, -340.0, bati[1] - bati[0] - 3.6, 339.2))
-	if _rom[2]["n"].visible:
-		_romorkorler(gorseller, sim_dt, [2], Rect2(a0[0], a0[1], a0[2] - a0[0], a0[3] - a0[1]))
+	filo.guncelle(gorseller, sim_dt)
 	for a in _isci:
 		if a["n"].visible:
 			_isci_yuru(a, sim_dt)
@@ -151,253 +114,6 @@ func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) ->
 		var mer := Vector3(20, 34 + (i * 7) % 20, -150) if i < 8 else Vector3(150, 30 + (i * 5) % 16, -230)
 		var p := mer + Vector3(cos(f) * r * 1.5, sin(f * 2.3) * 3.0, sin(f) * r)
 		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(0, atan2(-sin(f) * 1.5, cos(f)), -0.35)), p))
-
-
-func _bekleme(i: int) -> Array:
-	return _h["romorkor_bekleme"][i] if i < 2 else _h["romorkor_sivi"]["bekleme"]
-
-
-## Gemi govdesinden rihtim duvarina kadar olan su (dunya eksenlerinde kutu).
-func _serit(g: GemiGorsel, rihtim: int) -> Dictionary:
-	var c := absf(cos(g.rotation.y))
-	var sn := absf(sin(g.rotation.y))
-	var yx: float = g.yari.x * c + g.yari.y * sn
-	var yz: float = g.yari.x * sn + g.yari.y * c
-	var r := Rect2(g.position.x - yx, g.position.z - yz, 2.0 * yx, 2.0 * yz)
-	var kenar: Array = _h["rihtim_kenar"]
-	match rihtim:
-		0:
-			r = r.expand(Vector2(kenar[0], g.position.z))
-		1:
-			r = r.expand(Vector2(kenar[1], g.position.z))
-		2:
-			r = r.expand(Vector2(g.position.x, 0.0))
-		3:
-			r = r.expand(Vector2(-150.0, g.position.z))
-		4:
-			r = r.expand(Vector2(kenar[1] - 2.0, g.position.z))
-	var k := DenizYolu.kutu(r.get_center(), 0.0, r.size.x * 0.5, r.size.y * 0.5)
-	k["acik"] = [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.LEFT, Vector2.LEFT][rihtim]
-	return k
-
-
-## ekip: birlikte calisan romorkorler, su: gidebilecekleri alan.
-func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> void:
-	var tanker: bool = ekip[0] == 2
-	var olc: float = _rom[0]["g"].scale.x
-	var yari := Vector2(4.1, 10.4) * olc
-	var gemi := []                  # govdeler
-	for g in gorseller.values():
-		gemi.append(DenizYolu.kutu(Vector2(g.position.x, g.position.z), g.rotation.y, g.yari.x, g.yari.y))
-	var hedefler: Array = [null, null, null]
-	var bagli: Array = [null, null, null]       # halatla baglanilan gemi
-	var cekilen := {}               # gemi donusunu bitirene kadar bekleme yerine donen
-	var esas := false
-	var serit := {}                 # manevradaki gemi ile rihtimi arasindaki su: romorkor girmez
-	for g in gorseller.values():
-		var gm: Gemi = g.gemi
-		if gm.sivi() != tanker:
-			continue
-		var it := gm.durum == Gemi.Durum.YANASMA
-		var cek := gm.durum == Gemi.Durum.AYRILMA and not gm.kacti and gm.ilerleme() < (0.4 if tanker else 0.62)
-		if gm.dev():
-			# dev gemi acikta kendi gider; romorkorler yalniz rihtim onunde calisir
-			it = it and gm.ilerleme() > 0.62
-			cek = cek and gm.ilerleme() < 0.25
-		var kars := gm.durum == Gemi.Durum.GIRIS and gm.ilerleme() > 0.55 and not tanker and gm.dokme()
-		if it or cek:
-			serit = _serit(g, gm.rihtim)
-		if it or cek or (kars and not esas):
-			esas = esas or not kars
-			# 2. rihtimda ve tanker rihtiminda acik su geminin diger yaninda
-			var yan := -1.0 if gm.rihtim in [1, 3, 4] and not kars else 1.0
-			for i: int in ekip:
-				var z: float = g.yari.y * (0.12 if tanker else (0.59 if i == 0 else -0.59) * (0.6 if gm.dev() else 1.0))
-				# arada gozle gorulur su kalir; geminin yukunu halat tasir
-				var x: float = g.yari.x + (PAY_ARKA if yan * _arka < 0.0 else PAY) + yari.y
-				var aci := -90.0
-				if kars:
-					# ikisi de acik su tarafinda: yanasirken gemiyle rihtim arasinda kalmazlar
-					x = g.yari.x + 18.6
-					z = 26.0 if i == 0 else -14.0
-					aci = 0.0
-				elif it and gm.ilerleme() < 0.35:
-					x += 2.5
-					aci = -35.0
-				elif cek and gm.ilerleme() < 0.3:
-					x += 6.0
-					aci = 90.0
-				x *= yan
-				aci *= yan
-				var yon: float = g.rotation.y + deg_to_rad(aci)
-				# burnu donene kadar biraz acikta durur
-				x += yan * clampf(absf(angle_difference(_rom[i]["n"].rotation.y, yon)) * 5.0, 0.0, 3.0)
-				var p: Vector3 = g.to_global(Vector3(x, 0, z))
-				if gm.rihtim == 2 and it:
-					# 3. rihtim: gemi donerek yanasir, romorkorler hep arkasinda (acik su tarafinda) kalip iter;
-					# onunde kalan romorkor bekleme yerine cekilir, gemi gecince arkasina gecer
-					var c := absf(cos(g.rotation.y))
-					var sn := absf(sin(g.rotation.y))
-					p = g.position + Vector3((1.0 if i == 0 else -1.0) * maxf(g.yari.y * 0.59 * sn, 9.0), 0, -(g.yari.y * c + g.yari.x * sn + PAY_ARKA + yari.y))
-					yon = 0.0
-					# batida kalan romorkor yetisemez: gemi donusunu bitirene kadar bekleme yerinde durur
-					if gm.ilerleme() < 0.93 and _rom[i]["n"].position.x < 74.0 and _rom[i]["n"].position.z > g.position.z:
-						var bk: Array = _bekleme(i)
-						hedefler[i] = [Vector2(bk[0], bk[1]), deg_to_rad(bk[2])]
-						cekilen[i] = true
-						continue
-					if gm.ilerleme() < 0.72:
-						# gemi donerken supurecegi suyun disinda, dogu tarafinda bekler
-						hedefler[i] = [Vector2(142.0 + 19.0 * i, -112.0), PI]
-						continue
-				hedefler[i] = [Vector2(p.x, p.z), yon]
-				bagli[i] = g if not kars else null
-	var yol := su.grow_individual(-5.2, 0.0, -5.2, -5.2)
-	for i: int in ekip:
-		var r: Dictionary = _rom[i]
-		var n: Node3D = r["n"]
-		var b: Array = _bekleme(i)
-		var h: Array = hedefler[i] if hedefler[i] else [Vector2(b[0], b[1]), deg_to_rad(b[2])]
-		var p := Vector2(n.position.x, n.position.z)
-		# hedef gemiyle birlikte yuruyorsa onunla ayni hizda gider
-		var once: Vector2 = r.get("h", h[0])
-		if dt > 0.0:
-			var kay: Vector2 = h[0] - once
-			if p.distance_to(once) < 12.0 and kay.length() < 20.0 * dt:
-				p += kay
-			r["h"] = h[0]
-			r["t"] = r.get("t", 0.0) - dt
-			if r["t"] <= 0.0 or p.distance_to(r["ara"]) < 1.0:
-				r["t"] = 0.35
-				var engel := gemi.map(func(k: Dictionary) -> Dictionary: return DenizYolu.sis(k, yari.y + PAY - 1.2, yari.y + PAY + 3.0))
-				r["ara"] = DenizYolu.ara_nokta(p, h[0], engel, yol)
-				if not serit.is_empty() and hedefler[i] and not cekilen.has(i):
-					var ac2: Vector2 = serit["acik"]
-					var en := Vector2(ac2.y, ac2.x).abs()
-					var ya: float = serit["a"] * absf(ac2.x) + serit["b"] * absf(ac2.y)
-					var ye: float = serit["a"] * en.x + serit["b"] * en.y + yari.y + 1.0
-					var u: Vector2 = p - serit["p"]
-					var sg := DenizYolu.sis(serit, yari.y + 1.0, yari.y + 1.0)
-					# geminin acik su yaninda degilse once o yana gecer; gemi ile rihtim arasindan gecmez
-					if u.dot(ac2) < ya:
-						if DenizYolu.icinde(serit, p):
-							r["ara"] = p + en * ((-ye - 1.0) - u.dot(en))
-						elif DenizYolu.icinde(sg, p):
-							r["ara"] = p + en * (signf(u.dot(en)) * (ye + 1.0) - u.dot(en)) + ac2 * 16.0
-						else:
-							var hh: Vector2 = h[0]
-							if DenizYolu.icinde(sg, hh):
-								hh += ac2 * (ya + yari.y + 2.0 - (hh - serit["p"]).dot(ac2))
-							r["ara"] = DenizYolu.ara_nokta(p, hh, engel + [sg], yol)
-				r["son"] = r["ara"] == h[0]
-			if r["son"]:
-				r["ara"] = h[0]
-		var ara: Vector2 = r.get("ara", h[0])
-		var d := ara - p
-		var L := d.length()
-		var v_hedef := clampf(L * 0.55, 0.0, 17.0) if r.get("son", true) else 13.0
-		r["v"] = move_toward(r["v"], v_hedef, dt * 7.0)
-		if L > 0.01 and dt > 0.0:
-			p += d / L * minf(L, r["v"] * dt)
-		var aci: float = h[1]
-		if p.distance_to(h[0]) > 9.0 and L > 0.5:
-			aci = atan2(d.x, d.y)
-		var aci0 := n.rotation.y
-		# duvar dibinde yan donemez, duvara paralel gider
-		if p.x - su.position.x < yari.y + 1.5 or su.end.x - p.x < yari.y + 1.5:
-			aci = PI * roundf(aci0 / PI)
-		n.rotation.y = lerp_angle(n.rotation.y, aci, 1.0 - exp(-dt * 1.9))
-		n.rotation.z = sin(_t * 1.3 + i * 2.0) * 0.022
-		# hicbir govdenin icine giremez: gemiler, diger romorkor, rihtim duvarlari
-		var oteki: Array = []
-		for j: int in ekip:
-			if j != i and _rom[j].has("kutu"):
-				oteki.append(_rom[j]["kutu"])
-		var ac := n.rotation.y
-		var pay := Vector2(absf(cos(ac)) * yari.x + absf(sin(ac)) * yari.y, absf(sin(ac)) * yari.x + absf(cos(ac)) * yari.y)
-		var ic := Rect2(su.position.x + pay.x, su.position.y, su.size.x - 2.0 * pay.x, su.size.y - pay.y)
-		# once genis payla, sikisirsa dar payla itilir
-		# yerinde bekleyen romorkor yanindan gecen gemi icin duvara itilmez
-		for bosluk: float in ([0.5] if L < 1.0 and bagli[i] == null else [PAY - 0.6, 0.5]):
-			var q := p
-			var rahat := false
-			for tur in 14:
-				var ilk := q
-				for k in gemi:
-					q += DenizYolu.itme(DenizYolu.kutu(q, ac, yari.x + bosluk, yari.y + bosluk), k)
-				for k in oteki:
-					q += DenizYolu.itme(DenizYolu.kutu(q, ac, yari.x + 0.4, yari.y + 0.4), k)
-				q = q.clamp(ic.position, ic.end)
-				if q == ilk:
-					rahat = true
-					break
-			if rahat or bosluk == 0.5:
-				p = q
-				break
-		# gemiyle duvar arasinda kaldiysa gemi boyunca disari kayar
-		for k in gemi:
-			if DenizYolu.itme(DenizYolu.kutu(p, n.rotation.y, yari.x, yari.y), k) != Vector2.ZERO:
-				var u: float = (p - k["p"]).dot(k["z"])
-				p += k["z"] * (signf(u) * (k["b"] + yari.y + 0.5) - u)
-		# iki romorkor hala degiyorsa bu adimda yerinde kalir
-		if not oteki.is_empty() and DenizYolu.itme(DenizYolu.kutu(p, ac, yari.x, yari.y), oteki[0]) != Vector2.ZERO:
-			var eski := DenizYolu.kutu(Vector2(n.position.x, n.position.z), aci0, yari.x, yari.y)
-			if (gemi + oteki).all(func(k: Dictionary) -> bool: return DenizYolu.itme(eski, k) == Vector2.ZERO):
-				p = eski["p"]
-				n.rotation.y = aci0
-				r["v"] = 0.0
-		# son soz gemilerin: hizli donen govde bu adimda yetistiyse onunden cekilir
-		for tur in 6:
-			var ilk := p
-			for k in gemi:
-				p += DenizYolu.itme(DenizYolu.kutu(p, n.rotation.y, yari.x + 0.3, yari.y + 0.3), k) * 1.02
-			if p == ilk:
-				break
-		# itilince karaya ya da oteki romorkore degdiyse: once donmeden kayar, o da olmazsa eski yerinde kalir
-		var yeni := DenizYolu.kutu(p, n.rotation.y, yari.x, yari.y)
-		if not _suda(yeni, su) or oteki.any(func(k: Dictionary) -> bool: return DenizYolu.itme(yeni, k) != Vector2.ZERO):
-			for yer: Vector2 in [p, Vector2(n.position.x, n.position.z)]:
-				var dene := DenizYolu.kutu(yer, aci0, yari.x, yari.y)
-				if _suda(dene, su) and (gemi + oteki).all(func(k: Dictionary) -> bool: return DenizYolu.itme(dene, k) == Vector2.ZERO):
-					p = yer
-					n.rotation.y = aci0
-					break
-			var son := DenizYolu.kutu(p, n.rotation.y, yari.x, yari.y)
-			for k in oteki:
-				var it := DenizYolu.itme(son, k) * 1.05
-				if it != Vector2.ZERO and gemi.all(func(g: Dictionary) -> bool: return DenizYolu.itme(DenizYolu.kutu(p + it, n.rotation.y, yari.x, yari.y), g) == Vector2.ZERO):
-					p += it
-		r["kutu"] = DenizYolu.kutu(p, n.rotation.y, yari.x, yari.y)
-		n.position = Vector3(p.x, _h["su_y"] - 0.25 + sin(_t * 1.6 + i) * 0.1, p.y)
-		r["iz"].guncelle(maxf(r["v"], 6.5 if hedefler[i] and L < 6.0 and dt > 0 else 0.0), dt)
-		_halat(r, bagli[i], olc)
-
-
-## Kutu iki yandaki ve guneydeki duvarlara degmiyor mu?
-func _suda(k: Dictionary, su: Rect2) -> bool:
-	var c: float = absf(k["x"].x) * k["a"] + absf(k["z"].x) * k["b"]
-	var d: float = absf(k["x"].y) * k["a"] + absf(k["z"].y) * k["b"]
-	return k["p"].x - c >= su.position.x and k["p"].x + c <= su.end.x and k["p"].y + d <= su.end.y
-
-
-## Romorkorun gemiye bagli halati: gemiye bakan ucundan bordaya gerilir.
-func _halat(r: Dictionary, g: GemiGorsel, olc: float) -> void:
-	var o: MeshInstance3D = r["halat"]
-	o.visible = false
-	if g == null:
-		return
-	var n: Node3D = r["n"]
-	var y := g.to_local(n.global_position)
-	var bas := n.to_global(Vector3(0, 3.0, 9.4) * olc)
-	var kic := n.to_global(Vector3(0, 3.0, -9.4) * olc)
-	var borda := g.to_global(Vector3(signf(y.x) * (g.yari.x - 0.3), 9.6 if g.gemi.dev() else 6.6 if not g.gemi.konteyner() else 5.4, clampf(y.z, 8.0 - g.yari.y, g.yari.y - 14.0)))
-	var u := bas if bas.distance_to(borda) < kic.distance_to(borda) else kic
-	var d := borda - u
-	if d.length() > 17.0 or absf(y.x) < g.yari.x + 1.0:
-		return
-	o.visible = true
-	o.position = (u + borda) * 0.5
-	o.transform.basis = Basis(Quaternion(Vector3.UP, d.normalized())).scaled_local(Vector3(1, d.length(), 1))
 
 
 ## Yol trafigi: onundekiyle arasini korur, liman kamyonu gecerken kavsakta bekler.

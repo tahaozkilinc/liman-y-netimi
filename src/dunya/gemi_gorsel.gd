@@ -128,19 +128,20 @@ func ambar_dunya(i: int) -> Vector3:
 	return to_global(Vector3(0, 6, _harita["ambar_z"][i]))
 
 
-func _poz_uygula(dt: float, ilk := false) -> void:
+func _ek() -> String:
+	return "_d" if gemi.dev() else "_k" if gemi.konteyner() else ("_s" if gemi.sivi() else "")
+
+
+## Durumun p aninda geminin yeri: (x, z, yon derece).
+func durak(durum: Gemi.Durum, p: float) -> Vector3:
 	var y: Dictionary = _harita["gemi_yollari"]
-	var p := gemi.ilerleme()
-	var q := Vector3.ZERO
 	var r := maxi(gemi.rihtim, 0)
-	var ek := "_d" if gemi.dev() else "_k" if gemi.konteyner() else ("_s" if gemi.sivi() else "")      # her tur geminin demir yeri ayridir
-	match gemi.durum:
+	var ek := _ek()      # her tur geminin demir yeri ayridir
+	var q := Vector3.ZERO
+	match durum:
 		Gemi.Durum.GIRIS:
-			var h := 1.0 - pow(1.0 - p, 1.7)
-			_giris = h if _giris < 0.0 else lerpf(_giris, h, 1.0 - exp(-dt * 0.9))
 			q = Malzeme.poz(y["giris" + ek], _giris)
 		Gemi.Durum.DEMIR:
-			_giris = 1.0 if _giris < 0.0 else lerpf(_giris, 1.0, 1.0 - exp(-dt * 0.9))
 			q = Malzeme.poz(y["giris" + ek], _giris)
 			q.z += sin(_t * 0.13) * 1.6
 		Gemi.Durum.YANASMA:
@@ -150,6 +151,26 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 			q = Malzeme.poz(y["terk" + ek] if gemi.kacti else y["ayrilma"][r], pow(p, 1.35))
 		_:
 			q = Malzeme.poz(y["yanasma"][r], 1.0)
+	return q
+
+
+func simdi() -> Vector3:
+	return Vector3(position.x, position.z, rad_to_deg(rotation.y))
+
+
+## Manevradaki geminin sn saniye sonraki yeri.
+func ileride(sn: float) -> Vector3:
+	if gemi.durum == Gemi.Durum.GIRIS:
+		return Malzeme.poz(_harita["gemi_yollari"]["giris" + _ek()], maxf(1.0 - pow(1.0 - minf((gemi.t + sn) / maxf(gemi.sure, 0.001), 1.0), 1.7), _giris))
+	return durak(gemi.durum, minf((gemi.t + sn) / maxf(gemi.sure, 0.001), 1.0))
+
+
+func _poz_uygula(dt: float, ilk := false) -> void:
+	var p := gemi.ilerleme()
+	if gemi.durum in [Gemi.Durum.GIRIS, Gemi.Durum.DEMIR]:
+		var h := 1.0 - pow(1.0 - p, 1.7) if gemi.durum == Gemi.Durum.GIRIS else 1.0
+		_giris = h if _giris < 0.0 else lerpf(_giris, h, 1.0 - exp(-dt * 0.9))
+	var q := durak(gemi.durum, p)
 	var draft := 1.0 if gemi.konteyner() else lerpf(2.6 if gemi.dev() else 1.75, 0.15, gemi.oran())
 	var su: float = _harita["su_y"]
 	position = Vector3(q.x, su - draft + sin(_t * 0.55) * 0.09, q.y)

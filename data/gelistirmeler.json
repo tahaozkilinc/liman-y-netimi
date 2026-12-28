@@ -153,7 +153,7 @@
       "simge": "gemi",
       "yer": [21, 0, -41, 150],
       "etki": [["ETKI_YANASMA", "yanasma", "sn", 0]],
-      "seviyeler": [{"yanasma": 30}, {"sv": 12, "maliyet": 330000, "sure": 0, "yanasma": 26}, {"sv": 14, "maliyet": 520000, "sure": 0, "yanasma": 22}, {"sv": 17, "maliyet": 900000, "sure": 0, "yanasma": 18}]
+      "seviyeler": [{"yanasma": 30}, {"sv": 12, "maliyet": 330000, "sure": 0, "yanasma": 27}, {"sv": 14, "maliyet": 520000, "sure": 0, "yanasma": 24}, {"sv": 17, "maliyet": 900000, "sure": 0, "yanasma": 22}]
     },
     {
       "id": "acente",
