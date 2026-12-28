@@ -17,3 +17,4 @@ DENEME  0.8.0  Asama 6  reklam kitapligi ve magaza koprusu, benzetici
 DENEME 0.8.0 b
 DENEME 0.8.0 c
 DENEME 0.8.0 d
+DENEME 0.8.0 e
