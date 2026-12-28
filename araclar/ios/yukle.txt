@@ -16,3 +16,4 @@ ASC_P8 gizli degeri varsa surum TestFlight'a yuklenir, yoksa yalniz derleme dene
 DENEME  0.8.0  Asama 6  reklam kitapligi ve magaza koprusu, benzetici
 DENEME 0.8.0 b
 DENEME 0.8.0 c
+DENEME 0.8.0 d

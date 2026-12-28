@@ -21,6 +21,7 @@ static NSString *const DENEME_UYGULAMA = @"ca-app-pub-3940256099942544~145800251
 	NSArray *_kodlar;
 	SKProductsRequest *_istek;
 	dispatch_source_t _izleyici;
+	NSTimer *_yokla;
 	GADRewardedAd *_reklam;
 	BOOL _reklamIstendi, _reklamBasladi, _yukleniyor, _odul, _basladi;
 	int _reklamNo, _hataNo, _deneme;
@@ -93,6 +94,14 @@ static NSString *belge(NSString *ad) {
 			dispatch_resume(_izleyici);
 		}
 	}
+	if (!_yokla) {
+		// klasor izleyicisi haber vermese de istekler bekletilmez
+		_yokla = [NSTimer timerWithTimeInterval:1.0 repeats:YES block:^(NSTimer *_) {
+			[self istekBak];
+		}];
+		_yokla.tolerance = 0.3;
+		[NSRunLoop.mainRunLoop addTimer:_yokla forMode:NSRunLoopCommonModes];
+	}
 	[self istekBak];
 	// internet sonradan gelmis olabilir
 	if (_basladi && _urun.count == 0) {
@@ -128,6 +137,7 @@ static NSString *belge(NSString *ad) {
 
 - (void)isle:(NSDictionary *)q {
 	NSString *ne = q[@"ne"];
+	NSLog(@"LIMAN istek: %@", ne);
 	if ([ne isEqualToString:@"basla"]) {
 		_kodlar = q[@"kodlar"];
 		if (!_basladi) {
@@ -312,6 +322,7 @@ static NSString *belge(NSString *ad) {
 	a.maxAdContentRating = GADMaxAdContentRatingGeneral;
 	[a setPublisherFirstPartyIDEnabled:NO];
 	[GADMobileAds.sharedInstance startWithCompletionHandler:^(GADInitializationStatus *s) {
+		NSLog(@"LIMAN reklam kitapligi hazir");
 		dispatch_async(dispatch_get_main_queue(), ^{
 			[self reklamYukle];
 		});
