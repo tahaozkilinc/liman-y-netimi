@@ -231,10 +231,10 @@ func yeni() -> void:
 	k = bytes_to_var(var_to_bytes(k))
 	var f := LimanSim.new(veri, 2)
 	f.yukle(k)
+	bek(f.itibar == float(veri.denge["itibar"]["ilk"]), "itibar baslangici %.1f" % f.itibar)
 	f.para = 1.0e6
 	f.liman_seviyesi = 17
 	bek(f.gelistir("vinc1b"), "2. vinc")
 	for i in int(600 * 15):
 		f.ilerlet(1.0 / 15.0)
 	bek(f.iskeleler[0].vincler.size() == 2 and f.iskeleler[0].vincler[1].tasinan > 100.0, "2. vinc calismali")
-	bek(f.itibar >= 50.0, "itibar baslangici")
