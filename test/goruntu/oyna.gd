@@ -43,6 +43,8 @@ func _kay(no: int, p: Vector2, fark: Vector2) -> void:
 func _dokun(p: Vector2) -> void:
 	_olay(0, p, true)
 	await get_tree().process_frame
+	# yazilimla cizimde bir kare 450 ms'yi asabilir; dokunus uzun basis sayilmasin
+	ana.dunya.kamera._bas_an = Time.get_ticks_msec() + 60000
 	_olay(0, p, false)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -113,6 +115,14 @@ func _adim(a: Dictionary) -> void:
 		sm._uygula()
 		for g in sm.gorev.liste.slice(0, int(d.get("gorev", 0))):
 			sm.gorev.biten[g["id"]] = -99.0
+	if a.has("sizinti"):
+		ana.sim.sivi.sizinti = {"t": 5.0, "yer": int(a["sizinti"]), "ton": 6.0}
+	if a.has("vana"):
+		ana.sim.sivi.vana = {"t": 2.0, "tank": int(a["vana"]), "ton": 12.0}
+	if a.has("dunya"):
+		await _dokun(k.unproject_position(Vector3(a["dunya"][0], a["dunya"][1], a["dunya"][2])))
+	if a.has("bak"):
+		k.odakla(Vector3(a["bak"][0], 0, a["bak"][1]), a["bak"][2], 0.1)
 	if a.has("bolge2"):
 		await _dokun(k.unproject_position(Vector3(262, 0, -20)))
 	if a.has("vinc2"):
@@ -126,7 +136,13 @@ func _adim(a: Dictionary) -> void:
 	if a.has("uzakta"):
 		ana._kapaliyken(float(a["uzakta"]))
 	if a.has("cagir"):
-		ana.arayuz.call(a["cagir"])
+		if a["cagir"] is Array:
+			ana.arayuz.callv(a["cagir"][0], a["cagir"].slice(1))
+		else:
+			ana.arayuz.call(a["cagir"])
+	if a.has("acil"):
+		var ap: Vector2 = ana.arayuz.etiket.acil[0][0].get_center()
+		await _dokun(ap)
 	if a.has("hizli"):
 		ana.sim.ilerlet(float(a["hizli"]))
 	if a.has("olc"):

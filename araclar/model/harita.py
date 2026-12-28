@@ -73,11 +73,17 @@ tir_serit = LineString(_ty[1:5]).buffer(4.4, join_style=1).union(dik(_ty[0][0] -
 rihtim_yolu.append(tir_serit)
 # tir yolunun saha disinda kalan parcasi: terminal kurulunca eklenir
 tir_ek = unary_union([dik(x - 4.5, 100.4, x + 4.5, 151.2) for x in (_ty[0][0], _ty[5][0])])
-yol = unary_union(yollar + [dongu] + sehir_yol + rihtim_yolu).intersection(kara)
+_kp3 = H['kamyon_yolu_3']['noktalar']
+tanker_yolu = LineString(_kp3[1:7]).buffer(4.2, join_style=1).union(LineString([(-112, -44), (-112, -10)]).buffer(6.4, cap_style=2)).difference(dik(-108, -26, -72, -20)).union(dik(-90, -106, -62, -98))
+rihtim_yolu.append(tanker_yolu)
+# demiryolunu kesen yollar: cakil bunlarin ustunu ortmez
+gecitler = unary_union([dik(-45.5, 100, -30.5, 123), dik(-116.4, 100, -107.6, 123)])
+yol = unary_union(yollar + [dongu] + sehir_yol + rihtim_yolu + [gecitler]).intersection(kara)
 
 apron = unary_union([dik(-24, -262, K1, 0), dik(-24, 0, 226, 26), dik(K2, -130, 226, 0), dik(-150, -262, -140, -40),
                      dik(-24, -262, -150, -252), dik(-128, -186, -40, -166)])
-cakil = unary_union([dik(-32, 101, 330, 122), dik(-900, 103, -44, 121).intersection(dik(-900, 103, -150, 121)), dik(-150, 103, -44, 121)])
+cakil = unary_union([dik(-32, 101, 330, 122), dik(-900, 103, -44, 121).intersection(dik(-900, 103, -150, 121)), dik(-150, 103, -44, 121)]).difference(gecitler)
+ray_kenari = unary_union([dik(-26, 96.5, 108, 101), dik(-330, 99.6, -122, 103.2)])
 saha = unary_union([dik(8, 36, 197, 82), dik(-136, -250, -30, -198), dik(-140, -126, -62, -46), dik(246, 76, 326, 140), dik(200, -261, 296, -179)])
 kaldirim = unary_union([yollar[1].buffer(3.5), *[s.buffer(2.2) for s in sehir_yol[:18]]]).intersection(kara)
 park = dik(250, 34.5, 300, 62)
@@ -175,6 +181,7 @@ katman = [  # alttan uste
     (unary_union([RS, RS2]), 'asfalt', rgb('a39a8b')),
     (yol, 'asfalt', rgb('86817a')),
     (cakil.intersection(kara), 'cakil', rgb('a3978a')),
+    (ray_kenari.intersection(dik(-900, 100.9, 330, 123)), 'beton', rgb('b9b0a0')),
     (ray_u, 'cizgi', rgb('6b6660')),
     (sari_u, 'cizgi', rgb('e0a92c')),
     (beyaz_u, 'cizgi', rgb('e9e4d8')),
@@ -248,6 +255,7 @@ def bos_zemin(ad):
         kat[0] = (A, 'cim', rgb('8f9a58'))
         kat[1] = (obek(26, 6.0), 'kum', rgb('b89c68'))
         kat[2] = (LineString([(-900, 111.5), (330, 111.5)]).buffer(2.4).intersection(A), 'kum', rgb('a98c5c'))
+        kat.append((gecitler.intersection(A), 'asfalt', rgb('86817a')))
     else:
         l = []
         for x in np.arange(x0 + 5, x1, 12.0):
@@ -589,6 +597,8 @@ def bos_arsa(ad):
         if ad != 'demiryolu':
             kap = 9.0
             hat = {'konteyner': [[(x0, z0), (x1, z0), (x1, 26.4)], [(x1, 35.2), (x1, z1), (x0, z1), (x0, 35.2)], [(x0, 26.4), (x0, z0)]],
+                   'sivi': [[(-118.3, -45.6), (-140.4, -45.6), (-140.4, -126.4), (-62.1, -126.4), (-62.1, -45.6), (-64, -45.6), (-64, -18.5), (-107, -18.5)],
+                            [(-117, -18.5), (-118.3, -18.5), (-118.3, -45.6)]],
                    'rihtim2': [[(x0, z1), (x0, z0), (x1, z0), (x1, z1), (270 + kap, z1)], [(270, z1), (x0, z1)]]}.get(
                 ad, [[(x0 + kap, z1), (x0, z1), (x0, z0), (x1, z0), (x1, z1), (x0 + 2 * kap, z1)]])
             for h in hat:
@@ -625,21 +635,68 @@ def gemi_genel():
     return m
 
 
+def boru(m, noktalar, y=1.1, ayak=True, renkler=None, ara=0.75):
+    """Yan yana uc boru; noktalar (x, z). Duz ve dik acili gider."""
+    renkler = renkler or (rgb('d9b13c'), rgb('8a4a22'), rgb('3fae9c'))
+    for (x0, z0), (x1, z1) in zip(noktalar[:-1], noktalar[1:]):
+        L = math.hypot(x1 - x0, z1 - z0)
+        dx, dz = (x1 - x0) / L, (z1 - z0) / L
+        for i, r in enumerate(renkler):
+            o = (i - 1) * ara
+            uz = 0.36
+            m.silindir((x0 - dz * o - dx * uz, y, z0 + dx * o - dz * uz), (x1 - dz * o + dx * uz, y, z1 + dx * o + dz * uz), 0.27, 0.27, 7, renk=r, alt=True, ust_renk=r)
+        if ayak:
+            n = max(1, int(L / 6))
+            for k in range(n):
+                t = (k + 0.5) * L / n
+                m.kutu(x0 + dx * t, 0, z0 + dz * t, 2.4 if abs(dz) > 0.5 else 0.3, y - 0.27, 0.3 if abs(dz) > 0.5 else 2.4, 'beton', M.BETON)
+
+
 def bolge_sivi():
+    """Sivi terminalinin sabit donanimi. Tanklar, pompa, kollar ve dolum koprusu oyunda ayrica cizilir."""
     bolge('sivi')
+    S = H['sivi']
     m = Ag()
-    for (x, z, r, h) in ((-124, -100, 9.5, 10.5), (-124, -76, 9.5, 10.5), (-101, -88, 9.5, 10.5), (-124, -56, 5.0, 8), (-110, -58, 5.0, 8)):
-        m.ekle(M.tank(r, h), (x, 0, z))
-    for (a, b) in (((-140, -112), (-88, -112)), ((-88, -112), (-88, -46)), ((-88, -46), (-140, -46)), ((-140, -46), (-140, -112))):
-        m.cubuk((a[0], 0.5, a[1]), (b[0], 0.5, b[1]), 0.4, 1.0, rgb('cfc6b4'), 'beton')
-    for i, z in enumerate((-86, -88, -90)):
-        m.silindir((-150, 1.0, z), (-134, 1.0, z), 0.3, 0.3, 6, renk=(M.KIRMIZI, M.SARI, M.CELIK)[i])
-        m.silindir((-150, 1.0, z), (-150, 4.0, z), 0.3, 0.3, 6, renk=(M.KIRMIZI, M.SARI, M.CELIK)[i])
-    m.ekle(M.tanker(), (-161.5, SU + 0.3, -150), 180)
-    projektor_koy(m, -80, -52)
-    for z in np.arange(-250, -50, 11):
+    for z in np.arange(-212, -84, 11):
         M.baba(m, -148.6, z)
         m.kutu(-150.35, -2.2, z + 4, 0.7, 1.9, 1.7, 'lastik')
+    for z in S['kol_z']:
+        m.ekle(M.kol_taban(), (S['kol_x'], 0, z))
+    # iskele giris merdiveni kulesi
+    m.kafes((-147.4, 0, -154), (-147.4, 8.5, -154), 2.0, 2.0, 4, M.SARI, 0.16, 0.1)
+    m.kutu(-147.4, 8.5, -154, 2.4, 0.2, 2.4, 'izgara', M.GRI)
+    # ana boru hatti: iskele, tank arasi, dolum koprusu
+    boru(m, [(-144.2, -149), (-144.2, -128.6), (-119, -128.6), (-119, -58), (-123.4, -58)])
+    boru(m, [(-119, -86.2), (-91.5, -86.2), (-91.5, -62)])
+    for (x, z) in S['tank']:
+        k = -1 if x < -119 else 1
+        m.silindir((-119 + k * 0.6, 1.1, z + 2.6), (x - k * 7.6, 1.1, z + 2.6), 0.3, 0.3, 7, renk=M.CELIK)
+        m.silindir((-119 + k * 1.5 - 0.09, 1.9, z + 2.6), (-119 + k * 1.5 + 0.09, 1.9, z + 2.6), 0.5, 0.5, 10, renk=M.KIRMIZI, alt=True)
+        m.cubuk((-119 + k * 1.5, 1.1, z + 2.6), (-119 + k * 1.5, 1.9, z + 2.6), 0.14, renk=M.KOYU)
+    # tasma seddi
+    sed = [(-139.4, -125.8), (-120.8, -125.8), (-117.2, -125.8), (-117.2, -107.0), (-98.0, -107.0), (-98.0, -88.4)]
+    sed2 = [(-98.0, -84.0), (-98.0, -45.8), (-139.4, -45.8), (-139.4, -125.8)]
+    for l in (sed, sed2):
+        for a, b in zip(l[:-1], l[1:]):
+            if a == (-120.8, -125.8):
+                continue
+            m.cubuk((a[0], 0.4, a[1]), (b[0], 0.4, b[1]), 0.4, 0.8, rgb('d5cbb8'), 'beton')
+    # kumanda odasi
+    M.ofis(6, 2, 8.4, rgb('eee8db'), 'cam_serit', m=m, x=-94.6, z=-54)
+    m.kutu(-94.6, 6.8, -54, 6.4, 0.4, 8.8, 'duz', rgb('2f74b8'))
+    for x in (-95.6, -93.6):
+        m.kutu(x, 7.2, -52, 1.2, 0.8, 1.2, 'panel', M.BEYAZ)
+    # kapi ve yangin toplari
+    m.ekle(M.kapi_kopru(5.1), (-112, 0, -24.0))
+    for (x, z) in ((-139.4, -106), (-98.0, -68)):
+        m.cubuk((x, 0.8, z), (x, 2.2, z), 0.2, renk=M.KIRMIZI)
+        m.cubuk((x, 2.2, z), (x + (1.2 if x < -100 else -1.2), 2.7, z), 0.24, renk=M.KIRMIZI)
+    for (x, z) in ((-76, -70), (-142.4, -47)):
+        projektor_koy(m, x, z)
+    for z in (-94, -52):
+        lamba_koy(m, -63.6, z, 180)
+    for i in range(4):
+        m.silindir((-76 + (i % 2) * 1.2, 0, -84 + (i // 2) * 1.2), (-76 + (i % 2) * 1.2, 1.1, -84 + (i // 2) * 1.2), 0.45, 0.45, 8, renk=(M.MAVI, M.KIRMIZI, rgb('3fae9c'), M.SARI)[i])
     return m
 
 
@@ -652,15 +709,13 @@ def bolge_konteyner():
         M.baba(m, x + 4, 1.6)
     for x in np.arange(20, 200, 30):
         lamba_koy(m, x, 26.3, 90)
-    for (x, z) in ((5, 58), (203, 40), (5, 98), (204, 97)):
+    for (x, z) in ((5, 58), (203, 40), (5, 94), (204, 97)):
         projektor_koy(m, x, z)
     # terminal ofisi, atolye ve kapilar
     M.ofis(10, 3, 12, rgb('eee8db'), 'cam_serit', m=m, x=202, z=64)
     m.kutu(202, 10.2, 64, 10.4, 0.5, 12.4, 'duz', rgb('2f74b8'))
     m.ekle(M.kapi_kopru(), (_ty[0][0], 0, 98.0), 0)
-    m.ekle(M.kapi_kopru(), (_ty[5][0], 0, 98.0), 180)
-    for i, x in enumerate((60, 71)):
-        m.kutu(x, 0, 99.2, 8.0, 0.9, 0.5, 'tehlike')
+    m.ekle(M.kapi_kopru(), (_ty[5][0], 0, 98.0), 0)
     # yukleme bekleyen bos yayicilar ve takozlar
     for x in (196, 199.5):
         m.ekle(M.yayici(), (x, 0.3, 48), 90)
@@ -675,29 +730,59 @@ def gemi_konteyner():
 
 
 def demiryolu():
+    """Raylar, istasyon ve sivi boru koprusu. Katarlar, dolum raflari ve ray vinci oyunda cizilir."""
     bolge('demiryolu')
     rng = np.random.default_rng(14)
     m = Ag()
     travers = Ag()
-    for z in (105.5, 111.5, 117.5):
+    D = H['demiryolu']
+    for z in D['ray_z'].values():
         for s in (0.75, -0.75):
-            for (a, b) in ((-900, 330),):
-                m.cubuk((a, 0.16, z + s), (b, 0.16, z + s), 0.14, 0.2, rgb('8b8379'), nv=20, uc=False)
-        for x in np.arange(-240, 330, 2.6):
+            m.cubuk((-900, 0.16, z + s), (330, 0.16, z + s), 0.14, 0.2, rgb('8b8379'), nv=20, uc=False)
+        for x in np.arange(-330, 330, 2.6):
+            if min(abs(x + 38) - 7.5, abs(x + 112) - 4.4) < 0.6:
+                continue
             travers.dortgen((x - .5, 0.03, z + 1.35), (x + .5, 0.03, z + 1.35), (x + .5, 0.03, z - 1.35), (x - .5, 0.03, z - 1.35), 'ahsap', rgb('6f5c4b'))
+        # hemzemin gecit kaplamasi
+        for x, w in ((-38, 15), (-112, 8.8)):
+            for o, g in ((0, 1.24), (1.45, 1.1), (-1.45, 1.1)):
+                m.kutu(x, 0, z + o, w, 0.12, g, 'ahsap', rgb('5b524a'))
     m.ekle(travers)
+    # ray vincinin yurume raylari
+    for z in D['vinc']['z_ayak']:
+        m.cubuk((-25, 0.14, z), (107, 0.14, z), 0.3, 0.24, rgb('7d776e'), nv=8)
+        for x in (-25.4, 107.4):
+            m.kutu(x, 0, z, 0.8, 1.2, 0.8, 'tehlike')
+    # yan hatta bekleyen vagonlar
     renk = [rgb('8c4a38'), rgb('c18a34'), rgb('5c7a86'), rgb('9d3f34')]
-    for z, x0, n, yon, lo in ((105.5, 40, 9, 90, True), (111.5, 96, 10, 90, True), (117.5, -10, 7, 90, False)):
-        x = x0
-        for i in range(n):
-            k = M.KONT_RENK[rng.integers(14)] if (i + int(z)) % 3 else None
-            m.ekle(M.vagon(renk[rng.integers(4)], k), (x, 0.2, z), 90)
-            x += 14.6
-        if lo:
-            m.ekle(M.lokomotif(), (x + 1.4, 0.2, z), 90)
-    for x in (58, 136):
-        m.ekle(M.saha_vinci(23, 15, M.MAVI, 9), (x, 0, 111.5), 90)
-    for x in np.arange(-20, 320, 42):
+    for i in range(3):
+        m.ekle(M.vagon(renk[i]), (134 + i * 14.6, 0.2, 117.5), 90)
+    for i in range(5):
+        m.ekle(M.vagon(renk[(i + 1) % 4]), (-96 + i * 0.0 + (i - 0) * 0.0 - 150 - i * 14.6, 0.2, 117.5), 90)
+    # tank sahasindan gelen borular: yolun ustunden kopruyle gecer
+    boru(m, [(-137.2, -47.5), (-141, -47.5), (-141, -20)], ara=0.6)
+    boru(m, [(-141, -8), (-141, 101.7)], ara=0.6)
+    boru(m, [(-141, -20), (-141, -8)], y=6.0, ayak=False, ara=0.6)
+    for z in (-20, -8):
+        boru_dik = [(-141 + o * 0.6, z) for o in (-1, 0, 1)]
+        for (x, zz), r in zip(boru_dik, (rgb('3fae9c'), rgb('8a4a22'), rgb('d9b13c'))):
+            m.silindir((x, 0.9, zz), (x, 6.2, zz), 0.27, 0.27, 7, renk=r)
+        for x in (-143, -139):
+            m.cubuk((x, 0, z), (x, 6.6, z), 0.36, renk=M.GRI, bolge='metal')
+        m.cubuk((-143, 5.5, z), (-139, 5.5, z), 0.36, renk=M.GRI)
+    for i, r in enumerate((rgb('d9b13c'), rgb('8a4a22'), rgb('3fae9c'))):
+        m.silindir((-141 + (1 - i) * 0.6, 0.9, 101.9 - i * 0.1), (-141 + (1 - i) * 0.6, 5.7, 101.9 - i * 0.1), 0.27, 0.27, 7, renk=r)
+    # istasyon binasi ve gecit kulubeleri
+    M.ofis(14, 2, 6.0, rgb('e9dfc8'), 'pencere_tek', m=m, x=-66, z=126.6)
+    m.kutu(-66, 7.0, 126.6, 15.4, 0.5, 7.4, 'duz', rgb('b8503c'))
+    m.kutu(-66, 0, 122.8, 34, 0.5, 1.6, 'beton', M.BETON)
+    for (x, z) in ((-27.6, 125.2), (-105.0, 125.2)):
+        m.kutu(x, 0, z, 2.0, 2.6, 2.0, 'kabin_cam', rgb('ece6d8'), ust_renk=rgb('b8503c'))
+    for (x, z) in ((-29.0, 123.6), (-46.8, 99.6), (-106.6, 123.6), (-117.4, 99.6)):
+        m.cubuk((x, 0, z), (x, 3.6, z), 0.18, renk=M.BEYAZ)
+        m.cubuk((x - 0.7, 3.0, z), (x + 0.7, 3.9, z), 0.2, renk=M.KIRMIZI)
+        m.cubuk((x - 0.7, 3.9, z), (x + 0.7, 3.0, z), 0.2, renk=M.BEYAZ)
+    for x in (*np.arange(-4, 104, 42), *np.arange(-318, -128, 38)):
         lamba_koy(m, x, 124.5, 90)
     return m
 
@@ -808,7 +893,7 @@ def sehir():
         k += 1
     # yol boyu agac ve lambalar
     for x in np.arange(-200, 420, 13):
-        if abs(x + 38) > 14 and abs(x - 342) > 12 and abs(x - _ty[0][0]) > 8 and abs(x - _ty[5][0]) > 8:
+        if abs(x + 38) > 14 and abs(x + 112) > 8 and abs(x - 342) > 12 and abs(x - _ty[0][0]) > 8 and abs(x - _ty[5][0]) > 8:
             guney.ekle(M.agac(rng, 1), (x, 0, 147.4), rng.random() * 360, 0.85)
     for x in np.arange(-190, 420, 34):
         x += next((8 if x >= t else -8 for t in (_ty[0][0], _ty[5][0]) if abs(x - t) < 8), 0)
@@ -837,7 +922,7 @@ def sehir():
 
 
 # ================================================================== URETIM
-SONRAKI = ('bolge_sivi', 'bolge_demiryolu', 'bolge_kuzey', 'gemi_genel', 'gemi_konteyner')
+SONRAKI = ('bolge_kuzey', 'gemi_genel', 'gemi_konteyner')
 
 
 def pisir_ve_yaz():
@@ -961,6 +1046,10 @@ def mini_harita():
                 ciz(dik(silo_x(k) - 5, -187, silo_x(k) + 5, -165), (224, 218, 204))
             for q in (dik(18, 52, 180, 64.6), dik(-134, -250, -48, -204)):
                 ciz(q, (150, 92, 74))
+            for (x, z) in H['sivi']['tank']:
+                ciz(Point(x, z).buffer(8), (228, 224, 212))
+            for z in (105.5, 111.5, 117.5):
+                ciz(LineString([(-900, z), (330, z)]).buffer(1.2), (196, 190, 178))
             for q in (dik(261, -121, 287, -63), dik(261, -54, 285, -14)):
                 ciz(q, (206, 200, 188))
         else:
@@ -1101,11 +1190,34 @@ def hareketli():
            ('sts_araba', golge_pisir([M.vinc_arabasi()], None, mesafe=6)[0], (0, 0, 0)),
            ('sasi', golge_pisir([M.sasi_konteyner()], 0.0, mesafe=4)[0], (0, 0, 0)),
            ('kutu', golge_pisir([M.tek_kutu()], None, mesafe=4, taban=0.6)[0], (0, 0, 0)),
+           *[('kutu_m%d' % i, golge_pisir([M.tek_kutu(marka=i)], None, mesafe=4, taban=0.6)[0], (0, 0, 0)) for i in range(5)],
            ('kutu_s', golge_pisir([M.tek_kutu(True)], None, mesafe=4, taban=0.6)[0], (0, 0, 0)),
            ('fis_raf', golge_pisir([M.fis_raf()], 0.0, mesafe=5, taban=0.3)[0], (0, 0, 0))]
     glb_yaz(os.path.join(MODEL, 'konteyner.glb'), kp)
     for ad, r, a, b, t in (('gemi_kont_a', rgb('2c3f47'), rgb('a23c2e'), rgb('2f6f8f'), 3), ('gemi_kont_b', rgb('1f4f86'), rgb('8f4a3c'), rgb('e0a83a'), 8)):
         gemi = M.feeder(r, a, b, t)
+        golge_pisir([gemi], None, mesafe=14, taban=0.15)
+        glb_yaz(os.path.join(MODEL, ad + '.glb'), [('govde', gemi, (0, 0, 0))])
+    # sivi terminali ve demiryolu
+    S, R = H['sivi'], H['demiryolu']['vinc']
+    sp = [('tank', golge_pisir([M.sivi_tank(S['r'], S['boy'])], 0.0, mesafe=12, taban=0.25)[0], (0, 0, 0)),
+          ('kol_ic', golge_pisir([M.kol_parca(6.2, M.BEYAZ, True)], None, mesafe=3, taban=0.4)[0], (0, 0, 0)),
+          ('kol_dis', golge_pisir([M.kol_parca(6.0, M.BEYAZ)], None, mesafe=3, taban=0.4)[0], (0, 0, 0)),
+          ('hortum', golge_pisir([M.dolum_hortumu()], None, mesafe=2, taban=0.5)[0], (0, 0, 0)),
+          ('raf', golge_pisir([M.ray_rafi()], 0.0, mesafe=8, taban=0.3)[0], (0, 0, 0)),
+          ('sarnic', golge_pisir([M.vagon_sarnic()], 0.0, mesafe=5)[0], (0, 0, 0)),
+          ('duz_vagon', golge_pisir([M.vagon_duz()], 0.0, mesafe=5)[0], (0, 0, 0)),
+          ('ray_araba', golge_pisir([M.ray_arabasi()], None, mesafe=5)[0], (0, 0, 0))]
+    for k in range(3):
+        sp += [('pompa_%d' % k, golge_pisir([M.pompa_evi(k)], 0.0, mesafe=8, taban=0.25)[0], (0, 0, 0)),
+               ('dolum_%d' % k, golge_pisir([M.tanker_dolum(k)], 0.0, mesafe=8, taban=0.25)[0], (0, 0, 0)),
+               ('tdorse_%d' % k, golge_pisir([M.dorse_tanker(k)], 0.0, mesafe=4)[0], (0, 0, 0)),
+               ('lok_%d' % k, golge_pisir([M.lokomotif(k)], 0.0, mesafe=5)[0], (0, 0, 0)),
+               ('ray_vinci_%d' % k, golge_pisir([M.ray_vinci(k, *R['z_ayak'], yuk=R['ust_y'])], 0.0, mesafe=16, taban=0.3)[0], (0, 0, 0))]
+    glb_yaz(os.path.join(MODEL, 'sivi.glb'), sp)
+    for ad, (g, a, d, b) in {'gemi_tanker_a': (rgb('3a3336'), rgb('a23c2e'), rgb('b4553c'), rgb('2f5d86')),
+                             'gemi_tanker_b': (rgb('1f5a52'), rgb('8f3b30'), rgb('6f8f7c'), rgb('e0a83a'))}.items():
+        gemi = M.tanker(g, a, d, b)
         golge_pisir([gemi], None, mesafe=14, taban=0.15)
         glb_yaz(os.path.join(MODEL, ad + '.glb'), [('govde', gemi, (0, 0, 0))])
     print('hareketli parcalar yazildi')

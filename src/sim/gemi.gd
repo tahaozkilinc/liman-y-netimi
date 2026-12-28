@@ -32,7 +32,7 @@ var sabir := 0.0             ## demirde daha ne kadar bekler (sn)
 var sabir_ilk := 0.0         ## 0: henuz islemiyor
 var uyari := 0               ## verilen sabir uyarisi sayisi
 var kacti := false           ## beklemekten bikip yukuyle gitti
-var tur := "dokme"           ## dokme ya da konteyner; konteynerde kalan() ve toplam() kutu sayisidir
+var tur := "dokme"           ## dokme, konteyner ya da sivi; konteynerde kalan() ve toplam() kutu sayisidir
 var kutular: Array = []      ## indirilecek kutular (yuva: guvertedeki yeri)
 var yuklenen: Array = []     ## bu limanda yuklenen ihrac kutulari
 var ihrac := 0               ## yuklenecek kutu sayisi
@@ -42,6 +42,14 @@ var hareket_ilk := 0
 
 func konteyner() -> bool:
 	return tur == "konteyner"
+
+
+func sivi() -> bool:
+	return tur == "sivi"
+
+
+func dokme() -> bool:
+	return tur == "dokme"
 
 
 ## Kalan sabir orani (1 tam). Sabri islemeyen gemide hep 1.

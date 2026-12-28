@@ -1,6 +1,6 @@
 extends Node
 ## Hareketli hicbir sey bir digerinin icinden gecmemeli: gemiler, romorkorler, tekneler, kamyonlar, yol trafigi.
-## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: TOHUM, DK, KUR=0|1|2; 2: konteyner terminali de acik)
+## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: TOHUM, DK, HIZ=1|2|3, KUR=0|1|2|3; 2: konteyner terminali, 3: sivi terminali ve demiryolu da acik)
 ## Sabit yapilarla cakisma icin: python3 araclar/yol_denetimi.py
 
 const ADIM := 1.0 / 15.0
@@ -11,6 +11,7 @@ var _say := {}
 func _ready() -> void:
 	var tohum := int(OS.get_environment("TOHUM")) if OS.get_environment("TOHUM") != "" else 1
 	var dk := float(OS.get_environment("DK")) if OS.get_environment("DK") != "" else 25.0
+	var hiz := float(OS.get_environment("HIZ")) if OS.get_environment("HIZ") != "" else 1.0     # oyundaki 1x, 2x, 3x
 	var sim := LimanSim.new(Veri, tohum)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = tohum
@@ -18,12 +19,19 @@ func _ready() -> void:
 		sim.liman_seviyesi = 17
 		for id in {"rihtim2": 1, "vinc1": 8, "vinc1b": 1, "bant": 5, "silo": 3, "dolum": 2, "kamyon1": 7, "kamyon2": 3, "vinc2": 4, "romorkor": 3}:
 			sim.gl.seviye[id] = {"rihtim2": 1, "vinc1": 8, "vinc1b": 1, "bant": 5, "silo": 3, "dolum": 2, "kamyon1": 7, "kamyon2": 3, "vinc2": 4, "romorkor": 3}[id]
-		if OS.get_environment("KUR") == "2":
+		if OS.get_environment("KUR") in ["2", "3"]:
 			sim.liman_seviyesi = 30
 			for id in ["konteyner", "sts2"]:
 				sim.gl.seviye[id] = 1
 			if tohum % 2:
 				for id in ["sts", "istifci", "cekici", "saha", "soguk", "kapi"]:
+					sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
+		if OS.get_environment("KUR") == "3":
+			sim.liman_seviyesi = 41
+			for id in ["sivi", "demiryolu"]:
+				sim.gl.seviye[id] = 1
+			if tohum % 2:
+				for id in ["pompa", "tank", "kamyon3", "vagon", "lokomotif", "istasyon"]:
 					sim.gl.seviye[id] = sim.gl.tanim[id]["seviyeler"].size() - 1
 		sim._uygula()
 	sim._gemi_no = 3
@@ -31,24 +39,29 @@ func _ready() -> void:
 	add_child(d)
 	d.kur(sim)
 	var gemi_say := {}
-	for i in int(dk * 60.0 / ADIM):
-		sim.ilerlet(ADIM)
-		if i % 60 == 0:
+	for i in int(dk * 60.0 / ADIM / hiz):
+		sim.ilerlet(ADIM * hiz)
+		if i % int(60 / hiz) == 0:
 			# arada bir gemiye rihtim verilmez, kizip gider
 			for g in sim.gemiler:
-				if g.durum == Gemi.Durum.DEMIR and g.rihtim < 0 and g.no % 5 != 4 and i * ADIM > 40.0:
+				if g.durum == Gemi.Durum.DEMIR and g.rihtim < 0 and g.no % 5 != 4 and i * ADIM * hiz > 40.0:
 					sim.rihtim_ver(g, sim.onerilen_rihtim(g))
-		d.guncelle(ADIM, ADIM)
+		d.guncelle(ADIM, ADIM * hiz)
 		for g in sim.gemiler:
+			if not gemi_say.has(g.no) and d.gemiler.has(g.no):
+				# denetim kutusu gercek govdeden kucuk olmasin
+				var ab := (Malzeme.aglar(g.model)["govde"] as Mesh).get_aabb()
+				if ab.size.x * 0.5 > d.gemiler[g.no].yari.x + 0.6 or maxf(ab.end.z, -ab.position.z) > d.gemiler[g.no].yari.y + 0.6:
+					print("  GOVDE KUTUDAN BUYUK %s: %s, kutu %s" % [g.model, ab, d.gemiler[g.no].yari])
 			gemi_say[g.no] = true
-		if OS.get_environment("IZ") != "" and i % 30 == 0 and i * ADIM >= float(OS.get_environment("IZ")):
+		if OS.get_environment("IZ") != "" and i % 30 == 0 and i * ADIM * hiz >= float(OS.get_environment("IZ")):
 			var y := []
 			for g in sim.gemiler:
 				if g.durum in [Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA, Gemi.Durum.BAGLAMA]:
 					y.append("%s r%d %s %.2f" % [d.gemiler[g.no].position.round(), g.rihtim, Gemi.Durum.keys()[g.durum], g.ilerleme()])
-			print("%.0f rom %s %s | %s" % [i * ADIM, d.cevre._rom[0]["n"].position.round(), d.cevre._rom[1]["n"].position.round(), y])
-		if i % 3 == 0:
-			_bak(d, i * ADIM)
+			print("%.0f rom %s %s | %s" % [i * ADIM * hiz, d.cevre._rom[0]["n"].position.round(), d.cevre._rom[1]["n"].position.round(), y])
+		if i % 3 == 0 or hiz > 1.0:
+			_bak(d, i * ADIM * hiz)
 	print("gemi %d, kacan %d" % [gemi_say.size(), sim.kacan_gemi])
 	for k in _say:
 		var s: Dictionary = _say[k]
@@ -87,10 +100,23 @@ func _bak(d: Dunya, t: float) -> void:
 	var kara := []
 	for g in d.gemiler.values():
 		_kutu(su, "gemi" + ("_kacan" if g.gemi.kacti else ["_giris", "_demir", "_yanasma", "", "", "", "_ayrilma", ""][g.gemi.durum]), g.gemi.no, g, g.yari.x - 0.15, -g.yari.y, g.yari.y)
-	for i in 2:
+	for i in 3:
 		var n: Node3D = d.cevre._rom[i]["n"]
+		if not n.visible:
+			continue
 		var o: float = d.cevre._rom[i]["g"].scale.x
 		_kutu(su, "romorkor", 1000 + i, n, 4.0 * o, -10.2 * o, 10.2 * o)
+	# romorkor, yanasan gemi ile rihtimin arasinda kalmamali
+	for g in d.gemiler.values():
+		if g.gemi.durum == Gemi.Durum.YANASMA and g.gemi.ilerleme() > 0.5:
+			var se: Dictionary = d.cevre._serit(g, g.gemi.rihtim)
+			for i in ([2] if g.gemi.rihtim == 3 else [0, 1]):
+				var n: Node3D = d.cevre._rom[i]["n"]
+				if DenizYolu.icinde(se, Vector2(n.position.x, n.position.z)):
+					var sk := "romorkor ARADA r%d" % g.gemi.rihtim
+					if not _say.has(sk):
+						_say[sk] = {"n": 0, "t": t, "yer": []}
+					_say[sk]["n"] += 1
 	for i in d.cevre._tekne.size():
 		_kutu(su, "tekne", 2000 + i, d.cevre._tekne[i]["n"], 1.5, -4.8, 4.8)
 	for no in d._kamyonlar:
@@ -123,6 +149,14 @@ func _bak(d: Dunya, t: float) -> void:
 			if not ko.yigin[i].is_empty():
 				var y := ko.yer_konum(i, 0)
 				_duz(sabit, "saha_kutu", 9200, Vector2(y.x, y.z), 6.1, 1.4)
+	if d.ray:
+		var dy := d.sim.demiryolu
+		for kt in dy.katar:
+			var k: Dictionary = dy.katar[kt]
+			if k["durum"] > 0:
+				_duz(kara, "tren_" + kt, 9500 + (1 if kt == "kutu" else 0), Vector2(k["x"] - dy.boy(k) * 0.5, d.ray._h["ray_z"][kt]), dy.boy(k) * 0.5, 1.45)
+		for z in [99.0, 121.2]:
+			_duz(kara, "ray_vinci", 9510, Vector2(dy.vinc["x"], z), 9.8, 0.55)
 	var hareketli := kara.size()
 	kara.append_array(sabit)
 	for l in [su, kara]:

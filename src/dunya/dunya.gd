@@ -15,6 +15,8 @@ var vinc: VincGorsel
 var vinc2: Vinc2Gorsel
 var vinc_b: VincGorsel        ## 1. rihtimin ikinci vinci
 var kont: KonteynerGorsel     ## konteyner terminali; kurulunca olusur
+var sivi: SiviGorsel          ## sivi terminali
+var ray: DemiryoluGorsel      ## demiryolu istasyonu
 var bant: BantGorsel
 var silo: SiloGorsel
 var cevre: Cevre
@@ -35,7 +37,7 @@ var _yapi_iz := ""
 var _gelisim := {}          ## id -> gosterilen seviye
 var _secim: Node3D
 var _secim_m: StandardMaterial3D
-var _bariyer: Array = [[], []]
+var _bariyer: Array = [[], [], []]
 var _tarti: Array[Label3D] = []
 var _yagmur_m: ShaderMaterial
 var _yagmur_r: ColorRect
@@ -236,7 +238,16 @@ func _dolu_kur(id: String) -> void:
 		Malzeme.ornek(_zemin_ag[id + "_dolu"], k, _zemin_m, false)
 	_isiklar_kur(k, id)
 	_bolge[id]["dolu"] = k
-	if id == "rihtim2":
+	if id == "sivi":
+		sivi = SiviGorsel.new()
+		k.add_child(sivi)
+		sivi.kur(sim)
+		_kantar_kur(2, Veri.harita["kamyon_yolu_3"], -121.0, k)
+	elif id == "demiryolu":
+		ray = DemiryoluGorsel.new()
+		k.add_child(ray)
+		ray.kur(sim)
+	elif id == "rihtim2":
 		vinc2 = Vinc2Gorsel.new()
 		k.add_child(vinc2)
 		vinc2.kur(Veri.harita, Veri.yukler["misir"])
@@ -252,11 +263,11 @@ func _dolu_kur(id: String) -> void:
 
 ## Benzetimdeki kurulu/insaat durumunu sahneye yansitir; degisiklik yoksa hicbir sey yapmaz.
 func _yapilar() -> void:
-	var iz := "%s|%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.konteyner.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
+	var iz := "%s|%s%s%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.konteyner.acik, sim.sivi.acik, sim.demiryolu.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
 	if iz == _yapi_iz:
 		return
 	_yapi_iz = iz
-	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik}
+	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik, "sivi": sim.sivi.acik, "demiryolu": sim.demiryolu.acik}
 	for id in _bolge:
 		var a: bool = acik.get(id, false)
 		if a and _bolge[id]["dolu"] == null:
@@ -270,7 +281,7 @@ func _yapilar() -> void:
 			_insaat[id].queue_free()
 			_insaat.erase(id)
 	for id in sim.gl.insaat:
-		if _insaat.has(id) or not InsaatGorsel.var_mi(id) or (id != "silo" and sim.gl.seviye[id] > 0):
+		if _insaat.has(id) or not InsaatGorsel.var_mi(id) or (not id in ["silo", "tank"] and sim.gl.seviye[id] > 0):
 			continue
 		var g := InsaatGorsel.new()
 		add_child(g)
@@ -289,9 +300,10 @@ func _gelisimler() -> void:
 		add_child(vinc_b)
 		vinc_b.kur(Veri.harita, Veri.yukler["misir"])
 		_gelisim.erase("vinc1")
-	for id in ["vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi"]:
+	for id in ["vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon"]:
 		var sv: int = sim.gl.seviye[id]
-		if _gelisim.get(id, -1) == sv or (id == "vinc2" and vinc2 == null) or (kont == null and id in ["sts", "istifci", "cekici", "kapi"]):
+		if _gelisim.get(id, -1) == sv or (id == "vinc2" and vinc2 == null) or (kont == null and id in ["sts", "istifci", "cekici", "kapi"]) \
+				or (sivi == null and id in ["pompa", "boru", "kamyon3"]) or (ray == null and id in ["lokomotif", "istasyon"]):
 			continue
 		var yeni: bool = _gelisim.has(id)
 		_gelisim[id] = sv
@@ -315,6 +327,10 @@ func _gelisimler() -> void:
 				cevre.romorkor_gelisim(k, sv)
 			"sts", "istifci", "cekici", "kapi":
 				kont.gelisim(id, k, sv, yeni)
+			"pompa", "boru", "kamyon3":
+				sivi.gelisim(id, k, sv, yeni)
+			"lokomotif", "istasyon":
+				ray.gelisim(id, k, sv, yeni)
 
 
 ## Zemin golgesinde hangi yapilarin var sayilacagi: kucuk bir maske dokusu.
@@ -391,6 +407,12 @@ func _rihtim_kur(rl: Array) -> void:
 func _kantar_kur(no: int, k: Dictionary, kulube_x: float, kok: Node3D) -> void:
 	for i in 2:
 		var b := Malzeme.ornek(Malzeme.aglar("bariyer")["bariyer"], kok)
+		if k.has("bariyer"):
+			var q: Array = k["bariyer"][i]
+			b.position = Vector3(q[0], 1.15, q[1])
+			b.rotation.y = q[2]
+			_bariyer[no].append(b)
+			continue
 		var y: Array = k["kantar_giris" if i == 0 else "kantar_cikis"]
 		if i == 0:
 			b.position = Vector3(y[0] + 2.3, 1.15, y[1] - 9.4)
@@ -469,6 +491,10 @@ func guncelle(dt: float, sim_dt: float) -> void:
 	_kamyon_guncelle(sim_dt)
 	if kont:
 		kont.guncelle(sim_dt)
+	if sivi:
+		sivi.guncelle(gemiler.get(sim.rihtimdaki_gemi(3).no) if sim.rihtimdaki_gemi(3) else null, sim_dt)
+	if ray:
+		ray.guncelle(sim_dt)
 	_hava_guncelle(dt)
 	_isaret_guncelle()
 
@@ -482,7 +508,7 @@ func _kamyon_guncelle(dt: float) -> void:
 			if not _kamyonlar.has(k.no):
 				var y := KamyonGorsel.new()
 				add_child(y)
-				y.kur(k, sim.gl.gorunum("kamyon%d" % (h.no + 1)))
+				y.kur(k, sim.gl.gorunum("kamyon%d" % (h.no + 1)), h.no == 2)
 				_kamyonlar[k.no] = y
 			_kamyonlar[k.no].guncelle(h.yol)
 			if k.durum == Kamyon.Durum.DOLUMA and k.s < h.s_tarti1 + 24.0:
@@ -572,12 +598,14 @@ func rihtim_yeri(n: int) -> Vector3:
 
 
 func bas_kamera() -> Dictionary:
-	return Veri.harita["kamera"]["baslangic_3" if sim.konteyner.acik else ("baslangic_2" if sim.iskeleler[1].acik else "baslangic")]
+	return Veri.harita["kamera"]["baslangic_4" if sim.sivi.acik else ("baslangic_3" if sim.konteyner.acik else ("baslangic_2" if sim.iskeleler[1].acik else "baslangic"))]
 
 
 func vinc_yeri(n: int) -> Vector3:
 	if n == 2 and kont:
 		return kont.vinc_yeri()
+	if n == 3:
+		return Vector3(-140, 0, -112)
 	return vinc.position if n == 0 or vinc2 == null else vinc2.merkez()
 
 
@@ -632,6 +660,25 @@ func sec(ekran: Vector2) -> Dictionary:
 		aday.append([Vector3(22, 3, hk["sira_z"][1]), Vector3(178, 3, hk["sira_z"][1]), 12.0, {"tur": "saha"}, 1.1])
 		for m in sim.konteyner.makine:
 			aday.append([Vector3(m["x"], 2, m["z"]), Vector3(m["x"], 6, m["z"]), 7.0, {"tur": "saha"}, 0.8])
+	if sivi:
+		var st: Dictionary = Veri.harita["sivi"]
+		for i in sim.sivi.tanklar.size():
+			var tk: Array = st["tank"][i]
+			aday.append([Vector3(tk[0], 2, tk[1]), Vector3(tk[0], 10, tk[1]), 9.0, {"tur": "sivi", "no": i}, 0.9])
+		aday.append([Vector3(st["kol_x"], 3, st["kol_z"][0]), Vector3(st["kol_x"], 14, st["kol_z"][2]), 7.0, {"tur": "sivi", "no": -1}, 0.8])
+		aday.append([SiviGorsel.POMPA, SiviGorsel.POMPA + Vector3(0, 4, 0), 8.0, {"tur": "sivi", "no": -1}, 0.8])
+		if not sim.sivi.sizinti.is_empty():
+			var sy: Array = st["sizinti"][sim.sivi.sizinti["yer"]]
+			aday.append([Vector3(sy[0], 0, sy[2]), Vector3(sy[0], 6, sy[2]), 9.0, {"tur": "sivi", "no": -1}, 0.4])
+	if ray:
+		for t in ["kutu", "sivi"]:
+			var kt: Dictionary = sim.demiryolu.katar[t]
+			var rz: float = Veri.harita["demiryolu"]["ray_z"][t]
+			var dx: float = Veri.harita["demiryolu"]["dur"][t]
+			var bas: float = kt["x"] if kt["durum"] > 0 else dx
+			aday.append([Vector3(bas - sim.demiryolu.boy(kt), 3, rz), Vector3(bas, 3, rz), 5.0, {"tur": "tren", "id": t}, 0.8])
+		var rv := sim.demiryolu.vinc
+		aday.append([Vector3(rv["x"], 17, 92), Vector3(rv["x"], 17, 122), 7.0, {"tur": "tren", "id": "kutu"}, 0.8])
 	if _ofis.visible:
 		aday.append([_ofis.position + Vector3(0, 2, 0), _ofis.position + Vector3(0, 9, 0), 8.0, {"tur": "yapi", "id": "mudur"}, 1.0])
 	var s: Dictionary = Veri.harita["silo"]

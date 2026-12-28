@@ -8,13 +8,16 @@ var _m: ShaderMaterial
 var _boya := ""
 
 
-func kur(k: Kamyon, kademe := 0) -> void:
+func kur(k: Kamyon, kademe := 0, tanker := false) -> void:
 	kamyon = k
 	var a := Malzeme.aglar("araclar")
 	Malzeme.ornek(a[["cekici_%d" % (k.no % 6), "cekici_k1_%d" % (k.no % 3), "cekici_k2_0"][kademe]], self)
 	_dorse = Node3D.new()
 	_dorse.top_level = true
 	add_child(_dorse)
+	if tanker:
+		Malzeme.ornek(Malzeme.aglar("sivi")["tdorse_%d" % kademe], _dorse)
+		return
 	Malzeme.ornek(a["dorse_%d" % ((k.no / 2) % 3) if kademe == 0 else "dorse_k%d" % kademe], _dorse)
 	_m = Malzeme.mal(Veri.yukler.values()[0])
 	_yuk = Malzeme.ornek(Malzeme.aglar("yukler")["kamyon"], _dorse, _m, false)
@@ -32,6 +35,8 @@ func guncelle(yol: Yol) -> void:
 	_dorse.position = position
 	if arka.distance_to(p) > 0.05:
 		_dorse.rotation.y = atan2(p.x - arka.x, p.y - arka.y)
+	if _yuk == null:
+		return
 	var d := kamyon.ton / float(Veri.ekipman["kamyon"]["kapasite"])
 	_yuk.visible = d > 0.01
 	_yuk.position.y = lerpf(1.25, 3.0, clampf(d, 0, 1))

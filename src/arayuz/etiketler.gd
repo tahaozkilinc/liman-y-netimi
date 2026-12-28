@@ -56,6 +56,19 @@ func _stil(renk: Color, cizgi: Color) -> StyleBoxFlat:
 
 
 ## Cip cizer; satirlar: [[metin, boy, renk, kalin], ...]. Alt orta nokta p.
+## Acil is etiketleri dokunulabilir: [Rect2, tank no ya da -1]
+var acil := []
+var _son := Rect2()
+
+
+func acil_bul(ekran: Vector2) -> int:
+	var p := get_global_transform().affine_inverse() * ekran
+	for a in acil:
+		if a[0].grow(14.0).has_point(p):
+			return a[1]
+	return -2
+
+
 func _cip(p: Vector2, satirlar: Array, zemin: Color, cizgi: Color, simge := "", simge_renk := Color.WHITE, oran := -1.0, renk := Tema.VURGU) -> void:
 	var en := 0.0
 	var boy := 0.0
@@ -66,6 +79,7 @@ func _cip(p: Vector2, satirlar: Array, zemin: Color, cizgi: Color, simge := "", 
 	var r := Rect2(0, 0, en + 24.0 + (sb + 8.0 if sb > 0.0 else 0.0), boy + 12.0 + (12.0 if oran >= 0.0 else 0.0))
 	r.position = Vector2(clampf(p.x - r.size.x * 0.5, 8.0, maxf(8.0, size.x - r.size.x - 8.0)), p.y - r.size.y - 12.0).round()
 	p.x = clampf(p.x, r.position.x + 22.0, r.end.x - 22.0)
+	_son = r
 	draw_style_box(_stil(zemin, cizgi), r)
 	draw_colored_polygon([Vector2(p.x - 9, r.end.y - 1), Vector2(p.x + 9, r.end.y - 1), Vector2(p.x, r.end.y + 10)], cizgi)
 	var x := r.position.x + 12.0
@@ -94,6 +108,7 @@ func _ekran(y: Vector3) -> Variant:
 
 
 func _draw() -> void:
+	acil.clear()
 	if dunya == null:
 		return
 	var uz := dunya.kamera.uzaklik
@@ -157,6 +172,20 @@ func _draw() -> void:
 					Tema.ZEMIN, Tema.KOTU if g.gecen > g.serbest else Tema.CIZGI, "gemi", y["renk_c"], g.oran(), y["renk_c"])
 		elif uz > 170.0:
 			_cip(p, [ust, ["%s  %s %s" % [tr(y["ad"]), Tema.sayi(g.toplam()), tr("KUTU_KISA") if kon else "t"], 23, Tema.SOLUK, false]], Tema.ZEMIN, Tema.CIZGI, "gemi", y["renk_c"])
+	if sim.sivi.acik and dunya.sivi:
+		_sivi_ciz(uz)
+	if sim.demiryolu.acik and uz < 620.0:
+		for id in ["sivi", "kutu"]:
+			var t: Dictionary = sim.demiryolu.katar[id]
+			if t["durum"] != 2:
+				continue
+			var p = _ekran(Vector3(t["x"] - sim.demiryolu.boy(t) * 0.5, 9, float(Veri.harita["demiryolu"]["ray_z"][id])))
+			if p != null:
+				var kap := sim.demiryolu.kapasite(t)
+				var y := sim.demiryolu.yuklu(t)
+				var renk: Color = Veri.yukler[t["yuk"] if t["yuk"] != "" else "konteyner"]["renk_c"]
+				_cip(p, [[tr("TREN_SIVI" if id == "sivi" else "TREN_KUTU"), 24, Tema.YAZI, true], ["%s / %s %s" % [Tema.sayi(y), Tema.sayi(kap), "t" if id == "sivi" else tr("KUTU_KISA")], 22, Tema.SOLUK, false]],
+					Tema.ZEMIN, Tema.CIZGI, "tren", renk, y / kap, renk)
 	# yanlis istiflenen sogutmali kutular
 	if sim.konteyner.acik:
 		var ko := sim.konteyner
@@ -167,7 +196,7 @@ func _draw() -> void:
 				var kal := float(ko._d["bozulma_sn"]) - float(ko.yigin[q[0]][q[1]]["isi"])
 				_cip(p, [[tr("ETIKET_ISINIYOR"), 24, Tema.YAZI, true], [Tema.sure(kal), 23, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU.lerp(Tema.UYARI, v),
 					"kar", Tema.KOTU, kal / float(ko._d["bozulma_sn"]), Tema.KOTU)
-	for n in 3:
+	for n in 4:
 		if dunya.rihtim_acik(n):
 			var p = _ekran(dunya.rihtim_yeri(n) + Vector3(0, 3, 0))
 			if p != null:
@@ -190,6 +219,36 @@ func _draw() -> void:
 			draw_string_outline(_k, yer, q["ek"], HORIZONTAL_ALIGNMENT_LEFT, -1, 27, 9, Color(0.02, 0.06, 0.10, a * 0.9))
 			draw_string(_k, yer, q["ek"], HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(1, 1, 1, a))
 	_isaret_ciz()
+
+
+## Sivi terminalinin acil isleri ve yikanan tanklar.
+func _sivi_ciz(uz: float) -> void:
+	var s := sim.sivi
+	var h: Dictionary = Veri.harita["sivi"]
+	var v := 0.5 + 0.5 * sin(_t * 6.0)
+	for i in s.tanklar.size():
+		var q: Dictionary = s.tanklar[i]
+		var yanlis: bool = s.vana.get("tank", -1) == i
+		if not yanlis and (q["yik"] <= 0.0 or uz > 480.0):
+			continue
+		var p = _ekran(Vector3(h["tank"][i][0], float(h["boy"]) + 3.0, h["tank"][i][1]))
+		if p == null:
+			continue
+		if yanlis:
+			_cip(p, [[tr("ETIKET_VANA"), 25, Tema.YAZI, true], [tr("ETIKET_DOKUN"), 22, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU.lerp(Tema.UYARI, v), "uyari", Tema.KOTU)
+			acil.append([_son, i])
+		else:
+			_cip(p, [[tr("ETIKET_YIKAMA"), 23, Tema.YAZI, true], [Tema.sure(q["yik"]), 22, Tema.VURGU, false]], Tema.ZEMIN, Tema.CIZGI, "temizlik", Tema.VURGU, 1.0 - q["yik"] / maxf(s.temizlik_sn, 1.0), Tema.VURGU)
+	if not s.sizinti.is_empty():
+		var y: Array = h["sizinti"][s.sizinti["yer"]]
+		var p = _ekran(Vector3(y[0], 7.0, y[2]))
+		if p != null:
+			if s.onarim > 0.0:
+				_cip(p, [[tr("ETIKET_ONARIM"), 24, Tema.YAZI, true], [Tema.sure(s.onarim), 22, Tema.UYARI, false]], Tema.ZEMIN, Tema.UYARI, "gelistir", Tema.UYARI, 1.0 - s.onarim / maxf(s.onarim_sn, 1.0), Tema.UYARI)
+			else:
+				var kal := maxf(0.0, float(s._d["sizinti"]["cevre_sn"]) - float(s.sizinti["t"]))
+				_cip(p, [[tr("ETIKET_SIZINTI"), 25, Tema.YAZI, true], ["%s  %s" % [tr("ETIKET_DOKUN"), Tema.sure(kal)], 22, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU.lerp(Tema.UYARI, v), "uyari", Tema.KOTU, kal / float(s._d["sizinti"]["cevre_sn"]), Tema.KOTU)
+				acil.append([_son, -1])
 
 
 ## Ogretici oku: hedef ekrandaysa ustunde ziplar, disaridaysa kenardan yon gosterir.

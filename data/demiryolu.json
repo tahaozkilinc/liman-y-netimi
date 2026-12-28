@@ -1,0 +1,10 @@
+{
+  "_aciklama": "Tren isletmesi. Hiz metre/saniye, sure saniye, para dolar.",
+  "hiz": 13.0,
+  "ivme": 1.6,
+  "sivi": {"vagon_ton": 60, "prim_c": 1.15, "sefer": 30000, "ara_sn": 18, "en_az": 0.6, "azami_bekleme_sn": 110},
+  "kutu": {"ucret_c": 1.7, "sefer": 20000, "ara_sn": 25, "kat": 2, "en_az": 4, "azami_bekleme_sn": 200},
+  "vinc": {"surus": 5.0, "araba": 5.0, "kaldirma": 5.0, "kilit": 0.4},
+  "gecit": {"uyari_m": 75, "kapanma_sn": 2.5},
+  "tecrube": {"tren": 90}
+}

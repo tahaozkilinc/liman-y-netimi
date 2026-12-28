@@ -202,7 +202,29 @@ def istif(d):
             r(d, x + 9 + i * 10, y + 7, x + 13 + i * 10, y + 21, 0)
 
 
-for ad, f in dict(kar=kar, istif=istif, bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
+def damla(d):
+    d.polygon(p((64, 8), (98, 66), (30, 66)), fill=255); c(d, 64, 82, 37)
+    d.arc((42 * S, 60 * S, 88 * S, 106 * S), 95, 175, fill=0, width=7 * S)
+
+
+def boru(d):
+    r(d, 6, 44, 74, 70); r(d, 56, 44, 82, 118); r(d, 4, 36, 18, 78, 255, 3); r(d, 48, 104, 90, 118, 255, 3)
+    r(d, 34, 22, 42, 44); r(d, 20, 14, 56, 24, 255, 4); c(d, 106, 58, 7); c(d, 112, 82, 5); c(d, 102, 36, 5)
+
+
+def temizlik(d):
+    d.arc((14 * S, 14 * S, 114 * S, 114 * S), 200, 330, fill=255, width=11 * S)
+    d.arc((14 * S, 14 * S, 114 * S, 114 * S), 20, 150, fill=255, width=11 * S)
+    d.polygon(p((122, 30), (112, 62), (88, 40)), fill=255); d.polygon(p((6, 98), (16, 66), (40, 88)), fill=255)
+    d.polygon(p((64, 38), (80, 66), (48, 66)), fill=255); c(d, 64, 72, 17)
+
+
+def tren(d):
+    r(d, 28, 10, 100, 92, 255, 14); r(d, 38, 26, 90, 54, 0, 4); c(d, 46, 74, 7, 0); c(d, 82, 74, 7, 0)
+    l(d, (44, 92), (22, 118), 8); l(d, (84, 92), (106, 118), 8); r(d, 32, 102, 96, 109)
+
+
+for ad, f in dict(damla=damla, boru=boru, temizlik=temizlik, tren=tren, kar=kar, istif=istif, bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
                   gemi=gemi, vinc=vinc, depo=depo, kamyon=kamyon, liman=liman, ayar=ayar, gunes=gunes, ay=ay,
                   bulut=bulut_ciz, yagmur=yagmur, kilit=kilit, kapat=kapat, saat=saat, tamam=tamam, uyari=uyari,
                   bilgi=bilgi, duraklat=duraklat, ok=ok, ton=ton, takip=takip).items():

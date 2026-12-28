@@ -31,6 +31,20 @@
     {"id": "sts2", "ad": "GOREV_STS2", "olay": "bitti_sts2", "hedef": 1, "sv": 22, "odul": 400000, "xp": 200},
     {"id": "kzaman_5", "ad": "GOREV_KZAMAN_5", "olay": "konteyner_zamaninda", "hedef": 5, "gorununce": true, "sv": 22, "odul": 400000, "xp": 250},
     {"id": "kutu_400", "ad": "GOREV_KUTU_400", "olay": "kutu_indirildi", "hedef": 400, "gorununce": true, "sv": 24, "odul": 700000, "xp": 400},
-    {"id": "seviye_30", "ad": "GOREV_SEVIYE_30", "olay": "seviye", "hedef": 29, "sv": 24, "odul": 1500000, "xp": 0}
+    {"id": "seviye_30", "ad": "GOREV_SEVIYE_30", "olay": "seviye", "hedef": 29, "sv": 24, "odul": 1500000, "xp": 0},
+    {"id": "sivi", "ad": "GOREV_SIVI", "olay": "bitti_sivi", "hedef": 1, "sv": 30, "odul": 400000, "xp": 300},
+    {"id": "tanker_gemi", "ad": "GOREV_TANKER_GEMI", "olay": "tanker_gemisi", "hedef": 1, "gorununce": true, "sv": 30, "odul": 400000, "xp": 250},
+    {"id": "vana_kapat", "ad": "GOREV_VANA_KAPAT", "olay": "vana_kapatildi", "hedef": 1, "gorununce": true, "sv": 30, "odul": 300000, "xp": 200},
+    {"id": "onarim", "ad": "GOREV_ONARIM", "olay": "boru_onarildi", "hedef": 1, "gorununce": true, "sv": 30, "odul": 300000, "xp": 200},
+    {"id": "tank_temizle", "ad": "GOREV_TANK_TEMIZLE", "olay": "tank_temizlendi", "hedef": 2, "gorununce": true, "sv": 31, "odul": 350000, "xp": 250},
+    {"id": "sivi_6000", "ad": "GOREV_SIVI_6000", "olay": "sivi_ton", "hedef": 6000, "gorununce": true, "sv": 31, "odul": 700000, "xp": 400},
+    {"id": "tanker_40", "ad": "GOREV_TANKER_40", "olay": "tanker_cikti", "hedef": 40, "gorununce": true, "sv": 31, "odul": 500000, "xp": 300},
+    {"id": "demiryolu", "ad": "GOREV_DEMIRYOLU", "olay": "bitti_demiryolu", "hedef": 1, "sv": 34, "odul": 900000, "xp": 400},
+    {"id": "tren_1", "ad": "GOREV_TREN_1", "olay": "sivi_treni", "hedef": 1, "gorununce": true, "sv": 34, "odul": 600000, "xp": 300},
+    {"id": "kutu_treni", "ad": "GOREV_KUTU_TRENI", "olay": "kutu_treni", "hedef": 2, "gorununce": true, "sv": 34, "odul": 800000, "xp": 400},
+    {"id": "tanker_zaman_5", "ad": "GOREV_TANKER_ZAMAN", "olay": "tanker_zamaninda", "hedef": 5, "gorununce": true, "sv": 35, "odul": 900000, "xp": 500},
+    {"id": "tren_15", "ad": "GOREV_TREN_15", "olay": "tren_cikti", "hedef": 15, "gorununce": true, "sv": 36, "odul": 1500000, "xp": 700},
+    {"id": "sivi_40000", "ad": "GOREV_SIVI_40000", "olay": "sivi_ton", "hedef": 40000, "gorununce": true, "sv": 37, "odul": 2500000, "xp": 900},
+    {"id": "seviye_42", "ad": "GOREV_SEVIYE_42", "olay": "seviye", "hedef": 41, "sv": 37, "odul": 6000000, "xp": 0}
   ]
 }

@@ -114,6 +114,22 @@ func _draw() -> void:
 			var v := _nokta(Vector3(w["x"], 0, 8))
 			if _icinde(v):
 				draw_rect(Rect2(v - Vector2(5, 5), Vector2(10, 10)), Color(0.45, 0.80, 1.0))
+	if sim.demiryolu.acik:
+		for t in sim.demiryolu.katar:
+			var k: Dictionary = sim.demiryolu.katar[t]
+			if k["durum"] == 0:
+				continue
+			for i in k["n"]:
+				var p := _nokta(Vector3(sim.demiryolu.vagon_x(k, i), 0, float(Veri.harita["demiryolu"]["ray_z"][t])))
+				if _icinde(p):
+					draw_circle(p, 3.6, Color(0.75, 0.90, 1.0))
+	if sim.sivi.acik:
+		var s := sim.sivi
+		if not s.vana.is_empty() or not s.sizinti.is_empty():
+			var p := _nokta(Vector3(-120, 0, -90))
+			var u := fmod(_t, 0.9) / 0.9
+			draw_circle(p, 6.0, Tema.KOTU)
+			draw_arc(p, 6.0 + 20.0 * u, 0, TAU, 24, Color(Tema.KOTU, 1.0 - u), 3.0)
 	for isk in sim.iskeleler:
 		if isk.acik:
 			var v := _nokta(dunya.vinc_yeri(isk.no))

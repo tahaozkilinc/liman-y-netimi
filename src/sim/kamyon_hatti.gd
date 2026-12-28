@@ -12,6 +12,8 @@ var s_tarti2 := 0.0
 var s_dolum: Array[float] = []
 var _s_bekle := 0.0
 var _bekle := 0.0
+var gecit: Array = []               ## hemzemin gecitler: [giris s, cikis s]
+var gecit_kapali := false
 var _e: Dictionary
 
 
@@ -24,6 +26,30 @@ func kur(n: int, y: Dictionary, e: Dictionary) -> void:
 	for d in y["dolum"]:
 		s_dolum.append(yol.en_yakin(_v(d)) + 3.9)
 	s_tarti2 = yol.en_yakin(_v(y["kantar_cikis"]), s_dolum.min()) + 1.9
+
+
+## Raylarla kesisen yol parcalarini bulur.
+func gecit_kur(x: float, yari: float, z0: float, z1: float) -> void:
+	var s := 0.0
+	var ac := -1.0
+	while s <= yol.uzunluk:
+		var p := yol.konum(s)
+		var icinde := absf(p.x - x) <= yari and p.y >= z0 and p.y <= z1
+		if icinde and ac < 0.0:
+			ac = s
+		elif not icinde and ac >= 0.0:
+			gecit.append([ac, s])
+			ac = -1.0
+		s += 0.5
+
+
+## Gecidin ustunde arac var mi?
+func gecitte() -> bool:
+	for k in kamyonlar:
+		for g in gecit:
+			if k.s + 5.2 > g[0] and k.s - 11.0 < g[1]:
+				return true
+	return false
 
 
 static func _v(a: Array) -> Vector2:
@@ -98,6 +124,12 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 				if k.t >= _e["tarti_sn"]:
 					sat.call(k)
 					k.durum = Kamyon.Durum.GIDIYOR
+		if gecit_kapali:
+			for g in gecit:
+				var on: float = g[0] - 7.5
+				# durabilecek mesafedeyse gecidin onunde bekler
+				if k.s <= on + 0.1 and on - k.s >= k.v * k.v / (2.0 * _e["ivme"]) * 0.85 - 0.1:
+					hedef = minf(hedef, on)
 		# hareket: hedefte dur, onundekini takip et
 		var son := minf(hedef, on_s - float(_e["takip"]))
 		var mes := maxf(0.0, son - k.s)

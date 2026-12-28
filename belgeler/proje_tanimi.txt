@@ -10,8 +10,9 @@ onay alınmadan sonraki aşamaya geçilmez.
 
   Aşama 1  Tek rıhtım, tek vinç, dökme yük, 3D ve canlı boşaltma   (onaylandı)
   Aşama 2  Ekonomi, geliştirmeler, kayıt   (onaylandı)
-  Aşama 3  Konteyner   (teslim edildi, onay bekliyor)
-  Aşama 4  Sıvı yük
+  Aşama 3  Konteyner   (onaylandı)
+  Aşama 4  Sıvı yük ve demiryolu   (teslim edildi, onay bekliyor)
+  Ek adım  İndirilebilir 1-2 büyük liman (istendi, sırası onaya bağlı)
   Aşama 5  Olaylar, görevler, 30 gün dengesi (benzetim betiğiyle denetlenir ve raporlanır)
   Aşama 6  Ses, efekt, reklam ve satın alma
 
@@ -89,7 +90,20 @@ KONTEYNER TERMİNALİ (Aşama 3, 0.4.0)
 - Konteyner gemileri ayrı demir yerinde bekler ve yalnız 3. rıhtıma yanaşır. Gemi boyu sahanın
   kapasitesine göre sınırlanır.
 
+SIVI YÜK VE DEMİRYOLU (Aşama 4, 0.5.0)
+- Seviye 30'da sıvı terminali boş arsaya kurulur: 4. rıhtım, yükleme kolları, pompa, boru hattı ve
+  üç tank (altıya çıkar). Bitkisel yağ, melas ve kimyasal gelir. Sayılar data/sivi.json dosyasındadır.
+- Akış: tanker, kollar, pompa, boru, tank, tanker kamyonu ya da sıvı treni.
+- Tank temizliği: başka ürün taşımış tank yıkanır ya da hemen doldurulur; ikincisinde ürün karışır, ucuzlar.
+- Yanlış vana: ürün başka tanka akar, oyuncu etikete dokunup vanayı kapatır. Otomasyon riski azaltır.
+- Sızıntı: yıpranan boru delinir, süresinde onarılmazsa çevre cezası kesilir. Bakım sızıntıyı önler.
+- Seviye 34'te demiryolu: sıvı treni tankları boşaltır, ray vinci konteyner trenini yükler
+  (data/demiryolu.json). Hemzemin geçitlerde kamyonlar bekler.
+- Konteynerlerdeki markalar uydurmadır: POYRAZ, KUZGUN, ANKA, YAKAMOZ, TURKUAZ.
+- Römorkörler yanaşan gemiyle rıhtımın arasına girmez, geminin arkasında görünür açıklıkta halatla çalışır.
+
 DENETİMLER
+  test/sivi_testi.gd        sıvı terminali ve trenler
   test/benzetim_testi.gd    süreç, kayıt ve yedek       test/konteyner_testi.gd  terminal
   test/denge_testi.gd       gün gün denge denemesi      test/bildirim_testi.gd   bildirim planı
   test/carpisma_testi.tscn  hareketli araçlar           araclar/yol_denetimi.py  yollar ve yapılar

@@ -144,7 +144,7 @@ func _satislar() -> void:
 		var ad := Tema.yazi(tr(y["ad"]), 28, Tema.YAZI, true)
 		ad.custom_minimum_size.x = 140
 		h.add_child(ad)
-		var m := Tema.yazi("%s t x $%s/t" % [Tema.sayi(s["ton"]), Tema.sayi(s["fiyat"], 1)] + ("  -%%%s %s" % [Tema.sayi((1.0 - s["kalite"]) * 100.0), tr("ISLAK")] if s["kalite"] < 0.995 else ""), 28, Tema.SOLUK)
+		var m := Tema.yazi("%s t x $%s/t" % [Tema.sayi(s["ton"]), Tema.sayi(s["fiyat"], 1)] + ("  -%%%s %s" % [Tema.sayi((1.0 - s["kalite"]) * 100.0), tr("KARISIK" if y.get("sivi", false) else "ISLAK")] if s["kalite"] < 0.995 else ""), 28, Tema.SOLUK)
 		m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		m.clip_text = true
 		h.add_child(m)
@@ -177,6 +177,8 @@ func _tazele() -> void:
 	var t := sim.silo_toplam()
 	_sag.text = "%s / %s t" % [Tema.sayi(t), Tema.sayi(sim.silo_kapasite())]
 	_ozet.text = tr("KIRA_OZET").format([Tema.para(t * float(Veri.piyasa["kira_ton_gun"]))])
+	if sim.sivi.acik:
+		_ozet.text += "\n" + tr("TANK_OZET").format([Tema.sayi(sim.sivi.ton()), Tema.sayi(sim.sivi.kapasite())])
 	for id in _satir:
 		var s: Dictionary = _satir[id]
 		var sv := int(Veri.yukler[id]["sv"])

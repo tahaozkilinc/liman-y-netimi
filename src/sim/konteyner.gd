@@ -705,10 +705,10 @@ func _cekici_isle(sim: LimanSim, g: Gemi) -> void:
 
 
 # ------------------------------------------------------------------ dis tirlar
-## durum 0 geliyor, 1 yerinde bekliyor, 2 cikiyor
+## durum 0 geliyor, 1 yerinde bekliyor, 2 cikiyor, 3 ray vincini bekliyor. ray: treni besleyen tirin sirasi, yoksa -1.
 func _tir_adim(dt: float, sim: LimanSim) -> void:
 	_tir_bekle -= dt
-	if _tir_bekle <= 0.0 and tirlar.size() < _tir_n:
+	if _tir_bekle <= 0.0 and tirlar.size() < _tir_n + (2 if sim.demiryolu.acik and ray_tirlari() > 0 else 0) and not _ray_yolla(sim) and tirlar.size() < _tir_n:
 		_tir_yolla(sim)
 	var te: Dictionary = _d["tir"]
 	var on := INF
@@ -724,6 +724,10 @@ func _tir_adim(dt: float, sim: LimanSim) -> void:
 			if t["durum"] == 0 and t["s"] >= hedef - 0.15:
 				t["durum"] = 1
 				t["t"] = 0.0
+		elif t["ray"] >= 0 and not t["kutu"].is_empty():
+			hedef = maxf(t["ray_s"], t["s"] if t["durum"] == 3 else 0.0)
+			if t["durum"] == 2 and t["s"] >= hedef - 0.15:
+				t["durum"] = 3
 		var son: float = minf(hedef, on - float(te["takip"]))
 		var mes := maxf(0.0, son - t["s"])
 		t["v"] = minf(minf(te["hiz"], sqrt(2.0 * float(te["ivme"]) * mes)), t["v"] + float(te["ivme"]) * dt)
@@ -741,6 +745,46 @@ func _tir_adim(dt: float, sim: LimanSim) -> void:
 		tirlar.remove_at(0)
 
 
+## Trene kutu tasiyan tirlar (kutusu daha alinmamis).
+func ray_tirlari() -> int:
+	return tirlar.filter(func(t: Dictionary) -> bool: return t["ray"] >= 0 and (t["durum"] < 2 or not t["kutu"].is_empty())).size()
+
+
+func ray_kutusu_sayisi() -> int:
+	var n := 0
+	for y in yigin:
+		for k in y:
+			if not k["ih"] and not k["tir"] and not k["bozuk"]:
+				n += 1
+	return n
+
+
+## Istasyonda yer varsa sahadan bir ithal kutuyu trene goturecek tir yollar.
+func _ray_yolla(sim: LimanSim) -> bool:
+	var n := sim.demiryolu.ister(sim)
+	if n < 0 or ray_tirlari() >= 3 or (_arac_no % 3 == 1 and tirlar.size() < _tir_n):
+		return false
+	var en := {}
+	var puan := INF
+	for y in yigin:
+		for i in y.size():
+			var k: Dictionary = y[i]
+			if not k["ih"] and not k["tir"] and not k["bozuk"]:
+				var p: float = 300.0 * (y.size() - 1 - i) + minf(k["cikis"] - sim.zaman, 250.0)
+				if p < puan:
+					puan = p
+					en = k
+	if en.is_empty():
+		return false
+	en["tir"] = true
+	var x := clampf(sim.demiryolu.yuva(sim.demiryolu.katar["kutu"], n).x if sim.demiryolu.katar["kutu"]["durum"] == 2 else 78.0 - 14.6 * n, 36.0, 92.0)
+	_arac_no += 1
+	_tir_bekle = float(_d["tir"]["aralik_sn"])
+	tirlar.append({"no": _arac_no, "s": 0.0, "v": float(_d["tir"]["hiz"]), "durum": 0, "t": 0.0, "kutu": {}, "ist": en["no"], "yer": -1, "dur": _s_tir(bolme_x(_bul(en["no"]) / 3)), "gec": false, "yuklendi": false,
+		"ray": n, "ray_s": tir_yol.en_yakin(Vector2(x + 4.9, float(_h["tir_yolu"]["odeme"][1])), tir_yol.uzunluk * 0.5)})
+	return true
+
+
 func _tir_yolla(sim: LimanSim) -> void:
 	# zamani gelen ithal kutu
 	var en := {}
@@ -753,7 +797,7 @@ func _tir_yolla(sim: LimanSim) -> void:
 				if p < puan:
 					puan = p
 					en = k
-	var t := {"no": _arac_no + 1, "s": 0.0, "v": float(_d["tir"]["hiz"]), "durum": 0, "t": 0.0, "kutu": {}, "ist": -1, "yer": -1, "dur": 0.0, "gec": false, "yuklendi": false}
+	var t := {"no": _arac_no + 1, "s": 0.0, "v": float(_d["tir"]["hiz"]), "durum": 0, "t": 0.0, "kutu": {}, "ist": -1, "yer": -1, "dur": 0.0, "gec": false, "yuklendi": false, "ray": -1, "ray_s": 0.0}
 	# siradaki gemi icin ihrac kutusu; ithal kutular beklerken de her uc tirdan biri ihrac getirir
 	var ihr := kutu_sayisi(1) + tirlar.filter(func(q: Dictionary) -> bool: return q["yer"] >= 0).size()
 	var ihrac_olur := ihr < ihrac_hedefi(sim) and bos_yer() >= maxi(kat + 2, int(kapasite() * 0.3))
@@ -1086,6 +1130,9 @@ func yukle(d: Dictionary) -> void:
 		rez = d["rez"]
 	for a in ["makine", "cekiciler", "tirlar"]:
 		set(a, d[a].duplicate(true))
+	for t in tirlar:
+		if not t.has("ray"):
+			t.merge({"ray": -1, "ray_s": 0.0})
 	for i in mini(vincler.size(), d["vincler"].size()):
 		vincler[i] = d["vincler"][i].duplicate(true)
 	surum += 1

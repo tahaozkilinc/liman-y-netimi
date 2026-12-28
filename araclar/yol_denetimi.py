@@ -89,11 +89,11 @@ def tir(y, s, ileri, geri, dorse):
         [kutu(p, aci(p, o), 1.25, -1.6, 4.9), kutu(p, aci(y(max(s - geri, 0)), p), 1.25, dorse, 0.9)]
 
 
-def engeller(kurulu, kont=False):
+def engeller(kurulu, kont=False, sivi=False):
     """[(ad, sekil)] kurulu: rihtim2 acik mi"""
     d = []
     dosya = ['bolge_dokme', 'bolge_idare', 'sehir_guney', 'sehir_guney2', 'sehir_bati', 'dalgakiran', 'tepeler',
-             'bolge_konteyner' if kont else 'bos_konteyner', 'bos_sivi', 'bos_demiryolu', 'bos_kuzey', 'bos_derin_su', 'bolge_rihtim2' if kurulu else 'bos_rihtim2']
+             'bolge_konteyner' if kont else 'bos_konteyner', 'bolge_sivi' if sivi else 'bos_sivi', 'bolge_demiryolu' if sivi else 'bos_demiryolu', 'bos_kuzey', 'bos_derin_su', 'bolge_rihtim2' if kurulu else 'bos_rihtim2']
     for f in dosya:
         for ad, m in aglar(f).items():
             d += [(ad, g) for g in golge(m, 0.45, 3.7)]
@@ -110,6 +110,14 @@ def engeller(kurulu, kont=False):
         a = aglar('vinc2')
         d += [('vinc2', g) for g in golge(a['ayak_2'], 0.45, 3.7, (v['x'], v['z']))]
         d += [('huni', g) for g in golge(a['huni'], 0.45, 3.7, (v['bunker_x'], v['bunker_z']))]
+    if sivi:
+        S, R = H['sivi'], H['demiryolu']
+        a = aglar('sivi')
+        yer = [('tank', x, z, 'tank') for x, z in S['tank']] + [('dolum_koprusu', x, z, 'dolum_2') for x, z in H['kamyon_yolu_3']['dolum']]
+        yer += [('pompa_evi', -129.5, -56, 'pompa_2')]
+        yer += [('ray_rafi', R['dur']['sivi'] - R['lok_boy'] - (i + .5) * R['vagon_boy'], R['ray_z']['sivi'], 'raf') for i in range(12)]
+        for ad, x, z, g in yer:
+            d += [(ad, q) for q in golge(a[g], 0.45, 3.7, (x, z))]
     return d
 
 
@@ -127,9 +135,9 @@ def yaz(baslik, vurus):
 
 def main():
     hata = 0
-    for kurulu, kont in ((False, False), (True, False), (True, True)):
-        print('2. rihtim', 'kurulu' if kurulu else 'bos arsa', '- konteyner terminali', 'kurulu' if kont else 'bos arsa')
-        en = engeller(kurulu, kont)
+    for kurulu, kont, sivi in ((False, False, False), (True, False, False), (True, True, False), (True, True, True)):
+        print('2. rihtim', 'kurulu' if kurulu else 'bos arsa', '- konteyner terminali', 'kurulu' if kont else 'bos arsa', '- sivi ve demiryolu', 'kurulu' if sivi else 'bos arsa')
+        en = engeller(kurulu, kont, sivi)
         agac = STRtree([g for _, g in en])
 
         def dene(baslik, sekiller):
@@ -144,6 +152,21 @@ def main():
         for ad in ('kamyon_yolu', 'kamyon_yolu_2') if kurulu else ('kamyon_yolu',):
             y = Yol(H[ad]['noktalar'], H[ad]['kose_yaricap'])
             dene(ad, [g for s in np.arange(0, y.L - 5, 0.7) for g in tir(y, s, 3.2, 8.0, -8.8)])
+        if sivi:
+            y = Yol(H['kamyon_yolu_3']['noktalar'], H['kamyon_yolu_3']['kose_yaricap'])
+            dene('tanker kamyonu yolu', [g for s in np.arange(0, y.L - 5, 0.7) for g in tir(y, s, 3.2, 8.0, -8.9)])
+            R = H['demiryolu']
+            for t in ('sivi', 'kutu'):
+                z = R['ray_z'][t]
+                dene('tren ' + t, [box(x, z - 1.45, x + 6, z + 1.45) for x in np.arange(-655, R['dur'][t], 6)])
+            v = R['vinc']
+            dene('ray vinci ayaklari', [box(x - 9.8, z - 0.5, x + 9.8, z + 0.5) for x in np.arange(v['x'][0], v['x'][1] + 1, 3) for z in v['z_ayak']])
+            # sivi yapilari birbirine ve eski yapilara degmemeli
+            S = H['sivi']
+            from shapely.geometry import Point
+            es = [(a, q) for a, q in en if a.startswith('bolge_dokme') or a.startswith('sehir')]
+            sy = [Point(p).buffer(S['r']) for p in S['tank']] + [box(-136.5, -61.5, -122.5, -50.5)]
+            hata += yaz('tank ve pompa yerleri', {a: [q.centroid.coords[0]] for a, q in es for g in sy if g.intersection(q).area > 0.01})
         if kont:
             k = H['konteyner']
             y = Yol(k['tir_yolu']['noktalar'], k['tir_yolu']['kose_yaricap'])

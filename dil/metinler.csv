@@ -76,7 +76,7 @@ KALITE_OTO,Otomatik
 KALITE_DUSUK,Düşük
 KALITE_YUKSEK,Yüksek
 FPS_GOSTER,Kare hızını göster
-SURUM,Aşama 3 - konteyner terminali
+SURUM,Aşama 4 - sıvı yük ve demiryolu
 KAPAT,Kapat
 DK,dk
 AY_1,Ocak
@@ -331,7 +331,7 @@ AC_SOGUK3,Üçüncü soğutmalı bölme
 AC_STS_SON,En hızlı STS vinçler
 AC_SAHA_SON,En geniş saha ve en büyük çekici filosu
 AC_TOS_SON,En iyi saha yazılımı ve istif makineleri
-AC_SIVI,Liman ustası! Sıvı yük ve demiryolu Aşama 4'te
+AC_SIVI,Sıvı yük terminali kurulabilir
 YUK_KONTEYNER,Konteyner
 RIHTIM_3,RIHTIM 3
 RIHTIMA_AL_3,Rıhtım 3'e Al
@@ -417,3 +417,142 @@ GOREV_STS2,İkinci STS vincini kur
 GOREV_KZAMAN_5,5 konteyner gemisini zamanında bitir
 GOREV_KUTU_400,400 konteyner indir
 GOREV_SEVIYE_30,Seviye 30'a ulaş
+YUK_YAG,Bitkisel yağ
+YUK_MELAS,Melas
+YUK_KIMYASAL,Kimyasal
+RIHTIM_4,RIHTIM 4
+RIHTIMA_AL_4,Rıhtım 4'e Al
+SIRAYA_AL_4,Rıhtım 4 Sırası
+ACIKLAMA_SIVI,"Tanker rıhtımı, yükleme kolları, pompa, boru hattı ve üç tank. Bitkisel yağ, melas ve kimyasal gelir; tanker kamyonlarıyla satılır. Dikkat: tank yıkanmadan başka ürün konursa karışır, yıpranan boru sızdırır."
+ACIKLAMA_DEMIRYOLU,"Sıvı vagonlarına dolum köprüsü ve konteynerler için ray vinci. Tren tek seferde çok mal götürür, sıvı %15 pahalıya satılır."
+AC_POMPA,Pompa ve tank yıkama geliştirmesi
+AC_TANK4,4. tank ve sağlam boru hattı
+AC_VANA,Vana otomasyonu ve ikinci dolum kolu
+AC_DEMIRYOLU,Demiryolu istasyonu kurulabilir
+AC_VAGON,Daha uzun trenler ve hızlı lokomotif
+AC_BORU,Çelik boru hattı ve kendi kapanan vanalar
+AC_TANK5,5. tank ve daha hızlı ray vinci
+AC_LOKOMOTIF,Modern lokomotif ve en hızlı tank yıkama
+AC_TANKER,En büyük tanker filosu
+AC_VANA_SON,"6. tank, en güçlü pompa, en iyi vana sistemi"
+AC_ISTASYON,En uzun trenler ve en hızlı istasyon
+AC_USTA,Aşama 5'te: olaylar ve derin su rıhtımı
+GL_SIVI,Sıvı Yük Terminali
+GL_POMPA,Pompa İstasyonu
+GL_BORU,Boru Hattı
+GL_TANK,Depolama Tankı
+GL_TEMIZLIK,Tank Yıkama
+GL_VANA,Vana Otomasyonu
+GL_KAMYON3,Tanker Kamyonları
+GL_DEMIRYOLU,Demiryolu İstasyonu
+GL_VAGON,Vagonlar
+GL_LOKOMOTIF,Lokomotif
+GL_ISTASYON,Dolum Köprüsü ve Ray Vinci
+GEREK_SIVI,Sıvı terminal gerek
+GEREK_DEMIRYOLU,İstasyon gerek
+ETKI_ACIK_SIVI,"4. rıhtım, yükleme kolları, pompa ve üç tank"
+ETKI_ACIK_DEMIRYOLU,Sıvı treni ve konteyner treni
+ETKI_POMPA,Akış
+ETKI_BORU,Boru ömrü
+ETKI_ONARIM,Onarım
+ETKI_TANK,Tank
+ETKI_TEMIZLIK,Yıkama
+ETKI_VANA,Yanlış vana riski
+ETKI_TANKER,Kamyon
+ETKI_KOL,Dolum kolu
+ETKI_VAGON_S,Sıvı vagonu
+ETKI_VAGON_K,Konteyner vagonu
+ETKI_RAY_DOLUM,Dolum
+ETKI_RAY_VINC,Ray vinci
+GLO_VANA_2,Yanlış vana kendiliğinden kapanır
+GOREV_SIVI,Sıvı yük terminalini kur
+GOREV_TANKER_GEMI,İlk tankeri boşalt
+GOREV_VANA_KAPAT,Yanlış açılan vanayı kapat
+GOREV_ONARIM,Sızan boruyu onar
+GOREV_TANK_TEMIZLE,2 tank yıka
+GOREV_SIVI_6000,6.000 ton sıvı boşalt
+GOREV_TANKER_40,40 tanker kamyonu yolla
+GOREV_DEMIRYOLU,Demiryolu istasyonunu kur
+GOREV_TREN_1,İlk sıvı trenini yolla
+GOREV_KUTU_TRENI,2 konteyner treni yolla
+GOREV_TANKER_ZAMAN,5 tankeri zamanında bitir
+GOREV_TREN_15,15 tren yolla
+GOREV_SIVI_40000,40.000 ton sıvı boşalt
+GOREV_SEVIYE_42,Seviye 42'ye ulaş
+SV_BOS,Tanker bekleniyor
+SV_BAGLI,Kollar bağlanıyor
+SV_POMPA,Pompalıyor
+SV_YANLIS,Yanlış vana açık!
+SV_ONARIM,Boru onarılıyor
+SV_BAKIM,Boru bakımda
+SV_TEMIZLIK,Tank yıkanıyor
+SV_DOLU,Uygun tank yok
+SV_SIZINTI,Boru sızdırıyor!
+SIVI_BASLIK,Sıvı Yük Terminali
+TANKER_BASLIK,Tanker Kamyonu
+BOLME,Bölme
+POMPA,Akış
+BORU_SAGLIK,Boru sağlığı
+TANK_TOPLAM,Tanklar
+TANK_TEMIZ,Temiz
+TANK_KIRLI,Kirli
+TANK_YIKANIYOR,Yıkama {0}
+TANK_YIKA,Tank {0} Yıka
+TANK_OZET,Sıvı tankları: {0} / {1} t
+VANA_KAPAT,VANAYI KAPAT
+BORU_ONAR,Boruyu Onar
+BORU_BAKIM,Boru Bakımı
+SIPARIS,Sipariş
+SIPARIS_KARISIK,Karışık
+KURAL_TITIZ,Tank: Önce Yıka
+KURAL_CABUK,Tank: Hemen Doldur
+SIVI_NOT_VANA,Ürün yanlışlıkla Tank {0} içine akıyor ve karışıyor. Hemen kapat!
+SIVI_NOT_SIZINTI,"Boru delindi, ürün yere akıyor. {0} içinde onarılmazsa {1} çevre cezası kesilir."
+SIVI_NOT_ONARIM,Ekip boruyu onarıyor: {0}. Bu sürede pompa durur.
+SIVI_NOT_DOLU,"Pompa durdu: bu ürüne uygun boş tank yok. Piyasada satışı aç, bir tankı yıka ya da yeni tank kur."
+SIVI_NOT_TITIZ,Kirli tank önce yıkanır: ürün temiz kalır ama gemi biraz bekler.
+SIVI_NOT_HIZLI,"Kirli tank hemen doldurulur: gemi beklemez ama ürün karışır, daha ucuza satılır."
+KARISIK,karışık
+SATIS_KARISIK,karışmış ürün: %{0} düşük
+TREN_SIVI,Sıvı Treni
+TREN_KUTU,Konteyner Treni
+TREN_YOK,Yolda değil
+TREN_DURDU,Sefer durduruldu
+TREN_GELIYOR,Geliyor
+TREN_YUKLENIYOR,Yükleniyor
+TREN_GIDIYOR,Yola çıktı
+VAGON_SAYISI,Vagon
+TREN_YUK,Yük
+TREN_URUN,Ürün
+TREN_BEKLEYEN,Sahada hazır
+TREN_SEFER,Toplam sefer
+TREN_NOT_SIVI,"Tanklarda yeterli ürün olunca gelir, dolunca kendi kalkar. Tankları kamyondan hızlı boşaltır."
+TREN_NOT_KUTU,Sahadaki ithal kutuları toplar. Tır göndermekten %70 daha çok kazandırır.
+TREN_YOLLA,Erken Yolla
+SEFER_ACIK,Seferler: Açık
+SEFER_KAPALI,Seferler: Kapalı
+ETIKET_VANA,YANLIŞ VANA
+ETIKET_DOKUN,Dokun
+ETIKET_YIKAMA,Yıkanıyor
+ETIKET_SIZINTI,SIZINTI
+ETIKET_ONARIM,Onarılıyor
+KASA_SIVI,Sıvı satışı
+KASA_DEMIRYOLU,Demiryolu geliri
+KASA_CEZA,Çevre cezası
+GUN_DEMIRYOLU,Bunun trenle geleni
+BILDIRIM_POMPA_BASLADI,{0}: pompa çalıştı
+BILDIRIM_VANA,Yanlış vana! Ürün Tank {0} içine akıyor. Tanka dokun ve kapat
+BILDIRIM_VANA_KAPANDI,Vana kapandı. {0} ton ürün karıştı
+BILDIRIM_VANA_OTO,Vana geç fark edildi: {0} ton ürün karıştı
+BILDIRIM_SIZINTI,Boru sızdırıyor! Terminale dokun ve onar
+BILDIRIM_ONARIM,Onarım ekibi yola çıktı
+BILDIRIM_ONARILDI,Boru onarıldı. {0} ton ürün döküldü
+BILDIRIM_CEVRE_CEZA,Sızıntı onarılmadı: {0} çevre cezası
+BILDIRIM_BAKIM_BASLADI,Boru bakımı başladı
+BILDIRIM_BAKIM_BITTI,Boru hattı yenilendi
+BILDIRIM_TEMIZLIK,"Tank {0} kirli, önce yıkanıyor"
+BILDIRIM_TANK_DOLU,{0} için uygun tank yok. Pompa bekliyor
+BILDIRIM_KIRLI_TANK,Ürün kirli tanka girdi: değeri %{0} düştü
+BILDIRIM_KUTU_TRENI,{0} kutuluk tren yola çıktı: {1}
+BILDIRIM_TREN_YOLLANDI,Tren hazırlanıp kalkacak
+TB_TANK,"{0} için uygun tank kalmadı, pompa durdu"

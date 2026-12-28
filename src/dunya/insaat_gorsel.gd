@@ -2,6 +2,8 @@ class_name InsaatGorsel
 extends Node3D
 ## Suren bir insaatin sahnesi: kule vinci, iskele, alttan yukari yukselen yapi ve toz.
 
+const GENIS := ["rihtim2", "konteyner", "sivi", "demiryolu"]
+
 var id := ""
 var _m: ShaderMaterial
 var _boy := 10.0
@@ -55,11 +57,25 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 			_sts(Vector3(h["konteyner"]["sts"]["park"][0], 0, 0), 0)
 			toz_en = Vector3(80, 0.5, 36)
 			merkez = Vector3(104, 0, 50)
+		"sivi":
+			Malzeme.ornek(Malzeme.aglar("bolge_sivi")["bolge_sivi"], self, _m)
+			for i in 3:
+				_tank(h, i)
+			toz_en = Vector3(26, 0.5, 40)
+			merkez = Vector3(-118, 0, -88)
+		"tank":
+			merkez = _tank(h, sim.sivi.tanklar.size())
+			toz_en = Vector3(9, 0.5, 9)
+		"demiryolu":
+			Malzeme.ornek(Malzeme.aglar("bolge_demiryolu")["bolge_demiryolu"], self, _m)
+			Malzeme.ornek(Malzeme.aglar("sivi")["ray_vinci_0"], self, _m).position = Vector3(h["demiryolu"]["vinc"]["park"], 0, 0)
+			toz_en = Vector3(150, 0.5, 8)
+			merkez = Vector3(-20, 0, 111)
 		"sts2":
 			merkez = Vector3(h["konteyner"]["sts"]["park"][1], 0, 0)
 			_sts(merkez, sim.gl.gorunum("sts"))
 			toz_en = Vector3(9, 0.5, 11)
-	var yer := merkez if not id in ["rihtim2", "konteyner"] else Vector3.ZERO
+	var yer := merkez if not id in GENIS else Vector3.ZERO
 	for q in t.get("kule", []):
 		var g := Malzeme.ornek(Malzeme.aglar("insaat")["kule"], self)
 		g.position = yer + Vector3(q[0], 0, q[1])
@@ -69,7 +85,7 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 		kol.position = g.position + Vector3(0, 40.0 * b, 0)
 		_kol.append(kol)
 		_aci.append(deg_to_rad(q[2]))
-	var p := VincGorsel.toz_yap(Color(0.82, 0.74, 0.60, 0.26), 26 if id in ["rihtim2", "konteyner"] else 16, 7.0)
+	var p := VincGorsel.toz_yap(Color(0.82, 0.74, 0.60, 0.26), 26 if id in GENIS else 16, 7.0)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = toz_en
 	p.explosiveness = 0.0
@@ -77,6 +93,13 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 	add_child(p)
 	p.emitting = true
 	guncelle(0.0, 0.0)
+
+
+func _tank(h: Dictionary, i: int) -> Vector3:
+	var t: Array = h["sivi"]["tank"][i]
+	var o := Malzeme.ornek(Malzeme.aglar("sivi")["tank"], self, _m)
+	o.position = Vector3(t[0], 0, t[1])
+	return o.position
 
 
 func _sts(yer: Vector3, kademe: int) -> void:

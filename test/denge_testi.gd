@@ -1,6 +1,6 @@
 extends SceneTree
 ## Denge denemesi: tipik bir oyuncuyu gun gun oynatir (gunde 4 oturum x 8 dk, ortalama 2x hiz, araliklar kapali).
-## godot --headless --path . -s test/denge_testi.gd   (ortam: TOHUM, GUN, HIZ, TARZ=normal|tembel|acele, BAS=1: terminal yeni kurulmus baslar)
+## godot --headless --path . -s test/denge_testi.gd   (ortam: TOHUM, GUN, HIZ, TARZ=normal|tembel|acele, BAS=1: konteyner terminali yeni kurulmus, BAS=2: sivi terminali kurulmak uzere baslar)
 
 const OTURUM_DK := 8.0
 const ARALIK_SA := [4.4, 4.4, 4.4, 10.3]
@@ -24,14 +24,15 @@ func _init() -> void:
 	s.seviye_atladi.connect(func(sv: int, _o: float) -> void: acilan.append(sv))
 	s.bildirim.connect(func(a: String, _g: Array, _t: String) -> void: bilgi[a] = int(bilgi.get(a, 0)) + 1)
 	print("tohum %d, tarz %s, hiz %.1fx" % [tohum, tarz, hiz])
-	print("gun | seviye | kasa | satis | konteyner | prim-ceza | sozlesme | gider | yatirim | kapaliyken | gemi (zamaninda) | alinan")
+	print("gun | seviye | kasa | satis | konteyner | sivi | tren | ceza | prim-ceza | sozlesme | gider | yatirim | kapaliyken | gemi (zamaninda) | alinan")
 	if OS.get_environment("BAS") != "":
-		s.liman_seviyesi = 23
-		s.xp = veri.seviyeler["xp"][22]
-		s.para = 1.4e6
+		var iki := OS.get_environment("BAS") == "2"
+		s.liman_seviyesi = 30 if iki else 23
+		s.xp = veri.seviyeler["xp"][s.liman_seviyesi - 1]
+		s.para = float(OS.get_environment("PARA")) if OS.get_environment("PARA") != "" else (3.0e6 if iki else 1.4e6)
 		for q in s.gl.liste:
 			for i in q["seviyeler"].size():
-				if i > 0 and int(q["seviyeler"][i]["sv"]) <= 17:
+				if i > 0 and int(q["seviyeler"][i]["sv"]) <= (28 if iki else 17):
 					s.gl.seviye[q["id"]] = i
 		s.gl.seviye["konteyner"] = 1
 		s._uygula()
@@ -66,9 +67,10 @@ func _init() -> void:
 			azami_bos = maxi(azami_bos, bos_oturum)
 			kap += s.uzakta_ilerle(ARALIK_SA[o] * 3600.0).get("tutar", 0.0)
 		var son := _toplamlar()
-		print("%3d | %2d | %s | %s | %s | %s | %s | %s | %s | %s | %d (%d) | %s" % [g + 1, s.liman_seviyesi, _b(s.para), _b(son[0] - once[0]), _b(son[7] - once[7]), _b(son[1] - once[1]),
+		print("%3d | %2d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %d (%d) | %s" % [g + 1, s.liman_seviyesi, _b(s.para), _b(son[0] - once[0]), _b(son[7] - once[7]), _b(son[8] - once[8]), _b(son[9] - once[9]), _b(son[10] - once[10]), _b(son[1] - once[1]),
 			_b(son[2] - once[2]), _b(son[3] - once[3]), _b(son[4] - once[4]), _b(kap), son[5] - once[5], son[6] - once[6], ", ".join(PackedStringArray(alinan))])
 	print("yeni bir sey olmayan en uzun oturum dizisi: %d, kutle hatasi %.4f, bildirim: depo dolu %d, gec gemi %d, kacan gemi %d, itibar %.0f" % [azami_bos, s.kutle_hatasi(), bilgi.get("BILDIRIM_DEPO_DOLU", 0), bilgi.get("BILDIRIM_GEMI_GEC", 0), s.kacan_gemi, s.itibar])
+	print("sivi: pompalanan %.0f, dokulen %.0f, kirlenen %.0f; tren %d; vana %d, sizinti %d, ceza %d, tank dolu %d" % [s.sivi.toplam_ton if "toplam_ton" in s.sivi else 0.0, s.sivi.dokulen, s.sivi.kirlenen, s.demiryolu.toplam_tren, bilgi.get("BILDIRIM_VANA", 0), bilgi.get("BILDIRIM_SIZINTI", 0), bilgi.get("BILDIRIM_CEVRE_CEZA", 0), bilgi.get("BILDIRIM_TANK_DOLU", 0)])
 	print("sure %.0f sn; kutu ithal %d ihrac %d, bozulan %d, gec tir %d" % [(Time.get_ticks_msec() - ms) / 1000.0, s.konteyner.toplam_ithal, s.konteyner.toplam_ihrac, s.konteyner.bozulan, s.konteyner.gec_tir])
 	veri.free()
 	quit()
@@ -89,7 +91,7 @@ func _toplamlar() -> Array:
 	for a in s.defter:
 		k[a] = float(k.get(a, 0.0)) + s.defter[a]
 	return [k.get("satis", 0.0), k.get("prim", 0.0) + k.get("demuraj", 0.0), k.get("sozlesme", 0.0) + k.get("odul", 0.0), k.get("kira", 0.0) + k.get("isletme", 0.0),
-		k.get("yatirim", 0.0), s.biten_gemi, int(s.gorev.sayac.get("gemi_zamaninda", 0)), k.get("konteyner", 0.0)]
+		k.get("yatirim", 0.0), s.biten_gemi, int(s.gorev.sayac.get("gemi_zamaninda", 0)), k.get("konteyner", 0.0), k.get("sivi", 0.0), k.get("demiryolu", 0.0), k.get("ceza", 0.0)]
 
 
 func _b(x: float) -> String:
@@ -102,6 +104,14 @@ func _karar(tarz: String, bot: RandomNumberGenerator) -> void:
 		s.rihtim_ver(g, s.onerilen_rihtim(g))
 	if s.konteyner.acik and tarz != "tembel":
 		s.konteyner.duzelt_iste()
+	if s.sivi.acik and tarz != "tembel":
+		s.sivi.titiz = tarz == "normal"
+		if not s.sivi.vana.is_empty():
+			s.sivi.vana_kapat(s)
+		if not s.sivi.sizinti.is_empty() and s.sivi.onarim <= 0.0:
+			s.sivi.onar(s)
+		elif s.sivi.boru_sagligi() < 0.25 and s.sivi.bakim_olur():
+			s.sivi.bakim_yap(s)
 	if s.sozlesme.aktif.is_empty() and not s.sozlesme.teklifler.is_empty():
 		s.sozlesme_imzala({"tembel": 0, "acele": 2}.get(tarz, [0, 1, 1, 1, 2][bot.randi() % 5]))
 	if s.liman_seviyesi >= 2:
@@ -109,7 +119,7 @@ func _karar(tarz: String, bot: RandomNumberGenerator) -> void:
 		for id in s.acik_yukler():
 			s.tut(id, tarz != "tembel" and s.piyasa.egilim(id) > 0 and s.piyasa.carpan[id] < 1.2 and dolu < 0.55)
 	# once acilis yatirimlari icin biriktir, yoksa en ucuzu al
-	for id in ["rihtim2", "mudur", "konteyner", "sts2"]:
+	for id in ["rihtim2", "mudur", "konteyner", "sts2", "sivi", "demiryolu"]:
 		if s.gl.seviye[id] == 0 and s.gelistirme_durumu(id) == "":
 			alinan.append(id)
 			s.gelistir(id)

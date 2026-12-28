@@ -27,9 +27,11 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 	Malzeme.ornek(a["govde"], self)
 	if g.konteyner():
 		yari = Vector2(10.5, 61.0)
-		_kutu = [KonteynerGorsel.coklu(self, false, 90), KonteynerGorsel.coklu(self, true, 40)]
+		_kutu = KonteynerGorsel.takim(self, 90)
+	elif g.sivi():
+		yari = Vector2(10.0, 61.0)
 	var mm := Malzeme.mal(yuk)
-	for i in (0 if g.konteyner() else 3):
+	for i in (3 if g.dokme() else 0):
 		var z: float = harita["ambar_z"][i]
 		var cift := []
 		for s in 2:
@@ -51,7 +53,7 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		_yuk.append(y)
 	_iz = DumenIzi.new()
 	add_child(_iz)
-	_iz.kur(34 if not g.konteyner() else 42, 95)
+	_iz.kur(34 if g.dokme() else 42, 95)
 	_iz.position = Vector3(0, 0.12, 5.0 - yari.y)
 	for s in [1, -1]:
 		var l := Label3D.new()
@@ -66,7 +68,22 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		l.position = Vector3(s * (yari.x - 0.13), 3.6 if not g.konteyner() else 2.2, 6)
 		l.rotation.y = s * PI / 2
 		add_child(l)
+		if g.konteyner():
+			# bordada tasiyicinin uydurma markasi, bas tarafta geminin adi
+			var m: Label3D = l.duplicate()
+			m.text = KonteynerGorsel.MARKA[g.no % KonteynerGorsel.MARKA.size()].to_upper()
+			m.font_size = 160
+			m.pixel_size = 0.024
+			m.position.z = -8.0
+			add_child(m)
+			l.position.z = 40.0
+			l.pixel_size = 0.013
 	_poz_uygula(0.0, true)
+
+
+## Tankerin boru agizlarinin dunya yeri (rihtim tarafi); i: 0..2.
+func boru_agzi(i: int) -> Vector3:
+	return to_global(Vector3(9.0, 8.6, 1.0 + 3.0 * i))
 
 
 ## Ambar yuk yuzeyinin dunya yuksekligi.
@@ -83,7 +100,7 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 	var p := gemi.ilerleme()
 	var q := Vector3.ZERO
 	var r := maxi(gemi.rihtim, 0)
-	var ek := "_k" if gemi.konteyner() else ""      # konteyner gemilerinin demir yeri ayridir
+	var ek := "_k" if gemi.konteyner() else ("_s" if gemi.sivi() else "")      # her tur geminin demir yeri ayridir
 	match gemi.durum:
 		Gemi.Durum.GIRIS:
 			var h := 1.0 - pow(1.0 - p, 1.7)
@@ -124,6 +141,8 @@ func guncelle(dt: float, sim_dt: float) -> void:
 			for q in gemi.kutular + gemi.yuklenen:
 				l.append([q, Transform3D(Basis(Vector3.UP, PI / 2), saha.gemi_yuva(q["yuva"]))])
 			KonteynerGorsel.doldur(_kutu, l)
+		return
+	if gemi.sivi():
 		return
 	for i in 3:
 		var h := gemi.ambar[i] / maxf(gemi.ambar_ilk[i], 1.0)

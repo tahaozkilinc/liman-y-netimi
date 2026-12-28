@@ -3,6 +3,7 @@ extends Node3D
 ## Konteyner terminalinin hareketli gorunumu: STS vincler, istif makineleri, cekiciler, tirlar ve kutular.
 
 const RENK := ["c4563c", "b5492f", "a63f33", "d06a3a", "4f7ba6", "3f6590", "5b8fa8", "4d8f86", "d8d2c4", "c9c3b4", "8e3b37", "e08a3c", "5f7d55", "7a4038"]
+const MARKA := ["Poyraz Line", "Kuzgun Line", "Anka Denizcilik", "Yakamoz Hatları", "Turkuaz Line"]   ## uydurma tasima markalari
 const PIVOT := Vector3(0, 3.5, -2.9)
 const TASINAN := 40
 
@@ -14,7 +15,7 @@ var _makine: Array = []
 var _cekici := {}
 var _tir := {}
 var _raf := {}
-var _saha: Array = []         ## [kuru, soguk] coklu ag
+var _saha: Array = []         ## takim: [kuru, soguk, marka...]
 var _yolda: Array = []
 var _surum := -1
 var _kademe := {"sts": 0, "istifci": 0, "cekici": 0, "kapi": 0}
@@ -24,9 +25,8 @@ func kur(s: LimanSim) -> void:
 	sim = s
 	_k = s.konteyner
 	_a = Malzeme.aglar("konteyner")
-	for i in 2:
-		_saha.append(coklu(self, i == 1, 150))
-		_yolda.append(coklu(self, i == 1, TASINAN))
+	_saha = takim(self, 150)
+	_yolda = takim(self, TASINAN)
 	for i in 2:
 		var n := Node3D.new()
 		add_child(n)
@@ -40,20 +40,31 @@ func kur(s: LimanSim) -> void:
 		_makine.append({"n": n, "g": g, "b": b, "d": d, "ic": ic, "y": y})
 
 
-## Kutularin coklu agi; renk ornek basina verilir.
-static func coklu(kok: Node3D, soguk: bool, adet: int) -> MultiMesh:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = Malzeme.aglar("konteyner")["kutu_s" if soguk else "kutu"]
-	mm.instance_count = adet
-	mm.visible_instance_count = 0
-	var o := MultiMeshInstance3D.new()
-	o.multimesh = mm
-	o.material_override = Malzeme.liman()
-	o.custom_aabb = AABB(Vector3(-160, -10, -160), Vector3(420, 60, 420))
-	kok.add_child(o)
-	return mm
+## Kutularin coklu aglari; renk ornek basina verilir. Sira: kuru, soguk, uydurma markalar.
+static func takim(kok: Node3D, adet: int) -> Array:
+	var l := []
+	for i in 2 + MARKA.size():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = Malzeme.aglar("konteyner")["kutu" if i == 0 else ("kutu_s" if i == 1 else "kutu_m%d" % (i - 2))]
+		mm.instance_count = adet
+		mm.visible_instance_count = 0
+		var o := MultiMeshInstance3D.new()
+		o.multimesh = mm
+		o.material_override = Malzeme.liman()
+		o.custom_aabb = AABB(Vector3(-160, -10, -160), Vector3(420, 60, 420))
+		kok.add_child(o)
+		l.append(mm)
+	return l
+
+
+## Kutunun takimdaki sirasi. Uc kutudan ikisi markalidir; gemide geminin kendi markasi agir basar.
+static func kutu_tipi(k: Dictionary) -> int:
+	if k["sg"]:
+		return 1
+	var n := int(k["no"]) * 7 + int(k["r"])
+	return 0 if n % 3 == 0 or k["bozuk"] else 2 + (n / 3) % MARKA.size()
 
 
 static func kutu_rengi(k: Dictionary) -> Color:
@@ -61,21 +72,24 @@ static func kutu_rengi(k: Dictionary) -> Color:
 		return Color(0.42, 0.36, 0.33)
 	if k["sg"]:
 		return Color(0.93, 0.95, 0.96)
-	var c := Color(RENK[int(k["r"]) % RENK.size()])
 	# ayni renkli kutular birbirinden az da olsa ayrilsin
-	return c * (0.9 + 0.2 * fmod(float(k["no"]) * 0.618, 1.0))
+	var ton := 0.9 + 0.2 * fmod(float(k["no"]) * 0.618, 1.0)
+	if kutu_tipi(k) >= 2:
+		return Color(ton, ton, ton)
+	return Color(RENK[int(k["r"]) % RENK.size()]) * ton
 
 
 static func doldur(mm: Array, l: Array) -> void:
-	var n := [0, 0]
+	var n := PackedInt32Array()
+	n.resize(mm.size())
 	for q in l:
-		var t: int = 1 if q[0]["sg"] else 0
+		var t := kutu_tipi(q[0])
 		if n[t] >= mm[t].instance_count:
 			continue
 		mm[t].set_instance_transform(n[t], q[1])
 		mm[t].set_instance_color(n[t], kutu_rengi(q[0]))
 		n[t] += 1
-	for t in 2:
+	for t in mm.size():
 		mm[t].visible_instance_count = n[t]
 
 

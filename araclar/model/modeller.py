@@ -1,6 +1,8 @@
 """Liman modelleri. Yerel eksen: gemilerde pruva +z, araclarda on +z, y yukari."""
 import math
 
+import atlas
+
 import numpy as np
 
 from kit import Ag, rgb, v3
@@ -267,7 +269,7 @@ K_U, K_G, K_Y = 12.2, 2.7, 2.8
 def konteyner(m, x, y, z, eksen='x', renk=KONT_RENK[0], uz=K_U, atla='', tip=0, soguk=False):
     """eksen: uzun kenar yonu."""
     sx, sz = (uz, K_G) if eksen == 'x' else (K_G, uz)
-    yan = ('kont_yan', 'kont_yan2', 'kont_yan3')[tip % 3]
+    yan = ('kont_yan', 'kont_yan2', 'kont_yan3', 'marka_0', 'marka_1', 'marka_2', 'marka_3', 'marka_4')[tip]
     n = 2 if uz > 8 else 1
     x0, x1, z0, z1, y1 = x - sx / 2, x + sx / 2, z - sz / 2, z + sz / 2, y + K_Y
     uzun_z = eksen == 'x'
@@ -277,7 +279,9 @@ def konteyner(m, x, y, z, eksen='x', renk=KONT_RENK[0], uz=K_U, atla='', tip=0, 
         if ad in atla:
             return
         if uzun:
-            if tip:
+            if tip > 2:
+                m.dortgen(a, b, c, d, yan, (1, 1, 1))
+            elif tip:
                 a, b, c, d = (np.asarray(q, float) for q in (a, b, c, d))
                 mb, mc = (a + b) / 2, (d + c) / 2
                 m.dortgen(a, mb, mc, d, yan, renk)
@@ -343,25 +347,30 @@ def konteyner_gemisi(rng, renk=rgb('2c3f47'), alt=rgb('a23c2e'), L=172.0, B=25.0
     return m
 
 
-def tanker(renk=rgb('b5402d')):
+def tanker(govde=rgb('3a3336'), alt=rgb('a23c2e'), guverte=rgb('b4553c'), baca=rgb('2f5d86')):
+    """Kimyasal/yag tankeri. Yukleme agizlari (manifold) ortada, yerel z 1..7."""
     m = Ag()
     L, B, D = 122.0, 20.0, 6.4
-    kir = rgb('b4553c')
-    tekne(m, L, B, D, rgb('3a3336'), rgb('a23c2e'), guverte_renk=kir, bas=0.2)
-    ust_yapi(m, -L / 2 + 15, B, D, kat=4, uz=12, baca=rgb('2f5d86'))
-    bas_donanim(m, L, B, D, kir)
+    acik = tuple(min(1, q * 1.2) for q in guverte)
+    tekne(m, L, B, D, govde, alt, guverte_renk=guverte, bas=0.2)
+    ust_yapi(m, -L / 2 + 15, B, D, kat=4, uz=12, baca=baca)
+    bas_donanim(m, L, B, D, guverte)
     for x in (-3.0, -1.5, 0, 1.5, 3.0):
-        m.silindir((x, D + 1.3, -L / 2 + 25), (x, D + 1.3, L / 2 - 22), 0.38, 0.38, 6, renk=rgb('c98a6a') if x else BEYAZ)
+        m.silindir((x, D + 1.3, -L / 2 + 25), (x, D + 1.3, L / 2 - 22), 0.38, 0.38, 6, renk=acik if x else BEYAZ)
     for z in np.arange(-L / 2 + 28, L / 2 - 22, 9):
         m.kutu(0, D, z, 8, 1.0, 0.4, 'duz', PAS)
         for s in (1, -1):
-            m.silindir((s * 6.4, D, z), (s * 6.4, D + 1.2, z), 0.8, 0.8, 8, renk=kir)
-    m.kutu(0, D + 0.8, 4, B * 0.86, 0.9, 5, 'metal', rgb('c98a6a'))
-    for z in (1, 3, 5, 7):
+            m.silindir((s * 6.4, D, z), (s * 6.4, D + 1.2, z), 0.8, 0.8, 8, renk=guverte)
+            m.silindir((s * 6.4, D + 1.2, z), (s * 6.4, D + 1.45, z), 0.55, 0.55, 8, renk=BEYAZ)
+    m.kutu(0, D + 0.8, 4, B * 0.86, 0.9, 7.5, 'metal', acik)
+    for z in (1, 4, 7):
         m.silindir((-B * 0.45, D + 2.2, z), (B * 0.45, D + 2.2, z), 0.35, 0.35, 6, renk=BEYAZ, alt=True)
+        for s in (1, -1):
+            m.silindir((s * B * 0.43, D + 2.2, z), (s * B * 0.455, D + 2.2, z), 0.6, 0.6, 8, renk=SARI, alt=True)
     m.silindir((5.0, D, -6), (5.0, D + 9, -6), 0.6, 0.5, 8, renk=KREM)
     m.cubuk((5.0, D + 8.5, -6), (5.0, D + 10, 8), 0.45, renk=KREM)
-    m.cubuk((0, D + 2.6, -L / 2 + 25), (0, D + 2.6, L / 2 - 20), 1.3, 0.12, renk=rgb('c98a6a'), bolge='izgara')
+    m.cubuk((0, D + 2.6, -L / 2 + 25), (0, D + 2.6, L / 2 - 20), 1.3, 0.12, renk=acik, bolge='izgara')
+    m.korkuluk([(0.7, D + 2.7, -L / 2 + 25), (0.7, D + 2.7, L / 2 - 20)], 1.0, SARI, 6.0, 0.09)
     return m
 
 
@@ -842,28 +851,242 @@ def istifci():
     return m
 
 
-def lokomotif(renk=rgb('2f6b9c')):
+def lokomotif(k=0):
+    """Manevra lokomotifi, kademe 0 eski, 1 yenilenmis, 2 modern. Boy 16.4; on +z, orijin ortada."""
+    renk = (rgb('3f6b52'), rgb('2f74b8'), rgb('f3f1ea'))[k]
+    ek = (rgb('d8a23a'), SARI, rgb('e8622a'))[k]
     m = Ag()
-    m.kutu(0, 0.9, 0, 2.7, 0.5, 15.5, 'duz', KOYU)
-    m.pahli_kutu(0, 1.4, -1.5, 2.2, 2.3, 11.5, 0.2, 'izgara', renk, 'duz', renk)
-    m.kutu(0, 1.4, 5.4, 2.9, 3.0, 2.7, 'cam_serit', SARI, doseme=(2.8, 3.0), ust_renk=renk)
-    m.kutu(0, 4.4, 5.4, 3.0, 0.25, 2.9, 'duz', renk)
-    m.kutu(0, 1.4, 7.2, 2.5, 1.5, 0.9, 'tehlike')
-    m.kutu(0, 3.7, -2, 1.2, 0.6, 2.5, 'izgara', KOYU)
-    for s in (1, -1):
-        m.kutu(s * 0.8, 2.3, 7.68, 0.4, 0.3, 0.08, 'far', (1, 0.96, 0.8))
+    m.kutu(0, 0.9, 0, 2.7, 0.5, 16.0, 'duz', KOYU)
+    if k < 2:
+        m.pahli_kutu(0, 1.4, -1.9, 2.2, 2.3 + 0.25 * k, 11.4, 0.2, 'izgara', renk, 'duz', renk)
+        m.kutu(0, 1.4, 5.4, 2.9, 3.0, 2.9, 'cam_serit', ek, doseme=(2.8, 3.0), ust_renk=renk)
+        m.kutu(0, 4.4, 5.4, 3.0, 0.25, 3.1, 'duz', renk)
+        m.kutu(0, 1.4, 7.35, 2.5, 1.5, 0.9, 'tehlike')
+        m.kutu(0, 3.7 + 0.25 * k, -2, 1.2, 0.6, 2.5, 'izgara', KOYU)
+        m.silindir((0, 3.7, -5), (0, 4.7, -5), 0.3, 0.3, 8, renk=SIYAH)
+        for s in (1, -1):
+            m.kutu(s * 0.8, 2.3, 7.82, 0.4, 0.3, 0.08, 'far', (1, 0.96, 0.8))
+            m.korkuluk([(s * 1.3, 1.4, -7.6), (s * 1.3, 1.4, 3.6)], 1.0, ek, 2.8, 0.08)
+            if k:
+                m.kutu(s * 1.12, 2.2, -1.9, 0.06, 0.6, 11.0, 'duz', ek)
+    else:
+        m.pahli_kutu(0, 1.4, 0, 2.8, 2.7, 15.2, 0.35, 'duz', renk, 'duz', rgb('c9ced2'))
+        for s in (1, -1):
+            m.kutu(s * 1.41, 1.8, 0, 0.05, 0.75, 14.4, 'duz', ek)
+            m.kutu(s * 1.41, 2.9, -1.0, 0.05, 0.7, 7.0, 'izgara', KOYU)
+            m.kutu(s * 0.85, 1.75, 7.62, 0.45, 0.28, 0.08, 'far', (1, 0.96, 0.8))
+        for z in (7.62, -7.62):
+            m.kutu(0, 2.75, z, 2.3, 1.05, 0.08, 'kabin_cam', (0.7, 0.8, 0.9))
+        m.kutu(0, 4.1, -1, 1.7, 0.45, 6.5, 'izgara', KOYU)
+        m.kutu(0, 4.1, 4.6, 1.5, 0.4, 1.6, 'panel', BEYAZ)
     tekerler(m, 0.95, (-6, -4.4, -2.8, 2.8, 4.4, 6), 0.5, 0.2)
     return m
 
 
-def vagon(renk, kont=None):
-    m = Ag()
-    m.kutu(0, 0.9, 0, 2.6, 0.45, 13.4, 'duz', KOYU)
+def _boji(m):
+    m.kutu(0, 0.86, 0, 2.6, 0.42, 13.6, 'duz', KOYU)
+    m.kutu(0, 0.95, 0, 0.5, 0.25, 14.6, 'duz', KOYU)
     tekerler(m, 0.95, (-5, -3.6, 3.6, 5), 0.48, 0.2)
-    if kont is not None:
-        konteyner(m, 0, 1.38, 0, 'z', kont, tip=2)
+
+
+def vagon(renk):
+    """Yan hatta duran ustu acik vagon."""
+    m = Ag()
+    _boji(m)
+    m.kutu(0, 1.3, 0, 2.7, 2.2, 12.6, 'vagon', renk, doseme=(4.2, 2.2), ust='tane', ust_renk=rgb('6d5a44'))
+    return m
+
+
+def vagon_duz():
+    """Konteyner vagonu; kutu y=1.38 uzerine oturur."""
+    m = Ag()
+    _boji(m)
+    for s in (1, -1):
+        m.kutu(s * 1.15, 1.18, 0, 0.3, 0.2, 13.0, 'duz', rgb('b8503c'))
+    for z in (-5.9, -2, 2, 5.9):
+        m.kutu(0, 1.18, z, 2.6, 0.2, 0.4, 'duz', rgb('b8503c'))
+    return m
+
+
+def vagon_sarnic(renk=rgb('dfe2e0')):
+    m = Ag()
+    _boji(m)
+    m.silindir((0, 2.55, -6.1), (0, 2.55, 6.1), 1.42, 1.42, 16, 'tank', renk, ust=False, nv=2)
+    for s in (1, -1):
+        m.silindir((0, 2.55, s * 6.1), (0, 2.55, s * 6.55), 1.42, 0.7, 16, renk=renk)
+        m.kutu(0, 1.25, s * 4.3, 2.3, 0.6, 0.6, 'duz', KOYU)
+        m.cubuk((s * 0.62, 4.02, -2.6), (s * 0.62, 4.02, 2.6), 0.08, renk=SARI, uc=False)
+        m.kutu(s * 1.40, 2.2, 0, 0.08, 0.7, 5.0, 'duz', rgb('2f74b8'))
+    m.silindir((0, 3.85, 0), (0, 4.35, 0), 0.62, 0.62, 10, renk=rgb('b9bec0'), ust_renk=rgb('9aa0a4'))
+    m.kutu(0, 3.94, 0, 1.2, 0.06, 5.4, 'izgara', GRI)
+    return m
+
+
+def dorse_tanker(k=0):
+    """Sivi tasiyan dorse; pim noktasi orijinde, arkaya -z uzanir."""
+    renk = (rgb('c9cfd2'), rgb('dfe6ea'), BEYAZ)[k]
+    ek = (rgb('8d6a4a'), rgb('2f74b8'), rgb('e8622a'))[k]
+    m = Ag()
+    m.kutu(0, 0.85, -3.9, 1.0, 0.35, 9.4, 'duz', KOYU)
+    m.silindir((0, 2.28, -8.5), (0, 2.28, 0.6), 1.2, 1.2, 16, 'tank', renk, ust=False, nv=1)
+    for z, u, r in ((0.6, 0.95, 0.8), (-8.5, -8.85, 0.8)):
+        m.silindir((0, 2.28, z), (0, 2.28, u), 1.2, r, 16, renk=renk)
+    for z in (-7.4, -5.0, -2.6, -0.3):
+        m.silindir((0, 2.28, z - 0.08), (0, 2.28, z + 0.08), 1.25, 1.25, 16, renk=ek, ust=False)
+    for z in (-6.4, -3.9, -1.4):
+        m.silindir((0, 3.42, z), (0, 3.68, z), 0.34, 0.34, 8, renk=rgb('9aa0a4'))
+    m.kutu(0.75, 3.36, -3.9, 0.5, 0.06, 8.0, 'izgara', GRI)
+    for s in (1, -1):
+        m.kutu(s * 1.18, 0.75, -5.6, 0.1, 0.55, 5.6, 'duz', ek)
+        m.kutu(s * 0.95, 1.2, -8.75, 0.4, 0.22, 0.2, 'far', (1, 0.2, 0.15))
+    m.cubuk((1.1, 0.9, -8.6), (0.7, 3.4, -8.7), 0.1, renk=GRI, uc=False)
+    tekerler(m, 1.25, (-7.7, -6.5, -5.3))
+    return m
+
+
+def sivi_tank(r=8.3, h=10.5):
+    """Terminal tanki. +x+z kosesinde seviye camli yarik (dolgu oyunda cizilir)."""
+    m = tank(r, h, rgb('f2eee4'))
+    c = math.sqrt(0.5)
+    g = Ag()
+    for s in (1, -1):
+        g.kutu(s * 1.05, 1.0, r + 0.05, 0.28, h - 1.6, 0.6, 'duz', KOYU)
+    for y in (0.75, h - 0.9):
+        g.kutu(0, y, r + 0.05, 2.4, 0.32, 0.6, 'duz', KOYU)
+    g.dortgen((-0.95, 1.0, r + 0.12), (0.95, 1.0, r + 0.12), (0.95, h - 0.7, r + 0.12), (-0.95, h - 0.7, r + 0.12), 'duz', rgb('3c4b56'), 1, 3)
+    m.ekle(g, (0, 0, 0), 45)
+    m.silindir((0, 0, 0), (0, 0.35, 0), r + 0.9, r + 0.9, 28, 'beton', BETON, ust_bolge='beton', ust_renk=BETON)
+    return m
+
+
+def pompa_evi(k=0):
+    """Pompa istasyonu, kademe 0..2: motorlu pompalar ve cati."""
+    ek = (rgb('8d6a4a'), rgb('2f74b8'), rgb('e8622a'))[k]
+    m = Ag()
+    m.kutu(0, 0, 0, 14, 0.35, 11, 'beton', BETON)
+    n = 2 + k
+    for i in range(n):
+        x = (i - (n - 1) / 2) * (11.0 / n)
+        m.kutu(x, 0.35, 0.6, 1.8, 0.4, 5.6, 'duz', KOYU)
+        m.silindir((x, 1.5, 0.9), (x, 1.5, 3.3), 0.75, 0.75, 12, renk=ek, alt=True)
+        m.silindir((x, 1.5, 3.3), (x, 1.5, 3.7), 0.5, 0.4, 10, renk=KOYU)
+        m.silindir((x, 1.5, -0.4), (x, 1.5, 0.5), 1.05, 1.05, 12, renk=rgb('5279a6'), alt=True)
+        m.silindir((x, 1.5, -4.8), (x, 1.5, -0.4), 0.36, 0.36, 8, renk=CELIK)
+        m.silindir((x, 1.6, 0.05), (x, 3.0, 0.05), 0.34, 0.34, 8, renk=CELIK)
+        m.silindir((x, 3.0, 0.05), (x, 3.0, -4.8), 0.34, 0.34, 8, renk=CELIK)
+        m.silindir((x - 0.08, 2.2, -3.2), (x + 0.08, 2.2, -3.2), 0.6, 0.6, 10, renk=KIRMIZI, alt=True)
+    for x in (-6.4, 6.4):
+        for z in (-4.6, 4.9):
+            m.cubuk((x, 0.35, z), (x, 5.2 if z < 0 else 4.5, z), 0.3, renk=GRI)
+    m.dortgen((-7.1, 4.5, 5.6), (7.1, 4.5, 5.6), (7.1, 5.3, -5.3), (-7.1, 5.3, -5.3), 'sac', ek if k else rgb('b9b3a6'), 4, 3)
+    m.dortgen((7.1, 4.45, 5.6), (-7.1, 4.45, 5.6), (-7.1, 5.25, -5.3), (7.1, 5.25, -5.3), 'duz', KOYU)
+    return m
+
+
+def kol_taban():
+    """Yukleme kolunun ayagi; mafsal y=9."""
+    m = Ag()
+    m.kutu(0, 0, 0, 1.9, 0.5, 1.9, 'beton', BETON)
+    m.silindir((0, 0.5, 0), (0, 8.4, 0), 0.42, 0.38, 10, renk=BEYAZ)
+    m.silindir((0, 2.6, 0), (0, 3.4, 0), 0.6, 0.6, 10, renk=KIRMIZI)
+    m.silindir((0, 9, -0.6), (0, 9, 0.6), 0.75, 0.75, 12, renk=SARI, alt=True)
+    m.silindir((0, 1.2, 0), (2.8, 1.2, 0), 0.34, 0.34, 8, renk=CELIK)
+    return m
+
+
+def kol_parca(L, renk, agirlik=False):
+    """Mafsalli kol parcasi; +x yonunde L."""
+    m = Ag()
+    m.silindir((0, 0, 0), (L, 0, 0), 0.32, 0.3, 8, renk=renk)
+    m.cubuk((0.3, 0.55, 0), (L - 0.3, 0.4, 0), 0.18, renk=KOYU)
+    m.silindir((L, 0, -0.45), (L, 0, 0.45), 0.5, 0.5, 10, renk=SARI, alt=True)
+    if agirlik:
+        m.cubuk((0, 0, 0), (-2.6, 0.5, 0), 0.34, renk=renk)
+        m.kutu(-3.0, -0.4, 0, 1.3, 1.7, 1.5, 'duz', KOYU, alt=True)
     else:
-        m.kutu(0, 1.35, 0, 2.7, 2.2, 12.6, 'vagon', renk, doseme=(4.2, 2.2), ust='tane', ust_renk=rgb('6d5a44'))
+        m.silindir((L, 0, 0), (L, -0.9, 0), 0.34, 0.45, 8, renk=KOYU, alt=True)
+    return m
+
+
+def tanker_dolum(k=0):
+    """Tanker kamyonu dolum koprusu: yol z yonunde, x=0; kollar oyunda gorunur."""
+    ek = (rgb('8d6a4a'), rgb('2f74b8'), rgb('e8622a'))[k]
+    m = Ag()
+    for x in (-4.2, 3.0):
+        for z in (-5.5, 5.5):
+            m.cubuk((x, 0, z), (x, 6.4, z), 0.36, renk=GRI, bolge='metal')
+        m.kutu(x, 0, 0, 0.7, 0.6, 12.0, 'tehlike', doseme=(2, 0.6))
+    m.kutu(-3.7, 4.0, 0, 1.6, 0.18, 11.0, 'izgara', GRI)
+    m.korkuluk([(-2.95, 4.18, -5.4), (-2.95, 4.18, 5.4)], 1.0, SARI, 2.7, 0.09)
+    m.kutu(-0.6, 6.4, 0, 9.2, 0.3, 13.2, 'sac', ek, doseme=(4, 4), ust='sac', ust_renk=ek, alt=True)
+    m.kutu(-0.6, 6.0, 6.55, 9.3, 0.75, 0.15, 'duz', BEYAZ)
+    for z in (-1.2, 0, 1.2):
+        m.silindir((-4.9, 0.6, z), (-4.9, 5.2, z), 0.2, 0.2, 6, renk=CELIK)
+        m.silindir((-4.9, 5.2, z), (-3.0, 5.2, z), 0.2, 0.2, 6, renk=CELIK)
+    m.kutu(-4.6, 1.0, 3.2, 0.9, 1.7, 1.3, 'panel', BEYAZ)
+    return m
+
+
+def dolum_hortumu():
+    """Tanker ve vagon ustune inen dolum borusu; orijin ust mafsal, asagi iner."""
+    m = Ag()
+    m.silindir((0, 0, 0), (0, -1.6, 0), 0.2, 0.2, 8, renk=BEYAZ, alt=True)
+    m.silindir((0, -1.6, 0), (0, -1.9, 0), 0.34, 0.26, 8, renk=SARI, alt=True)
+    return m
+
+
+def ray_rafi():
+    """Bir vagonluk sivi dolum koprusu (14.6 m, x yonunde); ray z=0, platform -z tarafinda."""
+    m = Ag()
+    for x in (-5, 5):
+        m.cubuk((x, 0, -3.6), (x, 6.4, -3.6), 0.34, renk=GRI, bolge='metal')
+        m.cubuk((x, 6.2, -3.9), (x, 6.2, 0.9), 0.28, renk=GRI)
+    m.kutu(0, 4.4, -2.6, 14.6, 0.18, 1.7, 'izgara', GRI)
+    m.korkuluk([(-7.3, 4.58, -1.8), (7.3, 4.58, -1.8)], 1.0, SARI, 3.6, 0.09)
+    for i, r in enumerate((rgb('d9b13c'), rgb('8a4a22'), rgb('3fae9c'))):
+        m.silindir((-7.3, 5.6 + 0.0 * i, -3.0 - i * 0.55), (7.3, 5.6, -3.0 - i * 0.55), 0.2, 0.2, 6, renk=r)
+    m.silindir((0, 5.6, -3.3), (0, 6.5, -3.3), 0.2, 0.2, 6, renk=CELIK)
+    m.silindir((0, 6.5, -3.3), (0, 6.5, 0.1), 0.2, 0.2, 6, renk=CELIK)
+    m.kutu(0, 6.75, -1.4, 14.6, 0.14, 5.4, 'sac', rgb('c2beb2'), doseme=(5, 5), alt=True)
+    return m
+
+
+def ray_vinci(k=0, z0=99.0, z1=121.2, on=91.0, arka=123.5, yuk=16.5):
+    """Tren istasyonunun portal vinci. Kirisler z yonunde; model z ekseni dunya z'sidir, orijin x=0, z=0."""
+    renk = (rgb('5f7f8c'), rgb('2f74b8'), rgb('f3f1ea'))[k]
+    ek = (rgb('b08a4a'), SARI, rgb('e8622a'))[k]
+    m = Ag()
+    for z in (z0, z1):
+        for s in (1, -1):
+            m.cubuk((s * 8.2, 1.3, z), (s * 7.6, yuk, z), 0.85 + 0.1 * k, renk=renk, bolge='metal')
+            m.kutu(s * 8.2, 0.3, z, 3.2, 1.1, 1.0, 'duz', KOYU)
+            m.cubuk((s * 7.8, yuk - 3.6, z), (s * 4.4, yuk - 0.5, z), 0.4, renk=renk)
+        m.cubuk((-8.2, 1.8, z), (8.2, 1.8, z), 0.75, renk=renk)
+        m.cubuk((-8.0, yuk - 0.4, z), (8.0, yuk - 0.4, z), 0.95, 1.1, renk, 'metal')
+    for s in (1, -1):
+        m.cubuk((s * 3.0, yuk + 0.7, on), (s * 3.0, yuk + 0.7, arka), 0.8, 1.7, renk, 'metal')
+        m.korkuluk([(s * 3.7, yuk + 1.5, on), (s * 3.7, yuk + 1.5, arka)], 1.0, ek, 4.0, 0.09)
+    for z in (on, arka):
+        m.cubuk((-3.0, yuk + 0.7, z), (3.0, yuk + 0.7, z), 0.7, 1.4, ek, 'metal')
+    m.kutu(8.1, 2.4, z1, 1.6, 2.4, 2.0, 'panel', BEYAZ)
+    if k:
+        for z in (z0 + 4, z1 - 5):
+            for s in (1, -1):
+                m.kutu(s * 3.0, yuk - 0.5, z, 0.9, 0.4, 1.2, 'far', (1, 0.97, 0.85), alt=True)
+    if k == 2:
+        for z in (z0, z1):
+            for s in (1, -1):
+                m.kutu(s * 7.98, 6.0, z, 1.35, 1.6, 1.25, 'duz', ek)
+    return m
+
+
+def ray_arabasi():
+    """Ray vincinin arabasi; y=0 kiris ustu."""
+    m = Ag()
+    m.kutu(0, 0.0, 0, 7.4, 0.8, 4.2, 'metal', GRI, alt=True)
+    m.kutu(0, 0.8, 0, 3.4, 1.3, 3.0, 'panel', BEYAZ)
+    m.kutu(2.0, -3.6, 1.9, 1.7, 2.2, 1.8, 'kabin_cam', BEYAZ, alt=True, ust_renk=BEYAZ)
+    m.cubuk((2.0, -1.4, 1.9), (2.0, 0.1, 1.9), 0.4, renk=GRI)
     return m
 
 
@@ -1235,10 +1458,10 @@ def yayici(renk=SARI):
     return m
 
 
-def tek_kutu(soguk=False):
+def tek_kutu(soguk=False, marka=-1):
     """Coklu cizimde renklendirilen beyaz konteyner; orijin alt yuzun ortasi, uzun kenar x."""
     m = Ag()
-    konteyner(m, 0, 0, 0, 'x', (1, 1, 1), soguk=soguk)
+    konteyner(m, 0, 0, 0, 'x', rgb(atlas.MARKA[marka][0]) if marka >= 0 else (1, 1, 1), soguk=soguk, tip=marka + 3 if marka >= 0 else 0)
     if soguk:
         # sogutma unitesi ve mavi kusak
         m.kutu(6.12, 0.25, 0, 0.14, 2.3, 2.3, 'izgara', rgb('9fb0ba'))

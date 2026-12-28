@@ -38,6 +38,11 @@ func yenile(sim: LimanSim) -> void:
 			yuk = "konteyner"
 			ton = roundf(sim.ortalama_kutu() * t["ton"])
 			serbest = sim.kutu_serbest(ton + sim.konteyner.ihrac_hedefi(sim), t["id"])
+		elif sim.sivi.acik and sim.rng.randf() < 0.5:
+			var l: Array = sim.sivi._y.keys()
+			yuk = l[sim.rng.randi() % l.size()]
+			ton = roundf(minf(sim.ortalama_sivi() * t["ton"], sim.sivi.kapasite() * 0.6) / 10.0) * 10.0
+			serbest = sim.sivi_serbest(ton, yuk, t["id"])
 		var n := sim.rng.randi_range(t["gemi"][0], t["gemi"][1])
 		teklifler.append({"tip": t["id"], "yuk": yuk, "gemi": n, "ton": ton,
 			"serbest": serbest,

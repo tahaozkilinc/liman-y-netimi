@@ -44,6 +44,10 @@ func _ready() -> void:
 			var ko := s.konteyner
 			ko.yigin[int(ko.kuru.keys()[3]) * 3 + 1] = [ko._kutu(s, true, false)]
 			ko.surum += 1
+		if p.has("sizinti"):
+			s.sivi.sizinti = {"t": 20.0, "yer": int(p["sizinti"]), "ton": 6.0}
+		if p.has("vana"):
+			s.sivi.vana = {"t": 5.0, "tank": int(p["vana"]), "ton": 12.0}
 		if p.has("kgemi"):
 			for g in s.gemiler:
 				if g.konteyner():

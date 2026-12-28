@@ -3,6 +3,8 @@
   "modeller": ["gemi_dokme_a", "gemi_dokme_b", "gemi_dokme_c"],
   "konteyner_modeller": ["gemi_kont_a", "gemi_kont_b"],
   "konteyner_adlar": ["MV Atlas Hattı", "MV Piri Reis", "MV Bosfor Ekspres", "MV Mavi Kuşak", "MV Truva", "MV Levant Yıldızı", "MV Barbaros", "MV Kuzey Hattı"],
+  "sivi_modeller": ["gemi_tanker_a", "gemi_tanker_b"],
+  "sivi_adlar": ["MT Altın Damla", "MT Zeytin Dalı", "MT Kehribar", "MT Göksu", "MT Marmara Yıldızı", "MT Bal Liman", "MT Deniz Feneri", "MT Kapıdağ"],
   "adlar": [
     "MV Karadeniz Yıldızı",
     "MV Anadolu Bereketi",

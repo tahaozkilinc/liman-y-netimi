@@ -1,0 +1,14 @@
+{
+  "_aciklama": "Sivi yuk terminali. Sure saniye (1x hiz), agirlik ton, para dolar.",
+  "tank": {"kapasite": 1200},
+  "akis": {"_aciklama": "Pompanin urune gore hizi: melas koyudur, agir akar.", "yag": 1.0, "melas": 0.7, "kimyasal": 1.1},
+  "kir": {"_aciklama": "Temizlenmemis tanka baska urun konursa deger kaybi: kir[yeni][eski].", "yag": {"melas": 0.18, "kimyasal": 0.55}, "melas": {"yag": 0.1, "kimyasal": 0.45}, "kimyasal": {"yag": 0.3, "melas": 0.28}},
+  "temizlik": {"ucret": 45000},
+  "vana": {"_aciklama": "Yanlis vana: urun baska tanka gider ve karisir. pencere_sn: kimse kapatmazsa vardiya amiri bu surede fark eder; oto_sn: otomasyon varsa. ilk_gemi: ogretici icin kesin olan gemi.", "pencere_sn": 50, "oto_sn": 7, "ilk_gemi": 2, "gecikme_sn": 6},
+  "sizinti": {"_aciklama": "Boru asindikca delinir. cevre_sn icinde onarilmazsa cevre cezasi kesilir.", "kayip": 0.12, "cevre_sn": 75, "ceza": 350000, "itibar": -6, "onarim_ucret": 70000, "bakim_ucret": 90000, "bakim_sn": 12, "bakim_esik": 0.4, "esik": [0.85, 1.15], "ilk_gemi": 3},
+  "tanker": {"kol_ton_sn": 7.0},
+  "gemi_ara_sn": 30,
+  "yanasma_c": 1.45,
+  "ton_enerji": 14,
+  "tecrube": {"ton": 0.55}
+}

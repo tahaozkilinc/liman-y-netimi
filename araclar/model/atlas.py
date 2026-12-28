@@ -6,7 +6,7 @@ import math
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 N = 2048
 H = 256
@@ -19,7 +19,10 @@ ADLAR = [
     'metal', 'guverte', 'ambar_kapak', 'tehlike', 'tane', 'bitum', 'kaya', 'yaprak',
     'ahsap', 'tank', 'pencere_tek', 'izgara', 'lombar', 'govde', 'panel', 'vagon',
     'kiremit', 'cadir', 'lastik', 'far', 'kabin_cam', 'kum', 'cakil', 'cizgili',
+    'marka_0', 'marka_1', 'marka_2', 'marka_3', 'marka_4',
 ]
+# uydurma markalarin [zemin, yazi] renkleri
+MARKA = [('f6bd22', '1c2f45'), ('24466f', 'f4f4ee'), ('d9472c', 'fff4e2'), ('efece2', '1f6fa8'), ('1f9d95', 'f4fbf8')]
 BOLGE = {}
 for _i, _a in enumerate(ADLAR):
     _x, _y = (_i % 8) * H, (_i // 8) * H
@@ -105,6 +108,41 @@ def uret(yol):
             d.rectangle((108 + k * 28, 96, 126 + k * 28, 134), fill=235)
     koy('kont_yan2', kont(logo1))
     koy('kont_yan3', kont(logo2))
+    # uydurma tasima markalari: yazi 2 kat enlidir, kutu yuzunde (12.2 x 2.6 m) duzgun gorunur
+    yt = os.path.join(os.path.dirname(__file__), '../../assets/fontlar/RobotoCondensed-Bold.ttf')
+    for no, (ad, sekil) in enumerate((('POYRAZ', 'gunes'), ('KUZGUN', 'kanat'), ('ANKA', 'alev'), ('YAKAMOZ', 'dalga'), ('TURKUAZ', 'baklava'))):
+        w = 1200
+        im = Image.new('L', (w, 256), 0)
+        d = ImageDraw.Draw(im)
+        if sekil == 'gunes':
+            for q in range(12):
+                u = q * math.pi / 6
+                d.line((170 + 62 * math.cos(u), 128 + 62 * math.sin(u), 170 + 92 * math.cos(u), 128 + 92 * math.sin(u)), fill=255, width=16)
+            d.ellipse((124, 82, 216, 174), fill=255)
+        elif sekil == 'kanat':
+            for q in range(3):
+                d.polygon([(70, 70 + q * 46), (270 - q * 44, 70 + q * 46), (230 - q * 44, 100 + q * 46), (100, 100 + q * 46)], fill=255)
+        elif sekil == 'alev':
+            d.polygon([(170, 30), (240, 130), (205, 215), (135, 215), (100, 130)], fill=255)
+            d.polygon([(170, 110), (200, 165), (170, 212), (140, 165)], fill=0)
+        elif sekil == 'dalga':
+            for q in range(3):
+                d.line([(70 + t * 2, 78 + q * 48 + 16 * math.sin(t / 8.0)) for t in range(101)], fill=255, width=20)
+        else:
+            d.polygon([(170, 36), (262, 128), (170, 220), (78, 128)], fill=255)
+            d.polygon([(170, 88), (210, 128), (170, 168), (130, 128)], fill=0)
+        y = ImageFont.truetype(yt, 190)
+        d.text((310, 128), ad, font=y, fill=255, anchor='lm')
+        im = im.crop((40, 0, 330 + int(y.getlength(ad)), 256))
+        en = min(228, int(im.size[0] * 0.155))     # yatayda 4.7 kat sikisik doku
+        im = im.resize((en, 176), Image.LANCZOS)
+
+        zem, yaz = [np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]) for h in MARKA[no]]
+        t = Image.new('L', (M, M), 0)
+        t.paste(im, ((M - en) // 2, 42))
+        t = np.asarray(t)[..., None] / 255.0
+        a = kont(None, 40)
+        koy('marka_%d' % no, a * (zem * (1 - t) + yaz * t))
     k = cizim(205)
     d = ImageDraw.Draw(k)
     d.rectangle((4, 4, 251, 251), outline=(120,) * 3, width=10)
