@@ -18,3 +18,4 @@ DENEME 0.8.0 b
 DENEME 0.8.0 c
 DENEME 0.8.0 d
 DENEME 0.8.0 e
+0.8.0  Asama 6  ihracat, tir sirasi, Ingilizce, yeni logo, gemi adlari, bariyer, grafik ve romorkor duzeltmeleri, reklam ve magaza
