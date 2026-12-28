@@ -1588,3 +1588,85 @@ def feeder(renk, alt, baca, tohum):
         m.kutu(0, D, z + 6.5, 7 * 2.88 if dar == 7 else 15, 3.6, 0.28, 'izgara', rgb('b9c3c9'), alt=True)
     m.silindir((0, -1.7, L / 2 - 8), (0, -1.7, L / 2 - 0.8), 1.8, 0.9, 10, renk=alt)
     return m
+
+
+# ------------------------------------------------------------------ indirilen limanlarin yapilari
+def palmiye(rng):
+    m = Ag()
+    h = 6.5 + rng.random() * 4
+    a = rng.random() * 6.28
+    e = 0.6 + rng.random() * 1.3
+    p = [v3(math.cos(a) * e * t * t, h * t, math.sin(a) * e * t * t) for t in (0, 0.5, 1)]
+    for i in range(2):
+        m.silindir(p[i], p[i + 1], 0.34 - 0.08 * i, 0.26 - 0.08 * i, 5, 'ahsap', rgb('a98a63'), ust=False)
+    t = p[2]
+    for i in range(7):
+        b = a + 6.283 * i / 7 + rng.random() * 0.4
+        d, y = v3(math.cos(b), 0, math.sin(b)), v3(-math.sin(b), 0, math.cos(b)) * 0.75
+        u = 3.0 + rng.random() * 0.9
+        c = tuple(q * (0.85 + 0.25 * rng.random()) for q in rgb('6fa14a'))
+        k0, k1, k2 = t, t + d * u * 0.55 + v3(0, 0.75, 0), t + d * u + v3(0, -0.9, 0)
+        for s0, s1, g0, g1 in ((k0, k1, 0.35, 1.0), (k1, k2, 1.0, 0.15)):
+            q = (s0 - y * g0, s0 + y * g0, s1 + y * g1, s1 - y * g1)
+            m.dortgen(*q, 'yaprak', c)
+            m.dortgen(*q[::-1], 'yaprak', tuple(w * 0.72 for w in c))
+    return m
+
+
+def karli_cam(rng, kar=True):
+    m = Ag()
+    h = 7 + rng.random() * 5
+    m.cubuk((0, 0, 0), (0, h * 0.25, 0), 0.4, renk=rgb('5b4636'), uc=False)
+    for i in range(3):
+        y, r = h * (0.14 + 0.26 * i), 2.3 * (1 - i * 0.24)
+        beyaz = kar and i == 2
+        m.silindir((0, y, 0), (0, y + h * 0.42, 0), r, 0.05, 6, 'duz' if beyaz else 'yaprak', rgb('dbe4e9') if beyaz else tuple(q * (0.82 + 0.13 * i) for q in rgb('4b6e55')), ust=False)
+    return m
+
+
+def gokdelen(sx, kat, sz, tip, rng):
+    """Cam ve beton kule: asagida genis kaide, yukarida daralan govde."""
+    m = Ag()
+    r, b = [(rgb('f4f1ea'), 'cam_serit'), (rgb('cfe3ea'), 'cam_serit'), (rgb('ffffff'), 'ofis'), (rgb('f7dcc0'), 'konut'), (rgb('dfeceb'), 'ofis')][tip % 5]
+    m.kutu(0, 0, 0, sx + 3, 6.4, sz + 3, 'pencere_tek', rgb('e9e2d4'), doseme=(3.2, 3.2), ust='bitum', ust_renk=rgb('c9c2b4'))
+    h = 6.4
+    k1 = int(kat * (0.62 if tip % 2 else 1.0))
+    m.kutu(0, h, 0, sx, k1 * 3.3, sz, b, r, doseme=(4.8, 3.3), ust='bitum', ust_renk=rgb('c4beb2'))
+    h += k1 * 3.3
+    ust = (sx, sz)
+    if tip % 2:
+        ust = (sx * 0.68, sz * 0.72)
+        m.kutu(0, h, 0, ust[0], (kat - k1) * 3.3, ust[1], b, r, doseme=(4.8, 3.3), ust='bitum', ust_renk=rgb('c4beb2'))
+        h += (kat - k1) * 3.3
+    m.kutu(0, h, 0, ust[0] * 0.5, 2.6, ust[1] * 0.5, 'izgara', rgb('d5d5d0'), ust_renk=rgb('dededa'))
+    if tip % 3 == 0:
+        m.cubuk((0, h + 2.6, 0), (0, h + 12, 0), 0.35, renk=BEYAZ)
+        m.kutu(0, h + 11.6, 0, 0.8, 0.8, 0.8, 'duz', KIRMIZI)
+    elif tip % 3 == 1:
+        m.kutu(ust[0] * 0.28, h, ust[1] * 0.3, ust[0] * 0.34, 0.4, ust[1] * 0.26, 'duz', rgb('46b8c8'))
+    return m
+
+
+AHSAP = [rgb(h) for h in ('b8392f', 'd99a2b', 'f1eee4', '37607f', 'a63a2c', '5c7f5a', 'e3c06a', 'c8623a')]
+
+
+def ahsap_ev(sx, kat, sz, tip, rng, kar=True):
+    """Dik catili boyali ahsap ev; catilarin yarisi karlidir."""
+    m = Ag()
+    r = AHSAP[tip % len(AHSAP)]
+    h = kat * 3.0
+    m.kutu(0, 0, 0, sx, h, sz, 'konut', r, doseme=(3.6, 3.0), atla='y+')
+    karli = kar and tip % 3 != 0
+    m.besik_cati(0, h, 0, sx, sz, min(sx, sz) * 0.55, 0.5, rgb('dbe4e9') if karli else rgb('565b61'), 'duz' if karli else 'kiremit', r, 'duz', eksen='x' if sx >= sz else 'z')
+    m.kutu(sx * 0.22, h + min(sx, sz) * 0.2, sz * 0.1, 0.9, min(sx, sz) * 0.5, 0.9, 'tugla', rgb('b9a79a'))
+    return m
+
+
+def yamac_evi(tip, rng):
+    """Tropik yamac evi: duz damli renkli kutular."""
+    m = Ag()
+    c = [rgb(h) for h in ('f2b48a', 'f6e3b8', '8fd0c6', 'f7f3ea', 'e58b73', 'a9c7e8', 'f3cf6a')]
+    w, d, k = 7 + rng.random() * 4, 7 + rng.random() * 3, 1 + int(rng.integers(3))
+    m.kutu(0, -5, 0, w, 5 + k * 3.0, d, 'konut', c[tip % 7], doseme=(3.6, 3.0), ust='bitum', ust_renk=rgb('d9cdbd'))
+    m.kutu(w * 0.2, k * 3.0, 0, w * 0.45, 2.6, d * 0.6, 'konut2', c[(tip + 3) % 7], doseme=(3.6, 3.0), ust_renk=rgb('c8694a'))
+    return m

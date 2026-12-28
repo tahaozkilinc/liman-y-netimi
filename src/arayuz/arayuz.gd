@@ -8,13 +8,17 @@ signal yeniden_baslat
 signal kaydet_iste
 signal ana_ekran_iste
 signal menu_kapandi
+signal liman_sec(id: String)
 signal bildirim_degisti(acik: bool)
+signal ses_degisti
 
 var sim: LimanSim
 var dunya: Dunya
 var hiz := 1.0
 var kalite := "oto"
 var fps_goster := false
+var efekt := true
+var ortam := true
 
 var kart: BilgiKarti
 var gorev: GorevPaneli
@@ -22,6 +26,7 @@ var radar: Radar
 var etiket: Etiketler
 var pencere: Pencere
 var ana_ekran: AnaEkran
+var limanlar: LimanlarEkrani
 var sayfalar := {}           ## ad -> Sayfa
 
 var _kok: MarginContainer
@@ -166,6 +171,11 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	ana_ekran.basla.connect(menu_kapat)
 	ana_ekran.yeni_oyun.connect(func() -> void: yeniden_baslat.emit())
 	ana_ekran.ayarlar.connect(ayar_ac)
+	limanlar = LimanlarEkrani.new()
+	ana.add_child(limanlar)
+	limanlar.kur()
+	limanlar.sec.connect(func(id: String) -> void: liman_sec.emit(id))
+	ana_ekran.limanlar.connect(limanlar.ac)
 	sim.para_geldi.connect(etiket.para_ekle)
 	sim.satildi.connect(_satildi)
 	sim.gun_bitti.connect(func(g: Dictionary) -> void:
@@ -216,7 +226,7 @@ func _ust_kur() -> Control:
 	var a := Tema.kutu_sutun(0)
 	a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(a)
-	a.add_child(Tema.yazi(tr("OYUN_ADI"), 25, Tema.VURGU, true))
+	a.add_child(Tema.yazi(tr(Veri.liman_bilgi["ad"]), 25, Tema.VURGU, true))
 	var ph := Tema.kutu_satir(12)
 	a.add_child(ph)
 	_para = Tema.yazi("", 48, Tema.YAZI, true)
@@ -474,6 +484,17 @@ func _ayar_kur() -> Control:
 	f.pressed.connect(func() -> void: fps_sec(not fps_goster))
 	v.add_child(f)
 	_ayar_dugme["fps"] = f
+	v.add_child(Tema.yazi(tr("AYAR_SES"), 30, Tema.SOLUK))
+	var hs := Tema.kutu_satir(12)
+	v.add_child(hs)
+	for q in ["efekt", "ortam"]:
+		var b := Tema.dugme("")
+		b.pressed.connect(func() -> void:
+			set(q, not get(q))
+			ses_degisti.emit()
+			ayar_tazele())
+		hs.add_child(b)
+		_ayar_dugme[q] = b
 	if Bildirimler.destek():
 		v.add_child(Tema.yazi(tr("AYAR_BILDIRIM"), 30, Tema.SOLUK))
 		var bl := Tema.dugme("")
@@ -513,6 +534,7 @@ func _guvenli_alan() -> void:
 		alt = maxf(0.0, w.y - a.end.y) / w.y * g.y
 	if ana_ekran:
 		ana_ekran.bosluk_ver(ust, alt)
+		limanlar.bosluk_ver(ust, alt)
 	_kok.add_theme_constant_override("margin_top", int(16 + ust))
 	_kok.add_theme_constant_override("margin_bottom", int(16 + alt))
 	_kok.add_theme_constant_override("margin_left", 16)
@@ -786,6 +808,8 @@ func geri() -> bool:
 		sayfa_kapat()
 	elif kart.visible and not menude():
 		sec_birak()
+	elif limanlar.visible:
+		limanlar.kapat()
 	elif menude():
 		return false
 	elif Time.get_ticks_msec() - _geri_an < 2500:
@@ -825,6 +849,10 @@ func ayar_tazele() -> void:
 		Tema.dugme_stili(_ayar_dugme[k], "", Color(0.10, 0.45, 0.76) if sec else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if sec else Tema.CIZGI)
 	var f: Button = _ayar_dugme["fps"]
 	f.text = tr("FPS_GOSTER")
+	for k in ["efekt", "ortam"]:
+		var ac: bool = get(k)
+		_ayar_dugme[k].text = "%s: %s" % [tr("SES_" + k.to_upper()), tr("SES_ACIK" if ac else "SES_KAPALI")]
+		Tema.dugme_stili(_ayar_dugme[k], "", Color(0.10, 0.45, 0.76) if ac else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if ac else Tema.CIZGI)
 	if _ayar_dugme.has("bildirim"):
 		var b: Button = _ayar_dugme["bildirim"]
 		var a := Bildirimler.acik

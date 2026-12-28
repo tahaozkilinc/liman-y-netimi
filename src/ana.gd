@@ -6,6 +6,7 @@ const AYAR := "user://ayarlar.cfg"
 var sim: LimanSim
 var dunya: Dunya
 var arayuz: Arayuz
+var ses: Ses
 var hiz := 1.0
 var kayitli := true         ## deneme araclari kapatir
 
@@ -22,35 +23,55 @@ static var _dogrudan := false   ## yeni oyundan sonra ana ekrana ugramadan basla
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	var c := ConfigFile.new()
+	var ayar_var := c.load(AYAR) == OK
+	var acildi := true
+	if kayitli:
+		acildi = Veri.liman_sec(c.get_value("oyun", "liman", "ana"))
+		Kayit.liman = Veri.liman
+	Malzeme.bosalt()
 	sim = LimanSim.new(Veri)
 	var k := Kayit.oku() if kayitli else {}
 	if k.has("sim"):
 		sim.yukle(k["sim"])
+	elif Veri.liman_bilgi.has("basla"):
+		sim.hazir_baslat(Veri.liman_bilgi["basla"])
 	dunya = Dunya.new()
 	add_child(dunya)
 	dunya.kur(sim)
 	arayuz = Arayuz.new()
 	add_child(arayuz)
 	arayuz.kur(sim, dunya)
+	ses = Ses.new()
+	add_child(ses)
+	ses.kur(sim, dunya, arayuz)
 	arayuz.hiz_degisti.connect(func(h: float) -> void: hiz = h)
 	arayuz.yeniden_baslat.connect(_bastan)
 	arayuz.kaydet_iste.connect(kaydet)
 	arayuz.ana_ekran_iste.connect(func() -> void:
 		kaydet()
 		arayuz.menu_ac(true))
+	arayuz.liman_sec.connect(_liman_sec)
 	arayuz.menu_kapandi.connect(func() -> void:
 		var b: Dictionary = dunya.bas_kamera()
 		dunya.kamera.odakla(Vector3(b["x"], 0, b["z"]), b["uzaklik"], 1.4)
 		kaydet())
 	arayuz.bildirim_degisti.connect(_bildirim_sec)
+	arayuz.ses_degisti.connect(func() -> void:
+		ses.efekt = arayuz.efekt
+		ses.ortam = arayuz.ortam
+		_ayar_yaz())
 	sim.olay.connect(_olay)
 	dunya.kamera.dokunuldu.connect(arayuz.dokun)
 	arayuz.sec_birak()
-	var c := ConfigFile.new()
-	if c.load(AYAR) == OK:
+	if ayar_var:
 		arayuz.kalite = c.get_value("goruntu", "kalite", "oto")
 		arayuz.fps_sec(c.get_value("goruntu", "fps", false))
 		_bildirim_ayar = c.get_value("oyun", "bildirim", "")
+		arayuz.efekt = c.get_value("ses", "efekt", true)
+		arayuz.ortam = c.get_value("ses", "ortam", true)
+		ses.efekt = arayuz.efekt
+		ses.ortam = arayuz.ortam
 	Bildirimler.acik = _bildirim_ayar == "acik"
 	Bildirimler.temizle()
 	arayuz.ayar_tazele()
@@ -66,6 +87,9 @@ func _ready() -> void:
 		arayuz.bildir(tr("KAYIT_YEDEKTEN" if k.has("sim") else "KAYIT_BOZUK"), "uyari")
 	elif kayitli and not OS.is_userfs_persistent():
 		arayuz.bildir(tr("KAYIT_KALICI_DEGIL"), "uyari")
+	if not acildi:
+		arayuz.bildir(tr("LIMAN_ACILMADI"), "uyari")
+		_ayar_yaz()
 
 
 func _process(dt: float) -> void:
@@ -81,6 +105,7 @@ func _process(dt: float) -> void:
 		sim.ilerlet(sdt)
 	dunya.guncelle(dt, sdt)
 	arayuz.guncelle(dt)
+	ses.guncelle(dt, sdt)
 	_kayit_t += dt
 	if _kayit_t > float(Veri.denge["kayit_sn"]):
 		kaydet()
@@ -137,6 +162,15 @@ func _bastan() -> void:
 	get_tree().reload_current_scene()
 
 
+## Baska limana gecer: bu liman kaydedilir, sahne o limanla yeniden kurulur.
+func _liman_sec(id: String) -> void:
+	kaydet()
+	_ayar_yaz(id)
+	kayitli = false
+	_dogrudan = true
+	get_tree().reload_current_scene()
+
+
 func _notification(ne: int) -> void:
 	match ne:
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
@@ -165,11 +199,16 @@ func _kalite_degisti(_k: String) -> void:
 	_kalite_uygula()
 
 
-func _ayar_yaz() -> void:
+func _ayar_yaz(liman := "") -> void:
+	if not kayitli:
+		return
 	var c := ConfigFile.new()
 	c.set_value("goruntu", "kalite", arayuz.kalite)
 	c.set_value("goruntu", "fps", arayuz.fps_goster)
 	c.set_value("oyun", "bildirim", _bildirim_ayar)
+	c.set_value("ses", "efekt", arayuz.efekt)
+	c.set_value("ses", "ortam", arayuz.ortam)
+	c.set_value("oyun", "liman", liman if liman != "" else Veri.liman)
 	c.save(AYAR)
 
 

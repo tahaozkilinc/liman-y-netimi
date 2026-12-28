@@ -8,7 +8,8 @@ var sim: LimanSim
 var dunya: Dunya
 var _alan: Array
 var _t := 0.0
-var _doku: Texture2D = load("res://assets/dokular/mini.png")
+var _doku: Texture2D = load(Veri.kaynak("res://assets/dokular/mini.png"))
+var _yon := deg_to_rad(Veri.harita["kamera"]["yon"])
 var _dolu := {}
 var _daire: PackedVector2Array = []
 var _uv: PackedVector2Array = []
@@ -33,8 +34,8 @@ func harita_yenile() -> void:
 	if yeni.keys() == _dolu.keys():
 		return
 	_dolu = yeni
-	var a: Image = load("res://assets/dokular/mini.png").get_image()
-	var b: Image = load("res://assets/dokular/mini_dolu.png").get_image()
+	var a: Image = load(Veri.kaynak("res://assets/dokular/mini.png")).get_image()
+	var b: Image = load(Veri.kaynak("res://assets/dokular/mini_dolu.png")).get_image()
 	a.clear_mipmaps()
 	b.clear_mipmaps()
 	b.convert(a.get_format())
@@ -54,8 +55,8 @@ func _kur_daire() -> void:
 		var a := TAU * i / 56.0
 		var q := Vector2(cos(a), sin(a))
 		_daire.append(size * 0.5 + q * size.x * 0.5)
-		# harita kameraya gore dondurulur (yaw 45)
-		_uv.append(Vector2(0.5, 0.5) + q.rotated(-PI / 4) * 0.5)
+		# harita kameraya gore dondurulur (_yon)
+		_uv.append(Vector2(0.5, 0.5) + q.rotated(-_yon) * 0.5)
 
 
 func guncelle(dt: float) -> void:
@@ -65,7 +66,7 @@ func guncelle(dt: float) -> void:
 
 func _nokta(y: Vector3) -> Vector2:
 	var u := Vector2((y.x - _alan[0]) / _alan[2] - 0.5, (y.z - _alan[1]) / _alan[2] - 0.5)
-	return size * 0.5 + u.rotated(PI / 4) * size.x
+	return size * 0.5 + u.rotated(_yon) * size.x
 
 
 func _icinde(p: Vector2) -> bool:

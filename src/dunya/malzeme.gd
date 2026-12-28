@@ -6,6 +6,11 @@ static var _liman: ShaderMaterial
 static var _agaclar := {}
 
 
+## Liman degisince eski modeller bellekten birakilir.
+static func bosalt() -> void:
+	_agaclar.clear()
+
+
 static func liman() -> ShaderMaterial:
 	if _liman == null:
 		_liman = ShaderMaterial.new()
@@ -36,7 +41,7 @@ static func mal_boya(m: ShaderMaterial, yuk: Dictionary) -> void:
 static func aglar(dosya: String) -> Dictionary:
 	if _agaclar.has(dosya):
 		return _agaclar[dosya]
-	var s: Node = (load("res://assets/modeller/%s.glb" % dosya) as PackedScene).instantiate()
+	var s: Node = (load(Veri.kaynak("res://assets/modeller/%s.glb" % dosya)) as PackedScene).instantiate()
 	var d := {}
 	for n in s.find_children("*", "MeshInstance3D", true, false):
 		d[String(n.name)] = (n as MeshInstance3D).mesh

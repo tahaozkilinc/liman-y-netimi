@@ -10,6 +10,7 @@ var _rom: Array = []
 var _isci: Array = []
 var _trafik: Array = []
 var _tekne: Array = []
+var _arka := 1.0               ## kameranin baktigi yan: +x ya da -x
 var _marti: MultiMeshInstance3D
 var _h: Dictionary
 var _t := 0.0
@@ -17,6 +18,7 @@ var _t := 0.0
 
 func kur(h: Dictionary) -> void:
 	_h = h
+	_arka = signf(sin(deg_to_rad(h["kamera"]["yon"])))
 	for i in 3:
 		var n := Node3D.new()
 		add_child(n)
@@ -205,7 +207,7 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 			for i: int in ekip:
 				var z: float = g.yari.y * (0.12 if tanker else (0.59 if i == 0 else -0.59))
 				# arada gozle gorulur su kalir; geminin yukunu halat tasir
-				var x: float = g.yari.x + (PAY_ARKA if yan < 0.0 else PAY) + yari.y
+				var x: float = g.yari.x + (PAY_ARKA if yan * _arka < 0.0 else PAY) + yari.y
 				var aci := -90.0
 				if kars:
 					# ikisi de acik su tarafinda: yanasirken gemiyle rihtim arasinda kalmazlar
@@ -362,6 +364,7 @@ func _halat(r: Dictionary, g: GemiGorsel, olc: float) -> void:
 
 ## Yol trafigi: onundekiyle arasini korur, liman kamyonu gecerken kavsakta bekler.
 func _trafik_yurut(sim: LimanSim, dt: float) -> void:
+	var kavsak := []                # butun kavsaklar
 	var dolu := []                  # [x0, x1] araliginda kavsak liman kamyonunun
 	var hatlar: Array = []
 	hatlar.append_array(sim.hatlar)
@@ -372,6 +375,10 @@ func _trafik_yurut(sim: LimanSim, dt: float) -> void:
 		var x := Vector2(INF, -INF)
 		for q in [h.yol.nokta[0].x, h.yol.nokta[-1].x]:
 			x = Vector2(minf(x.x, q - 2.2), maxf(x.y, q + 2.2))
+			if ayri:
+				kavsak.append(Vector2(q - 2.2, q + 2.2))
+		if not ayri:
+			kavsak.append(x)
 		for k in h.kamyonlar:
 			var giriste: bool = k.s < h.yol.uzunluk * 0.5
 			var z: float = h.yol.konum(k.s).y
@@ -392,9 +399,16 @@ func _trafik_yurut(sim: LimanSim, dt: float) -> void:
 		for q in _trafik:
 			if q != a and q["ad"] == a["ad"]:
 				var ara := fposmod(q["s"] - a["s"], L)
-				izin = minf(izin, ara - on - (11.0 if q["d"] else 2.2) - 5.0)
+				ara -= on + (11.0 if q["d"] else 2.2) + 5.0
+				izin = minf(izin, ara)
 		var p := y.konum(a["s"] + 12.0)
 		var sag: bool = y.nokta[-1].x > y.nokta[0].x
+		# kavsaga, ancak otesinde sigacagi yer varsa girer: kuyruk kamyon yolunun ustunde kalmaz
+		var bos := izin
+		for x: Vector2 in kavsak:
+			var kal := (x.x - p.x if sag else p.x - x.y) - on - 1.5
+			if kal > -0.5 and bos < kal + (x.y - x.x) + 2.0 * on + (13.0 if a["d"] else 3.0):
+				izin = minf(izin, maxf(kal, 0.0))
 		for x: Vector2 in dolu:
 			var kal := (x.x - p.x if sag else p.x - x.y) - on - 1.5
 			# duramayacak kadar yakinsa gecip kavsagi bosaltir

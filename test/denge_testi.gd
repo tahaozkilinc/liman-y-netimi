@@ -1,6 +1,6 @@
 extends SceneTree
 ## Denge denemesi: tipik bir oyuncuyu gun gun oynatir (gunde 4 oturum x 8 dk, ortalama 2x hiz, araliklar kapali).
-## godot --headless --path . -s test/denge_testi.gd   (ortam: TOHUM, GUN, HIZ, TARZ=normal|tembel|acele, BAS=1: konteyner terminali yeni kurulmus, BAS=2: sivi terminali kurulmak uzere baslar)
+## godot --headless --path . -s test/denge_testi.gd   (ortam: LIMAN=mercan|fiyort, TOHUM, GUN, HIZ, TARZ=normal|tembel|acele, BAS=1: konteyner terminali yeni kurulmus, BAS=2: sivi terminali kurulmak uzere baslar)
 
 const OTURUM_DK := 8.0
 const ARALIK_SA := [4.4, 4.4, 4.4, 10.3]
@@ -18,7 +18,13 @@ func _init() -> void:
 	var hiz := float(OS.get_environment("HIZ")) if OS.get_environment("HIZ") != "" else 2.0
 	var tarz := OS.get_environment("TARZ") if OS.get_environment("TARZ") != "" else "normal"
 	var veri = load("res://src/veri.gd").new()
+	var liman := OS.get_environment("LIMAN")
+	if liman != "":
+		veri.liman = liman
+		veri.yukle()
 	s = LimanSim.new(veri, tohum)
+	if veri.liman_bilgi.has("basla"):
+		s.hazir_baslat(veri.liman_bilgi["basla"])
 	var bot := RandomNumberGenerator.new()
 	bot.seed = tohum
 	s.seviye_atladi.connect(func(sv: int, _o: float) -> void: acilan.append(sv))

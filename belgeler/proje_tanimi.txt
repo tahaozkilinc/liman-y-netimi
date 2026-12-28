@@ -11,8 +11,8 @@ onay alınmadan sonraki aşamaya geçilmez.
   Aşama 1  Tek rıhtım, tek vinç, dökme yük, 3D ve canlı boşaltma   (onaylandı)
   Aşama 2  Ekonomi, geliştirmeler, kayıt   (onaylandı)
   Aşama 3  Konteyner   (onaylandı)
-  Aşama 4  Sıvı yük ve demiryolu   (teslim edildi, onay bekliyor)
-  Ek adım  İndirilebilir 1-2 büyük liman (istendi, sırası onaya bağlı)
+  Aşama 4  Sıvı yük ve demiryolu   (onaylandı)
+  Ek adım  İndirilebilir iki liman ve sesler (0.6.0, teslim edildi, onay bekliyor)
   Aşama 5  Olaylar, görevler, 30 gün dengesi (benzetim betiğiyle denetlenir ve raporlanır)
   Aşama 6  Ses, efekt, reklam ve satın alma
 
@@ -102,7 +102,22 @@ SIVI YÜK VE DEMİRYOLU (Aşama 4, 0.5.0)
 - Konteynerlerdeki markalar uydurmadır: POYRAZ, KUZGUN, ANKA, YAKAMOZ, TURKUAZ.
 - Römorkörler yanaşan gemiyle rıhtımın arasına girmez, geminin arkasında görünür açıklıkta halatla çalışır.
 
+LİMANLAR VE SES (0.6.0)
+- Aşama 4 onaylandı. Ana ekrandaki Limanlar sayfasından iki yeni liman indirilir: Mercan Körfezi
+  (tropik, gökdelenli) ve Buzkaya Fiyordu (karlı, ahşap evli). Her limanın kasası ve kaydı ayrıdır.
+  İndirilen liman internetsiz oynanır. Sayılar data/limanlar.json dosyasındadır.
+- Paketler oyun kodu içermez, yalnız model ve doku taşır. Dosyalar GitHub'da limanlar-1 sürümündedir;
+  boyutu ve sağlaması limanlar.json ile tutmayan paket açılmaz (src/paket.gd).
+- Yeni liman paketi: araclar/model içinde LIMAN=<ad> python3 harita.py dunya, sonra içe aktarma,
+  araclar/ice_aktarma.py, yeniden içe aktarma ve araclar/paket.gd. Değişen paket yeni sürüm
+  etiketiyle yüklenir, limanlar.json içindeki adres güncellenir.
+- Şehir: güneyde tek sıra yapı ve ağaçlı tepe vardır; liman kamyonları tepedeki tünellerden girip çıkar.
+- Sesler: araclar/ses/uret.py bütün sesleri sıfırdan üretir, hazır kayıt kullanılmaz (src/ses.gd).
+  Oyun sesleri ve ortam sesi Ayarlar'dan ayrı ayrı kapatılır.
+- Depo ve Piyasa sayfası sadedir: silolar, fiyat eğrisi, Satılsın ve Depoda Tut.
+
 DENETİMLER
+  test/paket_testi.gd       liman indirme ve açma     test/ses_testi.tscn     sesler
   test/sivi_testi.gd        sıvı terminali ve trenler
   test/benzetim_testi.gd    süreç, kayıt ve yedek       test/konteyner_testi.gd  terminal
   test/denge_testi.gd       gün gün denge denemesi      test/bildirim_testi.gd   bildirim planı

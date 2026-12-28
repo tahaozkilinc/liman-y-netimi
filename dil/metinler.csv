@@ -71,12 +71,17 @@ CALISIYOR,Çalışıyor
 SEKME_LIMAN,Liman
 SEKME_GEMI,Gemi
 AYARLAR,Ayarlar
+AYAR_SES,Ses
+SES_EFEKT,Oyun sesleri
+SES_ORTAM,Deniz ve ortam
+SES_ACIK,açık
+SES_KAPALI,kapalı
 GORUNTU,Görüntü kalitesi
 KALITE_OTO,Otomatik
 KALITE_DUSUK,Düşük
 KALITE_YUKSEK,Yüksek
 FPS_GOSTER,Kare hızını göster
-SURUM,Aşama 4 - sıvı yük ve demiryolu
+SURUM,Yeni limanlar ve ses
 KAPAT,Kapat
 DK,dk
 AY_1,Ocak
@@ -168,7 +173,7 @@ PIYASA_BASLIK,Depo ve Piyasa
 KASA_BASLIK,Kasa
 SILOLARI_GOR,Siloları Gör
 KIRA_OZET,Depo kirası: günde {0}
-PIYASA_IPUCU,"Para, kamyon çıkış kantarından geçtiği anda o günkü fiyattan kasaya girer. Fiyat düşükken depoda tut, yükselince sat. Tutulan mal kira öder; silolar dolarsa bant durur."
+PIYASA_IPUCU,"Fiyat düşükken depoda tut, yükselince sat."
 SAT,Satılsın
 TUT,Depoda Tut
 YUKSELIYOR,yükseliyor
@@ -283,13 +288,6 @@ BILDIRIM_SABIR_2,{0} çok sinirli: birazdan çekip gidecek!
 BILDIRIM_KACTI,"{0} kızıp gitti: {2} ton {1} kaçtı, itibar -{3}"
 SATIS_SERIT,{0} satıldı: {1} t x ${2} = {3}
 SATIS_ISLAK,ıslak mal: %{0} düşük
-ISLAK,ıslak
-SON_SATISLAR,Son satışlar
-SATIS_YOK,"Henüz satış yok. Mal, kamyon çıkış kantarından geçince satılır."
-SAT_DURUM,Satışta: kamyonlar yükleyip çıkışta bu fiyattan satıyor.
-SAT_BOS,"Satışta: depoda mal yok, gelince satılacak."
-TUT_DURUM,"Bekletiliyor: depoda durur, satılmaz."
-BUGUN_SATILAN,"Bugün {0} t, ortalama ${1}/t, toplam {2}"
 MAL_DEGERI,Mal değeri
 GUN_RAPORU,{0}. gün bitti
 GUN_NET,günün net kazancı (yatırım hariç)
@@ -317,7 +315,6 @@ TB_DEPO,"Silolar doldu, boşaltma durdu. Satışı aç"
 TB_INSAAT,İnşaat bitti: {0}
 TB_KASA,Kasada 8 saatlik gelir birikti. Al ve limanını büyüt
 HOSGELDIN_IS,"Bu sırada {0} gemi bitti, {1} ton mal satıldı"
-NORMALE_GORE,normale göre
 KACAN_DEGER,Kaçan mal
 AC_VINC_SON,Dökme vinçlerin son seviyeleri
 AC_CEKICI,STS vinç ve terminal çekicisi geliştirmesi
@@ -512,7 +509,6 @@ SIVI_NOT_ONARIM,Ekip boruyu onarıyor: {0}. Bu sürede pompa durur.
 SIVI_NOT_DOLU,"Pompa durdu: bu ürüne uygun boş tank yok. Piyasada satışı aç, bir tankı yıka ya da yeni tank kur."
 SIVI_NOT_TITIZ,Kirli tank önce yıkanır: ürün temiz kalır ama gemi biraz bekler.
 SIVI_NOT_HIZLI,"Kirli tank hemen doldurulur: gemi beklemez ama ürün karışır, daha ucuza satılır."
-KARISIK,karışık
 SATIS_KARISIK,karışmış ürün: %{0} düşük
 TREN_SIVI,Sıvı Treni
 TREN_KUTU,Konteyner Treni
@@ -556,3 +552,29 @@ BILDIRIM_KIRLI_TANK,Ürün kirli tanka girdi: değeri %{0} düştü
 BILDIRIM_KUTU_TRENI,{0} kutuluk tren yola çıktı: {1}
 BILDIRIM_TREN_YOLLANDI,Tren hazırlanıp kalkacak
 TB_TANK,"{0} için uygun tank kalmadı, pompa durdu"
+MENU_GUN,{0} gündür bu limanı siz işletiyorsunuz
+MENU_GUN_ILK,Bu limanı işletmeye bugün başladınız
+MENU_GUN_KISA,Gün
+MENU_LIMANLAR,Limanlar
+LIMANLAR,LİMANLAR
+LIMANLAR_A,"Her limanın kasası, seviyesi ve kaydı ayrıdır. İndirdiğiniz liman internetsiz oynanır."
+LIMANLAR_GERI,Geri
+LIMAN_ANA,Poyraz Limanı
+LIMAN_ANA_A,"İlk limanınız. Tek rıhtımla başlar, siz büyütürsünüz."
+LIMAN_MERCAN,Mercan Körfezi
+LIMAN_MERCAN_A,"Gökdelenlerin önünde tropik bir liman. İki rıhtım hazır; soya, ayçiçeği ve melas burada daha pahalıya satılır."
+LIMAN_FIYORT,Buzkaya Fiyordu
+LIMAN_FIYORT_A,"Karlı dağların arasında büyük bir kuzey limanı. Konteyner terminali hazır; mısır, soya, yağ ve kimyasal burada daha pahalı."
+LIMAN_DURUM,"Seviye {0}, {1}. gün, kasa {2}"
+LIMAN_YENI,Henüz oynamadınız
+LIMAN_BURADA,Şu an buradasınız
+LIMAN_OYNA,BU LİMANDA OYNA
+LIMAN_INDIR,İNDİR ({0} MB)
+LIMAN_INIYOR,İndiriliyor: %{0}
+LIMAN_VAZGEC,Vazgeç
+LIMAN_SIL,Sil
+LIMAN_SIL_ONAY,Silinsin mi? Kayıt kalır
+LIMAN_HATA_BAG,"İndirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."
+LIMAN_HATA_YER,Telefonda yer açıp tekrar deneyin.
+LIMAN_HATA_BOZUK,İndirilen dosya eksik geldi. Tekrar deneyin.
+LIMAN_ACILMADI,"Bu limanın dosyası açılamadı, Limanlar sayfasından yeniden indirin."

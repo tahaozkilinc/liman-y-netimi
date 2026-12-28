@@ -8,11 +8,12 @@ const IMZA := "LMN1"
 const YEDEK_ARALIGI_SN := 300.0
 
 static var kok := "user://"            ## testler degistirebilir
+static var liman := "ana"             ## her limanin kaydi ayridir; ana limaninki eski adini korur
 static var _yedek_an := -INF
 
 
 static func _yol(ad: String) -> String:
-	return kok + ad
+	return kok + (ad if liman == "ana" else liman + "_" + ad)
 
 
 static func adlar() -> Array:
@@ -60,6 +61,18 @@ static func oku() -> Dictionary:
 
 static func var_mi() -> bool:
 	return adlar().any(func(y: String) -> bool: return FileAccess.file_exists(y))
+
+
+## Baska bir limanin son kaydi (limanlar sayfasi icin); yoksa bos.
+static func bak(id: String) -> Dictionary:
+	var eski := liman
+	liman = id
+	var d := {}
+	for y in adlar():
+		if d.is_empty() and FileAccess.file_exists(y):
+			d = _coz(y)
+	liman = eski
+	return d.get("sim", {})
 
 
 static func sil() -> void:

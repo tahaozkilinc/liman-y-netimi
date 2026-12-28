@@ -1,9 +1,12 @@
 extends Node
 ## Hareketli hicbir sey bir digerinin icinden gecmemeli: gemiler, romorkorler, tekneler, kamyonlar, yol trafigi.
-## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: TOHUM, DK, HIZ=1|2|3, KUR=0|1|2|3; 2: konteyner terminali, 3: sivi terminali ve demiryolu da acik)
+## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: LIMAN, TOHUM, DK, HIZ=1|2|3, KUR=0|1|2|3; 2: konteyner terminali, 3: sivi terminali ve demiryolu da acik)
 ## Sabit yapilarla cakisma icin: python3 araclar/yol_denetimi.py
 
 const ADIM := 1.0 / 15.0
+
+## araclar/model/harita.py icindeki liman kara parcalari
+const KARA := [Rect2(-149.4, -264.4, 162.8, 409), Rect2(-149.4, 0.6, 479, 144), Rect2(198.6, -129.4, 131, 274), Rect2(196.6, -264.4, 103, 89), Rect2(300.6, -264.4, 29, 409)]
 
 var _say := {}
 
@@ -12,6 +15,8 @@ func _ready() -> void:
 	var tohum := int(OS.get_environment("TOHUM")) if OS.get_environment("TOHUM") != "" else 1
 	var dk := float(OS.get_environment("DK")) if OS.get_environment("DK") != "" else 25.0
 	var hiz := float(OS.get_environment("HIZ")) if OS.get_environment("HIZ") != "" else 1.0     # oyundaki 1x, 2x, 3x
+	if OS.get_environment("LIMAN") != "":
+		assert(Veri.liman_sec(OS.get_environment("LIMAN")))
 	var sim := LimanSim.new(Veri, tohum)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = tohum
@@ -106,17 +111,31 @@ func _bak(d: Dunya, t: float) -> void:
 			continue
 		var o: float = d.cevre._rom[i]["g"].scale.x
 		_kutu(su, "romorkor", 1000 + i, n, 4.0 * o, -10.2 * o, 10.2 * o)
+	# denizdeki hicbir sey karaya ya da binaya girmemeli (rihtim duvari payi 0.6 m)
+	for q in su:
+		for r: Rect2 in KARA:
+			var kr := {"p": r.get_center(), "x": Vector2.RIGHT, "z": Vector2.DOWN, "a": r.size.x * 0.5, "b": r.size.y * 0.5, "r": r.size.length() * 0.5}
+			if _degiyor(q, kr):
+				var kk: String = q["tur"] + " KARADA"
+				if not _say.has(kk):
+					_say[kk] = {"n": 0, "t": t, "yer": []}
+				_say[kk]["n"] += 1
+				var ky := Vector2i(q["p"] / 20.0) * 20
+				if not _say[kk]["yer"].has(ky):
+					_say[kk]["yer"].append(ky)
 	# romorkor, yanasan gemi ile rihtimin arasinda kalmamali
 	for g in d.gemiler.values():
 		if g.gemi.durum == Gemi.Durum.YANASMA and g.gemi.ilerleme() > 0.5:
 			var se: Dictionary = d.cevre._serit(g, g.gemi.rihtim)
 			for i in ([2] if g.gemi.rihtim == 3 else [0, 1]):
 				var n: Node3D = d.cevre._rom[i]["n"]
-				if DenizYolu.icinde(se, Vector2(n.position.x, n.position.z)):
+				if DenizYolu.icinde(se, Vector2(n.position.x, n.position.z)) and (g.gemi.rihtim != 2 or n.position.z > g.position.z):
 					var sk := "romorkor ARADA r%d" % g.gemi.rihtim
 					if not _say.has(sk):
 						_say[sk] = {"n": 0, "t": t, "yer": []}
 					_say[sk]["n"] += 1
+					if OS.get_environment("AYRINTI") != "":
+						print("%.1f ARADA rom%d %s gemi %s %.0f ilerleme %.2f kutu %s %.0f %.0f" % [t, i, n.position, g.position, rad_to_deg(g.rotation.y), g.gemi.ilerleme(), se["p"], se["a"], se["b"]])
 	for i in d.cevre._tekne.size():
 		_kutu(su, "tekne", 2000 + i, d.cevre._tekne[i]["n"], 1.5, -4.8, 4.8)
 	for no in d._kamyonlar:

@@ -4,6 +4,8 @@ extends Node
 
 func _ready() -> void:
 	var plan: Array = JSON.parse_string(OS.get_environment("PLAN"))
+	if OS.get_environment("LIMAN") != "":
+		print("liman ", OS.get_environment("LIMAN"), " ", Veri.liman_sec(OS.get_environment("LIMAN")))
 	var ana: Node = load("res://src/ana.tscn").instantiate()
 	ana.kayitli = false
 	add_child(ana)

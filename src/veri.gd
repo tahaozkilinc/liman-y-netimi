@@ -16,6 +16,10 @@ var konteyner: Dictionary
 var sivi: Dictionary
 var demiryolu: Dictionary
 var uretim: Dictionary
+var limanlar: Array = []            ## data/limanlar.json
+var paket_adres := ""
+var liman := "ana"                  ## oynanan liman
+var liman_bilgi: Dictionary
 
 
 func _init() -> void:
@@ -23,12 +27,17 @@ func _init() -> void:
 
 
 func yukle() -> void:
+	var l := json_oku("res://data/limanlar.json")
+	limanlar = l["limanlar"]
+	paket_adres = l["adres"]
+	liman_bilgi = liman_tanim(liman)
 	harita = json_oku("res://data/harita.json")
+	_ustune(harita, liman_bilgi.get("harita", {}))
 	denge = json_oku("res://data/denge.json")
 	ekipman = json_oku("res://data/ekipman.json")
 	gemiler = json_oku("res://data/gemiler.json")
 	hava = json_oku("res://data/hava.json")
-	uretim = json_oku("res://assets/harita_uretim.json")
+	uretim = json_oku(kaynak("res://assets/harita_uretim.json"))
 	gorevler = json_oku("res://data/gorevler.json")["adimlar"]
 	gelistirmeler = json_oku("res://data/gelistirmeler.json")["liste"]
 	seviyeler = json_oku("res://data/seviyeler.json")
@@ -42,6 +51,41 @@ func yukle() -> void:
 		y["renk_c"] = Color(y["renk"])
 		y["renk2_c"] = Color(y["renk2"])
 		yukler[y["id"]] = y
+	var c: Dictionary = liman_bilgi.get("fiyat", {})
+	for id in c:
+		yukler[id]["gelir_ton"] = float(yukler[id]["gelir_ton"]) * float(c[id])
+
+
+func liman_tanim(id: String) -> Dictionary:
+	for q in limanlar:
+		if q["id"] == id:
+			return q
+	return limanlar[0]
+
+
+## Limani degistirir; paketi yoksa ya da bozuksa ana limanda kalir. Sahne yeniden kurulmadan once cagrilir.
+func liman_sec(id: String) -> bool:
+	var tamam := id == "ana" or Paket.yukle(liman_tanim(id))
+	liman = id if tamam else "ana"
+	yukle()
+	return tamam
+
+
+## Ortak bir varligin bu limandaki karsiligi varsa onun yolu.
+func kaynak(yol: String) -> String:
+	if liman != "ana":
+		var y := yol.replace("res://assets/", "res://limanlar/%s/" % liman)
+		if ResourceLoader.exists(y) or FileAccess.file_exists(y):
+			return y
+	return yol
+
+
+static func _ustune(a: Dictionary, b: Dictionary) -> void:
+	for k in b:
+		if b[k] is Dictionary and a.get(k) is Dictionary and not (k as String).begins_with("baslangic"):
+			_ustune(a[k], b[k])
+		else:
+			a[k] = b[k]
 
 
 static func json_oku(yol: String) -> Dictionary:

@@ -1,0 +1,28 @@
+{
+  "_aciklama": "Oynanabilir limanlar. ana oyunla gelir; digerleri istege bagli indirilen paketlerdir. boyut ve sha256 araclar/paket.sh ile yazilir. harita: data/harita.json uzerine yazilan alanlar. fiyat: mal -> satis fiyati carpani. basla: ilk acilista verilen liman (gelistirme_sv: bu seviyeye kadar acilan gelistirmeler hazir gelir).",
+  "surum": "limanlar-1",
+  "adres": "https://github.com/tahaozkilinc/liman-y-netimi/releases/download/limanlar-1/",
+  "limanlar": [
+    {"id": "ana", "ad": "LIMAN_ANA", "aciklama": "LIMAN_ANA_A"},
+    {
+      "id": "mercan", "ad": "LIMAN_MERCAN", "aciklama": "LIMAN_MERCAN_A", "boyut": 6412200, "sha256": "b5f1f691a95cdd6cbdd12d05330a7dcfddb68a79611cf6f736ca1247b914d643",
+      "fiyat": {"misir": 0.96, "soya": 1.12, "aycicegi": 1.12, "melas": 1.15},
+      "basla": {"seviye": 16, "para": 900000, "gelistirme_sv": 13, "acik": []},
+      "su": ["226a80", "358fa0", "7accc0"],
+      "harita": {"kamera": {"yon": 135.0,
+        "menu": [70, -70, 760],
+        "baslangic": {"x": 60, "z": -60, "uzaklik": 850}, "baslangic_2": {"x": 78, "z": -44, "uzaklik": 900},
+        "baslangic_3": {"x": 84, "z": -20, "uzaklik": 980}, "baslangic_4": {"x": 30, "z": -20, "uzaklik": 1100}}}
+    },
+    {
+      "id": "fiyort", "ad": "LIMAN_FIYORT", "aciklama": "LIMAN_FIYORT_A", "boyut": 4950248, "sha256": "bf830fa4f897965ee441c9a03bb2f82802e8ab148ff7322dd60f3d5a0e343493",
+      "fiyat": {"misir": 1.12, "soya": 1.05, "yag": 1.1, "kimyasal": 1.15},
+      "basla": {"seviye": 23, "para": 1600000, "gelistirme_sv": 17, "acik": ["konteyner"]},
+      "su": ["1f3f50", "35606f", "7fa3a4"],
+      "harita": {"kamera": {"yon": 225.0,
+        "menu": [70, -70, 760],
+        "baslangic": {"x": 0, "z": -70, "uzaklik": 850}, "baslangic_2": {"x": 60, "z": -50, "uzaklik": 950},
+        "baslangic_3": {"x": 60, "z": -30, "uzaklik": 1000}, "baslangic_4": {"x": 10, "z": -40, "uzaklik": 1100}}}
+    }
+  ]
+}

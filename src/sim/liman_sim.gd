@@ -1396,6 +1396,23 @@ static func _koy(o: Object, d: Dictionary, alanlar: Array) -> void:
 			o.set(a, d[a])
 
 
+## Hazir limanla baslar (sonradan indirilen buyuk limanlar): seviye, para ve kurulu gelistirmeler.
+func hazir_baslat(b: Dictionary) -> void:
+	liman_seviyesi = int(b["seviye"])
+	xp = _sv["xp"][liman_seviyesi - 1]
+	para = b["para"]
+	for q in gl.liste:
+		for i in q["seviyeler"].size():
+			if i > 0 and int(q["seviyeler"][i]["sv"]) <= int(b["gelistirme_sv"]):
+				gl.seviye[q["id"]] = i
+	for id in b["acik"]:
+		gl.seviye[id] = 1
+	for g in gorev.liste:
+		if int(g.get("sv", 1)) < liman_seviyesi:
+			gorev.biten[g["id"]] = -99.0
+	_uygula()
+
+
 func kaydet() -> Dictionary:
 	var d := _al(self, SAKLA)
 	d["bant"] = bant

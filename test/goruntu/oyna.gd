@@ -7,6 +7,8 @@ var ana: Node
 
 
 func _ready() -> void:
+	if OS.get_environment("LIMAN") != "":
+		Veri.liman_sec(OS.get_environment("LIMAN"))
 	ana = load("res://src/ana.tscn").instantiate()
 	ana.kayitli = OS.get_environment("KAYIT") != ""
 	add_child(ana)
@@ -59,12 +61,14 @@ func _dugme_bul(k: Node, m: String) -> Button:
 
 func _adim(a: Dictionary) -> void:
 	var k: LimanKamera = ana.dunya.kamera
+	if a.has("adres"):
+		Veri.paket_adres = a["adres"]
 	if a.has("bekle"):
 		await _bekle(a["bekle"])
 	if a.has("dokun"):
 		await _dokun(Vector2(a["dokun"][0], a["dokun"][1]))
 	if a.has("dugme"):
-		var b := _dugme_bul(ana.arayuz, a["dugme"])
+		var b := _dugme_bul(ana, a["dugme"])
 		if b == null:
 			print("HATA dugme yok: ", a["dugme"])
 		else:

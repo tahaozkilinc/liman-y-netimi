@@ -115,7 +115,7 @@ func _zemin_kur() -> void:
 	var m := Malzeme.golgeli("zemin")
 	_zemin_m = m
 	m.set_shader_parameter("detay", load("res://assets/dokular/zemin_detay.png"))
-	m.set_shader_parameter("golge_harita", load("res://assets/dokular/zemin_golge.png"))
+	m.set_shader_parameter("golge_harita", load(Veri.kaynak("res://assets/dokular/zemin_golge.png")))
 	var a: Array = Veri.uretim["golge_alani"]
 	m.set_shader_parameter("golge_alani", Vector3(a[0], a[1], a[2]))
 	_zemin_ag = Malzeme.aglar("zemin")
@@ -132,7 +132,10 @@ func _zemin_kur() -> void:
 func _su_kur() -> void:
 	_su = Malzeme.golgeli("su")
 	_su.set_shader_parameter("doku", load("res://assets/dokular/su_doku.png"))
-	_su.set_shader_parameter("kiyi", load("res://assets/dokular/kiyi.png"))
+	_su.set_shader_parameter("kiyi", load(Veri.kaynak("res://assets/dokular/kiyi.png")))
+	var renk: Array = Veri.liman_bilgi.get("su", [])
+	for i in renk.size():
+		_su.set_shader_parameter(["derin", "orta", "sig"][i], Color(renk[i]))
 	var a: Array = Veri.uretim["kiyi_alani"]
 	_su.set_shader_parameter("kiyi_alani", Vector3(a[0], a[1], a[2]))
 	# Bagli geminin acik ambarlarindan deniz gorunmesin diye su, rihtimlarda delikli kurulur;
@@ -208,7 +211,7 @@ func _bos_arsa_kur(b: Dictionary) -> void:
 		_bolge[id]["zemin"] = Malzeme.ornek(_zemin_ag[id + "_bos"], self, _zemin_m, false)
 	_isiklar_kur(k, "bos_" + id)
 	if b.has("tabela"):
-		var yaw := PI / 4
+		var yaw := deg_to_rad(h_yon())
 		var on := Vector3(sin(yaw), 0, cos(yaw))
 		for q in [[tr(b["ad"]), 0.5, 76, Color(1, 1, 1)], [tr("TABELA_ALT"), -0.75, 52, Color(1.0, 0.82, 0.35)]]:
 			var l := Label3D.new()
@@ -595,6 +598,10 @@ func rihtim_acik(n: int) -> bool:
 
 func rihtim_yeri(n: int) -> Vector3:
 	return _rihtim_isaret[n].position
+
+
+func h_yon() -> float:
+	return Veri.harita["kamera"]["yon"]
 
 
 func bas_kamera() -> Dictionary:

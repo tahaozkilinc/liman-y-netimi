@@ -5,6 +5,7 @@ extends Control
 signal basla
 signal yeni_oyun
 signal ayarlar
+signal limanlar
 
 var sim: LimanSim
 var kayit_var := false
@@ -12,6 +13,8 @@ var _govde: MarginContainer
 var _ozet: PanelContainer
 var _deger := {}
 var _bas: Button
+var _yer: Label               ## limanin adi
+var _gun: Label               ## kac gundur isletiliyor
 var _yeni: Button
 var _t := 0.0
 
@@ -64,12 +67,19 @@ func kur(s: LimanSim) -> void:
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(b)
+	_yer = Tema.yazi("", 46, Tema.YAZI, true)
+	_gun = Tema.yazi("", 34, Tema.VURGU)
+	for y in [_yer, _gun]:
+		y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		y.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+		y.add_theme_constant_override("shadow_offset_y", 3)
+		v.add_child(y)
 	_ozet = Tema.panel(Color(Tema.ZEMIN, 0.82), 22)
 	_ozet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_ozet)
 	var h := Tema.kutu_satir(10)
 	_ozet.add_child(h)
-	for q in [["sv", "yildiz", "SEVIYE", Tema.UYARI], ["para", "kasa", "KASA_BASLIK", Tema.IYI], ["itibar", "mudur", "ITIBAR", Tema.VURGU], ["gemi", "gemi", "MENU_GEMI", Tema.SOLUK]]:
+	for q in [["sv", "yildiz", "SEVIYE", Tema.UYARI], ["para", "kasa", "KASA_BASLIK", Tema.IYI], ["itibar", "mudur", "ITIBAR", Tema.VURGU], ["gemi", "gemi", "MENU_GEMI", Tema.SOLUK], ["gun", "saat", "MENU_GUN_KISA", Tema.VURGU]]:
 		var k := Tema.kutu_sutun(2)
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(k)
@@ -97,6 +107,10 @@ func kur(s: LimanSim) -> void:
 		_yeni.text = tr("MENU_YENI_ONAY")
 		Tema.dugme_stili(_yeni, "", Color(0.55, 0.16, 0.12), Color(1.0, 0.55, 0.45)))
 	h2.add_child(_yeni)
+	var lm := Tema.dugme(tr("MENU_LIMANLAR"))
+	lm.custom_minimum_size.y = 104
+	lm.pressed.connect(func() -> void: limanlar.emit())
+	h2.add_child(lm)
 	var ay := Tema.dugme(tr("AYARLAR"))
 	ay.custom_minimum_size.y = 104
 	ay.pressed.connect(func() -> void: ayarlar.emit())
@@ -118,6 +132,11 @@ func ac(var_mi: bool) -> void:
 	_deger["para"].text = SayfaKasa.GunGrafigi.kisa(sim.para) if sim.para >= 1.0e6 else Tema.para(sim.para)
 	_deger["itibar"].text = Tema.sayi(sim.itibar / 20.0, 1)
 	_deger["gemi"].text = Tema.sayi(sim.biten_gemi)
+	var g := sim.gecen_gun()
+	_deger["gun"].text = Tema.sayi(g + 1)
+	_yer.text = tr(Veri.liman_bilgi["ad"])
+	_gun.text = tr("MENU_GUN").format([Tema.sayi(g)]) if g > 0 else tr("MENU_GUN_ILK")
+	_gun.visible = var_mi
 
 
 func bosluk_ver(ust: float, alt: float) -> void:
@@ -131,6 +150,7 @@ func bosluk_ver(ust: float, alt: float) -> void:
 func guncelle(dt: float, k: LimanKamera) -> void:
 	_t += dt
 	k.v_offset = 0.0
-	k.uzaklik = 470.0
-	k.hedef = Vector3(6.0 + sin(_t * 0.07) * 18.0, 0, -122.0 + sin(_t * 0.05) * 16.0)
+	var m: Array = Veri.harita["kamera"]["menu"]
+	k.uzaklik = m[2]
+	k.hedef = Vector3(m[0] + sin(_t * 0.07) * 18.0, 0, m[1] + sin(_t * 0.05) * 16.0)
 	_bas.self_modulate = Color.WHITE.lerp(Color(1.25, 1.25, 1.25), 0.5 + 0.5 * sin(_t * 2.4))
