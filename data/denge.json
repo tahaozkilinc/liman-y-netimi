@@ -19,5 +19,10 @@
   "gider": {"_aciklama": "Gunluk sabit gider ve gelistirme basina ek; ton_enerji: bosaltilan ton basina enerji.", "gun": 900, "gelistirme_gun": 350, "ton_enerji": 1.1},
   "tecrube": {"_aciklama": "XP kaynaklari.", "ton": 0.1, "gemi": 15, "zamaninda": 10, "sozlesme": 50},
   "cevrimdisi": {"_aciklama": "Kapaliyken gelir: son oyun gelirinin dakikaligi x mudur yuzdesi x dakika. azami_saat: 8.", "azami_saat": 8, "asgari_dk": 3, "ilk_dk_gelir": 2500, "pencere_dk": 15},
+  "sabir": {"_aciklama": "Demirdeki geminin sabri. sn: 1x hizda bekleyebilecegi sure; sozlesme_c: sozlesme gemisinin carpani; sira_c: rihtim sirasi verilmisse azalma hizi; muaf_gemi: ilk kac gemi beklemekten sikilmaz; uyari: sabir oraninin haber verilen esikleri.",
+    "sn": 210, "sozlesme_c": 1.4, "sira_c": 0.35, "muaf_gemi": 2, "uyari": [0.5, 0.2]},
+  "itibar": {"_aciklama": "0-100. Gemi yukunu ve sozlesme ikramiyesini carpan araliginda etkiler; dusukse gemiler seyrek gelir.",
+    "ilk": 60, "zamaninda": 3, "gec": -3, "kacan": -12, "sozlesme": 5, "carpan": [0.88, 1.12], "seyrek_c": 2.5},
+  "uzakta": {"_aciklama": "Uygulama kapaliyken liman once bu kadar saniye birebir calisir; kalan sure icin cevrimdisi gelir hesaplanir.", "sn": 480},
   "kayit_sn": 20
 }

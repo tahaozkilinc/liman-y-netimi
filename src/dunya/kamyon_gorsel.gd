@@ -8,14 +8,14 @@ var _m: ShaderMaterial
 var _boya := ""
 
 
-func kur(k: Kamyon) -> void:
+func kur(k: Kamyon, kademe := 0) -> void:
 	kamyon = k
 	var a := Malzeme.aglar("araclar")
-	Malzeme.ornek(a["cekici_%d" % (k.no % 6)], self)
+	Malzeme.ornek(a[["cekici_%d" % (k.no % 6), "cekici_k1_%d" % (k.no % 3), "cekici_k2_0"][kademe]], self)
 	_dorse = Node3D.new()
 	_dorse.top_level = true
 	add_child(_dorse)
-	Malzeme.ornek(a["dorse_%d" % ((k.no / 2) % 3)], _dorse)
+	Malzeme.ornek(a["dorse_%d" % ((k.no / 2) % 3) if kademe == 0 else "dorse_k%d" % kademe], _dorse)
 	_m = Malzeme.mal(Veri.yukler.values()[0])
 	_yuk = Malzeme.ornek(Malzeme.aglar("yukler")["kamyon"], _dorse, _m, false)
 	_yuk.position = Vector3(0, 1.3, -3.9)

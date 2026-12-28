@@ -5,6 +5,8 @@ extends Node3D
 var gemi_x := 188.8
 var _h: Dictionary
 var _ust: Node3D
+var _parca: Array[MeshInstance3D] = []      ## ayak, ust, bom
+var _pano: Label3D
 var _bom: Node3D
 var _kepce: Node3D
 var _yarim: Array[MeshInstance3D] = []
@@ -28,16 +30,19 @@ func kur(h: Dictionary, yuk: Dictionary) -> void:
 	_h = h["vinc2"]
 	gemi_x = h["rihtimlar"][1]["x"]
 	var a := Malzeme.aglar("vinc2")
-	var ayak := Malzeme.ornek(a["ayak"], self)
+	var ayak := Malzeme.ornek(a["ayak_0"], self)
 	ayak.position = Vector3(_h["x"], 0, _h["z"])
 	_ust = Node3D.new()
 	_ust.position = ayak.position
 	add_child(_ust)
-	Malzeme.ornek(a["ust"], _ust)
+	var u := Malzeme.ornek(a["ust_0"], _ust)
 	_bom = Node3D.new()
 	_bom.position = Vector3(_h["pivot"][0], _h["pivot"][1], 0)
 	_ust.add_child(_bom)
-	Malzeme.ornek(a["bom"], _bom)
+	_parca = [ayak, u, Malzeme.ornek(a["bom_0"], _bom)]
+	_pano = VincGorsel.pano_yap(_ust)
+	_pano.position = Vector3(-2.4, 16.4, 2.78)
+	_pano.pixel_size = 0.016
 	var hn := Malzeme.ornek(a["huni"], self)
 	hn.position = Vector3(_h["bunker_x"], 0, _h["bunker_z"])
 	_kepce = Node3D.new()
@@ -75,6 +80,14 @@ func boya(id: String, yuk: Dictionary) -> void:
 	_boya = id
 	Malzeme.mal_boya(_mal, yuk)
 	_akan_m.set_shader_parameter("renk", yuk["renk_c"])
+
+
+func gelisim(kademe: int, sv: int) -> void:
+	var a := Malzeme.aglar("vinc2")
+	for i in 3:
+		_parca[i].mesh = a["%s_%d" % [["ayak", "ust", "bom"][i], kademe]]
+	_pano.text = "SV %d" % sv
+	_pano.modulate = Color(0.12, 0.2, 0.3)
 
 
 func tozlan() -> void:

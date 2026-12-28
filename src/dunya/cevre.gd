@@ -16,7 +16,7 @@ func kur(h: Dictionary) -> void:
 	for i in 2:
 		var n := Node3D.new()
 		add_child(n)
-		Malzeme.ornek(Malzeme.aglar("romorkor_" + ["a", "b"][i])["govde"], n)
+		var gv := Malzeme.ornek(Malzeme.aglar("romorkor_" + ["a", "b"][i])["govde"], n)
 		var z := DumenIzi.new()
 		n.add_child(z)
 		z.kur(13, 34)
@@ -24,7 +24,7 @@ func kur(h: Dictionary) -> void:
 		var b: Array = h["romorkor_bekleme"][i]
 		n.position = Vector3(b[0], h["su_y"], b[1])
 		n.rotation.y = deg_to_rad(b[2])
-		_rom.append({"n": n, "iz": z, "v": 0.0})
+		_rom.append({"n": n, "iz": z, "v": 0.0, "g": gv})
 	var im := Malzeme.aglar("isci")
 	for i in h["isciler"].size():
 		var y: Array = h["isciler"][i]["yol"]
@@ -59,6 +59,12 @@ func kur(h: Dictionary) -> void:
 		n.position.y = h["su_y"]
 		_tekne.append({"n": n, "t": t})
 	_martilar()
+
+
+func romorkor_gelisim(kademe: int, sv: int) -> void:
+	for i in 2:
+		_rom[i]["g"].mesh = Malzeme.aglar("romorkor_" + [["a", "b"], ["c", "d"]][kademe][i])["govde"]
+		_rom[i]["g"].scale = Vector3.ONE * (1.0 + 0.07 * sv)
 
 
 func _martilar() -> void:
@@ -136,7 +142,7 @@ func _romorkorler(gorseller: Dictionary, dt: float) -> void:
 	for g in gorseller.values():
 		var gm: Gemi = g.gemi
 		var it := gm.durum == Gemi.Durum.YANASMA
-		var cek := gm.durum == Gemi.Durum.AYRILMA and gm.ilerleme() < 0.62
+		var cek := gm.durum == Gemi.Durum.AYRILMA and not gm.kacti and gm.ilerleme() < 0.62
 		var kars := gm.durum == Gemi.Durum.GIRIS and gm.ilerleme() > 0.55
 		if it or cek or (kars and not esas):
 			esas = esas or not kars

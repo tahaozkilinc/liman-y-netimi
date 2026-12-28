@@ -13,6 +13,7 @@ var kamera: LimanKamera
 var gemiler := {}          ## no -> GemiGorsel
 var vinc: VincGorsel
 var vinc2: Vinc2Gorsel
+var vinc_b: VincGorsel        ## 1. rihtimin ikinci vinci
 var bant: BantGorsel
 var silo: SiloGorsel
 var cevre: Cevre
@@ -30,6 +31,7 @@ var _bolge := {}            ## id -> {"bos": Node3D, "dolu": Node3D ya da null}
 var _insaat := {}           ## id -> InsaatGorsel
 var _ofis: MeshInstance3D
 var _yapi_iz := ""
+var _gelisim := {}          ## id -> gosterilen seviye
 var _secim: Node3D
 var _secim_m: StandardMaterial3D
 var _bariyer: Array = [[], []]
@@ -76,9 +78,9 @@ func kur(s: LimanSim) -> void:
 	_rihtim_kur(h["rihtimlar"])
 	_kantar_kur(0, h["kamyon_yolu"], -38.0, self)
 	_yagmur_kur()
-	sim.kepce_bosaldi.connect(func(n: int) -> void:
+	sim.kepce_bosaldi.connect(func(n: int, v: int) -> void:
 		if n == 0:
-			vinc.tozlan()
+			(vinc if v == 0 or vinc_b == null else vinc_b).tozlan()
 		elif vinc2:
 			vinc2.tozlan())
 	_yapilar()
@@ -271,6 +273,40 @@ func _yapilar() -> void:
 	yapi_degisti.emit()
 
 
+## Gelistirme seviyelerini gorunume yansitir; oyun sirasinda alinanlar kutlanir.
+func _gelisimler() -> void:
+	if sim.iskeleler[0].vincler.size() > 1 and vinc_b == null:
+		vinc_b = VincGorsel.new()
+		vinc_b.no = 1
+		add_child(vinc_b)
+		vinc_b.kur(Veri.harita, Veri.yukler["misir"])
+		_gelisim.erase("vinc1")
+	for id in ["vinc1", "bant", "vinc2", "romorkor"]:
+		var sv: int = sim.gl.seviye[id]
+		if _gelisim.get(id, -1) == sv or (id == "vinc2" and vinc2 == null):
+			continue
+		var yeni: bool = _gelisim.has(id)
+		_gelisim[id] = sv
+		var k := sim.gl.gorunum(id)
+		match id:
+			"vinc1":
+				for v in [vinc, vinc_b]:
+					if v:
+						v.gelisim(k, sv + 1)
+						if yeni:
+							VincGorsel.kutla(v, v.position + Vector3(-8, 20, 0), 26.0)
+			"vinc2":
+				vinc2.gelisim(k, sv + 1)
+				if yeni:
+					VincGorsel.kutla(vinc2.get_child(0), vinc2.merkez() + Vector3(0, 14, 0), 18.0)
+			"bant":
+				bant.gelisim(k)
+				if yeni:
+					VincGorsel.kutla(self, Vector3(-20, 10, -176), 36.0)
+			"romorkor":
+				cevre.romorkor_gelisim(k, sv)
+
+
 ## Zemin golgesinde hangi yapilarin var sayilacagi: kucuk bir maske dokusu.
 func _kurulu_haritasi(acik: Dictionary) -> void:
 	var n := 180
@@ -393,6 +429,7 @@ func guncelle(dt: float, sim_dt: float) -> void:
 		else:
 			y.guncelle(dt, sim_dt)
 	_yapilar()
+	_gelisimler()
 	for id in _insaat:
 		_insaat[id].guncelle(sim.gl.ilerleme(id), sim_dt)
 	for n in 2:
@@ -403,17 +440,18 @@ func guncelle(dt: float, sim_dt: float) -> void:
 		var v: Variant = vinc if n == 0 else vinc2
 		if v == null:
 			continue
-		if isk.hat_yuk != "" and isk.vinc.kepce <= 0.0:
-			v.boya(isk.hat_yuk, Veri.yukler[isk.hat_yuk])
-		elif rg:
-			v.boya(rg.yuk, Veri.yukler[rg.yuk])
-		if sim_dt > 0.0:
-			v.guncelle(isk, gg, sim_dt)
+		for w in ([v, vinc_b] if n == 0 and vinc_b else [v]):
+			if isk.hat_yuk != "" and isk.kepcede() <= 0.0:
+				w.boya(isk.hat_yuk, Veri.yukler[isk.hat_yuk])
+			elif rg:
+				w.boya(rg.yuk, Veri.yukler[rg.yuk])
+			if sim_dt > 0.0:
+				w.guncelle(isk, gg, sim_dt)
 	var hy := sim.iskeleler[0].hat_yuk
 	if hy != "" and hy != _hat:
 		_hat = hy
 		bant.boya(Veri.yukler[_hat])
-	bant.guncelle(sim, vinc.position.z)
+	bant.guncelle(sim, vinc.position.z, vinc_b.position.z if vinc_b else 0.0)
 	silo.guncelle(sim, sim_dt)
 	cevre.guncelle(sim, gemiler, dt, sim_dt)
 	_kamyon_guncelle(sim_dt)
@@ -430,7 +468,7 @@ func _kamyon_guncelle(dt: float) -> void:
 			if not _kamyonlar.has(k.no):
 				var y := KamyonGorsel.new()
 				add_child(y)
-				y.kur(k)
+				y.kur(k, sim.gl.gorunum("kamyon%d" % (h.no + 1)))
 				_kamyonlar[k.no] = y
 			_kamyonlar[k.no].guncelle(h.yol)
 			if k.durum == Kamyon.Durum.DOLUMA and k.s < h.s_tarti1 + 24.0:
@@ -550,11 +588,12 @@ func sec(ekran: Vector2) -> Dictionary:
 	for g in gemiler.values():
 		var gv := g as GemiGorsel
 		aday.append([gv.to_global(Vector3(0, 6, -42)), gv.to_global(Vector3(0, 5, 44)), 11.0, {"tur": "gemi", "gemi": gv.gemi}, 1.0])
-	var vz := vinc.position.z
-	var vx := vinc.position.x
-	aday.append([Vector3(vx - 20, 24, vz), Vector3(vx + 6, 27, vz), 9.0, {"tur": "vinc", "no": 0}, 0.9])
-	aday.append([Vector3(vx - 12, 5, vz), Vector3(vx - 12, 20, vz), 8.0, {"tur": "vinc", "no": 0}, 0.9])
-	aday.append([Vector3(vx - 6, 44, vz), Vector3(vx - 6, 28, vz), 6.0, {"tur": "vinc", "no": 0}, 0.9])
+	for w in ([vinc, vinc_b] if vinc_b else [vinc]):
+		var vz: float = w.position.z
+		var vx: float = w.position.x
+		aday.append([Vector3(vx - 20, 24, vz), Vector3(vx + 6, 27, vz), 9.0, {"tur": "vinc", "no": 0}, 0.9])
+		aday.append([Vector3(vx - 12, 5, vz), Vector3(vx - 12, 20, vz), 8.0, {"tur": "vinc", "no": 0}, 0.9])
+		aday.append([Vector3(vx - 6, 44, vz), Vector3(vx - 6, 28, vz), 6.0, {"tur": "vinc", "no": 0}, 0.9])
 	var kp := vinc.kepce_yeri()
 	aday.append([kp, kp + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 0}, 0.6])
 	if vinc2:

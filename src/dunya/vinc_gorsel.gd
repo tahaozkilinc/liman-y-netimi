@@ -2,6 +2,9 @@ class_name VincGorsel
 extends Node3D
 ## Kepceli rihtim vinci: kopru, araba, halatlar, kepce, dokulen mal, bunker.
 
+var no := 0                    ## ayni rihtimdaki kacinci vinc
+var _govde: MeshInstance3D
+var _pano: Array[Label3D] = []
 var _h: Dictionary
 var _araba: Node3D
 var _kepce: Node3D
@@ -25,7 +28,9 @@ func kur(h: Dictionary, yuk: Dictionary) -> void:
 	_h = h["vinc"]
 	position.x = _h["kenar_x"]
 	var a := Malzeme.aglar("vinc")
-	Malzeme.ornek(a["govde"], self)
+	_govde = Malzeme.ornek(a["govde_0"], self)
+	for i in 2:
+		_pano.append(pano_yap(self))
 	_araba = Node3D.new()
 	add_child(_araba)
 	_araba.position.y = _h["araba_y"]
@@ -56,6 +61,46 @@ func kur(h: Dictionary, yuk: Dictionary) -> void:
 	add_child(_toz)
 	_toz.position = Vector3(_h["bunker_x"], 15.2, 0)
 	boya("", yuk)
+
+
+## Gelistirme kademesine gore govdeyi degistirir; makine dairesine seviye yazar.
+func gelisim(kademe: int, sv: int) -> void:
+	_govde.mesh = Malzeme.aglar("vinc")["govde_%d" % kademe]
+	var x: float = [-25.0, -30.0, -33.0][kademe]
+	for i in 2:
+		_pano[i].text = "SV %d" % sv
+		_pano[i].modulate = [Color(0.25, 0.27, 0.3), Color(0.10, 0.32, 0.55), Color.WHITE][kademe]
+		_pano[i].position = Vector3(x, 30.0, 3.78) if i == 0 else Vector3(x + 5.58, 30.0, 0)
+		_pano[i].rotation.y = 0.0 if i == 0 else PI / 2
+
+
+static func pano_yap(kok: Node3D) -> Label3D:
+	var l := Label3D.new()
+	l.font = Tema.kalin()
+	l.font_size = 110
+	l.pixel_size = 0.021
+	l.outline_size = 0
+	l.double_sided = false
+	l.shaded = true
+	kok.add_child(l)
+	return l
+
+
+## Gelistirme alininca yapi kisa sure parlar ve buyuyup oturur.
+static func kutla(n: Node3D, yer: Vector3, boy: float) -> void:
+	var p := toz_yap(Color(1.0, 0.86, 0.35, 0.75), 46, 2.6)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(boy * 0.4, boy * 0.5, boy * 0.4)
+	p.explosiveness = 0.85
+	p.one_shot = true
+	p.top_level = true
+	n.add_child(p)
+	p.position = yer
+	p.emitting = true
+	n.get_tree().create_timer(3.5).timeout.connect(p.queue_free)
+	var t := n.create_tween()
+	t.tween_property(n, "scale", Vector3.ONE * 1.07, 0.22).set_ease(Tween.EASE_OUT)
+	t.tween_property(n, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 static func akinti_agi(w: float) -> ArrayMesh:
@@ -126,12 +171,12 @@ func kepce_yeri() -> Vector3:
 
 
 func guncelle(isk: Iskele, gemi: GemiGorsel, dt: float) -> void:
-	var v := isk.vinc
+	var v := isk.vincler[no]
 	var bx: float = _h["bunker_x"]
 	var ust: float = _h["kepce_ust_y"]
 	var c := v.cevrim
 	var gx := 9.2 + sin(c * 2.4) * 2.5
-	var hedef_ek := sin(c * 1.7 + 0.6) * 3.4 if v.faz >= Vinc.Faz.INIS else 0.0
+	var hedef_ek := sin(c * 1.7 + 0.6) * (3.4 if isk.vincler.size() < 2 else 1.1) if v.faz >= Vinc.Faz.INIS else 0.0
 	if v.faz < Vinc.Faz.KALDIRMA or v.faz > Vinc.Faz.TASIMA:
 		_z_ek = lerpf(_z_ek, hedef_ek, 1.0 - exp(-dt * 2.2))
 	position.z = v.z + _z_ek

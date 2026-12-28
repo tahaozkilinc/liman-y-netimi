@@ -447,6 +447,38 @@ def bant_yapisi(m):
         m.cubuk((p[0], p[1] * 0.5, p[2] - 1.5), (p[0], p[1] * 0.5, p[2] + 1.5), 0.25, renk=r)
 
 
+def bant_eki(k):
+    """Bant gelistirmesinin gorunen parcalari: 1 yuruyus yolu, yeni boya, isiklar; 2 kapali galeri ve kemer ortuler."""
+    m = Ag()
+    b = H['bant']
+    q, e = b['rihtim'], b['egik']
+    x, y = q['x'], q['y']
+    ana, ek = (rgb('2f74b8'), M.SARI) if k == 1 else (M.BEYAZ, rgb('e8622a'))
+    for s in (1, -1):
+        m.cubuk((x + s * 1.12, y - 0.3, q['z0']), (x + s * 1.12, y - 0.3, q['z1'] + 4), 0.14, 0.75, ana, 'duz')
+    m.kutu(x - 1.9, y - 0.75, (q['z0'] + q['z1']) / 2, 1.2, 0.14, abs(q['z1'] - q['z0']) - 8, 'izgara', M.GRI)
+    m.korkuluk([(x - 2.4, y - 0.6, q['z0'] - 2), (x - 2.4, y - 0.6, q['z1'] + 6)], 1.1, ek, 4.0, 0.1)
+    for z in np.arange(q['z0'] - 6, q['z1'] + 5, -16):
+        m.cubuk((x - 2.4, y - 0.6, z), (x - 2.4, y + 3.4, z), 0.16, renk=ana, uc=False)
+        m.kutu(x - 1.9, y + 3.2, z, 1.2, 0.22, 0.5, 'far', (1, 0.97, 0.85), alt=True)
+    A, B = v3(e['x0'], e['y0'], e['z']), v3(e['x1'], e['y1'], e['z'])
+    n = 12
+    for i in range(n):
+        p, r = A + (B - A) * i / n, A + (B - A) * (i + 1) / n
+        for s in (1, -1):
+            yan = [p + v3(0, -0.5, s * 1.62), r + v3(0, -0.5, s * 1.62), r + v3(0, 0.9 if k == 1 else 2.3, s * 1.62), p + v3(0, 0.9 if k == 1 else 2.3, s * 1.62)]
+            m.dortgen(*(yan[::-1] if s > 0 else yan), 'sac' if k == 1 else 'panel', ana if (k == 1 or i % 4) else ek)
+        if k == 2:
+            for (z0, h0, z1, h1) in ((1.62, 2.3, 0.9, 3.0), (0.9, 3.0, -0.9, 3.0), (-0.9, 3.0, -1.62, 2.3)):
+                m.dortgen(p + v3(0, h0, z0), p + v3(0, h1, z1), r + v3(0, h1, z1), r + v3(0, h0, z0), 'sac', ek)
+    if k == 2:
+        # aktarma kulesinin yeni cephesi
+        kz = q['z1']
+        m.kutu(x, 9.6, kz, 7.7, 1.1, 7.7, 'duz', ek)
+        m.kutu(x, 11.9, kz, 4.0, 2.4, 4.0, 'panel', M.BEYAZ, ust='duz', ust_renk=ek)
+    return m
+
+
 def bolge_dokme():
     bolge('dokme')
     m = Ag()
@@ -990,14 +1022,15 @@ def detay_dokusu():
 def hareketli():
     """Oyunda ayri ayri hareket eden parcalar."""
     v = H['vinc']
-    govde = M.rihtim_vinci(v['ray_x'][0], v['ray_x'][1], 15.0, v['bom_y'], 27.0, -38.0, 45.0, M.MAVI, bunker=True)
+    govde = [M.vinc_kademe(k) for k in range(3)]
     araba = M.vinc_arabasi()
     kus, kya = M.kepce_ust(), M.kepce_yarim()
-    golge_pisir([govde], 0.0, mesafe=16, taban=0.3)
+    for g in govde:
+        golge_pisir([g], 0.0, mesafe=16, taban=0.3)
     golge_pisir([araba], None, mesafe=6)
     golge_pisir([kus], None, mesafe=3)
     golge_pisir([kya], None, mesafe=4, taban=0.25)
-    glb_yaz(os.path.join(MODEL, 'vinc.glb'), [('govde', govde, (0, 0, 0)), ('araba', araba, (0, 0, 0)), ('kepce_ust', kus, (0, 0, 0)), ('kepce_yarim', kya, (0, 0, 0))])
+    glb_yaz(os.path.join(MODEL, 'vinc.glb'), [*[('govde_%d' % k, g, (0, 0, 0)) for k, g in enumerate(govde)], ('araba', araba, (0, 0, 0)), ('kepce_ust', kus, (0, 0, 0)), ('kepce_yarim', kya, (0, 0, 0))])
     renkler = {'gemi_dokme_a': (rgb('2e333d'), rgb('ad5a42'), M.KIRMIZI), 'gemi_dokme_b': (rgb('2f5876'), rgb('9a5442'), rgb('e0a83a')),
                'gemi_dokme_c': (rgb('8c2f2a'), rgb('7f8f82'), rgb('2f5d86'))}
     for ad, (r, g, b) in renkler.items():
@@ -1011,13 +1044,18 @@ def hareketli():
     yk3 = M.yuk_yuzeyi(1.55, 1.55, 5, 5, 0.75, 4)
     yk4 = M.yuk_yuzeyi(4.4, 4.4, 7, 7, 1.0, 5)
     glb_yaz(os.path.join(MODEL, 'yukler.glb'), [('ambar', yk, (0, 0, 0)), ('kamyon', yk2, (0, 0, 0)), ('kepce', yk3, (0, 0, 0)), ('bunker', yk4, (0, 0, 0))])
-    for ad, r, u, b in (('romorkor_a', rgb('2b3036'), rgb('ece5d4'), M.KIRMIZI), ('romorkor_b', rgb('27405c'), rgb('ece5d4'), M.SARI)):
+    for ad, r, u, b in (('romorkor_a', rgb('2b3036'), rgb('ece5d4'), M.KIRMIZI), ('romorkor_b', rgb('27405c'), rgb('ece5d4'), M.SARI),
+                        ('romorkor_c', rgb('1f4f86'), M.BEYAZ, rgb('e8622a')), ('romorkor_d', rgb('e8622a'), M.BEYAZ, rgb('1f4f86'))):
         q = M.romorkor(r, u, b)
         golge_pisir([q], None, mesafe=5)
         glb_yaz(os.path.join(MODEL, ad + '.glb'), [('govde', q, (0, 0, 0))])
     dugum = []
     for i, r in enumerate((M.KIRMIZI, M.BEYAZ, M.SARI, rgb('3f78a8'), M.TURUNCU, rgb('5d8a57'))):
         dugum.append(('cekici_%d' % i, golge_pisir([M.cekici(r)], 0.0, mesafe=4)[0], (0, 0, 0)))
+    for k in (1, 2):
+        for i in range(3 if k == 1 else 1):
+            dugum.append(('cekici_k%d_%d' % (k, i), golge_pisir([M.cekici_kademe(k, i)], 0.0, mesafe=4)[0], (0, 0, 0)))
+        dugum.append(('dorse_k%d' % k, golge_pisir([M.dorse_kademe(k)], 0.0, mesafe=4)[0], (0, 0, 0)))
     for i, r in enumerate((rgb('c9d2d6'), rgb('3f78a8'), rgb('b8503c'))):
         dugum.append(('dorse_%d' % i, golge_pisir([M.dorse_tahil(r)], 0.0, mesafe=4)[0], (0, 0, 0)))
     for i in range(5):
@@ -1036,12 +1074,17 @@ def hareketli():
     bar.cubuk((0, 0, 0), (3.9, 0, 0), 0.16, renk=(1, 1, 1), bolge='cizgili')
     bar.kutu(-0.2, -1.1, 0, 0.6, 1.4, 0.6, 'duz', M.SARI)
     glb_yaz(os.path.join(MODEL, 'bariyer.glb'), [('bariyer', bar, (0, 0, 0))])
-    renk = rgb('c8553a')
-    ayak, ust, bom, huni = M.portal_ayak(renk), M.portal_ust(renk), M.portal_bom(H['vinc2']['bom'], renk), M.seyyar_bunker()
-    golge_pisir([ayak], 0.0, mesafe=14, taban=0.2)
-    golge_pisir([ust, bom], None, mesafe=10, taban=0.25)
+    huni = M.seyyar_bunker()
+    donen = []
+    for k in range(3):
+        ayak, ust, bom = M.portal_kademe(k, H['vinc2']['bom'])
+        golge_pisir([ayak], 0.0, mesafe=14, taban=0.2)
+        golge_pisir([ust, bom], None, mesafe=10, taban=0.25)
+        donen += [('ayak_%d' % k, ayak, (0, 0, 0)), ('ust_%d' % k, ust, (0, 0, 0)), ('bom_%d' % k, bom, (0, 0, 0))]
+    ekler = [golge_pisir([bant_eki(k)], None, mesafe=6, taban=0.3)[0] for k in (1, 2)]
+    glb_yaz(os.path.join(MODEL, 'bant_ek.glb'), [('ek_%d' % (k + 1), m, (0, 0, 0)) for k, m in enumerate(ekler)])
     golge_pisir([huni], 0.0, mesafe=8, taban=0.2)
-    glb_yaz(os.path.join(MODEL, 'vinc2.glb'), [('ayak', ayak, (0, 0, 0)), ('ust', ust, (0, 0, 0)), ('bom', bom, (0, 0, 0)), ('huni', huni, (0, 0, 0))])
+    glb_yaz(os.path.join(MODEL, 'vinc2.glb'), [*donen, ('huni', huni, (0, 0, 0))])
     kg, ku = M.kule_vinc_govde(), M.kule_vinc_ust()
     golge_pisir([kg], 0.0, mesafe=8, taban=0.3)
     golge_pisir([ku], None, mesafe=8, taban=0.3)

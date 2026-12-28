@@ -125,6 +125,7 @@
   "insaat": {
     "_aciklama": "Insaat sahneleri. kule: kule vinci yerleri [x, z, yon]. iskele: [parca, x, z, yaw]. boy: yapinin yuksekligi. silo kulesinin yeri kurulan sutuna gore kayar.",
     "silo": {"kule": [[-14, -21, 40]], "boy": 36},
+    "vinc1b": {"kule": [[-24, 5, 40]], "boy": 47},
     "mudur": {"kule": [[9, -7, 200]], "iskele": [1, 0, 0, 90], "boy": 15},
     "rihtim2": {"kule": [[292, -62, 160], [256, -112, 20]], "boy": 13},
     "dolum": {"boy": 9}

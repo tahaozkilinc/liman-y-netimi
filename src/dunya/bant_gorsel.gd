@@ -5,9 +5,11 @@ extends Node3D
 var _m: Array[ShaderMaterial] = []
 var _dizi := PackedFloat32Array()
 var _dokulen: MeshInstance3D
+var _dokulen2: MeshInstance3D
 var _dok_m: ShaderMaterial
 var _toz: CPUParticles3D
 var _rihtim_boy := 0.0
+var _ek: Array[MeshInstance3D] = []
 var _x := 0.0
 
 
@@ -26,6 +28,7 @@ func kur(h: Dictionary) -> void:
 	_dok_m = Malzeme.golgeli("akan")
 	_dok_m.set_shader_parameter("tane", load("res://assets/dokular/zemin_detay.png"))
 	_dokulen = Malzeme.ornek(VincGorsel.akinti_agi(1.5), self, _dok_m, false)
+	_dokulen2 = Malzeme.ornek(VincGorsel.akinti_agi(1.5), self, _dok_m, false)
 
 
 func _serit(a: Vector3, b: Vector3, bas: float) -> void:
@@ -57,13 +60,21 @@ func _serit(a: Vector3, b: Vector3, bas: float) -> void:
 	g.extra_cull_margin = 2.0
 
 
+func gelisim(kademe: int) -> void:
+	if _ek.is_empty():
+		for i in 2:
+			_ek.append(Malzeme.ornek(Malzeme.aglar("bant_ek")["ek_%d" % (i + 1)], self))
+	for i in 2:
+		_ek[i].visible = kademe == i + 1
+
+
 func boya(yuk: Dictionary) -> void:
 	for m in _m:
 		m.set_shader_parameter("mal_renk", yuk["renk_c"])
 	_dok_m.set_shader_parameter("renk", yuk["renk_c"])
 
 
-func guncelle(sim: LimanSim, bunker_z: float) -> void:
+func guncelle(sim: LimanSim, bunker_z: float, bunker2_z := 0.0) -> void:
 	var hb: float = Veri.ekipman["bant"]["hucre_boy"]
 	var tam := hb / float(Veri.ekipman["bant"]["hiz"]) * maxf(sim.bant_ton_sn, 4.2)
 	var kes := sim.bant_artik / hb
@@ -77,6 +88,10 @@ func guncelle(sim: LimanSim, bunker_z: float) -> void:
 		m.set_shader_parameter("kayma", fmod(sim.bant_kayma, 600.0))
 	var ak := sim.iskeleler[0].bunker > 0.01 and sim.bant_calisiyor
 	_dokulen.visible = ak
+	_dokulen2.visible = ak and sim.iskeleler[0].vincler.size() > 1
+	if _dokulen2.visible:
+		_dokulen2.position = Vector3(_x, 4.6, bunker2_z)
+		_dokulen2.scale = Vector3(1, 1.7, 1)
 	if ak:
 		_dokulen.position = Vector3(_x, 4.6, bunker_z)
 		_dokulen.scale = Vector3(1, 1.7, 1)

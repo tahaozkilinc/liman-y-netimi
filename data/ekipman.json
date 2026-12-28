@@ -5,6 +5,7 @@
     "sure": {"inis": 1.45, "kapma": 0.6, "kaldirma": 1.35, "tasima": 1.0, "bosaltma": 0.75, "donus": 0.95},
     "kopru_hizi": 3.2,
     "ambar_degistirme_farki_ton": 130,
+    "cift_ek": 1.18, "cift_z0": -163, "cift_dis": 2.5, "cift_orta": 3.5, "cift_aralik": 24.5,
     "_aciklama": "sure: cevrim payi; gercek sure = pay x gelistirmedeki cevrim / toplam pay"
   },
   "bunker": {"kapasite": 110},

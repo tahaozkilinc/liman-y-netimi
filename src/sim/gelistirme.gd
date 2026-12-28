@@ -19,6 +19,12 @@ func deger(id: String, alan: String) -> float:
 	return tanim[id]["seviyeler"][seviye[id]][alan]
 
 
+## Bu gelistirmenin 3B model kademesi (0 ilk hal).
+func gorunum(id: String) -> int:
+	var g: Array = tanim[id].get("gorunum", [0])
+	return int(g[mini(seviye[id], g.size() - 1)])
+
+
 ## Siradaki seviyenin verisi; son seviyedeyse bos sozluk.
 func sonraki(id: String) -> Dictionary:
 	var s: Array = tanim[id]["seviyeler"]

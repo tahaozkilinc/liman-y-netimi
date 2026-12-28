@@ -1,8 +1,9 @@
 {
-  "_aciklama": "Gelistirmeler. seviyeler[0] baslangic halidir. sv: gereken liman seviyesi, maliyet: dolar, sure: insaat suresi (sn). etki: [ad, alan, birim, ondalik]. yer: [x, y, z, kamera uzakligi]. gerek: once kurulmasi gereken gelistirme.",
+  "_aciklama": "Gelistirmeler. seviyeler[0] baslangic halidir. sv: gereken liman seviyesi, maliyet: dolar, sure: insaat suresi (sn). etki: [ad, alan, birim, ondalik]. yer: [x, y, z, kamera uzakligi]. gerek: once kurulmasi gereken gelistirme. gorunum: her seviyede kullanilan model kademesi.",
   "liste": [
     {
       "id": "vinc1",
+      "gorunum": [0, 0, 1, 1, 1, 1, 2, 2, 2],
       "ad": "GL_VINC1",
       "simge": "vinc",
       "yer": [8, 13, -125, 190],
@@ -20,7 +21,16 @@
       ]
     },
     {
+      "id": "vinc1b",
+      "ad": "GL_VINC1B",
+      "simge": "vinc",
+      "yer": [8, 13, -135, 230],
+      "etki": [["ETKI_ACIK", "acik", "", 0]],
+      "seviyeler": [{"acik": 0, "bant_c": 1.0}, {"sv": 9, "maliyet": 360000, "sure": 50, "acik": 1, "bant_c": 1.6}]
+    },
+    {
       "id": "kamyon1",
+      "gorunum": [0, 1, 1, 1, 2, 2, 2, 2],
       "ad": "GL_KAMYON1",
       "simge": "kamyon",
       "yer": [-38, 2, -66, 170],
@@ -38,6 +48,7 @@
     },
     {
       "id": "bant",
+      "gorunum": [0, 1, 1, 2, 2, 2],
       "ad": "GL_BANT",
       "simge": "bant",
       "yer": [-20, 8, -160, 200],
@@ -90,6 +101,7 @@
     },
     {
       "id": "vinc2",
+      "gorunum": [0, 1, 1, 2, 2],
       "ad": "GL_VINC2",
       "simge": "vinc",
       "gerek": "rihtim2",
@@ -105,6 +117,7 @@
     },
     {
       "id": "kamyon2",
+      "gorunum": [1, 1, 2, 2],
       "ad": "GL_KAMYON2",
       "simge": "kamyon",
       "gerek": "rihtim2",
@@ -135,6 +148,7 @@
     },
     {
       "id": "romorkor",
+      "gorunum": [0, 1, 1, 1],
       "ad": "GL_ROMORKOR",
       "simge": "gemi",
       "yer": [186, 0, -14, 150],

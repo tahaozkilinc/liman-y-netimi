@@ -35,7 +35,7 @@ func yenile(sim: LimanSim) -> void:
 		var n := sim.rng.randi_range(t["gemi"][0], t["gemi"][1])
 		teklifler.append({"tip": t["id"], "yuk": yuk, "gemi": n, "ton": ton,
 			"serbest": serbest_sure(ton, sim.norm_hizi(), t["id"]),
-			"odul": roundf(n * ton * sim.taban_fiyat(yuk) * t["odul"] / 100.0) * 100.0})
+			"odul": roundf(n * ton * sim.taban_fiyat(yuk) * t["odul"] * sim.itibar_carpani() / 100.0) * 100.0})
 	yeni = true
 	_t = 0.0
 

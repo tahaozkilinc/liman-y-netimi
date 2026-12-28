@@ -30,6 +30,10 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 			Malzeme.ornek(Malzeme.aglar("silolar")["silo_%d" % k], self, _m).position = merkez
 			_iskele(0, merkez, 0.0)
 			toz_en = Vector3(6, 0.5, 12)
+		"vinc1b":
+			merkez = Vector3(h["vinc"]["kenar_x"], 0, Veri.ekipman["vinc"]["cift_z0"])
+			Malzeme.ornek(Malzeme.aglar("vinc")["govde_%d" % sim.gl.gorunum("vinc1")], self, _m).position = merkez
+			toz_en = Vector3(10, 0.5, 8)
 		"mudur":
 			merkez = Vector3(h["ekler"]["ofis"]["x"], 0, h["ekler"]["ofis"]["z"])
 			Malzeme.ornek(Malzeme.aglar("ekler")["ofis"], self, _m).position = merkez
@@ -43,7 +47,7 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 		"rihtim2":
 			Malzeme.ornek(Malzeme.aglar("bolge_rihtim2")["bolge_rihtim2"], self, _m)
 			var v: Dictionary = h["vinc2"]
-			Malzeme.ornek(Malzeme.aglar("vinc2")["ayak"], self, _m).position = Vector3(v["x"], 0, v["z"])
+			Malzeme.ornek(Malzeme.aglar("vinc2")["ayak_0"], self, _m).position = Vector3(v["x"], 0, v["z"])
 			toz_en = Vector3(50, 0.5, 60)
 			merkez = Vector3(268, 0, -60)
 	var yer := merkez if id != "rihtim2" else Vector3.ZERO

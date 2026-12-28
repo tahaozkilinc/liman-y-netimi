@@ -89,7 +89,7 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 			q = Malzeme.poz(y["yanasma"][r], smoothstep(0.0, 1.0, p) * 0.5 + p * 0.5)
 			q.z += sin(_t * 0.13) * 1.6 * (1.0 - smoothstep(0.0, 0.1, p))
 		Gemi.Durum.AYRILMA:
-			q = Malzeme.poz(y["ayrilma"][r], pow(p, 1.35))
+			q = Malzeme.poz(y["terk"] if gemi.kacti else y["ayrilma"][r], pow(p, 1.35))
 		_:
 			q = Malzeme.poz(y["yanasma"][r], 1.0)
 	var draft := lerpf(1.75, 0.15, gemi.oran())

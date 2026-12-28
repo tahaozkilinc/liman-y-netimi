@@ -459,6 +459,33 @@ def rihtim_vinci(ray0=-4.0, ray1=-20.0, gen=15.0, boom_y=27.0, on=27.0, arka=-36
     return m
 
 
+def vinc_kademe(k):
+    """Rihtim vincinin gelistirme kademesi: 0 eski, 1 yenilenmis, 2 dev ve modern."""
+    renk = (rgb('6f7f86'), rgb('2f74b8'), rgb('f3f1ea'))[k]
+    ikinci = (rgb('8d6a4a'), SARI, rgb('e8622a'))[k]
+    m = rihtim_vinci(-4, -20, 15.0, 27.0, (24.5, 27.0, 31.0)[k], (-33.0, -38.0, -41.0)[k], (40.5, 45.0, 52.0)[k], renk, bunker=True,
+                     ev=(rgb('b9ad98'), BEYAZ, rgb('e8622a'))[k], olc=(0.88, 1.0, 1.22)[k])
+    if k >= 1:
+        # bom ucu ve ayaklarda ikaz bantlari, projektorler
+        for s in (1, -1):
+            for x in (-4, -20):
+                m.kutu(x, 4.2, s * 7.3, 1.75, 1.5, 1.75, 'duz', ikinci)
+            for x in (-14, 4, 16):
+                m.kutu(x, 25.2, s * 3.7, 1.3, 0.5, 0.9, 'far', (1, 0.97, 0.85), alt=True)
+        m.cubuk((-5.5, 45.0 if k == 1 else 52.0, 0), (-5.5, 49.5 if k == 1 else 57.5, 0), 0.22, renk=KIRMIZI)
+    if k == 2:
+        for s in (1, -1):
+            # ikinci bom kusagi (kafes) ve genis servis platformu
+            m.kafes((-36, 29.6, s * 2.6), (28, 29.6, s * 2.6), 1.1, 1.5, 14, renk, 0.26, 0.15)
+            m.cubuk((-20, 8.6, s * 7.2), (-4, 8.6, s * 7.2), 0.95, 1.2, ikinci, 'metal')
+            m.kutu(-12, 9.2, s * 8.3, 15.0, 0.2, 1.6, 'izgara', GRI)
+            m.korkuluk([(-19.5, 9.4, s * 9.0), (-4.5, 9.4, s * 9.0)], 1.1, SARI, 3.0, 0.1)
+            m.cubuk((-5.5, 51.6, s * 1.8), (22.0, 28.4, s * 2.6), 0.3, renk=ikinci, uc=False)
+        m.pahli_kutu(-19.5, 28.0, 0, 6.0, 4.0, 7.0, 0.3, 'panel', BEYAZ, 'duz', ikinci)
+        m.kutu(-4, 24.0, 0, 1.8, 1.6, 12.0, 'duz', ikinci, alt=True)
+    return m
+
+
 def vinc_arabasi(renk=MAVI):
     """Araba + operator kabini. y=0 bom alti."""
     m = Ag()
@@ -560,6 +587,27 @@ def portal_bom(L=30.0, renk=rgb('5279a6')):
     u.kafes((L * 0.62, 0, 0), (L, 0, 0), 1.5, 1.1, 4, renk, 0.34, 0.16)
     u.silindir((L, 0.1, -0.7), (L, 0.1, 0.7), 0.75, 0.75, 10, renk=SARI, alt=True)
     return u
+
+
+def portal_kademe(k, L):
+    """Doner vincin gelistirme kademesi: (ayak, ust, bom)."""
+    renk = (rgb('b0573f'), rgb('2f74b8'), rgb('f3f1ea'))[k]
+    ek = (KOYU, SARI, rgb('e8622a'))[k]
+    a, u, b = portal_ayak(renk), portal_ust(renk), portal_bom(L, renk)
+    if k >= 1:
+        for sx in (1, -1):
+            for sz in (1, -1):
+                a.kutu(sx * 4.7, 2.6, sz * 4.7, 1.7, 1.3, 1.7, 'duz', ek)
+            u.kutu(1.9, 17.6, sx * 2.4, 0.9, 0.7, 0.5, 'far', (1, 0.97, 0.85), alt=True)
+        b.kutu(L * 0.98, -0.2, 0, 1.6, 0.9, 1.9, 'cizgili', BEYAZ)
+        u.cubuk((-1.2, 25.6, 0), (-1.2, 29.5, 0), 0.2, renk=KIRMIZI)
+    if k == 2:
+        a.silindir((0, 7.4, 0), (0, 11.4, 0), 2.5, 2.9, 12, 'metal', ek)
+        a.korkuluk([(-3.6, 11.6, 3.6), (3.6, 11.6, 3.6), (3.6, 11.6, -3.6), (-3.6, 11.6, -3.6), (-3.6, 11.6, 3.6)], 1.1, SARI, 2.4, 0.1)
+        u.pahli_kutu(-7.4, 13.2, 0, 3.4, 3.8, 6.2, 0.3, 'panel', ek, 'duz')
+        u.kutu(-2.4, 17.7, 0, 5.0, 1.4, 4.0, 'panel', BEYAZ, ust='duz', ust_renk=ek)
+        b.kafes((0, 1.5, 0), (L * 0.55, 0.9, 0), 1.5, 1.0, 6, ek, 0.3, 0.15)
+    return a, u, b
 
 
 def seyyar_bunker(renk=SARI):
@@ -719,6 +767,34 @@ def dorse_tahil(renk):
     for s in (1, -1):
         m.kutu(s * 0.95, 1.2, z0 - 0.02, 0.4, 0.22, 0.06, 'far', (1, 0.2, 0.15))
     tekerler(m, 1.25, (z0 + 1.0, z0 + 2.2, z0 + 3.4))
+    return m
+
+
+def cekici_kademe(k, i):
+    """Filo kademesi: 1 yenilenmis, 2 tek renk sirket filosu."""
+    renk = ((rgb('2f74b8'), BEYAZ, rgb('e0a83a'))[i % 3], BEYAZ)[k - 1]
+    ek = rgb('dcdcd8') if k == 1 else rgb('e8622a')
+    m = cekici(renk)
+    # ruzgarlik, yan etek, krom boru
+    m.dortgen((-1.15, 3.25, 3.5), (1.15, 3.25, 3.5), (1.1, 4.15, 2.5), (-1.1, 4.15, 2.5), 'duz', ek)
+    m.kutu(0, 3.27, 2.45, 2.3, 0.86, 0.16, 'duz', ek)
+    for s in (1, -1):
+        m.kutu(s * 1.2, 0.45, 1.6, 0.12, 0.7, 2.6, 'duz', ek)
+        m.silindir((s * 0.95, 1.2, 2.1), (s * 0.95, 3.9, 2.1), 0.14, 0.14, 6, renk=rgb('e2e4e6'))
+        m.kutu(s * 0.6, 4.1, 2.75, 0.3, 0.16, 0.16, 'far', (1, 0.8, 0.3))
+    if k == 2:
+        m.kutu(0, 1.45, 3.6, 2.54, 0.3, 2.34, 'duz', ek)
+    return m
+
+
+def dorse_kademe(k):
+    renk = rgb('d6dcdf') if k == 1 else BEYAZ
+    ek = rgb('2f74b8') if k == 1 else rgb('e8622a')
+    m = dorse_tahil(renk)
+    for s in (1, -1):
+        m.kutu(s * 1.3, 2.1 if k == 1 else 1.9, -3.9, 0.05, 0.4 if k == 1 else 0.85, 9.5, 'duz', ek)
+        if k == 2:
+            m.kutu(s * 1.25, 0.5, -2.2, 0.08, 0.62, 5.0, 'duz', ek)
     return m
 
 

@@ -86,7 +86,7 @@ static func etki_yazisi(gl: Gelistirme, g: Dictionary) -> String:
 	var son := gl.sonraki(g["id"])
 	var m := []
 	for e in g["etki"]:
-		var t: String = TranslationServer.translate(e[0])
+		var t: String = TranslationServer.translate(e[0] if e[1] != "acik" else "ETKI_ACIK_" + g["id"].to_upper())
 		if e[1] == "acik":
 			m.append(t)
 			continue

@@ -5,7 +5,8 @@ extends RefCounted
 enum Durum { GIRIS, DEMIR, YANASMA, BAGLAMA, CALISMA, KAPAMA, AYRILMA, GITTI }
 
 const SAKLA := ["no", "ad", "model", "yuk", "ambar", "ambar_ilk", "durum", "t", "sure", "kapak", "kazanc", "rihtim",
-	"serbest", "gecen", "prim_c", "ceza_c", "sozlesme", "deger", "sirada"]
+	"serbest", "gecen", "prim_c", "ceza_c", "sozlesme", "deger", "sirada",
+	"sabir", "sabir_ilk", "uyari", "kacti"]
 
 var no := 0
 var ad := ""
@@ -26,6 +27,15 @@ var prim_c := 1.0            ## erken bitirme primi carpani
 var ceza_c := 1.0            ## demuraj carpani
 var sozlesme := false
 var deger := 0.0             ## malin taban degeri
+var sabir := 0.0             ## demirde daha ne kadar bekler (sn)
+var sabir_ilk := 0.0         ## 0: henuz islemiyor
+var uyari := 0               ## verilen sabir uyarisi sayisi
+var kacti := false           ## beklemekten bikip yukuyle gitti
+
+
+## Kalan sabir orani (1 tam). Sabri islemeyen gemide hep 1.
+func sabir_orani() -> float:
+	return clampf(sabir / sabir_ilk, 0.0, 1.0) if sabir_ilk > 0.0 else 1.0
 
 
 func toplam() -> float:
