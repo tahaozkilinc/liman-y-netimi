@@ -52,6 +52,8 @@ func ilerlet(dt: float, sim: LimanSim) -> void:
 	if aktif["asama"] == "karar":
 		if aktif["tur"] in ["ariza", "gumruk"]:
 			durma[aktif["rihtim"]] = 9999.0
+		elif aktif["tur"] == "tir" and _tir(sim):
+			_tir(sim).ariza = 9999.0
 		if aktif["t"] >= float(tanim(aktif["tur"])["karar_sn"]) or sim.uzakta:
 			karar(int(tanim(aktif["tur"])["varsayilan"]), sim, "BILDIRIM_OLAY_GEC")
 	elif aktif["t"] >= aktif["sure"]:
@@ -73,11 +75,34 @@ func _calisan(sim: LimanSim) -> Array:
 
 ## Tanker rihtiminda vinc yoktur, oraya vinc arizasi gelmez.
 func _duracak(tur: String, sim: LimanSim) -> Array:
-	return _calisan(sim).filter(func(g: Gemi) -> bool: return tur != "ariza" or not g.sivi())
+	return _calisan(sim).filter(func(g: Gemi) -> bool: return tur != "ariza" or not (g.sivi() or g.yukle))
+
+
+## Yolda kalabilecek tirlar: kapiya gelen ya da yuklu cikan, hemzemin gecitte olmayan. [hat no, tir no]
+func _tir_adayi(sim: LimanSim) -> Array:
+	var l := []
+	for h in sim.hatlar:
+		for k in h.kamyonlar:
+			var yolda := (k.durum == Kamyon.Durum.GELIYOR and k.s > 60.0) or (k.durum == Kamyon.Durum.GIDIYOR and k.s < h.s_tarti2 + 70.0) or k.durum == Kamyon.Durum.KANTARA
+			if yolda and k.v > 4.0 and not h.gecit.any(func(g: Array) -> bool: return k.s > g[0] - 14.0 and k.s < g[1] + 14.0):
+				l.append([h.no, k.no])
+	return l
+
+
+## Olaydaki tir; yoksa null.
+func _tir(sim: LimanSim) -> Kamyon:
+	if aktif.is_empty() or aktif["tur"] != "tir":
+		return null
+	for k in sim.hatlar[aktif["hat"]].kamyonlar:
+		if k.no == aktif["tir"]:
+			return k
+	return null
 
 
 func _olur(tur: String, sim: LimanSim) -> bool:
 	match tur:
+		"tir":
+			return not _tir_adayi(sim).is_empty()
 		"ariza", "gumruk":
 			return not _duracak(tur, sim).is_empty()
 		"firsat":
@@ -113,6 +138,14 @@ func baslat(tur: String, sim: LimanSim) -> void:
 		var g: Gemi = l[sim.rng.randi() % l.size()]
 		aktif["rihtim"] = g.rihtim
 		aktif["gemi"] = g.ad
+	elif tur == "tir":
+		var l := _tir_adayi(sim)
+		if l.is_empty():
+			aktif = {}
+			return
+		var q2: Array = l[sim.rng.randi() % l.size()]
+		aktif["hat"] = q2[0]
+		aktif["tir"] = q2[1]
 	elif tur == "firsat":
 		aktif["yuk"] = _bol_mal(sim)
 		if aktif["yuk"] == "":
@@ -139,12 +172,24 @@ func karar(i: int, sim: LimanSim, neden := "", ucret_c := 1.0) -> void:
 		sim._isle("olay", -u)
 	var sonuc := "BILDIRIM_%s_%d" % [aktif["tur"].to_upper(), i]
 	match aktif["tur"]:
+		"tir":
+			aktif["sure"] = float(q["sure"][i]) * _atolye(sim)
+			if _tir(sim):
+				_tir(sim).ariza = aktif["sure"]
 		"ariza", "gumruk":
-			aktif["sure"] = float(q["sure"][i])
+			aktif["sure"] = float(q["sure"][i]) * (_atolye(sim) if aktif["tur"] == "ariza" else 1.0)
 			durma[aktif["rihtim"]] = aktif["sure"]
 			if aktif["tur"] == "gumruk" and i == 1 and sim.rng.randf() < float(q["risk"]):
 				sim._isle("ceza", -roundf(aktif["olcek"] * float(q["ceza_dk"])))
 				sonuc = "BILDIRIM_GUMRUK_CEZA"
+		"elektrik":
+			aktif["sure"] = float(q["sure"][i])
+			if i == 1:
+				tempo = float(q["tempo"])
+		"denetim":
+			var iyi := i == 0 or sim.rng.randf() < float(q["basari"])
+			sim.itibar_degis(float(q["itibar_iyi" if iyi else "itibar"]))
+			sonuc = "BILDIRIM_DENETIM_IYI" if iyi else "BILDIRIM_DENETIM_CEZA"
 		"grev":
 			aktif["sure"] = 0.0
 			if i == 1:
@@ -173,6 +218,11 @@ func karar(i: int, sim: LimanSim, neden := "", ucret_c := 1.0) -> void:
 		_bitir(sim)
 
 
+## Bakim atolyesi onarimlari kisaltir.
+static func _atolye(sim: LimanSim) -> float:
+	return 1.0 - sim.gl.deger("atolye", "kisalma") / 100.0
+
+
 func _ad(a: Dictionary, sim: LimanSim) -> Variant:
 	if a["yuk"] != "":
 		return "@" + sim._y[a["yuk"]]["ad"]
@@ -191,6 +241,10 @@ func _bitir(sim: LimanSim) -> void:
 			sim.bildirim.emit("BILDIRIM_FIRTINA_HASAR", ["$" + Tema.sayi(roundf(aktif["olcek"] * float(q["hasar_dk"])))], "kotu")
 		else:
 			sim.bildirim.emit("BILDIRIM_FIRTINA_BITTI", [], "iyi")
+	elif t == "tir":
+		sim.bildirim.emit("BILDIRIM_TIR_YOLDA", [], "iyi")
+	elif t == "elektrik" and tempo < 1.0:
+		sim.bildirim.emit("BILDIRIM_ELEKTRIK_GELDI", [], "iyi")
 	elif t == "grev" and tempo < 1.0:
 		sim.bildirim.emit("BILDIRIM_GREV_BITTI", [], "iyi")
 	tempo = 1.0

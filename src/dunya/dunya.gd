@@ -13,6 +13,7 @@ var kamera: LimanKamera
 var gemiler := {}          ## no -> GemiGorsel
 var vinc: VincGorsel
 var vinc2: Vinc2Gorsel
+var yukleyici: YukleyiciGorsel
 var vinc_b: VincGorsel        ## 1. rihtimin ikinci vinci
 var kont: KonteynerGorsel     ## konteyner terminali; kurulunca olusur
 var sivi: SiviGorsel          ## sivi terminali
@@ -29,6 +30,7 @@ var _su: ShaderMaterial
 var _zemin_m: ShaderMaterial
 var _zemin_ag: Dictionary
 var _su_kapak: Array[MeshInstance3D] = []
+var _su_uc: Array = []
 var _rihtim_isaret: Array[Node3D] = []
 var _rihtim_m: StandardMaterial3D
 var _bolge := {}            ## id -> {"bos": Node3D, "dolu": Node3D ya da null}
@@ -156,6 +158,8 @@ func _su_kur() -> void:
 		_su_parca(Rect2(delik.position.x, dis.position.y, delik.size.x, delik.position.y - dis.position.y))
 		_su_parca(Rect2(delik.position.x, delik.end.y, delik.size.x, dis.end.y - delik.end.y))
 		_su_kapak.append(_su_parca(delik))
+		# kisa gemide ambarin onu ve arkasi suyla kapanir
+		_su_uc.append([_su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0))), _su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0)))])
 		x = delik.end.x
 	_su_parca(Rect2(x, dis.position.y, dis.end.x - x, dis.size.y))
 
@@ -315,7 +319,11 @@ func _gelisimler() -> void:
 		add_child(vinc_b)
 		vinc_b.kur(Veri.harita, Veri.yukler["misir"])
 		_gelisim.erase("vinc1")
-	for id in ["vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc"]:
+	if sim.ihracat.acik and yukleyici == null:
+		yukleyici = YukleyiciGorsel.new()
+		add_child(yukleyici)
+		yukleyici.kur(Veri.harita)
+	for id in ["ihracat", "vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc"]:
 		var sv: int = sim.gl.seviye[id]
 		if _gelisim.get(id, -1) == sv or (id == "vinc2" and vinc2 == null) or (kont == null and id in ["sts", "istifci", "cekici", "kapi"]) \
 				or (sivi == null and id in ["pompa", "boru", "kamyon3"]) or (ray == null and id in ["lokomotif", "istasyon"]) or (id == "dvinc" and derin == null):
@@ -324,6 +332,9 @@ func _gelisimler() -> void:
 		_gelisim[id] = sv
 		var k := sim.gl.gorunum(id) if id != "kapi" else mini(sv, 1)
 		match id:
+			"ihracat":
+				if yeni and yukleyici:
+					VincGorsel.kutla(yukleyici, yukleyici.position + Vector3(4, 10, 0), 16.0)
 			"vinc1":
 				for v in [vinc, vinc_b]:
 					if v:
@@ -512,6 +523,13 @@ func guncelle(dt: float, sim_dt: float) -> void:
 		var rg := sim.rihtimdaki_gemi(n)
 		var gg: GemiGorsel = gemiler.get(rg.no) if rg else null
 		_su_kapak[n].visible = rg == null or not rg.rihtimda()
+		var bos: float = 30.0 - [7.6, 17.6, 30.0][rg.ambar_say() - 1] if rg else 0.0
+		for j in 2:
+			var u: MeshInstance3D = _su_uc[n][j]
+			u.visible = not _su_kapak[n].visible and bos > 0.1
+			if u.visible:
+				u.scale.z = bos
+				u.position.z = float(Veri.harita["rihtimlar"][n]["z"]) + (30.0 - bos * 0.5) * (1.0 if j == 0 else -1.0)
 		var v: Variant = vinc if n == 0 else vinc2
 		if v == null:
 			continue
@@ -523,6 +541,12 @@ func guncelle(dt: float, sim_dt: float) -> void:
 			if sim_dt > 0.0:
 				w.guncelle(isk, gg, sim_dt)
 	var hy := sim.iskeleler[0].hat_yuk
+	if yukleyici:
+		var ig := sim.rihtimdaki_gemi(0)
+		yukleyici.guncelle(sim.ihracat, gemiler.get(ig.no) if ig and ig.yukle else null, sim_dt)
+		if hy == "" and ig and ig.yukle:
+			hy = ig.yuk
+			yukleyici.boya(Veri.yukler[hy])
 	if hy != "" and hy != _hat:
 		_hat = hy
 		bant.boya(Veri.yukler[_hat])

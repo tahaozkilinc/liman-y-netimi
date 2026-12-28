@@ -5,9 +5,12 @@
   "ara_sn": [380, 680],
   "turler": {
     "ariza": {"sv": 4, "agirlik": 3, "simge": "gelistir", "ucret_dk": [1.2, 0.25], "sure": [15, 85], "karar_sn": 60, "varsayilan": 1},
+    "tir": {"sv": 4, "agirlik": 2.2, "simge": "kamyon", "ucret_dk": [0.7, 0.0], "sure": [12, 70], "karar_sn": 45, "varsayilan": 1},
     "gumruk": {"sv": 5, "agirlik": 2.5, "simge": "sozlesme", "ucret_dk": [0.9, 0.0], "sure": [10, 75], "karar_sn": 60, "varsayilan": 1, "risk": 0.25, "ceza_dk": 0.9},
     "firtina": {"sv": 6, "agirlik": 2, "simge": "yagmur", "ucret_dk": [0.0, 0.0], "sure": [70, 80], "karar_sn": 45, "varsayilan": 1, "tempo": 0.85, "risk": 0.55, "hasar_dk": 2.6, "hasar_sn": 60},
     "firsat": {"sv": 5, "agirlik": 2, "simge": "piyasa", "ucret_dk": [0.0, 0.0], "sure": [120, 0], "karar_sn": 60, "varsayilan": 1, "fiyat_c": 1.18},
-    "grev": {"sv": 9, "agirlik": 1.5, "simge": "mudur", "ucret_dk": [2.2, 0.9], "sure": [0, 130], "karar_sn": 75, "varsayilan": 1, "basari": 0.55, "tempo": 0.4, "itibar": -3}
+    "grev": {"sv": 9, "agirlik": 1.5, "simge": "mudur", "ucret_dk": [2.2, 0.9], "sure": [0, 130], "karar_sn": 75, "varsayilan": 1, "basari": 0.55, "tempo": 0.4, "itibar": -3},
+    "elektrik": {"sv": 19, "agirlik": 2, "simge": "uyari", "ucret_dk": [1.4, 0.0], "sure": [0, 110], "karar_sn": 45, "varsayilan": 1, "tempo": 0.45},
+    "denetim": {"sv": 22, "agirlik": 1.5, "simge": "sozlesme", "ucret_dk": [1.2, 0.0], "sure": [0, 0], "karar_sn": 75, "varsayilan": 1, "basari": 0.5, "itibar_iyi": 3, "itibar": -4}
   }
 }

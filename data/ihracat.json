@@ -1,0 +1,16 @@
+{
+  "_aciklama": "Dokme ihracat. teklif_sn: siparisin gecerli kaldigi sure. topla_sn: malin silolarda birikmesi icin taninan sure. fiyat_c: ton fiyatinin piyasa tabanina orani (sabitlenir). ton_c: ortalama gemi yukune orani. silo_pay: siparis silolarin en cok bu kadarini tutar. park_z: yukleyicinin bos dururken yeri. bant_sn: bandin silodan gemiye dolma suresi.",
+  "ilk_sn": 40,
+  "ara_sn": 330,
+  "teklif_sn": 300,
+  "topla_sn": 900,
+  "fiyat_c": [1.55, 1.95],
+  "ton_c": [0.55, 0.95],
+  "silo_pay": 0.4,
+  "itibar_iptal": -2,
+  "park_z": -84,
+  "hiz": 2.6,
+  "kol_sn": 5.0,
+  "bant_sn": 9.0,
+  "mal_yok_sn": 12
+}

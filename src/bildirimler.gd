@@ -69,7 +69,7 @@ static func planla(sim: LimanSim, yerel := yerel_an()) -> Array:
 				ekle.call("tank", t[0], _tr("TB_TANK").format([_tr(str(arg[0]).trim_prefix("@"))]))
 			"BILDIRIM_YANLIS_ISTIF":
 				ekle.call("istif", t[0], _tr("TB_YANLIS_ISTIF"))
-			"OLAY_ARIZA", "OLAY_GUMRUK", "OLAY_FIRTINA", "OLAY_FIRSAT", "OLAY_GREV":
+			"OLAY_ARIZA", "OLAY_TIR", "OLAY_GUMRUK", "OLAY_FIRTINA", "OLAY_FIRSAT", "OLAY_GREV", "OLAY_ELEKTRIK", "OLAY_DENETIM":
 				if not k.ekip.calisiyor("teknik", k):
 					ekle.call("olay", t[0], _tr("TB_OLAY").format([_tr(ad)]))
 	k.bildirim.connect(dinle)

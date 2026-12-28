@@ -343,6 +343,8 @@ func _dev_vinc() -> void:
 func _gemi(g: Gemi) -> void:
 	var y: Dictionary = Veri.yukler[g.yuk]
 	_baslik.text = g.ad
+	if g.yukle:
+		_baslik.text = "%s: %s" % [tr("IHRACAT_GEMISI"), g.ad]
 	var sozl := tr("SOZLESMELI") if g.sozlesme else ""
 	_dur(tr("SIRADA" if g.sirada else "DURUM_" + Gemi.Durum.keys()[g.durum]), Tema.UYARI if g.durum == Gemi.Durum.DEMIR or g.sirada else Tema.VURGU)
 	var bos := g.toplam() - g.kalan()
@@ -350,17 +352,21 @@ func _gemi(g: Gemi) -> void:
 	if g.durum < Gemi.Durum.CALISMA:
 		_dolgu(_cubuk, Tema.UYARI if g.durum == Gemi.Durum.DEMIR else Tema.VURGU, _cubuk.value)
 	var kon := g.konteyner()
+	var sira := 0
 	for i in 3:
-		_ambarlar[i][0].get_parent().visible = not kon or i < 2
+		_ambarlar[i][0].get_parent().visible = i < 2 if kon else g.ambar_ilk[i] > 0.0
 		if kon and i < 2:
 			var n := g.kutular.size() if i == 0 else g.ihrac - g.yuklenen.size()
 			var ilk := g.hareket_ilk - g.ihrac if i == 0 else g.ihrac
 			_ambarlar[i][0].text = tr("KUTU_INECEK" if i == 0 else "KUTU_BINECEK").format([n])
 			_dolgu(_ambarlar[i][1], y["renk_c"] if i == 0 else y["renk2_c"], float(n) / maxf(ilk, 1.0))
 			continue
-		_ambarlar[i][0].text = "%s %d: %s t" % [tr("BOLME" if g.sivi() else "AMBAR"), i + 1, Tema.sayi(g.ambar[i])]
+		sira += 1 if g.ambar_ilk[i] > 0.0 else 0
+		_ambarlar[i][0].text = "%s %d: %s t" % [tr("BOLME" if g.sivi() else "AMBAR"), sira, Tema.sayi(g.ambar[i])]
 		_dolgu(_ambarlar[i][1], y["renk_c"], g.ambar[i] / maxf(g.ambar_ilk[i], 1.0))
 	var calis := g.durum == Gemi.Durum.CALISMA
+	if g.yukle and calis:
+		_dur(tr("DURUM_YUKLEME") if sim.ihracat.neden == "IH_YUKLUYOR" else tr(sim.ihracat.neden), Tema.VURGU if sim.ihracat.neden != "BEKLE_YAGMUR" else Tema.UYARI)
 	if g.kacti:
 		_dur(tr("DURUM_KACTI"), Tema.KOTU)
 	var demir := g.durum == Gemi.Durum.DEMIR
@@ -382,9 +388,9 @@ func _gemi(g: Gemi) -> void:
 	var pr := sim.prim_hesabi(g, ek)
 	_hucreler([
 		["KUTU" if kon else "TONAJ", "%s / %s%s" % [Tema.sayi(bos), Tema.sayi(g.toplam()), "" if kon else " t"]],
-		["SABIR", tr("RUH_%d" % ruh), ruh_renk] if demir else (["HAREKET", "%s sn" % Tema.sayi(sim.konteyner.hareket_sn(), 1)] if kon else ["POMPA", "%s t/sn" % Tema.sayi(sim.sivi.olcum if calis else sim.sivi.hiz(g.yuk), 1)] if g.sivi() else ["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(g.rihtim) if calis else 0.0), tr("BIRIM_TON_SAAT")]]),
+		["SABIR", tr("RUH_%d" % ruh), ruh_renk] if demir else (["HAREKET", "%s sn" % Tema.sayi(sim.konteyner.hareket_sn(), 1)] if kon else ["POMPA", "%s t/sn" % Tema.sayi(sim.sivi.olcum if calis else sim.sivi.hiz(g.yuk), 1)] if g.sivi() else ["ETKI_YUKLEME", "%s t/sn" % Tema.sayi(sim.ihracat.akis if calis else sim.ihracat.ton_sn, 1)] if g.yukle else ["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(g.rihtim) if calis else 0.0), tr("BIRIM_TON_SAAT")]]),
 		["KALAN_SURE", kal],
-		["KACAN_DEGER", Tema.para(g.kalan() * sim.fiyat(g.yuk)), Tema.KOTU] if g.kacti else ["TASIMA_BEDELI" if kon else "MAL_DEGERI", Tema.para(g.toplam() * sim.fiyat(g.yuk) if g.durum < Gemi.Durum.CALISMA else g.kazanc)],
+		["KACAN_DEGER", Tema.para(g.kalan() * (g.fiyat if g.yukle else sim.fiyat(g.yuk))), Tema.KOTU] if g.kacti else ["TASIMA_BEDELI" if kon else "MAL_DEGERI", Tema.para(g.toplam() * (g.fiyat if g.yukle else sim.fiyat(g.yuk)) if g.durum < Gemi.Durum.CALISMA else g.kazanc)],
 		["GECIKME" if gec else "SERBEST", _sure_yaz(absf(g.serbest - g.gecen)), Tema.KOTU if gec else (Tema.UYARI if g.gecen > g.serbest * 0.75 else Tema.YAZI)],
 		["ITIBAR", "-" + Tema.sayi(-float(Veri.denge["itibar"]["kacan"]) / 20.0, 1), Tema.KOTU] if g.kacti else ["DEMURAJ" if pr < 0.0 else "PRIM", ("" if bitti else "~") + Tema.para(pr), Tema.KOTU if pr < 0.0 else Tema.IYI]])
 	_not.visible = demir or sozl != ""
@@ -527,6 +533,12 @@ func _depo() -> void:
 func _kamyon(k: Kamyon) -> void:
 	_baslik.text = tr("KAMYON_BASLIK")
 	_dur(tr(["KAMYON_GELIYOR", "KAMYON_TARTI", "KAMYON_DOLUMA", "KAMYON_DOLUM", "KAMYON_KANTARA", "KAMYON_TARTI", "KAMYON_GIDIYOR"][k.durum]))
+	if k.ariza > 0.0:
+		_dur(tr("KAMYON_ARIZA"), Tema.KOTU)
+	elif k.ek > 0.0:
+		_dur(tr(k.ek_neden), Tema.UYARI)
+	elif k.durum <= Kamyon.Durum.TARTI_BOS and k.bekle > 1.5:
+		_dur(tr("KAMYON_SIRADA"), Tema.UYARI)
 	if sim.hatlar[2].kamyonlar.has(k):
 		_baslik.text = tr("TANKER_BASLIK")
 	var kap := float(Veri.ekipman["kamyon"]["kapasite"])

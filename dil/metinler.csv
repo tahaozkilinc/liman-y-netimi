@@ -684,7 +684,7 @@ OLAY_ARIZA_0,Dış servis: hızlı {0}
 OLAY_ARIZA_1,Kendi ekibin: yavaş {0}
 OLAY_GUMRUK,Gümrük kontrolü
 OLAY_GUMRUK_A,Müfettişler {0} gemisini incelemek istiyor.
-OLAY_GUMRUK_S,"{0} kontrol ediliyor, boşaltma durdu."
+OLAY_GUMRUK_S,"{0} kontrol ediliyor, iş durdu."
 OLAY_GUMRUK_0,Müşavir tut: hızlı {0}
 OLAY_GUMRUK_1,Kontrolü bekle: ceza çıkabilir
 OLAY_FIRTINA,Fırtına
@@ -809,3 +809,91 @@ URUN_KASA1,Küçük kasa
 URUN_KASA2,Orta kasa
 URUN_KASA3,Büyük kasa
 TESEKKUR,Teşekkürler!
+OLAY_TIR,Tır yolda kaldı
+OLAY_TIR_A,"Bir tırın lastiği patladı, arkasında sıra uzuyor."
+OLAY_TIR_S,"Tır onarılıyor, arkadakiler bekliyor."
+OLAY_TIR_0,Çekici çağır: hızlı {0}
+OLAY_TIR_1,Şoför halletsin: yavaş
+BILDIRIM_TIR_0,"Çekici geldi, yol birazdan açılıyor"
+BILDIRIM_TIR_1,"Şoför lastiği değiştiriyor, sıra bekleyecek"
+BILDIRIM_TIR_YOLDA,"Tır yola çıktı, sıra ilerliyor"
+BILDIRIM_TIR_BEKLEDI,Kapıda çok bekleyen şoförlere {0} bekleme parası ödendi
+TIR_SIRA,Tır sırası: {0}
+TIR_EVRAK,Evrak eksik
+TIR_FAZLA,"Fazla yük, yeniden tartılıyor"
+KAMYON_ARIZA,Yolda kaldı
+KAMYON_SIRADA,Kapıda sıra bekliyor
+YUK_PIRINC,Pirinç
+YUK_KAHVE,Kahve
+GL_IHRACAT,Gemi Yükleme Hattı
+GL_ATOLYE,Bakım Atölyesi
+ETKI_YUKLEME,Yükleme
+ETKI_ATOLYE,Onarım kısalır
+ETKI_ACIK_IHRACAT,"Silodaki malı gemiye yükler. Siparişler piyasadan pahalıya alınır"
+AC_IHRACAT,"Gemi yükleme hattı: silodaki malı ihraç et"
+AC_ATOLYE,Bakım atölyesi ve saha yazılımı
+AC_PIRINC,"Yeni yük: pirinç. İkinci soğutmalı bölme"
+AC_YUKLEME2,"Daha hızlı gemi yükleme, tır kapısı ve istif makineleri"
+AC_KAHVE,"Yeni yük: kahve. Dört kat istif"
+AC_YUKLEME3,En hızlı gemi yükleme ve STS vinçler
+GOREV_IHRACAT,Gemi yükleme hattını kur
+GOREV_IHRACAT_1,İlk ihracat gemini yükle
+GOREV_IHRACAT_4,4 ihracat gemisi yükle
+GOREV_ATOLYE,Bakım atölyesini kur
+GOREV_OLAY_8,8 liman olayını çöz
+GOREV_SOZLESME_6,6 sözleşme bitir
+GOREV_IHRACAT_TON,12.000 ton mal ihraç et
+GOREV_KZAMAN_15,15 konteyner gemisini zamanında bitir
+GOREV_KAMYON_600,600 kamyon yolla
+GOREV_IHRAC_200,200 ihraç konteyneri yükle
+GOREV_GEMI_80,80 gemi tamamla
+GN_IHRACAT,{0} ihracat gemisi yükle
+BS_IHRACAT,{0} ihracat gemisi yükle
+OLAY_ELEKTRIK,Elektrik kesintisi
+OLAY_ELEKTRIK_A,Şebeke çöktü. Jeneratör kirala ya da vinçler yavaş çalışsın.
+OLAY_ELEKTRIK_S,"Elektrik zayıf, vinçler yavaş çalışıyor."
+OLAY_ELEKTRIK_0,Jeneratör kirala {0}
+OLAY_ELEKTRIK_1,Bekle: iş yavaşlar
+BILDIRIM_ELEKTRIK_0,Jeneratörler devrede
+BILDIRIM_ELEKTRIK_1,Vinçler zayıf elektrikle çalışıyor
+BILDIRIM_ELEKTRIK_GELDI,"Elektrik geldi, vinçler tam hızda"
+OLAY_DENETIM,Liman denetimi
+OLAY_DENETIM_A,Bakanlık denetçileri kapıda. Hazırlık yaparsan itibarın artar.
+OLAY_DENETIM_S,Denetim sürüyor.
+OLAY_DENETIM_0,Hazırlan {0}
+OLAY_DENETIM_1,Olduğu gibi göster: riskli
+BILDIRIM_DENETIM_IYI,"Denetim iyi geçti, itibarın arttı"
+BILDIRIM_DENETIM_CEZA,"Denetçiler eksik buldu, itibarın düştü"
+KASA_IHRACAT,Dökme ihracat
+BILDIRIM_IHRACAT_TEKLIF,"İhracat siparişi: {0} ton {1}. Sözleşme sayfasına bak"
+BILDIRIM_IHRACAT_GEMI,"{0} {1} almaya geliyor"
+BILDIRIM_IHRACAT_IPTAL,"Mal yetişmedi, ihracat siparişi iptal oldu"
+BILDIRIM_YUKLEME_BASLADI,{0}: yükleme başladı
+BILDIRIM_HATA_IHRACAT,{0} ihracat siparişini kaçırdı
+IH_BASLIK,İhracat siparişi
+IH_ACIKLAMA,"Alıcı, silolarındaki malı bu sabit fiyattan alacak. Kabul edersen mal kamyonlara verilmez, gemi için birikir."
+IH_OZET,{0} ton {1}
+IH_FIYAT,Sabit fiyat
+IH_PIYASA,Bugünkü piyasa
+IH_TUTAR,Toplam
+IH_GECERLI,Teklif süresi
+IH_KABUL,Kabul et
+IH_REDDET,Reddet
+IH_BIRIKEN,Biriken mal
+IH_KALAN_SURE,Kalan süre
+IH_TOPLA,Mal birikiyor
+IH_HAZIR,"Mal hazır, gemi çağrılıyor"
+IH_GEMI,{0} yükleniyor
+IH_YOLDA,{0} limana geliyor
+IH_YOK,Yeni ihracat siparişi bekleniyor.
+IH_KUR,"Gemi yükleme hattını kurarsan silolarındaki malı ihraç edebilirsin (seviye {0})."
+IH_BOS,Bekliyor
+IH_BITTI,Yükleme bitti
+IH_DURDU,Durdu
+IH_BANT,Bant boşalıyor
+IH_YURUYOR,Yükleyici ambar değiştiriyor
+IH_HAZIRLIK,Bant doluyor
+IH_MAL_YOK,Siloda mal kalmadı
+IH_YUKLUYOR,Yüklüyor
+IHRACAT_GEMISI,İhracat
+DURUM_YUKLEME,YÜKLENİYOR

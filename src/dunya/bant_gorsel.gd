@@ -11,6 +11,9 @@ var _toz: CPUParticles3D
 var _rihtim_boy := 0.0
 var _ek: Array[MeshInstance3D] = []
 var _x := 0.0
+var _z0 := 0.0
+var _geri := 0.0            ## yuklemede bant ters doner (m)
+var _zaman := 0.0
 
 
 func kur(h: Dictionary) -> void:
@@ -18,6 +21,7 @@ func kur(h: Dictionary) -> void:
 	var r: Dictionary = h["bant"]["rihtim"]
 	var e: Dictionary = h["bant"]["egik"]
 	_x = r["x"]
+	_z0 = r["z0"]
 	_rihtim_boy = absf(r["z1"] - r["z0"])
 	var a := Vector3(r["x"], r["y"], r["z0"])
 	var b := Vector3(r["x"], r["y"], r["z1"])
@@ -83,9 +87,20 @@ func guncelle(sim: LimanSim, bunker_z: float, bunker2_z := 0.0) -> void:
 	for i in n:
 		var once := sim.bant[i - 1] if i > 0 else 0.0
 		_dizi[i] = lerpf(sim.bant[i], once, kes) / tam * 0.9
+	var ih := sim.ihracat
+	if ih.hazirlik > 0.0:
+		# silodan yukleyiciye: once dolar, is bitince silo tarafindan bosalir
+		_geri += float(Veri.ekipman["bant"]["hiz"]) * clampf(sim.zaman - _zaman, 0.0, 0.5)
+		var bas := clampf((_z0 - ih.z) / hb, 0.0, float(n))
+		var isliyor := ih.neden in ["IH_HAZIRLIK", "IH_YUKLUYOR", "IH_YURUYOR", "BEKLE_KAPAK"]
+		for i in n:
+			var o := lerpf(float(n), bas, ih.hazirlik) if isliyor else bas
+			var s := float(n) if isliyor else lerpf(bas, float(n), ih.hazirlik)
+			_dizi[i] = maxf(_dizi[i], clampf(i - o + 1.0, 0.0, 1.0) * clampf(s - i, 0.0, 1.0) * 0.72)
+	_zaman = sim.zaman
 	for m in _m:
 		m.set_shader_parameter("kutle", _dizi)
-		m.set_shader_parameter("kayma", fmod(sim.bant_kayma, 600.0))
+		m.set_shader_parameter("kayma", fposmod(sim.bant_kayma - _geri, 600.0))
 	var ak := sim.iskeleler[0].bunker > 0.01 and sim.bant_calisiyor
 	_dokulen.visible = ak
 	_dokulen2.visible = ak and sim.iskeleler[0].vincler.size() > 1

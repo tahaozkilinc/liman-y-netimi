@@ -163,6 +163,8 @@
       "etki": [["ETKI_TONAJ", "tonaj", "%", 0]],
       "seviyeler": [{"tonaj": 0}, {"sv": 13, "maliyet": 420000, "sure": 0, "tonaj": 10}, {"sv": 15, "maliyet": 700000, "sure": 0, "tonaj": 20}, {"sv": 17, "maliyet": 1100000, "sure": 0, "tonaj": 30}]
     },
+    {"id": "ihracat", "ad": "GL_IHRACAT", "simge": "gemi", "gerek": "silo", "yer": [6, 8, -100, 200], "etki": [["ETKI_ACIK", "acik", "", 0], ["ETKI_YUKLEME", "ton_sn", "t/sn", 0]], "seviyeler": [{"acik": 0, "ton_sn": 0}, {"sv": 11, "maliyet": 420000, "sure": 45, "acik": 1, "ton_sn": 5}, {"sv": 19, "maliyet": 1500000, "sure": 0, "acik": 1, "ton_sn": 8}, {"sv": 23, "maliyet": 3000000, "sure": 0, "acik": 1, "ton_sn": 11}, {"sv": 27, "maliyet": 5200000, "sure": 0, "acik": 1, "ton_sn": 15}]},
+    {"id": "atolye", "ad": "GL_ATOLYE", "simge": "gelistir", "yer": [-58, 5, -90, 160], "etki": [["ETKI_ATOLYE", "kisalma", "%", 0]], "seviyeler": [{"kisalma": 0}, {"sv": 20, "maliyet": 1500000, "sure": 0, "kisalma": 25}, {"sv": 24, "maliyet": 3600000, "sure": 0, "kisalma": 45}, {"sv": 28, "maliyet": 6200000, "sure": 0, "kisalma": 60}]},
     {
       "id": "konteyner",
       "ad": "GL_KONTEYNER",

@@ -495,6 +495,13 @@ func _olaya_git() -> void:
 	if a["rihtim"] >= 0:
 		dunya.kamera.birak()
 		dunya.kamera.odakla(dunya.vinc_yeri(a["rihtim"]), 300.0)
+	elif a["tur"] == "tir":
+		var k := sim.olaylar._tir(sim)
+		if k:
+			var y := sim.hatlar[a["hat"]].yol.konum(k.s)
+			sekme("liman")
+			dunya.kamera.birak()
+			dunya.kamera.odakla(Vector3(y.x, 0, y.y), 170.0)
 	elif a["tur"] == "firsat":
 		sayfa_ac("piyasa")
 	else:
@@ -553,7 +560,7 @@ func _rozetler() -> void:
 		if sim.gelistirme_durumu(g["id"]) == "":
 			n += 1
 	_rozet_koy("gelistir", str(n) if n > 0 else "")
-	_rozet_koy("sozlesme", "!" if sim.sozlesme.yeni and sim.sozlesme.aktif.is_empty() else "")
+	_rozet_koy("sozlesme", "!" if sim.ihracat.yeni or (sim.sozlesme.yeni and sim.sozlesme.aktif.is_empty()) else "")
 	var b := sim.bekleyen_gemi()
 	_rozet_koy("gemi", "!" if b and b.rihtim < 0 else "")
 	var eg := 0
@@ -879,7 +886,7 @@ func _ogretici_hedef() -> Variant:
 
 ## Ogretici gorevinin istedigi sekme yanip soner.
 func _sekme_isareti() -> void:
-	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir", "konteyner": "gelistir", "sts2": "gelistir", "sivi": "gelistir", "demiryolu": "gelistir", "derin": "gelistir", "egitim": "ekip",
+	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir", "ihracat": "gelistir", "atolye": "gelistir", "ihracat_1": "sozlesme", "ihracat_4": "sozlesme", "sozlesme_6": "sozlesme", "konteyner": "gelistir", "sts2": "gelistir", "sivi": "gelistir", "demiryolu": "gelistir", "derin": "gelistir", "egitim": "ekip",
 		"tut": "piyasa", "sozlesme": "sozlesme"}.get(_gorev_gor, "")
 	if ad == "gelistir" and not _rozet["gelistir"][0].visible:
 		ad = ""

@@ -543,7 +543,7 @@ def guney_sirt(agaclar):
             p = np.array([-420 + rng.random() * 980, 238 + rng.random() ** 1.4 * 90])
         x, z = p
         d = YAMAC_YOLU.distance(Point(x, z))
-        if z < 233 or d < 7.6 or any(math.hypot(x - a, z - b) < 12.5 for a, b in evler) or 168 < x < 188 and z < 240:
+        if z < 233 or d < 7.6 or any(math.hypot(x - a, z - b) < 12.5 for a, b in evler) or 168 < x < 188 and z < 240 or 101 < x < 123 and z < 272:
             continue
         evler.append((x, z))
         tip = int(rng.integers(100))
@@ -1594,11 +1594,12 @@ def hareketli():
     renkler = {'gemi_dokme_a': (rgb('2e333d'), rgb('ad5a42'), M.KIRMIZI), 'gemi_dokme_b': (rgb('2f5876'), rgb('9a5442'), rgb('e0a83a')),
                'gemi_dokme_c': (rgb('8c2f2a'), rgb('7f8f82'), rgb('2f5d86'))}
     for ad, (r, g, b) in renkler.items():
-        gemi = M.dokme_gemi(r, g, baca=b)
         kap = M.kapak_paneli(tuple(min(1, q * 1.08) for q in g))
-        golge_pisir([gemi], None, mesafe=14, taban=0.15)
         golge_pisir([kap], None, mesafe=4, taban=0.3)
-        glb_yaz(os.path.join(MODEL, ad + '.glb'), [('govde', gemi, (0, 0, 0)), ('kapak', kap, (0, 0, 0))])
+        for n, tur in ((3, 'dokme'), (2, 'orta'), (1, 'koster')):
+            gemi = M.dokme_gemi(r, g, baca=b, ambar=n)
+            golge_pisir([gemi], None, mesafe=14, taban=0.15)
+            glb_yaz(os.path.join(MODEL, ad.replace('dokme', tur) + '.glb'), [('govde', gemi, (0, 0, 0)), ('kapak', kap, (0, 0, 0))])
     yk = M.yuk_yuzeyi(M.AMBAR_YG, M.AMBAR_YU, 8, 10, 1.3, 2)
     yk2 = M.yuk_yuzeyi(1.16, 4.7, 4, 12, 0.55, 3)
     yk3 = M.yuk_yuzeyi(1.55, 1.55, 5, 5, 0.75, 4)
@@ -1634,6 +1635,10 @@ def hareketli():
     bar.cubuk((0, 0, 0), (3.9, 0, 0), 0.16, renk=(1, 1, 1), bolge='cizgili')
     bar.kutu(-0.2, -1.1, 0, 0.6, 1.4, 0.6, 'duz', M.SARI)
     glb_yaz(os.path.join(MODEL, 'bariyer.glb'), [('bariyer', bar, (0, 0, 0))])
+    yk = M.gemi_yukleyici()
+    for q, y in zip(yk[:2], (0.0, None)):
+        golge_pisir([q], y, mesafe=7, taban=0.3)
+    glb_yaz(os.path.join(MODEL, 'yukleyici.glb'), [(ad, q, (0, 0, 0)) for ad, q in zip(('govde', 'kol', 'boru'), yk)])
     huni = M.seyyar_bunker()
     donen = []
     for k in range(3):

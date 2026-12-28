@@ -14,6 +14,8 @@ var _s_bekle := 0.0
 var _bekle := 0.0
 var gecit: Array = []               ## hemzemin gecitler: [giris s, cikis s]
 var gecit_kapali := false
+var rng: RandomNumberGenerator      ## bos ise kantarda aksilik cikmaz
+var bekleme_ucreti := 0             ## bu adimda bekleme parasi isteyen sofor sayisi
 var _e: Dictionary
 
 
@@ -73,7 +75,7 @@ func dolumdaki(a: int) -> Kamyon:
 
 
 func yolla(kno: int) -> bool:
-	if _bekle > 0.0 or kamyonlar.size() >= azami:
+	if _bekle > 0.0 or kamyonlar.size() >= azami + int(_e["sira"]):
 		return false
 	var y := Kamyon.new()
 	y.no = kno
@@ -83,10 +85,39 @@ func yolla(kno: int) -> bool:
 	return true
 
 
+## Kantari gecmis, cikis kantarini henuz birakmamis arac sayisi.
+func iceride() -> int:
+	var n := 0
+	for k in kamyonlar:
+		if k.durum >= Kamyon.Durum.DOLUMA:
+			n += 1
+	return n
+
+
+## Giris kapisinda duran kamyonlar (ilk siradaki basta).
+func sira() -> Array[Kamyon]:
+	return kamyonlar.filter(func(k: Kamyon) -> bool: return k.durum <= Kamyon.Durum.TARTI_BOS and k.bekle > 1.5)
+
+
+func arizali() -> Kamyon:
+	for k in kamyonlar:
+		if k.ariza > 0.0:
+			return k
+	return null
+
+
+func _aksilik(k: Kamyon, oran: String, neden: String) -> void:
+	if rng and rng.randf() < float(_e[oran]):
+		k.ek = float(_e["aksilik_sn"])
+		k.ek_neden = neden
+
+
 ## doldur(kamyon, dt) -> bitti mi; sat(kamyon) cikis kantarinda cagrilir.
 func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 	_bekle -= dt
+	bekleme_ucreti = 0
 	var on_s := INF
+	var ic := iceride()
 	for k in kamyonlar:
 		var hedef := INF
 		k.t += dt
@@ -96,10 +127,14 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 				if k.s >= s_tarti1 - 0.15:
 					k.durum = Kamyon.Durum.TARTI_BOS
 					k.t = 0.0
+					_aksilik(k, "evrak_olasi", "TIR_EVRAK")
 			Kamyon.Durum.TARTI_BOS:
 				hedef = s_tarti1
-				if k.t >= _e["tarti_sn"]:
+				# sahada yer yoksa sira kapida uzar
+				if k.t >= _e["tarti_sn"] + k.ek and ic < maxi(azami - int(_e["yolda_pay"]), 2):
 					k.durum = Kamyon.Durum.DOLUMA
+					k.ek = 0.0
+					ic += 1
 			Kamyon.Durum.DOLUMA:
 				if k.agiz < 0:
 					hedef = _s_bekle
@@ -119,15 +154,20 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 				if k.s >= s_tarti2 - 0.15:
 					k.durum = Kamyon.Durum.TARTI_DOLU
 					k.t = 0.0
+					_aksilik(k, "fazla_olasi", "TIR_FAZLA")
 			Kamyon.Durum.TARTI_DOLU:
 				hedef = s_tarti2
-				if k.t >= _e["tarti_sn"]:
+				if k.t >= _e["tarti_sn"] + k.ek:
+					k.ek = 0.0
 					sat.call(k)
 					k.durum = Kamyon.Durum.GIDIYOR
-		if gecit_kapali:
-			for g in gecit:
-				var on: float = g[0] - 7.5
-				# durabilecek mesafedeyse gecidin onunde bekler
+		if k.ariza > 0.0:
+			k.ariza = maxf(0.0, k.ariza - dt)
+			hedef = k.s
+		for g in gecit:
+			var on: float = g[0] - 7.5
+			# kapaliysa ya da ilerisi doluysa, durabilecek mesafedeyse gecidin onunde bekler
+			if gecit_kapali or on_s - float(_e["takip"]) < g[1] + 11.5:
 				if k.s <= on + 0.1 and on - k.s >= k.v * k.v / (2.0 * _e["ivme"]) * 0.85 - 0.1:
 					hedef = minf(hedef, on)
 		# hareket: hedefte dur, onundekini takip et
@@ -139,6 +179,11 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 		if mes < 0.12:
 			k.v = 0.0
 			k.s = maxf(k.s, son) if son < INF else k.s
+		if k.durum <= Kamyon.Durum.TARTI_BOS and k.v < 0.3:
+			var b := k.bekle
+			k.bekle += dt
+			if floorf(k.bekle / float(_e["ucret_sn"])) > floorf(b / float(_e["ucret_sn"])):
+				bekleme_ucreti += 1
 		on_s = k.s
 	if not kamyonlar.is_empty() and kamyonlar[0].s >= yol.uzunluk - 0.5:
 		kamyonlar.remove_at(0)

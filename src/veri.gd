@@ -17,6 +17,7 @@ var sivi: Dictionary
 var demiryolu: Dictionary
 var derin: Dictionary
 var olaylar: Dictionary
+var ihracat: Dictionary
 var ekip: Dictionary
 var hedefler: Dictionary
 var dukkan: Dictionary
@@ -51,6 +52,7 @@ func yukle() -> void:
 	konteyner = json_oku("res://data/konteyner.json")
 	sivi = json_oku("res://data/sivi.json")
 	derin = json_oku("res://data/derin.json")
+	ihracat = json_oku("res://data/ihracat.json")
 	olaylar = json_oku("res://data/olaylar.json")
 	ekip = json_oku("res://data/ekip.json")
 	hedefler = json_oku("res://data/hedefler.json")

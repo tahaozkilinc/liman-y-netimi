@@ -7,7 +7,7 @@ enum Durum { GIRIS, DEMIR, YANASMA, BAGLAMA, CALISMA, KAPAMA, AYRILMA, GITTI }
 const SAKLA := ["no", "ad", "model", "yuk", "ambar", "ambar_ilk", "durum", "t", "sure", "kapak", "kazanc", "rihtim",
 	"serbest", "gecen", "prim_c", "ceza_c", "sozlesme", "deger", "sirada",
 	"sabir", "sabir_ilk", "uyari", "kacti",
-	"ozel", "tur", "kutular", "yuklenen", "ihrac", "ihrac_no", "hareket_ilk"]
+	"ozel", "tur", "yukle", "fiyat", "kalite", "kutular", "yuklenen", "ihrac", "ihrac_no", "hareket_ilk"]
 
 var no := 0
 var ad := ""
@@ -34,6 +34,9 @@ var uyari := 0               ## verilen sabir uyarisi sayisi
 var kacti := false           ## beklemekten bikip yukuyle gitti
 var ozel := false            ## haftanin gemisi
 var tur := "dokme"           ## dokme, konteyner, sivi ya da dev; konteynerde kalan() ve toplam() kutu sayisidir
+var yukle := false           ## bos gelir, silodan doldurulur (dokme ihracat)
+var fiyat := 0.0             ## ihracatta anlasilan ton fiyati
+var kalite := 1.0
 var kutular: Array = []      ## indirilecek kutular (yuva: guvertedeki yeri)
 var yuklenen: Array = []     ## bu limanda yuklenen ihrac kutulari
 var ihrac := 0               ## yuklenecek kutu sayisi
@@ -57,6 +60,19 @@ func dokme() -> bool:
 	return tur == "dokme"
 
 
+## Kac ambari var: kucuk yuku tek ambarli koster, buyugunu uc ambarli gemi getirir.
+func ambar_say() -> int:
+	var n := 0
+	for t0 in ambar_ilk:
+		n += 1 if t0 > 0.0 else 0
+	return clampi(n, 1, 3) if dokme() else 3
+
+
+## Ambarlarin gemi ortasina gore yeri. Iki ambarlida 0. ve 2. ambar ortaya yakindir.
+func ambar_yeri(temel: Array) -> Array:
+	return [temel[0] * 0.5, 0.0, temel[2] * 0.5] if ambar_say() == 2 else temel
+
+
 ## Kalan sabir orani (1 tam). Sabri islemeyen gemide hep 1.
 func sabir_orani() -> float:
 	return clampf(sabir / sabir_ilk, 0.0, 1.0) if sabir_ilk > 0.0 else 1.0
@@ -71,6 +87,13 @@ func toplam() -> float:
 func kalan() -> float:
 	if konteyner():
 		return kutular.size() + ihrac - yuklenen.size()
+	if yukle:
+		return maxf(0.0, toplam() - icinde())
+	return icinde()
+
+
+## Ambarlarda o an duran mal.
+func icinde() -> float:
 	return ambar[0] + ambar[1] + ambar[2]
 
 

@@ -231,14 +231,29 @@ func _teknik(dt: float, sim: LimanSim) -> void:
 ## Usta bir amirin secimi.
 func _en_iyi_secim(a: Dictionary, sim: LimanSim) -> int:
 	match a["tur"]:
-		"firtina", "firsat", "grev":
+		"firtina", "firsat", "grev", "elektrik", "denetim":
 			return 0
+		"tir":
+			# arkasinda kuyruk varsa cekici cagirir
+			return 0 if sim.hatlar[a["hat"]].kamyonlar.size() > 5 else 1
 	# ariza, gumruk: gemi yetismeyecekse hizlisina para ver
 	var g := sim.rihtimdaki_gemi(a["rihtim"])
 	return 0 if g and g.gecen + sim.kalan_sure(g) + 60.0 > g.serbest and g.deger * 0.05 > a["ucret"][0] * 0.5 else 1
 
 
 func _sozlesme(dt: float, sim: LimanSim) -> void:
+	var ih := sim.ihracat
+	if not ih.siparis.is_empty() and ih.siparis["asama"] == "teklif":
+		var q := _dusun("sozlesme", "ihracat", dt, sim)
+		if not q.is_empty():
+			# hatada siparisi kacirir
+			if q["hata"]:
+				ih.reddet()
+				_hata("sozlesme", 0.0, "BILDIRIM_HATA_IHRACAT", [], sim)
+			else:
+				ih.kabul(sim)
+	else:
+		_plan.erase("ihracat")
 	var s := sim.sozlesme
 	if not s.aktif.is_empty() or s.teklifler.is_empty():
 		_plan.erase("sozlesme")

@@ -129,6 +129,12 @@ func _adim(a: Dictionary) -> void:
 	if a.has("olay"):
 		ana.sim.olaylar.aktif = {}
 		ana.sim.olaylar.baslat(a["olay"], ana.sim)
+	if a.has("ihracat"):
+		# siparis kabul edilmis, mal hazir: [yuk, ton]
+		var ii: Ihracat = ana.sim.ihracat
+		ana.sim.silolar[0] = {"yuk": a["ihracat"][0], "ton": 600.0, "kalite": 1.0}
+		ana.sim.silolar[1] = {"yuk": a["ihracat"][0], "ton": 600.0, "kalite": 1.0}
+		ii.siparis = {"yuk": a["ihracat"][0], "ton": float(a["ihracat"][1]), "fiyat": 72.0, "t": 0.0, "asama": a["ihracat"][2] if a["ihracat"].size() > 2 else "hazir", "gemi": ""}
 	if a.has("dev_gemi"):
 		var dg: Gemi = ana.sim._dev_uret({"yuk": "cevher", "ton": 9000})
 		ana.sim.rihtim_ver(dg, 4)

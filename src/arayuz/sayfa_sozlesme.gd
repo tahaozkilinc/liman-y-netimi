@@ -8,6 +8,7 @@ const RENK := {"guvenli": Color(0.38, 0.83, 0.50), "dengeli": Color(0.30, 0.68, 
 
 var _iz := ""
 var _sure_l: Label
+var _ih := {}               ## ihracat kartinin tazelenen parcalari
 
 
 func _tazele() -> void:
@@ -17,12 +18,18 @@ func _tazele() -> void:
 		_sure_l.text = tr("TEKLIF_SURE").format([Tema.sure(float(Veri.sozlesmeler["yenileme_sn"]) - s._t)])
 	if s.yeni and visible:
 		s.yeni = false
-	var iz := "%d|%s|%s|%s" % [sim.liman_seviyesi, s.aktif, s.teklifler, visible]
+	var ih := sim.ihracat
+	if ih.yeni and visible:
+		ih.yeni = false
+	_ihracat_tazele()
+	var iz := "%d|%s|%s|%s|%s|%s" % [sim.liman_seviyesi, s.aktif, s.teklifler, visible, ih.acik, "" if ih.siparis.is_empty() else ih.siparis["asama"] + ih.siparis["gemi"]]
 	if iz == _iz:
 		return
 	_iz = iz
 	_temizle(icerik)
 	_sure_l = null
+	_ih = {}
+	_ihracat()
 	if sim.liman_seviyesi < int(Veri.sozlesmeler["acilis_seviyesi"]):
 		_not(tr("SZ_KILITLI").format([int(Veri.sozlesmeler["acilis_seviyesi"])]))
 	elif not s.aktif.is_empty():
@@ -34,6 +41,76 @@ func _tazele() -> void:
 		_sure_l = Tema.yazi("", 25, Tema.SOLUK)
 		_sure_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		icerik.add_child(_sure_l)
+
+
+## Ihracat siparisi: teklif, birikme ya da yukleme.
+func _ihracat() -> void:
+	var ih := sim.ihracat
+	if not ih.acik:
+		if sim.liman_seviyesi >= int(sim.gl.tanim["ihracat"]["seviyeler"][1]["sv"]) - 1:
+			_not(tr("IH_KUR").format([int(sim.gl.tanim["ihracat"]["seviyeler"][1]["sv"])]))
+		return
+	var p := satir_kutusu(Color(Tema.VURGU, 0.08), Color(Tema.VURGU, 0.55))
+	icerik.add_child(p)
+	var v := Tema.kutu_sutun(8)
+	p.add_child(v)
+	v.add_child(Tema.yazi(tr("IH_BASLIK"), 34, Tema.VURGU, true))
+	if ih.siparis.is_empty():
+		v.add_child(Tema.yazi(tr("IH_YOK"), 27, Tema.SOLUK))
+		return
+	var q := ih.siparis
+	v.add_child(Tema.yazi(tr("IH_OZET").format([Tema.sayi(q["ton"]), tr(Veri.yukler[q["yuk"]]["ad"])]), 29))
+	var pf := sim.fiyat(q["yuk"])
+	_izgara(v, [["IH_FIYAT", "$%s/t" % Tema.sayi(q["fiyat"], 0), Tema.IYI if q["fiyat"] > pf else Tema.KOTU], ["IH_PIYASA", "$%s/t" % Tema.sayi(pf, 0)], ["IH_TUTAR", Tema.para(q["fiyat"] * q["ton"]), Tema.IYI]])
+	var l := Tema.yazi("", 27, Tema.SOLUK)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if q["asama"] == "teklif":
+		l.text = tr("IH_ACIKLAMA")
+		v.add_child(l)
+		var s := Tema.yazi("", 26, Tema.UYARI)
+		v.add_child(s)
+		var h := Tema.kutu_satir(12)
+		v.add_child(h)
+		for i in 2:
+			var b := dugme(tr("IH_KABUL" if i == 0 else "IH_REDDET"), 260)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if i == 0:
+				Tema.dugme_stili(b, "", Color(0.10, 0.45, 0.76), Color(0.42, 0.78, 1.0))
+			b.pressed.connect(func() -> void:
+				if i == 0:
+					sim.ihracat.kabul(sim)
+					imzalandi.emit()
+				else:
+					sim.ihracat.reddet()
+				_tazele())
+			h.add_child(b)
+		_ih = {"sure": s}
+	else:
+		var c := Tema.cubuk(Tema.VURGU, 18)
+		v.add_child(c)
+		v.add_child(l)
+		_ih = {"cubuk": c, "yazi": l}
+	_ihracat_tazele()
+
+
+func _ihracat_tazele() -> void:
+	var q := sim.ihracat.siparis
+	if q.is_empty() or _ih.is_empty():
+		return
+	if _ih.has("sure") and q["asama"] == "teklif":
+		_ih["sure"].text = "%s: %s" % [tr("IH_GECERLI"), Tema.sure(float(Veri.ihracat["teklif_sn"]) - q["t"])]
+	elif _ih.has("cubuk") and q["asama"] != "teklif":
+		var g := sim.ihracat.gemi(sim)
+		var b: float = g.oran() if g else clampf(sim.stok(q["yuk"]) / float(q["ton"]), 0.0, 1.0)
+		_ih["cubuk"].value = b
+		var a := Tema.sayi(b * float(q["ton"]))
+		match q["asama"]:
+			"topla":
+				_ih["yazi"].text = "%s: %s / %s t   %s: %s" % [tr("IH_BIRIKEN"), a, Tema.sayi(q["ton"]), tr("IH_KALAN_SURE"), Tema.sure(float(Veri.ihracat["topla_sn"]) - q["t"])]
+			"hazir":
+				_ih["yazi"].text = tr("IH_HAZIR")
+			_:
+				_ih["yazi"].text = tr("IH_GEMI" if g and g.durum >= Gemi.Durum.CALISMA else "IH_YOLDA").format([q["gemi"]])
 
 
 func _not(m: String) -> void:

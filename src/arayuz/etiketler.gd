@@ -145,6 +145,23 @@ func _draw() -> void:
 		if p != null:
 			_cip(p, [[tr(sim.gl.tanim[id]["ad"]), 24, Tema.YAZI, true], ["%s  %s" % [tr("INSAAT"), Tema.sure(i["sure"] - i["t"])], 22, Tema.UYARI, false]],
 				Tema.ZEMIN, Tema.UYARI, "gelistir", Tema.UYARI, sim.gl.ilerleme(id), Tema.UYARI)
+	# tirlar: yolda kalan, kantarda takilan ve kapidaki sira
+	for h in sim.hatlar:
+		for k in h.kamyonlar:
+			if k.ariza > 0.0 or (k.ek > 0.0 and uz < 330.0):
+				var y2 := h.yol.konum(k.s)
+				var p = _ekran(Vector3(y2.x, 6.5, y2.y))
+				if p != null:
+					var kal: float = sim.olaylar.aktif["sure"] - sim.olaylar.aktif["t"] if k.ariza > 0.0 and k.ariza < 999.0 and not sim.olaylar.aktif.is_empty() else (0.0 if k.ariza > 0.0 else k.ek + float(Veri.ekipman["kamyon"]["tarti_sn"]) - k.t)
+					var renk := Tema.KOTU if k.ariza > 0.0 else Tema.UYARI
+					_cip(p, [[tr("KAMYON_ARIZA") if k.ariza > 0.0 else tr(k.ek_neden), 24, Tema.YAZI, true]] + ([[Tema.sure(kal), 22, renk, true]] if kal > 0.0 else []), Tema.ZEMIN, renk, "uyari", renk)
+		var sira := h.sira()
+		if sira.size() > 1 and uz < 420.0 and sira[0].ek <= 0.0 and h.arizali() == null:
+			var y3 := h.yol.konum(sira[0].s)
+			var p = _ekran(Vector3(y3.x, 7.0, y3.y))
+			if p != null:
+				var uzun: bool = sira[0].bekle > 40.0
+				_cip(p, [[tr("TIR_SIRA").format([sira.size()]), 24, Tema.YAZI, true], [Tema.sure(sira[0].bekle), 22, Tema.UYARI if uzun else Tema.SOLUK, false]], Tema.ZEMIN, Tema.UYARI if uzun else Tema.CIZGI, "kamyon", Tema.UYARI if uzun else Tema.VURGU)
 	# gemiler
 	for gv in dunya.gemiler.values():
 		var g: Gemi = gv.gemi
@@ -152,7 +169,7 @@ func _draw() -> void:
 		if p == null:
 			continue
 		var y: Dictionary = Veri.yukler[g.yuk]
-		var ust := [("%s: %s" % [tr("OZEL_GEMI"), g.ad]) if g.ozel else g.ad, 26, Tema.UYARI if g.ozel else Tema.YAZI, true]
+		var ust := [("%s: %s" % [tr("OZEL_GEMI"), g.ad]) if g.ozel else (("%s: %s" % [tr("IHRACAT_GEMISI"), g.ad]) if g.yukle else g.ad), 26, Tema.UYARI if g.ozel else Tema.YAZI, true]
 		var kon := g.konteyner()
 		if g.durum == Gemi.Durum.DEMIR:
 			var v := 0.5 + 0.5 * sin(_t * 5.0)

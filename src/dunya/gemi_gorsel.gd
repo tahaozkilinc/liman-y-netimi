@@ -15,6 +15,7 @@ var _iz: DumenIzi
 var _duman: CPUParticles3D
 var _dev_kapak: Array[MeshInstance3D] = []
 var _ad: Label3D
+var _az: Array = []           ## ambarlarin gemi boyunca yeri
 var _onceki := Vector3.ZERO
 var _t := 0.0
 var yari := Vector2(8.4, 49.0)  ## yari en, yari boy
@@ -35,9 +36,16 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		yari = Vector2(10.0, 61.0)
 	elif g.dev():
 		yari = Vector2(13.6, 82.5)
+	else:
+		yari = [Vector2(7.4, 29.0), Vector2(8.0, 39.0), Vector2(8.4, 49.0)][g.ambar_say() - 1]
+	_az = g.ambar_yeri(harita["ambar_z"])
 	var mm := Malzeme.mal(yuk)
 	for i in (3 if g.dokme() else 0):
-		var z: float = harita["ambar_z"][i]
+		if g.ambar_ilk[i] <= 0.0:
+			_kapak.append([])
+			_yuk.append(null)
+			continue
+		var z: float = _az[i]
 		var cift := []
 		for s in 2:
 			var kok := Node3D.new()
@@ -70,7 +78,7 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 				_dev_kapak.append(k)
 	_iz = DumenIzi.new()
 	add_child(_iz)
-	_iz.kur(34 if g.dokme() else (54 if g.dev() else 42), 95)
+	_iz.kur(yari.x * 4.0 if g.dokme() else (54 if g.dev() else 42), 95)
 	_iz.position = Vector3(0, 0.12, 5.0 - yari.y)
 	_duman = VincGorsel.toz_yap(Color(0.30, 0.31, 0.34, 0.75), 20, 6.5)
 	_duman.emission_sphere_radius = 0.6
@@ -85,7 +93,7 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 	_duman.damping_max = 0.4
 	_duman.scale_amount_max = 1.8
 	add_child(_duman)
-	_duman.position = Vector3(0, 24.8, -65.2) if g.dev() else (Vector3(0, 20.0, -53.5) if g.konteyner() else (Vector3(0, 18.5, -52.7) if g.sivi() else Vector3(0, 15.2, -42.7)))
+	_duman.position = Vector3(0, 24.8, -65.2) if g.dev() else (Vector3(0, 20.0, -53.5) if g.konteyner() else (Vector3(0, 18.5, -52.7) if g.sivi() else Vector3(0, 15.2 if g.ambar_say() > 1 else 12.3, 6.3 - yari.y)))
 	for s in [1, -1]:
 		var l := Label3D.new()
 		l.text = g.ad.replace("MV ", "").to_upper()
@@ -125,7 +133,7 @@ func yuk_y(i: int) -> float:
 
 
 func ambar_dunya(i: int) -> Vector3:
-	return to_global(Vector3(0, 6, _harita["ambar_z"][i]))
+	return to_global(Vector3(0, 6, _az[i]))
 
 
 func _ek() -> String:
@@ -171,7 +179,7 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 		var h := 1.0 - pow(1.0 - p, 1.7) if gemi.durum == Gemi.Durum.GIRIS else 1.0
 		_giris = h if _giris < 0.0 else lerpf(_giris, h, 1.0 - exp(-dt * 0.9))
 	var q := durak(gemi.durum, p)
-	var draft := 1.0 if gemi.konteyner() else lerpf(2.6 if gemi.dev() else 1.75, 0.15, gemi.oran())
+	var draft := 1.0 if gemi.konteyner() else lerpf(2.6 if gemi.dev() else 1.75, 0.15, 1.0 - gemi.oran() if gemi.yukle else gemi.oran())
 	var su: float = _harita["su_y"]
 	position = Vector3(q.x, su - draft + sin(_t * 0.55) * 0.09, q.y)
 	rotation = Vector3(sin(_t * 0.42) * 0.0035, deg_to_rad(q.z), sin(_t * 0.6) * 0.006)
@@ -210,6 +218,8 @@ func guncelle(dt: float, sim_dt: float) -> void:
 				y.position.y = lerpf(3.0, 9.6, _seviye[i])
 				for t in 2:
 					_dev_kapak[i * 4 + j * 2 + t].position.x = (1.0 if t == 0 else -1.0) * smoothstep(0.0, 1.0, gemi.kapak[i]) * 7.9
+			continue
+		if _yuk[i] == null:
 			continue
 		var k: float = gemi.kapak[i]
 		_yuk[i].visible = gemi.ambar[i] > 0.0 and k > 0.02
