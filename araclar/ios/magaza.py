@@ -1,5 +1,6 @@
 """App Store sayfasini taslak olarak doldurur. Incelemeye GONDERMEZ, satin alma urunu acmaz.
   durum DOSYA   magazadaki su anki kaydi yazdirir, hicbir seyi degistirmez
+  cokme DOSYA   TestFlight cokme kayitlarinin teknik kismini yazdirir (kisi bilgisi yazilmaz)
   yukle DOSYA   magaza/metin.json ve magaza/goruntu icerigini taslak surume yazar
 Ortam: asc.py ile ayni."""
 import hashlib
@@ -83,6 +84,35 @@ def durum(dosya):
     print('URUNLER', [kisa(p['attributes']) for p in m.al(f'apps/{m.u["id"]}/inAppPurchasesV2', limit=50)])
 
 
+def cokme(dosya):
+    m = Magaza(dosya)
+    y = {b['id']: b['attributes']['version'] for b in m.al('builds', **{'filter[app]': m.u['id'], 'limit': 20, 'sort': '-uploadedDate'})}
+    print('YAPIMLAR', y)
+    try:
+        l = m.al(f'apps/{m.u["id"]}/betaFeedbackCrashSubmissions', limit=10, sort='-createdDate')
+    except RuntimeError as e:
+        print('COKME LISTESI ALINAMADI', e)
+        l = []
+    print('COKME BILDIRIMI', len(l))
+    for c in l:
+        a = c['attributes']
+        print('=====', a.get('createdDate'), a.get('deviceModel'), a.get('osVersion'), 'acik kaldigi ms', a.get('appUptimeInMilliseconds'))
+        try:
+            t = m.al(f'betaFeedbackCrashSubmissions/{c["id"]}/crashLog')['attributes']['logText'].splitlines()
+        except RuntimeError as e:
+            print(e)
+            continue
+        i = next((i for i, x in enumerate(t) if 'Crashed:' in x), 0)
+        bas = [x for x in t[:60] if x.startswith(('Version:', 'Exception', 'Termination', 'Triggered', 'Last Exception', 'OS Version', 'Launch Time', 'Date/Time'))]
+        print('\n'.join(bas + t[i:i + 40])[:6000])
+    for i, v in list(y.items())[:3]:
+        try:
+            for q in m.al(f'builds/{i}/diagnosticSignatures', limit=5):
+                print('TANI', v, q['attributes'])
+        except RuntimeError as e:
+            print('TANI', v, str(e)[:160])
+
+
 def goruntuler(m, yer, klasor):
     """Ayni ozetli goruntuler zaten yukluyse dokunmaz."""
     dosyalar = sorted(os.path.join(klasor, f) for f in os.listdir(klasor) if f.endswith('.jpg'))
@@ -163,6 +193,6 @@ def yukle(dosya):
 
 if __name__ == '__main__':
     try:
-        {'durum': durum, 'yukle': yukle}[sys.argv[1]](sys.argv[2])
+        {'durum': durum, 'cokme': cokme, 'yukle': yukle}[sys.argv[1]](sys.argv[2])
     except RuntimeError as h:
         asc.dur(str(h))
