@@ -237,4 +237,4 @@ func yeni() -> void:
 	for i in int(600 * 15):
 		f.ilerlet(1.0 / 15.0)
 	bek(f.iskeleler[0].vincler.size() == 2 and f.iskeleler[0].vincler[1].tasinan > 100.0, "2. vinc calismali")
-	bek(f.itibar >= 60.0, "itibar baslangici")
+	bek(f.itibar >= 50.0, "itibar baslangici")

@@ -7,6 +7,7 @@
   "egitim_sv": [10, 11, 13, 16, 19, 23, 28, 34, 40],
   "maas_gun": 2500,
   "maas_c": 1.35,
+  "duyuru_ara_sn": 200,
   "op_gecikme_sn": 25,
   "op_zarar": 0.015,
   "elle_sn": 240,

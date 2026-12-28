@@ -80,7 +80,9 @@ func _olay(ad: String, _m: float) -> void:
 			cal("tren")
 		"kutu_indirildi", "ihrac_yuklendi":
 			cal("kutu", _uzak(dunya.rihtim_yeri(2)))
-		"sizinti", "yanlis_vana", "yanlis_istif":
+		"gunluk_gorev", "hafta_gemisi":
+			cal("iyi")
+		"sizinti", "yanlis_vana", "yanlis_istif", "olay_basladi":
 			cal("uyari")
 
 

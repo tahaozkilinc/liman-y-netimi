@@ -191,6 +191,7 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 		gemi.append(DenizYolu.kutu(Vector2(g.position.x, g.position.z), g.rotation.y, g.yari.x, g.yari.y))
 	var hedefler: Array = [null, null, null]
 	var bagli: Array = [null, null, null]       # halatla baglanilan gemi
+	var cekilen := {}               # gemi donusunu bitirene kadar bekleme yerine donen
 	var esas := false
 	var serit := {}                 # manevradaki gemi ile rihtimi arasindaki su: romorkor girmez
 	for g in gorseller.values():
@@ -240,9 +241,10 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 					p = g.position + Vector3((1.0 if i == 0 else -1.0) * maxf(g.yari.y * 0.59 * sn, 9.0), 0, -(g.yari.y * c + g.yari.x * sn + PAY_ARKA + yari.y))
 					yon = 0.0
 					# batida kalan romorkor yetisemez: gemi donusunu bitirene kadar bekleme yerinde durur
-					if gm.ilerleme() > 0.25 and gm.ilerleme() < 0.93 and _rom[i]["n"].position.x < 74.0 and _rom[i]["n"].position.z > g.position.z:
+					if gm.ilerleme() < 0.93 and _rom[i]["n"].position.x < 74.0 and _rom[i]["n"].position.z > g.position.z:
 						var bk: Array = _bekleme(i)
 						hedefler[i] = [Vector2(bk[0], bk[1]), deg_to_rad(bk[2])]
+						cekilen[i] = true
 						continue
 					if gm.ilerleme() < 0.72:
 						# gemi donerken supurecegi suyun disinda, dogu tarafinda bekler
@@ -269,7 +271,7 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 				r["t"] = 0.35
 				var engel := gemi.map(func(k: Dictionary) -> Dictionary: return DenizYolu.sis(k, yari.y + PAY - 1.2, yari.y + PAY + 3.0))
 				r["ara"] = DenizYolu.ara_nokta(p, h[0], engel, yol)
-				if not serit.is_empty() and hedefler[i]:
+				if not serit.is_empty() and hedefler[i] and not cekilen.has(i):
 					var ac2: Vector2 = serit["acik"]
 					var en := Vector2(ac2.y, ac2.x).abs()
 					var ya: float = serit["a"] * absf(ac2.x) + serit["b"] * absf(ac2.y)

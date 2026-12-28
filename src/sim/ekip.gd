@@ -16,6 +16,7 @@ var elle := {}                  ## yuk -> oyuncunun kendi kararina uyulan sure
 var _plan := {}                 ## bekleyen is -> {"t", "hata"}
 var _satis_t := 0.0
 var _iste := {}                 ## ise basladigi haber verilen roller
+var _duyuru := {}
 var _d: Dictionary
 
 
@@ -121,7 +122,10 @@ func _hata(rol: String, tutar: float, metin: String, arg: Array, sim: LimanSim) 
 	if tutar > 0.0:
 		u = -sim._isle("olay", -roundf(tutar / 10.0) * 10.0)
 	zarar[rol] += u
-	sim.bildirim.emit(metin, ["@EKIP_" + rol.to_upper(), "$" + Tema.sayi(u)] + arg, "kotu")
+	# ayni gorevlinin hatalari ust uste yazilmaz; tutar yine deftere ve Ekip sayfasina islenir
+	if sim.zaman - float(_duyuru.get(rol, -INF)) >= float(_d["duyuru_ara_sn"]):
+		_duyuru[rol] = sim.zaman
+		sim.bildirim.emit(metin, ["@EKIP_" + rol.to_upper(), "$" + Tema.sayi(u)] + arg, "kotu")
 	sim.olay.emit("ekip_hatasi", 1)
 
 
