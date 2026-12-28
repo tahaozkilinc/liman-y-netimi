@@ -178,6 +178,8 @@ func _draw() -> void:
 				(rr if ruh > 0 else Tema.UYARI).lerp(Tema.CIZGI, v) if g.rihtim < 0 or ruh > 0 else Tema.CIZGI, "uyari" if ruh > 0 else "gemi", rr if ruh > 0 else Tema.UYARI, s, rr)
 		elif g.kacti:
 			_cip(p, [ust, [tr("KACTI_ETIKET"), 23, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU, "uyari", Tema.KOTU)
+		elif g.kizgin and g.durum == Gemi.Durum.KAPAMA:
+			_cip(p, [ust, [tr("ROMORKOR_BEKLIYOR"), 23, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU.lerp(Tema.UYARI, 0.5 + 0.5 * sin(_t * 6.0)), "uyari", Tema.KOTU, 1.0 - g.ilerleme(), Tema.KOTU)
 		elif g.durum == Gemi.Durum.CALISMA:
 			if uz > 170.0:
 				_cip(p, [ust, ["%s  %s / %s %s" % [tr(y["ad"]), Tema.sayi(g.toplam() - g.kalan()), Tema.sayi(g.toplam()), tr("KUTU_KISA") if kon else "t"], 23, Tema.SOLUK, false]],
@@ -205,6 +207,11 @@ func _draw() -> void:
 		if p != null:
 			_cip(p, [[tr("OLAY_" + ol.aktif["tur"].to_upper()), 25, Tema.YAZI, true], [tr("OLAY_DURDU"), 22, Tema.KOTU, true]], Tema.ZEMIN,
 				Tema.KOTU.lerp(Tema.UYARI, 0.5 + 0.5 * sin(_t * 6.0)), "uyari", Tema.KOTU)
+	elif not ol.aktif.is_empty() and ol.aktif.has("bozuk"):
+		var p = _ekran(dunya.bozuk_yeri(ol.aktif["bozuk"]) + Vector3(0, 9, 0))
+		if p != null:
+			_cip(p, [[tr("OLAY_" + ol.aktif["tur"].to_upper()), 25, Tema.YAZI, true], [tr("OLAY_DURDU"), 22, Tema.KOTU, true]], Tema.ZEMIN,
+				Tema.KOTU.lerp(Tema.UYARI, 0.5 + 0.5 * sin(_t * 6.0)), "uyari", Tema.KOTU)
 	# yanlis istiflenen sogutmali kutular
 	if sim.konteyner.acik:
 		var ko := sim.konteyner
@@ -215,7 +222,7 @@ func _draw() -> void:
 				var kal := float(ko._d["bozulma_sn"]) - float(ko.yigin[q[0]][q[1]]["isi"])
 				_cip(p, [[tr("ETIKET_ISINIYOR"), 24, Tema.YAZI, true], [Tema.sure(kal), 23, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU.lerp(Tema.UYARI, v),
 					"kar", Tema.KOTU, kal / float(ko._d["bozulma_sn"]), Tema.KOTU)
-	for n in 5:
+	for n in Veri.harita["rihtimlar"].size():
 		if dunya.rihtim_acik(n):
 			var p = _ekran(dunya.rihtim_yeri(n) + Vector3(0, 3, 0))
 			if p != null:

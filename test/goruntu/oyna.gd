@@ -126,6 +126,29 @@ func _adim(a: Dictionary) -> void:
 		sm._uygula()
 		for g in sm.gorev.liste.slice(0, int(d.get("gorev", 0))):
 			sm.gorev.biten[g["id"]] = -99.0
+	if a.has("kadar"):
+		# [rihtim, durum, ilerleme]: o rihtimdaki gemi bu ana gelene kadar oynat, sonra gemiye bak
+		var q: Array = a["kadar"]
+		var bul := func() -> Gemi:
+			for g: Gemi in ana.sim.gemiler:
+				if g.rihtim == int(q[0]) and (g.durum > int(q[1]) or (g.durum == int(q[1]) and (g.oran() if g.durum == Gemi.Durum.CALISMA else g.ilerleme()) >= float(q[2]))):
+					return g
+			return null
+		var n := 0
+		RenderingServer.render_loop_enabled = false
+		while bul.call() == null and n < 60 * int(a.get("azami", 400)):
+			await get_tree().process_frame
+			n += 1
+		RenderingServer.render_loop_enabled = true
+		var g: Gemi = bul.call()
+		print("kadar ", q, " ", n / 60, " sn ", g.ad if g else "YOK")
+		if g:
+			var y: Vector3 = ana.dunya.gemiler[g.no].position
+			ana.dunya.kamera.birak()
+			k.odakla(Vector3(y.x, 0, y.z), float(a.get("uzak", 260)), 0.05)
+			await _bekle(0.3)
+	if a.has("hiz"):
+		ana.hiz = float(a["hiz"])
 	if a.has("olay"):
 		ana.sim.olaylar.aktif = {}
 		ana.sim.olaylar.baslat(a["olay"], ana.sim)
@@ -161,6 +184,19 @@ func _adim(a: Dictionary) -> void:
 		ana.sim.sivi.vana = {"t": 2.0, "tank": int(a["vana"]), "ton": 12.0}
 	if a.has("dunya"):
 		await _dokun(k.unproject_position(Vector3(a["dunya"][0], a["dunya"][1], a["dunya"][2])))
+	if a.has("sis"):
+		ana.sim.olaylar.sis = a["sis"]
+	if a.has("kutu_gemisi"):
+		ana.sim.kutu_gemisi = int(a["kutu_gemisi"])
+	if a.has("goz"):
+		# arayuzsuz serbest kamera: [goz x, y, z, bakilan x, y, z]
+		ana.arayuz.visible = false
+		var sk := Camera3D.new()
+		ana.add_child(sk)
+		sk.far = 3000.0
+		sk.fov = 50.0
+		sk.look_at_from_position(Vector3(a["goz"][0], a["goz"][1], a["goz"][2]), Vector3(a["goz"][3], a["goz"][4], a["goz"][5]))
+		sk.current = true
 	if a.has("bak"):
 		k.odakla(Vector3(a["bak"][0], 0, a["bak"][1]), a["bak"][2], 0.1)
 	if a.has("bolge2"):

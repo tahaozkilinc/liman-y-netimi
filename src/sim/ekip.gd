@@ -233,11 +233,15 @@ func _teknik(dt: float, sim: LimanSim) -> void:
 ## Usta bir amirin secimi.
 func _en_iyi_secim(a: Dictionary, sim: LimanSim) -> int:
 	match a["tur"]:
-		"firtina", "firsat", "grev", "elektrik", "denetim":
+		"firtina", "firsat", "grev", "elektrik", "denetim", "silo", "kaza", "sis":
 			return 0
 		"tir":
 			# arkasinda kuyruk varsa cekici cagirir
 			return 0 if sim.hatlar[a["hat"]].kamyonlar.size() > 5 else 1
+	if a["tur"] in ["kalmar", "cekici"]:
+		return 0 if sim.rihtimdaki_gemi(2) else 1
+	if a["rihtim"] < 0:
+		return 1
 	# ariza, gumruk: gemi yetismeyecekse hizlisina para ver
 	var g := sim.rihtimdaki_gemi(a["rihtim"])
 	return 0 if g and g.gecen + sim.kalan_sure(g) + 60.0 > g.serbest and g.deger * 0.05 > a["ucret"][0] * 0.5 else 1

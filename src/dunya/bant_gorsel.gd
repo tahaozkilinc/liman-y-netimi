@@ -12,8 +12,6 @@ var _rihtim_boy := 0.0
 var _ek: Array[MeshInstance3D] = []
 var _x := 0.0
 var _z0 := 0.0
-var _geri := 0.0            ## yuklemede bant ters doner (m)
-var _zaman := 0.0
 
 
 func kur(h: Dictionary) -> void:
@@ -36,6 +34,11 @@ func kur(h: Dictionary) -> void:
 
 
 func _serit(a: Vector3, b: Vector3, bas: float) -> void:
+	_m.append(serit(self, a, b, bas))
+
+
+## Bant yuzeyi; mal, malzemenin 'kutle' dizisinden cizilir.
+static func serit(kok: Node3D, a: Vector3, b: Vector3, bas: float) -> ShaderMaterial:
 	var L := a.distance_to(b)
 	var n := int(L / 1.0)
 	var enine := 4
@@ -59,9 +62,9 @@ func _serit(a: Vector3, b: Vector3, bas: float) -> void:
 	m.set_shader_parameter("tane", load("res://assets/dokular/zemin_detay.png"))
 	m.set_shader_parameter("bas", bas)
 	m.set_shader_parameter("hucre_boy", Veri.ekipman["bant"]["hucre_boy"])
-	_m.append(m)
-	var g := Malzeme.ornek(st.commit(), self, m, false)
+	var g := Malzeme.ornek(st.commit(), kok, m, false)
 	g.extra_cull_margin = 2.0
+	return m
 
 
 func gelisim(kademe: int) -> void:
@@ -87,20 +90,9 @@ func guncelle(sim: LimanSim, bunker_z: float, bunker2_z := 0.0) -> void:
 	for i in n:
 		var once := sim.bant[i - 1] if i > 0 else 0.0
 		_dizi[i] = lerpf(sim.bant[i], once, kes) / tam * 0.9
-	var ih := sim.ihracat
-	if ih.hazirlik > 0.0:
-		# silodan yukleyiciye: once dolar, is bitince silo tarafindan bosalir
-		_geri += float(Veri.ekipman["bant"]["hiz"]) * clampf(sim.zaman - _zaman, 0.0, 0.5)
-		var bas := clampf((_z0 - ih.z) / hb, 0.0, float(n))
-		var isliyor := ih.neden in ["IH_HAZIRLIK", "IH_YUKLUYOR", "IH_YURUYOR", "BEKLE_KAPAK"]
-		for i in n:
-			var o := lerpf(float(n), bas, ih.hazirlik) if isliyor else bas
-			var s := float(n) if isliyor else lerpf(bas, float(n), ih.hazirlik)
-			_dizi[i] = maxf(_dizi[i], clampf(i - o + 1.0, 0.0, 1.0) * clampf(s - i, 0.0, 1.0) * 0.72)
-	_zaman = sim.zaman
 	for m in _m:
 		m.set_shader_parameter("kutle", _dizi)
-		m.set_shader_parameter("kayma", fposmod(sim.bant_kayma - _geri, 600.0))
+		m.set_shader_parameter("kayma", sim.bant_kayma)
 	var ak := sim.iskeleler[0].bunker > 0.01 and sim.bant_calisiyor
 	_dokulen.visible = ak
 	_dokulen2.visible = ak and sim.iskeleler[0].vincler.size() > 1

@@ -1087,3 +1087,87 @@ GOREV_YOLCU_G20,20 yolcu gemisi ağırla,Host 20 cruise ships,Empfange 20 Kreuzf
 GOREV_SEVIYE_56,Seviye 56'ya ulaş,Reach level 56,Erreiche Stufe 56,Alcanza el nivel 56,Atteignez le niveau 56
 GEREK_SILO,Ek silo gerek,Needs extra silo,Braucht Zusatzsilo,Necesita otro silo,Demande un silo de plus
 ETKI_ACIK_DERIN,"5. rıhtım, iki köprü vinci ve yığın sahası; dev gemiler gelir","5th berth, two gantry cranes and stockyard; giant ships call","Liegeplatz 5, zwei Brückenkräne und Haldenlager; Riesenschiffe kommen","Muelle 5, dos grúas puente y patio de acopio; llegan barcos gigantes","Quai 5, deux ponts-grues et parc à vrac ; des navires géants arrivent"
+RIHTIM_6,Rıhtım 6,Berth 6,Liegeplatz 6,Muelle 6,Quai 6
+RIHTIMA_AL_6,Rıhtım 6'ya al,To Berth 6,Zu Liegeplatz 6,Al muelle 6,Au quai 6
+SIRAYA_AL_6,Rıhtım 6 sırasına al,Queue for Berth 6,Schlange für Liegeplatz 6,Cola del muelle 6,File du quai 6
+BOLGE_IHRACAT,İhracat rıhtımı,Export berth,Exportliegeplatz,Muelle de exportación,Quai d'export
+GL_REFAKAT,Refakat römorkörü,Escort tug,Begleitschlepper,Remolcador de escolta,Remorqueur d'escorte
+ETKI_ACIK_REFAKAT,Konteyner gemilerine liman ağzına kadar eşlik eder. Yoksa kaptanlar bekler ve kızar,Escorts container ships to the harbour mouth. Without it captains wait and get angry,Begleitet Containerschiffe bis zur Hafeneinfahrt. Ohne ihn warten Kapitäne und werden wütend,"Escolta los portacontenedores hasta la bocana. Sin él, los capitanes esperan y se enfadan","Escorte les porte-conteneurs jusqu'à la sortie. Sans lui, les capitaines attendent et s'énervent"
+BILDIRIM_REFAKAT_YOK,"{0} kaptanı kızgın: refakat römorkörü yok, kalkış gecikiyor","The captain of {0} is angry: no escort tug, departure is delayed","Kapitän der {0} ist wütend: kein Begleitschlepper, die Abfahrt verspätet sich",El capitán del {0} está enfadado: no hay remolcador de escolta y la salida se retrasa,"Le capitaine du {0} est furieux : pas de remorqueur d'escorte, le départ est retardé"
+ROMORKOR_BEKLIYOR,Römorkör bekliyor,Waiting for tug,Wartet auf Schlepper,Espera remolcador,Attend un remorqueur
+BILDIRIM_OLAY_GIDERILDI,{0}: giderildi,{0}: fixed,{0}: behoben,{0}: resuelto,{0} : réglé
+BILDIRIM_SIS_DAGILDI,"Sis dağıldı, gemiler yine hareket ediyor","The fog has cleared, ships are moving again","Der Nebel ist weg, die Schiffe fahren wieder","La niebla se fue, los barcos vuelven a moverse","Le brouillard s'est levé, les navires repartent"
+OLAY_BANT,Bant koptu,Belt torn,Band gerissen,Cinta rota,Tapis déchiré
+OLAY_BANT_A,"Rıhtım 1'in bandı yırtıldı, mal siloya gitmiyor.","The Berth 1 belt has torn, cargo is not reaching the silo.","Das Band an Liegeplatz 1 ist gerissen, die Ware kommt nicht ins Silo.","Se rompió la cinta del muelle 1, la carga no llega al silo.","Le tapis du quai 1 est déchiré, la marchandise n'arrive plus au silo."
+OLAY_BANT_S,Bant ekleniyor.,The belt is being joined.,Das Band wird geflickt.,Se está empalmando la cinta.,Le tapis est en réparation.
+OLAY_BANT_0,Hazır bant tak: hızlı {0},Fit a spare belt: fast {0},Ersatzband: schnell {0},Cinta de repuesto: rápido {0},Tapis de rechange : rapide {0}
+OLAY_BANT_1,Yama yap: yavaş {0},Patch it: slow {0},Flicken: langsam {0},Parchear: lento {0},Rustine : lent {0}
+BILDIRIM_BANT_0,Yeni bant takılıyor,A new belt is being fitted,Ein neues Band wird eingesetzt,Se instala una cinta nueva,Un nouveau tapis est posé
+BILDIRIM_BANT_1,"Ekip bandı yamıyor, boşaltma yavaşlayacak","The crew is patching the belt, unloading will slow down","Das Team flickt das Band, das Löschen stockt","El equipo parchea la cinta, la descarga irá lenta","L'équipe répare le tapis, le déchargement ralentit"
+OLAY_KANTAR,Kantar arızası,Weighbridge fault,Waage defekt,Báscula averiada,Panne du pont-bascule
+OLAY_KANTAR_A,"Kantar yanlış tartıyor, tırlar elle tartılıyor.","The weighbridge reads wrong, trucks are weighed by hand.","Die Waage misst falsch, Lkw werden von Hand gewogen.","La báscula pesa mal, los camiones se pesan a mano.","Le pont-bascule se trompe, les camions sont pesés à la main."
+OLAY_KANTAR_S,"Kantar ayarlanıyor, tır sırası yavaş.","The weighbridge is being calibrated, the truck line is slow.","Die Waage wird geeicht, die Schlange ist langsam.","Se calibra la báscula, la cola va lenta.","Le pont-bascule est étalonné, la file avance lentement."
+OLAY_KANTAR_0,Servis çağır: hızlı {0},Call service: fast {0},Service rufen: schnell {0},Llamar al servicio: rápido {0},Appeler le service : rapide {0}
+OLAY_KANTAR_1,Elle tartmaya devam: yavaş,Keep weighing by hand: slow,Weiter von Hand: langsam,Seguir a mano: lento,Continuer à la main : lent
+BILDIRIM_KANTAR_0,Kantar servisi geldi,The weighbridge service has arrived,Der Waagenservice ist da,Llegó el servicio de la báscula,Le service du pont-bascule est arrivé
+BILDIRIM_KANTAR_1,"Tırlar elle tartılıyor, sıra uzayabilir","Trucks are weighed by hand, the line may grow","Lkw werden von Hand gewogen, die Schlange kann wachsen","Se pesa a mano, la cola puede crecer","Pesée à la main, la file peut s'allonger"
+OLAY_SIS,Yoğun sis,Dense fog,Dichter Nebel,Niebla densa,Brouillard épais
+OLAY_SIS_A,"Göz gözü görmüyor, gemiler yanaşıp kalkamıyor.","Nobody can see a thing, ships cannot berth or leave.","Man sieht nichts, Schiffe können weder an- noch ablegen.","No se ve nada, los barcos no pueden atracar ni zarpar.","On n'y voit rien, les navires ne peuvent ni accoster ni partir."
+OLAY_SIS_S,Sisin dağılması bekleniyor.,Waiting for the fog to clear.,"Warten, bis sich der Nebel lichtet.",A la espera de que se vaya la niebla.,On attend que le brouillard se lève.
+OLAY_SIS_0,Radar ve kılavuz tekneyle devam {0},Go on with radar and pilot boats {0},Weiter mit Radar und Lotsenbooten {0},Seguir con radar y prácticos {0},Continuer avec radar et pilotes {0}
+OLAY_SIS_1,Bekle: gemiler durur,Wait: ships stop,Warten: Schiffe stehen,Esperar: los barcos paran,Attendre : navires à l'arrêt
+BILDIRIM_SIS_0,Kılavuz tekneler gemilere yol gösteriyor,Pilot boats are guiding the ships,Lotsenboote führen die Schiffe,Los prácticos guían a los barcos,Les pilotes guident les navires
+BILDIRIM_SIS_1,Gemiler sisin dağılmasını bekliyor,Ships are waiting for the fog to clear,Die Schiffe warten auf klare Sicht,Los barcos esperan a que se vaya la niebla,Les navires attendent la fin du brouillard
+OLAY_HALAT,Halat koptu,Mooring line snapped,Festmacher gerissen,Amarra rota,Amarre rompue
+OLAY_HALAT_A,"{0} gemisinin halatı koptu, Rıhtım {1} işi durdurdu.","A mooring line of {0} snapped, Berth {1} stopped work.","Eine Leine der {0} ist gerissen, Liegeplatz {1} steht still.","Se rompió una amarra del {0}, el muelle {1} paró.","Une amarre du {0} a cassé, le quai {1} est arrêté."
+OLAY_HALAT_S,Rıhtım {1}: gemi yeniden bağlanıyor.,Berth {1}: the ship is being moored again.,Liegeplatz {1}: Das Schiff wird neu festgemacht.,Muelle {1}: se amarra de nuevo el barco.,Quai {1} : le navire est réamarré.
+OLAY_HALAT_0,"Römorkör dayasın, yeni halat {0}","Tug holds her, new line {0}","Schlepper hält, neue Leine {0}",Remolcador y amarra nueva {0},Remorqueur et amarre neuve {0}
+OLAY_HALAT_1,Palamar ekibi bağlasın: yavaş {0},Mooring crew ties up: slow {0},Festmacher machen es: langsam {0},Que amarre el equipo: lento {0},L'équipe réamarre : lent {0}
+BILDIRIM_HALAT_0,Rıhtım {0}: gemi az sonra yeniden bağlı,Berth {0}: the ship will be secure soon,Liegeplatz {0}: Das Schiff liegt bald wieder fest,Muelle {0}: el barco pronto estará amarrado,Quai {0} : le navire sera bientôt amarré
+BILDIRIM_HALAT_1,Palamar ekibi {0}. rıhtımda çalışıyor,The mooring crew is working at Berth {0},Die Festmacher arbeiten an Liegeplatz {0},El equipo de amarre trabaja en el muelle {0},L'équipe d'amarrage travaille au quai {0}
+OLAY_SILO,Siloda mal kızıştı,Cargo heating in the silo,Ware im Silo erhitzt sich,La carga se calienta en el silo,La marchandise chauffe dans le silo
+OLAY_SILO_A,Silodaki {2} ısınıyor. Havalandırmazsan bir kısmı bozulabilir.,"The {2} in the silo is heating up. Without airing, part of it may spoil.",Im Silo erhitzt sich {2}. Ohne Belüftung kann ein Teil verderben.,"Se calienta {2} en el silo. Sin ventilar, una parte puede estropearse.","Le silo chauffe ({2}). Sans aération, une partie peut se gâter."
+OLAY_SILO_S,Silo havalandırılıyor.,The silo is being aired.,Das Silo wird belüftet.,Se ventila el silo.,Le silo est aéré.
+OLAY_SILO_0,Havalandır ve aktar {0},Air and turn the cargo {0},Belüften und umlagern {0},Ventilar y remover {0},Aérer et brasser {0}
+OLAY_SILO_1,Bırak: bozulabilir,Leave it: may spoil,Lassen: kann verderben,Dejarlo: puede estropearse,Laisser : peut se gâter
+BILDIRIM_SILO_0,"Silo soğudu, mal kurtuldu","The silo cooled down, the cargo is safe","Das Silo ist abgekühlt, die Ware ist gerettet","El silo se enfrió, la carga está a salvo","Le silo a refroidi, la marchandise est sauvée"
+BILDIRIM_SILO_1,"Şansın yaver gitti, silo kendiliğinden soğudu","You were lucky, the silo cooled by itself","Glück gehabt, das Silo ist von selbst abgekühlt","Hubo suerte, el silo se enfrió solo","Coup de chance, le silo a refroidi tout seul"
+BILDIRIM_SILO_CEZA,Silodaki malın bir kısmı bozuldu: {0},Part of the cargo in the silo spoiled: {0},Ein Teil der Ware im Silo ist verdorben: {0},Se estropeó parte de la carga del silo: {0},Une partie du silo est perdue : {0}
+OLAY_YUKLEYICI,Yükleyici arızası,Shiploader breakdown,Schiffsbelader defekt,Avería del cargador,Panne du chargeur
+OLAY_YUKLEYICI_A,"Yükleyicinin hidroliği kaçırıyor, {0} yarı boş bekliyor.","The shiploader is leaking hydraulic oil, {0} waits half empty.","Der Belader verliert Hydrauliköl, {0} wartet halb leer.","El cargador pierde aceite hidráulico, {0} espera medio vacío.","Le chargeur perd de l'huile, {0} attend à moitié vide."
+OLAY_YUKLEYICI_S,Yükleyicinin hortumu değiştiriliyor.,The shiploader hose is being replaced.,Der Schlauch des Beladers wird getauscht.,Se cambia la manguera del cargador.,Le flexible du chargeur est remplacé.
+OLAY_YUKLEYICI_0,Dış servis: hızlı {0},Outside service: fast {0},Fremdfirma: schnell {0},Servicio externo: rápido {0},Service extérieur : rapide {0}
+OLAY_YUKLEYICI_1,Kendi ekibin: yavaş {0},Your own crew: slow {0},Eigenes Team: langsam {0},Tu propio equipo: lento {0},Votre équipe : lent {0}
+BILDIRIM_YUKLEYICI_0,"Servis yolda, yükleme az sonra sürer","Service is on the way, loading resumes soon","Der Service kommt, die Beladung geht bald weiter","El servicio está en camino, la carga seguirá pronto","Le service arrive, le chargement reprendra bientôt"
+BILDIRIM_YUKLEYICI_1,Ekibin yükleyiciyi onarıyor,Your crew is repairing the shiploader,Dein Team repariert den Belader,Tu equipo repara el cargador,Votre équipe répare le chargeur
+OLAY_KAZA,İş kazası,Work accident,Arbeitsunfall,Accidente laboral,Accident du travail
+OLAY_KAZA_A,{1}. rıhtımda bir çalışan hafif yaralandı.,A worker at Berth {1} was slightly injured.,An Liegeplatz {1} wurde jemand leicht verletzt.,Alguien resultó herido leve en el muelle {1}.,Une personne est légèrement blessée au quai {1}.
+OLAY_KAZA_S,Rıhtım {1}: iş güvenliği denetimi sürüyor.,Berth {1}: a safety check is under way.,Liegeplatz {1}: Die Sicherheitsprüfung läuft.,Muelle {1}: revisión de seguridad en curso.,Quai {1} : contrôle de sécurité en cours.
+OLAY_KAZA_0,"İşi durdur, denetle: güvenli",Stop and inspect: safe,Stoppen und prüfen: sicher,Parar y revisar: seguro,Arrêter et contrôler : sûr
+OLAY_KAZA_1,Devam et: ceza gelebilir,Carry on: risk of a fine,Weitermachen: Strafe möglich,Seguir: puede haber multa,Continuer : risque d'amende
+BILDIRIM_KAZA_0,"Rıhtım {0} denetleniyor, ekip sana güveniyor","Berth {0} is being checked, the crew trusts you","Liegeplatz {0} wird geprüft, das Team vertraut dir","Se revisa el muelle {0}, el equipo confía en ti","Le quai {0} est contrôlé, l'équipe vous fait confiance"
+BILDIRIM_KAZA_1,Rıhtım {0} işe devam ediyor,Berth {0} is back at work,Liegeplatz {0} arbeitet weiter,El muelle {0} sigue trabajando,Le quai {0} continue
+BILDIRIM_KAZA_CEZA,"İş güvenliği ihmali: ceza kesildi, itibar düştü",Safety neglect: a fine was issued and reputation fell,Sicherheit vernachlässigt: Strafe und weniger Ansehen,Descuido de seguridad: multa y menos reputación,Sécurité négligée : amende et réputation en baisse
+OLAY_KALMAR,İstif makinesi bozuldu,Reach stacker broke down,Reachstacker defekt,Apiladora averiada,Panne du chariot à conteneurs
+OLAY_KALMAR_A,"Sahadaki istif makinesi yağ kaçırıyor, kutular bekliyor.","A reach stacker in the yard is leaking oil, containers are waiting.","Ein Reachstacker im Lager verliert Öl, die Container warten.","Una apiladora del patio pierde aceite, los contenedores esperan.","Un chariot du parc perd de l'huile, les conteneurs attendent."
+OLAY_KALMAR_S,İstif makinesi onarılıyor.,The reach stacker is being repaired.,Der Reachstacker wird repariert.,Se repara la apiladora.,Le chariot est en réparation.
+OLAY_KALMAR_0,Yetkili servis: hızlı {0},Authorised service: fast {0},Vertragswerkstatt: schnell {0},Servicio oficial: rápido {0},Service agréé : rapide {0}
+OLAY_KALMAR_1,Kendi ekibin: yavaş {0},Your own crew: slow {0},Eigenes Team: langsam {0},Tu propio equipo: lento {0},Votre équipe : lent {0}
+BILDIRIM_KALMAR_0,"Servis aracı sahada, makine az sonra çalışır","The service van is in the yard, the machine will run soon","Der Servicewagen ist da, die Maschine läuft bald","El servicio está en el patio, la máquina volverá pronto","Le service est sur place, la machine repartira bientôt"
+BILDIRIM_KALMAR_1,Ekibin hidrolik hortumu değiştiriyor,Your crew is changing the hydraulic hose,Dein Team tauscht den Hydraulikschlauch,Tu equipo cambia la manguera hidráulica,Votre équipe change le flexible hydraulique
+OLAY_CEKICI,Saha çekicisi kaldı,Yard tractor stuck,Terminalzugmaschine steht,Tractora del patio parada,Tracteur du parc en panne
+OLAY_CEKICI_A,"Saha çekicisinin lastiği patladı, yolu kapattı.",A yard tractor has a flat tire and blocks the lane.,Eine Zugmaschine hat einen Platten und versperrt die Spur.,Una tractora pinchó y bloquea el carril.,Un tracteur a crevé et bloque la voie.
+OLAY_CEKICI_S,Çekicinin lastiği değişiyor.,The tractor's tire is being changed.,Der Reifen wird gewechselt.,Se cambia la rueda de la tractora.,On change la roue du tracteur.
+OLAY_CEKICI_0,Mobil lastikçi: hızlı {0},Mobile tire service: fast {0},Mobiler Reifendienst: schnell {0},Neumáticos a domicilio: rápido {0},Pneu à domicile : rapide {0}
+OLAY_CEKICI_1,Atölyeden lastik: yavaş {0},Tire from the workshop: slow {0},Reifen aus der Werkstatt: langsam {0},Rueda del taller: lento {0},Pneu de l'atelier : lent {0}
+BILDIRIM_CEKICI_0,"Lastikçi geldi, şerit birazdan açılıyor","The tire service is here, the lane opens soon","Der Reifendienst ist da, die Spur ist bald frei","Llegó el servicio, el carril se abrirá pronto","Le dépanneur est là, la voie rouvre bientôt"
+BILDIRIM_CEKICI_1,"Lastik atölyeden geliyor, çekiciler bekliyor","The tire is coming from the workshop, tractors are waiting","Der Reifen kommt aus der Werkstatt, die anderen warten","La rueda viene del taller, las tractoras esperan","Le pneu arrive de l'atelier, les tracteurs attendent"
+OLAY_TREN,Lokomotif arızası,Locomotive fault,Lokschaden,Locomotora averiada,Panne de locomotive
+OLAY_TREN_A,"Lokomotif çalışmıyor, tren istasyonda kaldı.","The locomotive won't start, the train is stuck at the station.","Die Lok springt nicht an, der Zug steht im Bahnhof.","La locomotora no arranca, el tren sigue en la estación.","La locomotive ne démarre pas, le train est bloqué en gare."
+OLAY_TREN_S,Lokomotif onarılıyor.,The locomotive is being repaired.,Die Lok wird repariert.,Se repara la locomotora.,La locomotive est en réparation.
+OLAY_TREN_0,Yedek lokomotif iste: hızlı {0},Ask for a spare: fast {0},Ersatzlok: schnell {0},Locomotora de reserva: rápido {0},Locomotive de secours : rapide {0}
+OLAY_TREN_1,Makinist onarsın: yavaş {0},Repair on site: slow {0},Vor Ort reparieren: langsam {0},Reparar allí: lento {0},Réparer sur place : lent {0}
+BILDIRIM_TREN_0,Yedek lokomotif yolda,A spare locomotive is on the way,Eine Ersatzlok ist unterwegs,La locomotora de reserva está en camino,Une locomotive de secours arrive
+BILDIRIM_TREN_1,Lokomotif istasyonda onarılıyor,The locomotive is being repaired at the station,Die Lok wird im Bahnhof repariert,Se repara la locomotora en la estación,La locomotive est réparée en gare
+ETKI_MAKINE,Makine sayısı,Machines,Maschinen,Máquinas,Machines
+ACIKLAMA_IHRACAT,"İhracat için ayrı rıhtım, silolardan inen kendi bandı ve gemi yükleyicisi. Boş gemi buraya yanaşır, malın ambarlara dengeli dolar. Boşaltma hattını hiç durdurmaz.",A separate export berth with its own belt from the silos and a ship loader. Empty ships dock here and their holds are filled evenly. It never stops the unloading line.,Ein eigener Exportliegeplatz mit Band von den Silos und Schiffsbelader. Leere Schiffe legen hier an und werden gleichmäßig beladen. Das Löschen steht dafür nie still.,"Un muelle de exportación propio, con cinta desde los silos y cargador de barcos. Los barcos vacíos atracan aquí y sus bodegas se llenan por igual. Nunca detiene la descarga.","Un quai d'export séparé, avec son tapis depuis les silos et un chargeur de navires. Les navires vides y accostent et leurs cales se remplissent à parts égales. Le déchargement ne s'arrête jamais."

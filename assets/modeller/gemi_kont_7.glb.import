@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cr7p0ivdp3pp2"
-path="res://.godot/imported/gemi_kont_a.glb-690a8188f3752e14787f00c957bc0a4f.scn"
+uid="uid://pftp3migd7de"
+path="res://.godot/imported/gemi_kont_7.glb-ee26d6b9c523c908e5d9efacd8ccfcfd.scn"
 
 [deps]
 
-source_file="res://assets/modeller/gemi_kont_a.glb"
-dest_files=["res://.godot/imported/gemi_kont_a.glb-690a8188f3752e14787f00c957bc0a4f.scn"]
+source_file="res://assets/modeller/gemi_kont_7.glb"
+dest_files=["res://.godot/imported/gemi_kont_7.glb-ee26d6b9c523c908e5d9efacd8ccfcfd.scn"]
 
 [params]
 

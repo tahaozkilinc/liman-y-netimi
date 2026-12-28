@@ -19,10 +19,12 @@ ADLAR = [
     'metal', 'guverte', 'ambar_kapak', 'tehlike', 'tane', 'bitum', 'kaya', 'yaprak',
     'ahsap', 'tank', 'pencere_tek', 'izgara', 'lombar', 'govde', 'panel', 'vagon',
     'kiremit', 'cadir', 'lastik', 'far', 'kabin_cam', 'kum', 'cakil', 'cizgili',
-    'marka_0', 'marka_1', 'marka_2', 'marka_3', 'marka_4',
+    'marka_0', 'marka_1', 'marka_2', 'marka_3', 'marka_4', 'marka_5', 'marka_6', 'marka_7',
 ]
-# uydurma markalarin [zemin, yazi] renkleri
-MARKA = [('f6bd22', '1c2f45'), ('24466f', 'f4f4ee'), ('d9472c', 'fff4e2'), ('efece2', '1f6fa8'), ('1f9d95', 'f4fbf8')]
+# uydurma tasima markalari; sira src/dunya/konteyner_gorsel.gd MARKA ile aynidir
+MARKA_AD = [('POYRAZ', 'gunes'), ('MANOLYA', 'cicek'), ('KUTUP', 'kristal'), ('ÇINAR', 'yaprak'), ('KUZGUN', 'kanat'), ('ANKA', 'alev'), ('TURKUAZ', 'baklava'), ('YAKAMOZ', 'dalga')]
+# [zemin, yazi] renkleri
+MARKA = [('f7c316', '17181a'), ('d61a72', 'ffffff'), ('cfd8dc', '1b7fb9'), ('0f8344', 'f6fbf2'), ('1d3a6e', 'f4f4ee'), ('ec7420', 'fff6ea'), ('1f9d95', 'f4fbf8'), ('f1eee4', '27598c')]
 BOLGE = {}
 for _i, _a in enumerate(ADLAR):
     _x, _y = (_i % 8) * H, (_i // 8) * H
@@ -110,7 +112,7 @@ def uret(yol):
     koy('kont_yan3', kont(logo2))
     # uydurma tasima markalari: yazi 2 kat enlidir, kutu yuzunde (12.2 x 2.6 m) duzgun gorunur
     yt = os.path.join(os.path.dirname(__file__), '../../assets/fontlar/RobotoCondensed-Bold.ttf')
-    for no, (ad, sekil) in enumerate((('POYRAZ', 'gunes'), ('KUZGUN', 'kanat'), ('ANKA', 'alev'), ('YAKAMOZ', 'dalga'), ('TURKUAZ', 'baklava'))):
+    for no, (ad, sekil) in enumerate(MARKA_AD):
         w = 1200
         im = Image.new('L', (w, 256), 0)
         d = ImageDraw.Draw(im)
@@ -125,6 +127,21 @@ def uret(yol):
         elif sekil == 'alev':
             d.polygon([(170, 30), (240, 130), (205, 215), (135, 215), (100, 130)], fill=255)
             d.polygon([(170, 110), (200, 165), (170, 212), (140, 165)], fill=0)
+        elif sekil == 'cicek':
+            for q in range(5):
+                u = q * 2 * math.pi / 5 - math.pi / 2
+                d.ellipse((170 + 52 * math.cos(u) - 40, 128 + 52 * math.sin(u) - 40, 170 + 52 * math.cos(u) + 40, 128 + 52 * math.sin(u) + 40), fill=255)
+            d.ellipse((146, 104, 194, 152), fill=0)
+        elif sekil == 'kristal':
+            for q in range(3):
+                u = q * math.pi / 3 + math.pi / 2
+                d.line((170 - 92 * math.cos(u), 128 - 92 * math.sin(u), 170 + 92 * math.cos(u), 128 + 92 * math.sin(u)), fill=255, width=22)
+            for q in range(6):
+                u = q * math.pi / 3 + math.pi / 2
+                for w in (-0.42, 0.42):
+                    d.line((170 + 50 * math.cos(u), 128 + 50 * math.sin(u), 170 + 88 * math.cos(u + w), 128 + 88 * math.sin(u + w)), fill=255, width=14)
+        elif sekil == 'yaprak':
+            d.polygon([(170, 24), (194, 82), (250, 72), (226, 122), (262, 156), (206, 164), (186, 196), (178, 236), (162, 236), (154, 196), (134, 164), (78, 156), (114, 122), (90, 72), (146, 82)], fill=255)
         elif sekil == 'dalga':
             for q in range(3):
                 d.line([(70 + t * 2, 78 + q * 48 + 16 * math.sin(t / 8.0)) for t in range(101)], fill=255, width=20)

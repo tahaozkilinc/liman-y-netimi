@@ -273,7 +273,7 @@ K_U, K_G, K_Y = 12.2, 2.7, 2.8
 def konteyner(m, x, y, z, eksen='x', renk=KONT_RENK[0], uz=K_U, atla='', tip=0, soguk=False):
     """eksen: uzun kenar yonu."""
     sx, sz = (uz, K_G) if eksen == 'x' else (K_G, uz)
-    yan = ('kont_yan', 'kont_yan2', 'kont_yan3', 'marka_0', 'marka_1', 'marka_2', 'marka_3', 'marka_4')[tip]
+    yan = ('kont_yan', 'kont_yan2', 'kont_yan3', 'marka_0', 'marka_1', 'marka_2', 'marka_3', 'marka_4', 'marka_5', 'marka_6', 'marka_7')[tip]
     n = 2 if uz > 8 else 1
     x0, x1, z0, z1, y1 = x - sx / 2, x + sx / 2, z - sz / 2, z + sz / 2, y + K_Y
     uzun_z = eksen == 'x'
@@ -646,42 +646,67 @@ def seyyar_bunker(renk=SARI):
 
 
 def gemi_yukleyici():
-    """Rihtim boyunca yuruyen gemi yukleyici. Bant (x 0) bacaklarin arasindan gecer.
-    Doner: govde, kol (menteseden +x'e 14 m), boru (kolun ucundan asagi, 1 m boy; oyunda uzar)."""
+    """Ihracat rihtiminin gemi yukleyicisi. Bant (x 0) ayaklarin arasindan gecer, kuyruk galerisi mali banttan
+    yukari alir. Doner: govde, kol (menteseden +x'e 13.4 m), boru (kolun ucundan asagi, 1 m boy; oyunda uzar)."""
     g = Ag()
-    r, k = SARI, 0.8
-    for z in (-4.2, 4.2):
-        for x in (-2.5, 8.4):
-            g.cubuk((x, 1.4, z), (x * 0.72 + 0.7, 10.6, z * 0.72), k, k, r, 'metal')
-            g.kutu(x, 0.3, z, 0.8, 1.0, 2.6, 'duz', KOYU)
-            g.kutu(x, 1.2, z, 0.95, 0.6, 2.9, 'tehlike')
-        g.cubuk((-2.2, 5.6, z * 0.88), (7.6, 5.6, z * 0.88), k * 0.7, renk=r, bolge='metal')
-    for x in (-2.0, 7.2):
-        g.cubuk((x, 9.9, -3.4), (x, 9.9, 3.4), k * 0.8, renk=r, bolge='metal')
-    g.kutu(2.9, 10.4, 0, 10.6, 0.5, 7.0, 'izgara', GRI)
-    g.korkuluk([(-2.2, 10.9, -3.4), (8.0, 10.9, -3.4)], 1.0, rgb('d8dde0'), 2.6, 0.09)
-    g.korkuluk([(-2.2, 10.9, 3.4), (8.0, 10.9, 3.4)], 1.0, rgb('d8dde0'), 2.6, 0.09)
-    # banttan yukari tasiyan egik galeri
-    g.cubuk((0, 2.9, -13.0), (2.4, 11.8, -1.2), 2.3, 1.1, rgb('e6e2d6'), 'panel')
-    for f in (0.35, 0.7):
-        g.cubuk((2.4 * f, 1.0, -13 + 11.8 * f), (2.4 * f, 2.9 + 8.9 * f - 0.6, -13 + 11.8 * f), 0.35, renk=r)
-    g.pahli_kutu(2.2, 10.9, 0, 4.2, 3.4, 4.2, 0.3, 'panel', BEYAZ, 'duz', rgb('d5d2c8'))
-    g.kutu(2.2, 12.4, 0, 4.3, 0.6, 4.3, 'duz', MAVI)
-    g.kutu(7.0, 10.9, 2.4, 2.0, 2.2, 1.8, 'kabin_cam', BEYAZ, alt=True)
-    for z in (-1.7, 1.7):
-        g.cubuk((4.4, 10.9, z), (3.6, 17.6, z * 0.5), 0.5, renk=r, bolge='metal')
-    g.cubuk((3.6, 17.5, -1.0), (3.6, 17.5, 1.0), 0.6, renk=r)
+    r, k, ak = SARI, 1.0, rgb('2f74b8')
+    for z in (-6.4, 6.4):
+        for x in (-7.5, 8.5):
+            g.cubuk((x, 1.4, z), (x * 0.86, 12.0, z * 0.7), k, k, r, 'metal')
+            for d in (-1.5, 1.5):
+                g.kutu(x, 0.25, z + d, 0.8, 0.9, 1.9, 'duz', KOYU)
+            g.kutu(x, 1.15, z, 1.05, 0.7, 5.4, 'tehlike')
+        g.cubuk((-7.2, 6.4, z * 0.86), (8.0, 6.4, z * 0.86), k * 0.7, renk=r, bolge='metal')
+        g.cubuk((-7.2, 6.6, z * 0.86), (0.4, 11.8, z * 0.72), 0.34, renk=r)
+        g.cubuk((8.0, 6.6, z * 0.86), (0.4, 11.8, z * 0.72), 0.34, renk=r)
+    for x in (-6.6, 7.4):
+        g.cubuk((x, 11.6, -4.8), (x, 11.6, 4.8), k * 0.9, renk=r, bolge='metal')
+        g.cubuk((x * 1.06, 5.2, -5.4), (x * 1.06, 5.2, 5.4), 0.4, renk=r) if x < 0 else None
+    g.kutu(0.4, 12.0, 0, 17.4, 0.55, 9.6, 'izgara', GRI)
+    for z in (-4.7, 4.7):
+        g.korkuluk([(-8.2, 12.55, z), (9.0, 12.55, z)], 1.1, rgb('d8dde0'), 2.9, 0.1)
+    g.korkuluk([(-8.2, 12.55, -4.7), (-8.2, 12.55, 4.7)], 1.1, rgb('d8dde0'), 3.1, 0.1)
+    # banttan yukari tasiyan kuyruk galerisi
+    A, B = np.array([0.0, 3.2, 20.0]), np.array([0.6, 13.6, 2.4])
+    for s in (-1.15, 1.15):
+        o = np.array([s, 0, 0])
+        g.cubuk(A + o, B + o, 0.32, 0.7, r, 'metal')
+        g.cubuk(A + o + [0, 1.5, 0], B + o + [0, 1.5, 0], 0.18, renk=r, uc=False)
+        for i in range(8):
+            p, q = A + (B - A) * i / 8, A + (B - A) * (i + 1) / 8
+            g.cubuk(p + o, q + o + [0, 1.5, 0], 0.14, renk=r, uc=False)
+    g.cubuk(A + [0, 0.35, 0], B + [0, 0.35, 0], 1.9, 0.16, rgb('2b2c30'), 'duz')
+    for f in (0.22, 0.52):
+        p = A + (B - A) * f
+        for s in (-1.7, 1.7):
+            g.cubuk((s, 0.9, p[2]), (p[0] + s * 0.7, p[1] - 0.3, p[2]), 0.36, renk=r)
+            g.kutu(s, 0.2, p[2], 0.6, 0.8, 1.4, 'duz', KOYU)
+    # makine dairesi, dokum kulesi, karsi agirlik, kumanda kabini
+    g.pahli_kutu(1.2, 12.55, 0, 5.4, 4.2, 6.0, 0.35, 'panel', BEYAZ, 'duz', rgb('d5d2c8'))
+    g.kutu(1.2, 14.5, 0, 5.55, 0.7, 6.15, 'duz', ak)
+    g.kutu(-5.6, 12.55, 0, 3.4, 2.8, 6.4, 'beton', rgb('8f949a'))
+    g.kutu(-5.6, 13.6, 0, 3.55, 0.7, 6.55, 'tehlike', doseme=(3.5, 0.7))
+    g.kutu(8.2, 11.0, 3.4, 2.6, 2.6, 2.4, 'kabin_cam', BEYAZ, alt=True)
+    g.kutu(8.2, 13.6, 3.4, 2.8, 0.25, 2.6, 'duz', ak)
+    for z in (-2.2, 2.2):
+        g.cubuk((5.8, 12.5, z), (4.2, 23.6, z * 0.35), 0.6, renk=r, bolge='metal')
+        g.cubuk((-5.0, 14.8, z), (4.2, 23.4, z * 0.35), 0.34, renk=r)
+    g.cubuk((4.2, 23.6, -1.1), (4.2, 23.6, 1.1), 0.75, renk=r)
+    g.kutu(4.2, 24.0, 0, 0.5, 0.7, 0.5, 'duz', KIRMIZI)
+    # merdiven
+    g.cubuk((-7.9, 0.6, -3.6), (-7.0, 12.4, 2.6), 0.9, 0.16, rgb('d8dde0'), 'izgara')
     b = Ag()
-    for z in (-1.15, 1.15):
-        b.cubuk((-0.4, 0, z), (13.6, 0, z), 0.5, 0.9, r, 'metal')
-        b.cubuk((0.6, 1.9, z), (13.0, 1.9, z), 0.24, renk=r, uc=False)
+    for z in (-1.3, 1.3):
+        b.cubuk((-0.4, 0, z), (13.4, 0, z), 0.5, 1.0, r, 'metal')
+        b.cubuk((0.6, 2.2, z), (12.8, 2.2, z), 0.26, renk=r, uc=False)
         for i in range(6):
-            b.cubuk((0.6 + i * 2.1, 0.3, z), (1.65 + i * 2.1, 1.9, z), 0.2, renk=r, uc=False)
-            b.cubuk((1.65 + i * 2.1, 1.9, z), (2.7 + i * 2.1, 0.3, z), 0.2, renk=r, uc=False)
-    b.kutu(6.4, 0.25, 0, 13.0, 0.3, 1.8, 'duz', rgb('2b2c30'))
-    b.pahli_kutu(13.6, -0.5, 0, 2.0, 2.2, 2.6, 0.2, 'panel', BEYAZ, 'duz', rgb('d5d2c8'))
+            b.cubuk((0.6 + i * 2.05, 0.3, z), (1.62 + i * 2.05, 2.2, z), 0.2, renk=r, uc=False)
+            b.cubuk((1.62 + i * 2.05, 2.2, z), (2.65 + i * 2.05, 0.3, z), 0.2, renk=r, uc=False)
+    b.kutu(6.4, 0.25, 0, 13.0, 0.3, 2.0, 'duz', rgb('2b2c30'))
+    b.kutu(6.4, 1.0, 0, 12.0, 0.12, 2.75, 'sac', ak)
+    b.pahli_kutu(13.4, -0.6, 0, 2.4, 2.8, 3.0, 0.25, 'panel', BEYAZ, 'duz', ak)
     t = Ag()
-    t.silindir((0, 0, 0), (0, -1, 0), 0.62, 0.62, 12, renk=rgb('8f949a'), alt=True)
+    t.silindir((0, 0, 0), (0, -1, 0), 0.72, 0.72, 12, renk=rgb('8f949a'), alt=True)
     return g, b, t
 
 
@@ -1697,7 +1722,7 @@ def kapi_kopru(en=4.4, yuk=6.2):
     return m
 
 
-def feeder(renk, alt, baca, tohum):
+def feeder(renk, alt, baca, tohum, marka=0):
     """Besleme konteyner gemisi. Ust kat bos: indirilecek kutular oyunda cizilir (harita.json konteyner.gemi_z)."""
     rng = np.random.default_rng(tohum)
     m = Ag()
@@ -1712,7 +1737,12 @@ def feeder(renk, alt, baca, tohum):
             t = 0.88 + rng.random() * 0.2
             k = KONT_RENK[rng.integers(14)]
             atla = ('x+ ' if r < dar - 1 else '') + ('x- ' if r else '')
-            konteyner(m, (r - (dar - 1) / 2) * 2.88, D + 0.6, z, 'z', tuple(min(1, q * t) for q in k), atla=atla, tip=int(rng.choice([0, 0, 0, 1, 2])))
+            # kutularin cogu geminin kendi hattinindir
+            z0 = rng.random()
+            tip = 3 + marka if z0 < 0.6 else 3 + int(rng.integers(8)) if z0 < 0.8 else 0
+            if tip > 2:
+                k = tuple(int(atlas.MARKA[tip - 3][0][i:i + 2], 16) / 255 for i in (0, 2, 4))
+            konteyner(m, (r - (dar - 1) / 2) * 2.88, D + 0.6, z, 'z', tuple(min(1, q * t) for q in k), atla=atla, tip=tip)
         for s in (1, -1):
             if dar == 7:
                 m.kutu(s * (B / 2 - 0.12), D, z + 6.55, 0.3, 6.6, 0.4, 'duz', MAVI_K)

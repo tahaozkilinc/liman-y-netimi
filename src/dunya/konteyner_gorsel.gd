@@ -3,7 +3,7 @@ extends Node3D
 ## Konteyner terminalinin hareketli gorunumu: STS vincler, istif makineleri, cekiciler, tirlar ve kutular.
 
 const RENK := ["c4563c", "b5492f", "a63f33", "d06a3a", "4f7ba6", "3f6590", "5b8fa8", "4d8f86", "d8d2c4", "c9c3b4", "8e3b37", "e08a3c", "5f7d55", "7a4038"]
-const MARKA := ["Poyraz Line", "Kuzgun Line", "Anka Denizcilik", "Yakamoz Hatları", "Turkuaz Line"]   ## uydurma tasima markalari
+const MARKA := ["Poyraz Line", "Manolya Line", "Kutup Line", "Çınar Line", "Kuzgun Line", "Anka Line", "Turkuaz Line", "Yakamoz Line"]   ## uydurma tasima hatlari
 const PIVOT := Vector3(0, 3.5, -2.9)
 const TASINAN := 40
 
@@ -27,17 +27,21 @@ func kur(s: LimanSim) -> void:
 	_a = Malzeme.aglar("konteyner")
 	_saha = takim(self, 150)
 	_yolda = takim(self, TASINAN)
-	for i in 2:
-		var n := Node3D.new()
-		add_child(n)
-		var g := Malzeme.ornek(_a["istif_0"], n)
-		var b := Node3D.new()
-		n.add_child(b)
-		b.position = PIVOT
-		var d := Malzeme.ornek(_a["bom_0"], b)
-		var ic := Malzeme.ornek(_a["bom_ic"], b)
-		var y := Malzeme.ornek(_a["yayici"], n)
-		_makine.append({"n": n, "g": g, "b": b, "d": d, "ic": ic, "y": y})
+	_makine_ekle()
+	_makine_ekle()
+
+
+func _makine_ekle() -> void:
+	var n := Node3D.new()
+	add_child(n)
+	var g := Malzeme.ornek(_a["istif_%d" % _kademe["istifci"]], n)
+	var b := Node3D.new()
+	n.add_child(b)
+	b.position = PIVOT
+	var d := Malzeme.ornek(_a["bom_%d" % _kademe["istifci"]], b)
+	var ic := Malzeme.ornek(_a["bom_ic"], b)
+	var y := Malzeme.ornek(_a["yayici"], n)
+	_makine.append({"n": n, "g": g, "b": b, "d": d, "ic": ic, "y": y})
 
 
 ## Kutularin coklu aglari; renk ornek basina verilir. Sira: kuru, soguk, uydurma markalar.
@@ -63,6 +67,8 @@ static func takim(kok: Node3D, adet: int) -> Array:
 static func kutu_tipi(k: Dictionary) -> int:
 	if k["sg"]:
 		return 1
+	if int(k.get("m", -1)) >= 0 and not k["bozuk"]:
+		return 2 + int(k["m"]) % MARKA.size()
 	var n := int(k["no"]) * 7 + int(k["r"])
 	return 0 if n % 3 == 0 or k["bozuk"] else 2 + (n / 3) % MARKA.size()
 
@@ -189,7 +195,9 @@ func guncelle(_dt: float) -> void:
 			s["h"][j].scale.y = maxf(0.1, ust.y - alt.y)
 		if not v["kutu"].is_empty():
 			tasinan.append([v["kutu"], Transform3D(Basis(), Vector3(v["x"], v["y"], v["z"]))])
-	for i in 2:
+	while _makine.size() < _k.makine.size():
+		_makine_ekle()
+	for i in _k.makine.size():
 		var m: Dictionary = _k.makine[i]
 		var g: Dictionary = _makine[i]
 		var n: Node3D = g["n"]

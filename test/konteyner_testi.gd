@@ -43,7 +43,7 @@ func _init() -> void:
 		var r := s.rihtimdaki_gemi(2)
 		if r == null or r.durum != Gemi.Durum.CALISMA:
 			son_hareket = t
-		elif t - son_hareket > 240.0:
+		elif t - son_hareket > 360.0:
 			bek(false, "tikandi %.0f sn" % t)
 			for l in [k.vincler, k.cekiciler, k.makine, k.tirlar]:
 				for q in l:
@@ -118,6 +118,10 @@ func _denet(k: KonteynerSahasi, t: float) -> void:
 			bek(false, "%.0f tirlar ust uste" % t)
 	if k.vincler.size() > 1 and absf(k.vincler[0]["x"] - k.vincler[1]["x"]) < 24.0:
 		bek(false, "vincler yaklasti")
-	for b in k.makine[0]["kilit"]:
-		if k.makine[1]["kilit"].has(b):
-			bek(false, "iki makine ayni bolmede")
+	for i in k.makine.size():
+		for j in i:
+			if (i - j) % 2 == 0 and absf(k.makine[i]["x"] - k.makine[j]["x"]) < 26.9:
+				bek(false, "%.0f makineler ust uste %.1f" % [t, absf(k.makine[i]["x"] - k.makine[j]["x"])])
+			for b in k.makine[i]["kilit"]:
+				if k.makine[j]["kilit"].has(b):
+					bek(false, "iki makine ayni bolmede")

@@ -2,7 +2,7 @@
   "_aciklama": "Liman olaylari. Ucretler dakikalik ortalama net gelirin katidir (ucret_dk: [1. secim, 2. secim]). karar_sn: oyuncu bu surede secmezse 'varsayilan' uygulanir. sure: secimlerin etkisi (sn).",
   "acilis_seviyesi": 4,
   "ilk_sn": 150,
-  "ara_sn": [380, 680],
+  "ara_sn": [330, 600],
   "turler": {
     "ariza": {"sv": 4, "agirlik": 3, "simge": "gelistir", "ucret_dk": [1.2, 0.25], "sure": [15, 85], "karar_sn": 60, "varsayilan": 1},
     "tir": {"sv": 4, "agirlik": 2.2, "simge": "kamyon", "ucret_dk": [0.7, 0.0], "sure": [12, 70], "karar_sn": 45, "varsayilan": 1},
@@ -11,6 +11,16 @@
     "firsat": {"sv": 5, "agirlik": 2, "simge": "piyasa", "ucret_dk": [0.0, 0.0], "sure": [120, 0], "karar_sn": 60, "varsayilan": 1, "fiyat_c": 1.18},
     "grev": {"sv": 9, "agirlik": 1.5, "simge": "mudur", "ucret_dk": [2.2, 0.9], "sure": [0, 130], "karar_sn": 75, "varsayilan": 1, "basari": 0.55, "tempo": 0.4, "itibar": -3},
     "elektrik": {"sv": 19, "agirlik": 2, "simge": "uyari", "ucret_dk": [1.4, 0.0], "sure": [0, 110], "karar_sn": 45, "varsayilan": 1, "tempo": 0.45},
-    "denetim": {"sv": 22, "agirlik": 1.5, "simge": "sozlesme", "ucret_dk": [1.2, 0.0], "sure": [0, 0], "karar_sn": 75, "varsayilan": 1, "basari": 0.5, "itibar_iyi": 3, "itibar": -4}
+    "denetim": {"sv": 22, "agirlik": 1.5, "simge": "sozlesme", "ucret_dk": [1.2, 0.0], "sure": [0, 0], "karar_sn": 75, "varsayilan": 1, "basari": 0.5, "itibar_iyi": 3, "itibar": -4},
+    "bant": {"sv": 5, "agirlik": 1.6, "simge": "gelistir", "ucret_dk": [0.9, 0.2], "sure": [15, 70], "karar_sn": 60, "varsayilan": 1},
+    "kantar": {"sv": 6, "agirlik": 1.4, "simge": "kamyon", "ucret_dk": [0.6, 0.0], "sure": [10, 95], "karar_sn": 45, "varsayilan": 1, "tarti_sn": 5.0},
+    "sis": {"sv": 7, "agirlik": 1.8, "simge": "gemi", "ucret_dk": [0.8, 0.0], "sure": [90, 90], "karar_sn": 45, "varsayilan": 1},
+    "halat": {"sv": 8, "agirlik": 1.6, "simge": "gemi", "ucret_dk": [0.8, 0.15], "sure": [12, 55], "karar_sn": 45, "varsayilan": 1},
+    "silo": {"sv": 10, "agirlik": 1.4, "simge": "silo", "ucret_dk": [0.5, 0.0], "sure": [0, 0], "karar_sn": 60, "varsayilan": 1, "risk": 0.65, "kayip": 0.12},
+    "yukleyici": {"sv": 11, "agirlik": 1.6, "simge": "gelistir", "ucret_dk": [0.9, 0.2], "sure": [18, 75], "karar_sn": 60, "varsayilan": 1},
+    "kaza": {"sv": 12, "agirlik": 1.4, "simge": "mudur", "ucret_dk": [0.0, 0.0], "sure": [50, 8], "karar_sn": 60, "varsayilan": 0, "risk": 0.45, "ceza_dk": 1.6, "itibar_iyi": 1, "itibar": -4},
+    "kalmar": {"sv": 18, "agirlik": 2.6, "simge": "istif", "ucret_dk": [0.8, 0.2], "sure": [18, 80], "karar_sn": 60, "varsayilan": 1},
+    "cekici": {"sv": 18, "agirlik": 1.6, "simge": "kamyon", "ucret_dk": [0.5, 0.05], "sure": [12, 50], "karar_sn": 45, "varsayilan": 1},
+    "tren": {"sv": 34, "agirlik": 1.6, "simge": "tren", "ucret_dk": [0.7, 0.1], "sure": [15, 100], "karar_sn": 60, "varsayilan": 1}
   }
 }

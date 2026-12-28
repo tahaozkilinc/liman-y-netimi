@@ -5,7 +5,7 @@ extends RefCounted
 enum Durum { GIRIS, DEMIR, YANASMA, BAGLAMA, CALISMA, KAPAMA, AYRILMA, GITTI }
 
 const SAKLA := ["no", "ad", "model", "yuk", "ambar", "ambar_ilk", "durum", "t", "sure", "kapak", "kazanc", "rihtim",
-	"serbest", "gecen", "prim_c", "ceza_c", "sozlesme", "deger", "sirada",
+	"serbest", "gecen", "kizgin", "prim_c", "ceza_c", "sozlesme", "deger", "sirada",
 	"sabir", "sabir_ilk", "uyari", "kacti",
 	"ozel", "tur", "yukle", "fiyat", "kalite", "kutular", "yuklenen", "ihrac", "ihrac_no", "hareket_ilk"]
 
@@ -32,6 +32,9 @@ var sabir := 0.0             ## demirde daha ne kadar bekler (sn)
 var sabir_ilk := 0.0         ## 0: henuz islemiyor
 var uyari := 0               ## verilen sabir uyarisi sayisi
 var kacti := false           ## beklemekten bikip yukuyle gitti
+var kizgin := false          ## kalkista refakat romorkoru yok diye kaptan kizdi
+var halat_bekler := false    ## ekrandaki romorkorler daha yanasmadi (kaydedilmez)
+var halat_t := 0.0
 var ozel := false            ## haftanin gemisi
 var tur := "dokme"           ## dokme, konteyner, sivi ya da dev; konteynerde kalan() ve toplam() kutu sayisidir
 var yukle := false           ## bos gelir, silodan doldurulur (dokme ihracat)
@@ -46,6 +49,11 @@ var hareket_ilk := 0
 
 func konteyner() -> bool:
 	return tur == "konteyner"
+
+
+## Konteyner gemisinin tasima hatti (KonteynerGorsel.MARKA sirasi).
+func hat() -> int:
+	return no % 8
 
 
 func sivi() -> bool:

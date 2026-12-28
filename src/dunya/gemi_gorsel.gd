@@ -27,7 +27,7 @@ var _giris := -1.0            ## yumusatilmis giris yolu orani
 func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 	gemi = g
 	_harita = harita
-	var a := Malzeme.aglar(g.model)
+	var a := Malzeme.aglar(g.model if not g.konteyner() else "gemi_kont_%d" % g.hat())
 	Malzeme.ornek(a["govde"], self)
 	if g.konteyner():
 		yari = Vector2(10.5, 61.0)
@@ -110,7 +110,7 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		if g.konteyner():
 			# bordada tasiyicinin uydurma markasi, bas tarafta geminin adi
 			var m: Label3D = l.duplicate()
-			m.text = KonteynerGorsel.MARKA[g.no % KonteynerGorsel.MARKA.size()].to_upper()
+			m.text = KonteynerGorsel.MARKA[g.hat()].to_upper()
 			m.font_size = 160
 			m.pixel_size = 0.024
 			m.position.z = -8.0

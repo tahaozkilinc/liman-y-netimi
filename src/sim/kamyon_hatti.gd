@@ -15,6 +15,7 @@ var s_dolum: Array[float] = []
 var _s_bekle := 0.0
 var _bekle := 0.0
 var gecit: Array = []               ## hemzemin gecitler: [giris s, cikis s]
+var tarti_ek := 0.0            ## kantar bozukken elle tartim (sn)
 var gecit_kapali := false
 var engel: Array[Vector2] = []        ## seritteki araba ve otobusler: [arka s, on s]; gorunum yazar
 var kapi_dolu := false              ## hattin basinda araba var
@@ -142,7 +143,7 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 			Kamyon.Durum.TARTI_BOS:
 				hedef = s_tarti1
 				# sahada yer yoksa sira kapida uzar
-				if k.t >= _e["tarti_sn"] + k.ek and ic < maxi(azami - int(_e["yolda_pay"]), 2):
+				if k.t >= _e["tarti_sn"] + k.ek + tarti_ek and ic < maxi(azami - int(_e["yolda_pay"]), 2):
 					k.durum = Kamyon.Durum.DOLUMA
 					k.t = 0.0
 					k.ek = 0.0
@@ -169,7 +170,7 @@ func ilerlet(dt: float, doldur: Callable, sat: Callable) -> void:
 					_aksilik(k, "fazla_olasi", "TIR_FAZLA")
 			Kamyon.Durum.TARTI_DOLU:
 				hedef = s_tarti2
-				if k.t >= _e["tarti_sn"] + k.ek:
+				if k.t >= _e["tarti_sn"] + k.ek + tarti_ek:
 					k.ek = 0.0
 					sat.call(k)
 					k.durum = Kamyon.Durum.GIDIYOR

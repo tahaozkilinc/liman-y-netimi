@@ -31,8 +31,8 @@ var _kamyonlar := {}
 var _su: ShaderMaterial
 var _zemin_m: ShaderMaterial
 var _zemin_ag: Dictionary
-var _su_kapak: Array[MeshInstance3D] = []
-var _su_uc: Array = []
+var _su_kapak := {}          ## rihtim -> deligi kapatan su
+var _su_uc := {}
 var _rihtim_isaret: Array[Node3D] = []
 var _rihtim_m: StandardMaterial3D
 var _bolge := {}            ## id -> {"bos": Node3D, "dolu": Node3D ya da null}
@@ -47,6 +47,7 @@ var _bariyer_a: Array = [[], [], []]   ## acilma orani, 0 kapali, 1 acik
 var _tarti: Array[Label3D] = []
 var _yagmur_m: ShaderMaterial
 var _yagmur_r: ColorRect
+var _sis := 0.0
 var _hat := ""
 var _t := 0.0
 var golge_acik := true
@@ -155,15 +156,20 @@ func _su_kur() -> void:
 	# delik gemi yokken ayri bir parcayla kapanir.
 	var dis := Rect2(-2000, -2300, 4200, 2600)
 	var x := dis.position.x
-	for r in Veri.harita["rihtimlar"].slice(0, 2):
-		var delik := Rect2(r["x"] - 5.6, r["z"] - 30.0, 11.2, 60.0)
-		_su_parca(Rect2(x, dis.position.y, delik.position.x - x, dis.size.y))
-		_su_parca(Rect2(delik.position.x, dis.position.y, delik.size.x, delik.position.y - dis.position.y))
-		_su_parca(Rect2(delik.position.x, delik.end.y, delik.size.x, dis.end.y - delik.end.y))
-		_su_kapak.append(_su_parca(delik))
-		# kisa gemide ambarin onu ve arkasi suyla kapanir
-		_su_uc.append([_su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0))), _su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0)))])
-		x = delik.end.x
+	# her sutunda kuzeyden guneye delikler; 1. ve 6. rihtim ayni hizadadir
+	for sutun: Array in [[Ihracat.RIHTIM, 0], [1]]:
+		var rx: float = Veri.harita["rihtimlar"][sutun[0]]["x"] - 5.6
+		var z := dis.position.y
+		_su_parca(Rect2(x, dis.position.y, rx - x, dis.size.y))
+		for n: int in sutun:
+			var delik := Rect2(rx, float(Veri.harita["rihtimlar"][n]["z"]) - 30.0, 11.2, 60.0)
+			_su_parca(Rect2(rx, z, delik.size.x, delik.position.y - z))
+			_su_kapak[n] = _su_parca(delik)
+			# kisa gemide ambarin onu ve arkasi suyla kapanir
+			_su_uc[n] = [_su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0))), _su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0)))]
+			z = delik.end.y
+		_su_parca(Rect2(rx, z, 11.2, dis.end.y - z))
+		x = rx + 11.2
 	_su_parca(Rect2(x, dis.position.y, dis.end.x - x, dis.size.y))
 
 
@@ -273,6 +279,10 @@ func _dolu_kur(id: String) -> void:
 		fabrika = FabrikaGorsel.new()
 		k.add_child(fabrika)
 		fabrika.kur(sim)
+	elif id == "ihracat":
+		yukleyici = YukleyiciGorsel.new()
+		k.add_child(yukleyici)
+		yukleyici.kur(Veri.harita)
 	elif id == "yolcu":
 		yolcu = YolcuGorsel.new()
 		k.add_child(yolcu)
@@ -293,11 +303,11 @@ func _dolu_kur(id: String) -> void:
 
 ## Benzetimdeki kurulu/insaat durumunu sahneye yansitir; degisiklik yoksa hicbir sey yapmaz.
 func _yapilar() -> void:
-	var iz := "%s|%s%s%s%s%s%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.konteyner.acik, sim.sivi.acik, sim.demiryolu.acik, sim.derin.acik, sim.fabrika.acik, sim.yolcu.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
+	var iz := "%s|%s%s%s%s%s%s%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.ihracat.acik, sim.iskeleler[1].acik, sim.konteyner.acik, sim.sivi.acik, sim.demiryolu.acik, sim.derin.acik, sim.fabrika.acik, sim.yolcu.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
 	if iz == _yapi_iz:
 		return
 	_yapi_iz = iz
-	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik, "sivi": sim.sivi.acik, "demiryolu": sim.demiryolu.acik, "derin_su": sim.derin.acik, "kuzey": sim.fabrika.acik, "yolcu": sim.yolcu.acik}
+	var acik := {"dokme": true, "ihracat": sim.ihracat.acik, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik, "sivi": sim.sivi.acik, "demiryolu": sim.demiryolu.acik, "derin_su": sim.derin.acik, "kuzey": sim.fabrika.acik, "yolcu": sim.yolcu.acik}
 	for b in Veri.harita["bolgeler"]:
 		var id: String = b["id"]
 		if not _bolge.has(id):
@@ -333,11 +343,7 @@ func _gelisimler() -> void:
 		add_child(vinc_b)
 		vinc_b.kur(Veri.harita, Veri.yukler["misir"])
 		_gelisim.erase("vinc1")
-	if sim.ihracat.acik and yukleyici == null:
-		yukleyici = YukleyiciGorsel.new()
-		add_child(yukleyici)
-		yukleyici.kur(Veri.harita)
-	for id in ["ihracat", "vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc", "fhat", "fpaket", "ysalon", "ycarsi"]:
+	for id in ["ihracat", "vinc1", "bant", "vinc2", "romorkor", "refakat", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc", "fhat", "fpaket", "ysalon", "ycarsi"]:
 		var sv: int = sim.gl.seviye[id]
 		if _gelisim.get(id, -1) == sv or (id == "vinc2" and vinc2 == null) or (kont == null and id in ["sts", "istifci", "cekici", "kapi"]) \
 				or (sivi == null and id in ["pompa", "boru", "kamyon3"]) or (ray == null and id in ["lokomotif", "istasyon"]) or (id == "dvinc" and derin == null) or (id in ["fhat", "fpaket"] and fabrika == null) or (id in ["ysalon", "ycarsi"] and yolcu == null):
@@ -365,6 +371,10 @@ func _gelisimler() -> void:
 					VincGorsel.kutla(self, Vector3(-20, 10, -176), 36.0)
 			"romorkor":
 				cevre.filo.gelisim(k, sv)
+			"refakat":
+				cevre.filo.refakat(sv > 0)
+				if yeni and sv > 0:
+					VincGorsel.kutla(cevre.filo.tek[3]["n"], cevre.filo.tek[3]["n"].position + Vector3(0, 6, 0), 12.0)
 			"sts", "istifci", "cekici", "kapi":
 				kont.gelisim(id, k, sv, yeni)
 			"pompa", "boru", "kamyon3":
@@ -537,8 +547,7 @@ func guncelle(dt: float, sim_dt: float) -> void:
 	_gelisimler()
 	for id in _insaat:
 		_insaat[id].guncelle(sim.gl.ilerleme(id), sim_dt)
-	for n in 2:
-		var isk := sim.iskeleler[n]
+	for n: int in _su_kapak:
 		var rg := sim.rihtimdaki_gemi(n)
 		var gg: GemiGorsel = gemiler.get(rg.no) if rg else null
 		_su_kapak[n].visible = rg == null or not rg.rihtimda()
@@ -549,6 +558,9 @@ func guncelle(dt: float, sim_dt: float) -> void:
 			if u.visible:
 				u.scale.z = bos
 				u.position.z = float(Veri.harita["rihtimlar"][n]["z"]) + (30.0 - bos * 0.5) * (1.0 if j == 0 else -1.0)
+		if n >= sim.iskeleler.size():
+			continue
+		var isk := sim.iskeleler[n]
 		var v: Variant = vinc if n == 0 else vinc2
 		if v == null:
 			continue
@@ -561,11 +573,10 @@ func guncelle(dt: float, sim_dt: float) -> void:
 				w.guncelle(isk, gg, sim_dt)
 	var hy := sim.iskeleler[0].hat_yuk
 	if yukleyici:
-		var ig := sim.rihtimdaki_gemi(0)
-		yukleyici.guncelle(sim.ihracat, gemiler.get(ig.no) if ig and ig.yukle else null, sim_dt)
-		if hy == "" and ig and ig.yukle:
-			hy = ig.yuk
-			yukleyici.boya(Veri.yukler[hy])
+		var ig := sim.rihtimdaki_gemi(Ihracat.RIHTIM)
+		if ig:
+			yukleyici.boya(ig.yuk)
+		yukleyici.guncelle(sim.ihracat, gemiler.get(ig.no) if ig else null, sim_dt)
 	if hy != "" and hy != _hat:
 		_hat = hy
 		bant.boya(Veri.yukler[_hat])
@@ -653,10 +664,12 @@ func _hava_guncelle(dt: float) -> void:
 		ortam.ambient_light_energy += pr * 0.7
 		ortam.ambient_light_color = ortam.ambient_light_color.lerp(Color(0.80, 0.88, 1.0), pr * 0.6)
 		sis = sis.lerp(Color(0.72, 0.80, 0.95), pr * 0.45)
+	_sis = move_toward(_sis, 1.0 if sim.olaylar.sis else 0.0, dt * 0.35)
+	sis = sis.lerp(kap * 1.08, _sis * 0.85)
 	ortam.background_color = sis
 	ortam.fog_light_color = sis
-	ortam.fog_depth_begin = kamera.uzaklik * 1.02 + 60.0
-	ortam.fog_depth_end = kamera.uzaklik * 1.6 + lerpf(1150.0, 620.0, sim.yagmur)
+	ortam.fog_depth_begin = lerpf(kamera.uzaklik * 1.02 + 60.0, kamera.uzaklik * 0.6, _sis)
+	ortam.fog_depth_end = lerpf(kamera.uzaklik * 1.6 + lerpf(1150.0, 620.0, sim.yagmur), kamera.uzaklik * 1.35 + 90.0, _sis)
 	ortam.fog_depth_curve = 1.0
 	ortam.fog_density = lerpf(0.75, 0.95, sim.yagmur)
 	# gunes yolu: sabah sag-arka, aksam sol; gece ay
@@ -712,6 +725,28 @@ func bas_kamera() -> Dictionary:
 	return Veri.harita["kamera"]["baslangic_4" if sim.sivi.acik else ("baslangic_3" if sim.konteyner.acik else ("baslangic_2" if sim.iskeleler[1].acik else "baslangic"))]
 
 
+## Bozulan arac ya da tesisin yeri (Olaylar.bozuk anahtari).
+func bozuk_yeri(ne: String) -> Vector3:
+	if ne.begins_with("mak"):
+		var m: Dictionary = sim.konteyner.makine[int(ne.trim_prefix("mak"))]
+		return Vector3(m["x"], 0, m["z"])
+	if ne.begins_with("cek"):
+		for c in sim.konteyner.cekiciler:
+			if c["no"] == int(ne.trim_prefix("cek")):
+				var y := sim.konteyner.halka.konum(c["s"])
+				return Vector3(y.x, 0, y.y)
+	if ne == "tren":
+		for id in sim.demiryolu.katar:
+			var t: Dictionary = sim.demiryolu.katar[id]
+			if t["durum"] == 2:
+				return Vector3(t["x"], 0, float(Veri.harita["demiryolu"]["ray_z"][id]))
+	if ne == "kantar":
+		var h := sim.hatlar[0]
+		var y := h.yol.konum(h.s_tarti1)
+		return Vector3(y.x, 0, y.y)
+	return Vector3(2, 0, -150)
+
+
 func vinc_yeri(n: int) -> Vector3:
 	if n == 2 and kont:
 		return kont.vinc_yeri()
@@ -719,6 +754,8 @@ func vinc_yeri(n: int) -> Vector3:
 		return Vector3(-140, 0, -112)
 	if n == 4 and derin:
 		return derin.vinc_yeri()
+	if n == Ihracat.RIHTIM and yukleyici:
+		return yukleyici.position
 	return vinc.position if n == 0 or vinc2 == null else vinc2.merkez()
 
 

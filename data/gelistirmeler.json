@@ -163,8 +163,9 @@
       "etki": [["ETKI_TONAJ", "tonaj", "%", 0]],
       "seviyeler": [{"tonaj": 0}, {"sv": 13, "maliyet": 420000, "sure": 0, "tonaj": 10}, {"sv": 15, "maliyet": 700000, "sure": 0, "tonaj": 20}, {"sv": 17, "maliyet": 1100000, "sure": 0, "tonaj": 30}]
     },
-    {"id": "ihracat", "ad": "GL_IHRACAT", "simge": "gemi", "gerek": "silo", "yer": [6, 8, -100, 200], "etki": [["ETKI_ACIK", "acik", "", 0], ["ETKI_YUKLEME", "ton_sn", "t/sn", 0]], "seviyeler": [{"acik": 0, "ton_sn": 0}, {"sv": 11, "maliyet": 420000, "sure": 45, "acik": 1, "ton_sn": 5}, {"sv": 19, "maliyet": 1100000, "sure": 0, "acik": 1, "ton_sn": 8}, {"sv": 23, "maliyet": 2200000, "sure": 0, "acik": 1, "ton_sn": 11}, {"sv": 27, "maliyet": 3900000, "sure": 0, "acik": 1, "ton_sn": 15}]},
+    {"id": "ihracat", "ad": "GL_IHRACAT", "simge": "gemi", "gerek": "silo", "yer": [4, 10, -255, 260], "etki": [["ETKI_ACIK", "acik", "", 0], ["ETKI_YUKLEME", "ton_sn", "t/sn", 0]], "seviyeler": [{"acik": 0, "ton_sn": 0}, {"sv": 11, "maliyet": 420000, "sure": 45, "acik": 1, "ton_sn": 5}, {"sv": 19, "maliyet": 1100000, "sure": 0, "acik": 1, "ton_sn": 8}, {"sv": 23, "maliyet": 2200000, "sure": 0, "acik": 1, "ton_sn": 11}, {"sv": 27, "maliyet": 3900000, "sure": 0, "acik": 1, "ton_sn": 15}]},
     {"id": "atolye", "ad": "GL_ATOLYE", "simge": "gelistir", "yer": [-58, 5, -90, 160], "etki": [["ETKI_ATOLYE", "kisalma", "%", 0]], "seviyeler": [{"kisalma": 0}, {"sv": 20, "maliyet": 1100000, "sure": 0, "kisalma": 25}, {"sv": 24, "maliyet": 2700000, "sure": 0, "kisalma": 45}, {"sv": 28, "maliyet": 4600000, "sure": 0, "kisalma": 60}]},
+    {"id": "refakat", "ad": "GL_REFAKAT", "simge": "gemi", "gerek": "konteyner", "yer": [21, 0, -193, 150], "etki": [["ETKI_ACIK", "acik", "", 0]], "seviyeler": [{"acik": 0}, {"sv": 18, "maliyet": 1300000, "sure": 0, "acik": 1}]},
     {
       "id": "konteyner",
       "ad": "GL_KONTEYNER",
@@ -211,14 +212,14 @@
       "simge": "istif",
       "gerek": "konteyner",
       "yer": [100, 5, 46, 170],
-      "etki": [["ETKI_HIZ", "hiz", "x", 2]],
+      "etki": [["ETKI_HIZ", "hiz", "x", 2], ["ETKI_MAKINE", "adet", "", 0]],
       "seviyeler": [
-        {"hiz": 1.0},
-        {"sv": 18, "maliyet": 600000, "sure": 0, "hiz": 1.2},
-        {"sv": 20, "maliyet": 1100000, "sure": 0, "hiz": 1.45},
-        {"sv": 23, "maliyet": 2000000, "sure": 0, "hiz": 1.75},
-        {"sv": 26, "maliyet": 3200000, "sure": 0, "hiz": 2.1},
-        {"sv": 29, "maliyet": 4800000, "sure": 0, "hiz": 2.5}
+        {"hiz": 1.0, "adet": 2},
+        {"sv": 18, "maliyet": 600000, "sure": 0, "hiz": 1.2, "adet": 2},
+        {"sv": 20, "maliyet": 1100000, "sure": 0, "hiz": 1.45, "adet": 3},
+        {"sv": 23, "maliyet": 2000000, "sure": 0, "hiz": 1.75, "adet": 3},
+        {"sv": 26, "maliyet": 3200000, "sure": 0, "hiz": 2.1, "adet": 4},
+        {"sv": 29, "maliyet": 4800000, "sure": 0, "hiz": 2.5, "adet": 4}
       ]
     },
     {

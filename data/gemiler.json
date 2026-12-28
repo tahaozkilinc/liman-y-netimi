@@ -1,7 +1,7 @@
 {
   "_aciklama": "Gemi modelleri ve adlari. Yuk miktari data/seviyeler.json gemi_ton degerinden gelir.",
   "modeller": ["gemi_dokme_a", "gemi_dokme_b", "gemi_dokme_c"],
-  "konteyner_modeller": ["gemi_kont_a", "gemi_kont_b"],
+  "konteyner_modeller": ["gemi_kont_0", "gemi_kont_1", "gemi_kont_2", "gemi_kont_3", "gemi_kont_4", "gemi_kont_5", "gemi_kont_6", "gemi_kont_7"],
   "konteyner_adlar": ["MV Atlas Hattı", "MV Piri Reis", "MV Bosfor Ekspres", "MV Mavi Kuşak", "MV Truva", "MV Levant Yıldızı", "MV Barbaros", "MV Kuzey Hattı", "MV Anka Ekspres", "MV Kuzgun Hattı", "MV Turkuaz Yol", "MV Yakamoz Ekspres", "MV Poyraz Köprüsü", "MV İpek Yolu", "MV Baharat Yolu", "MV Doğu Kapısı", "MV Batı Kapısı", "MV Ege Ekspres", "MV Karadeniz Ekspres", "MV Akdeniz Köprüsü", "MV Orion Hattı", "MV Vega Ekspres", "MV Kutup Yıldızı", "MV Pergamon", "MV Efes", "MV Sardes", "MV Milet", "MV Side", "MV Asia Lantern", "MV Pacific Lattice", "MV Coral Voyager", "MV Meridian Bridge", "MV Horizon Relay", "MV Jade Compass", "MV Blue Corridor", "MV Northern Relay"],
   "sivi_modeller": ["gemi_tanker_a", "gemi_tanker_b"],
   "sivi_adlar": ["MT Altın Damla", "MT Zeytin Dalı", "MT Kehribar", "MT Göksu", "MT Marmara Yıldızı", "MT Bal Liman", "MT Deniz Feneri", "MT Kapıdağ", "MT Zeytin Çiçeği", "MT Altın Zeytin", "MT Bal Köpüğü", "MT Kehribar Işığı", "MT Gümüş Damla", "MT Mavi Damla", "MT Dere Boyu", "MT Pınarbaşı", "MT Kaynarca", "MT Menderes", "MT Manavgat", "MT Köprüçay", "MT Tuna Damlası", "MT Ayvalık Zeytini", "MT Edremit Körfezi", "MT Gemlik", "MT Amber Tide", "MT Olive Current", "MT Silver Drop", "MT Clear Harbour", "MT Sugar Reef", "MT Honey Bay", "MT Blue Cascade", "MT Crystal Strait"],

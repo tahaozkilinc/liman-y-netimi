@@ -112,6 +112,8 @@ func ilerlet(dt: float, sim: LimanSim) -> void:
 					k["v"] = 0.0
 					k["durum"] = 2
 					k["t"] = 0.0
+			2 when sim.olaylar.bozuk.has("tren"):
+				pass          # makine arizali: istasyonda bekler
 			2:
 				if tur == "sivi":
 					_dolum(k, dt, sim)

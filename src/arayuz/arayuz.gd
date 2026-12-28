@@ -500,6 +500,16 @@ func _olaya_git() -> void:
 	if a["rihtim"] >= 0:
 		dunya.kamera.birak()
 		dunya.kamera.odakla(dunya.vinc_yeri(a["rihtim"]), 300.0)
+	elif a.has("bozuk") or a["tur"] == "sis":
+		sekme("liman")
+		dunya.kamera.birak()
+		if a.has("bozuk"):
+			dunya.kamera.odakla(dunya.bozuk_yeri(a["bozuk"]), 170.0)
+		else:
+			dunya.kamera.odakla(Vector3(60, 0, -160), 620.0)
+	elif a["tur"] == "silo":
+		_ac("silo")
+		takip()
 	elif a["tur"] == "tir":
 		var k := sim.olaylar._tir(sim)
 		if k:
@@ -886,7 +896,7 @@ func takip() -> void:
 				k.izle(func() -> Vector3: return gv.global_position + Vector3(0, 9, 0) if is_instance_valid(gv) else k.hedef, 270.0)
 		"vinc":
 			var n: int = kart.nesne
-			k.izle(func() -> Vector3: return dunya.vinc_yeri(n) + Vector3(0, 13, 0), 150.0 if n < 2 else (300.0 if n == 4 else 190.0))
+			k.izle(func() -> Vector3: return dunya.vinc_yeri(n) + Vector3(0, 13, 0), 150.0 if n < 2 else (300.0 if n == 4 else 210.0))
 		"kamyon":
 			var no: int = kart.nesne.no
 			k.izle(func() -> Vector3:
@@ -1113,7 +1123,7 @@ func guncelle(dt: float) -> void:
 			kart.guncelle()
 	# demirdeki gemi seciliyken uygun rihtimlar isaretlenir
 	var degisti := false
-	for n in 5:
+	for n in Veri.harita["rihtimlar"].size():
 		var ac: bool = kart.tur == "gemi" and kart.nesne.durum == Gemi.Durum.DEMIR and kart.nesne.rihtim < 0 and sim.rihtim_uygun(kart.nesne, n) and sim.rihtim_bos(n)
 		if ac != dunya.rihtim_acik(n):
 			dunya.rihtim_goster(n, ac)

@@ -1,14 +1,18 @@
 class_name Olaylar
 extends RefCounted
-## Liman olaylari: ariza, grev, firtina, gumruk kontrolu ve tuccar firsati. Ayni anda tek olay olur.
+## Liman olaylari: arizalar, kazalar, grev, firtina, sis, gumruk kontrolu ve tuccar firsati. Ayni anda tek olay olur.
 ## aktif: {"tur", "asama" karar/surer, "t", "sure", "rihtim", "gemi", "yuk", "ucret": [a, b], "secim", "olcek"}
 
-const SAKLA := ["aktif", "_bekle", "_son", "say", "durma", "tempo", "firtina", "bagli"]
+const SAKLA := ["aktif", "_bekle", "_son", "say", "durma", "tempo", "firtina", "bagli", "bozuk", "sis"]
+const DURDURAN := ["ariza", "gumruk", "halat", "yukleyici", "kaza"]     ## rihtimdaki isi durduranlar
+const ONARIM := ["ariza", "tir", "bant", "kantar", "yukleyici", "kalmar", "cekici", "tren"]     ## atolyenin kisalttiklari
 
 var aktif := {}
 var durma := {}                 ## rihtim -> vinclerin duracagi sure (sn)
 var tempo := 1.0                ## butun vinclerin calisma hizi
 var firtina := false
+var bozuk := {}                 ## duran arac ya da tesis: mak0, mak1, cek<no>, bant, kantar, tren
+var sis := false                ## goz gozu gormez: gemiler yanasip kalkamaz
 var bagli := false              ## vincler firtinaya karsi sabitlendi: gemilerin suresi islemez
 var say := {}
 var _bekle := 0.0
@@ -50,7 +54,7 @@ func ilerlet(dt: float, sim: LimanSim) -> void:
 		return
 	aktif["t"] += dt
 	if aktif["asama"] == "karar":
-		if aktif["tur"] in ["ariza", "gumruk"]:
+		if aktif["tur"] in DURDURAN:
 			durma[aktif["rihtim"]] = 9999.0
 		elif aktif["tur"] == "tir" and _tir(sim):
 			_tir(sim).ariza = 9999.0
@@ -75,7 +79,36 @@ func _calisan(sim: LimanSim) -> Array:
 
 ## Tanker rihtiminda vinc yoktur, oraya vinc arizasi gelmez.
 func _duracak(tur: String, sim: LimanSim) -> Array:
-	return _calisan(sim).filter(func(g: Gemi) -> bool: return tur != "ariza" or not (g.sivi() or g.yukle))
+	return _calisan(sim).filter(func(g: Gemi) -> bool: return g.yukle if tur == "yukleyici" else (tur != "ariza" or not (g.sivi() or g.yukle)))
+
+
+## Bozulabilecek arac ya da tesis; yoksa bos.
+func _bozulacak(tur: String, sim: LimanSim) -> String:
+	var ko := sim.konteyner
+	match tur:
+		"bant":
+			var g := sim.rihtimdaki_gemi(0)
+			return "bant" if g and g.durum == Gemi.Durum.CALISMA and g.oran() < 0.6 else ""
+		"kantar":
+			return "kantar" if sim.hatlar[0].kamyonlar.size() > 2 else ""
+		"tren":
+			return "tren" if sim.demiryolu.acik and sim.demiryolu.katar.values().any(func(k: Dictionary) -> bool: return k["durum"] == 2) else ""
+		"kalmar":
+			var l := range(ko.makine.size()).filter(func(i: int) -> bool: return ko.acik and not ko.makine[i]["is"].is_empty())
+			return "mak%d" % l[sim.rng.randi() % l.size()] if not l.is_empty() else ""
+		"cekici":
+			var l := ko.cekiciler.filter(func(c: Dictionary) -> bool: return ko.acik and c["is"] != "" and c["v"] > 1.0)
+			return "cek%d" % l[sim.rng.randi() % l.size()]["no"] if not l.is_empty() else ""
+	return ""
+
+
+## Icinde cok tahil duran silonun mali kizisir.
+func _kizisan(sim: LimanSim) -> String:
+	var en := ""
+	for s in sim.silolar:
+		if s["yuk"] != "" and s["ton"] > 200.0 and (en == "" or s["ton"] > sim.stok(en)):
+			en = s["yuk"]
+	return en
 
 
 ## Yolda kalabilecek tirlar: kapiya gelen ya da yuklu cikan, hemzemin gecitte olmayan. [hat no, tir no]
@@ -103,7 +136,13 @@ func _olur(tur: String, sim: LimanSim) -> bool:
 	match tur:
 		"tir":
 			return not _tir_adayi(sim).is_empty()
-		"ariza", "gumruk":
+		"bant", "kantar", "tren", "kalmar", "cekici":
+			return _bozulacak(tur, sim) != ""
+		"silo":
+			return _kizisan(sim) != ""
+		"sis":
+			return sim.yagmur < 0.1
+		"ariza", "gumruk", "halat", "yukleyici", "kaza":
 			return not _duracak(tur, sim).is_empty()
 		"firsat":
 			return _bol_mal(sim) != ""
@@ -130,7 +169,7 @@ func baslat(tur: String, sim: LimanSim) -> void:
 	var o := olcek(sim)
 	aktif = {"tur": tur, "asama": "karar", "t": 0.0, "sure": 0.0, "rihtim": -1, "gemi": "", "yuk": "", "secim": -1, "olcek": o,
 		"ucret": q["ucret_dk"].map(func(x: float) -> float: return roundf(x * o / 100.0) * 100.0)}
-	if tur in ["ariza", "gumruk"]:
+	if tur in DURDURAN:
 		var l := _duracak(tur, sim)
 		if l.is_empty():
 			aktif = {}
@@ -146,6 +185,19 @@ func baslat(tur: String, sim: LimanSim) -> void:
 		var q2: Array = l[sim.rng.randi() % l.size()]
 		aktif["hat"] = q2[0]
 		aktif["tir"] = q2[1]
+	elif tur in ["bant", "kantar", "tren", "kalmar", "cekici"]:
+		aktif["bozuk"] = _bozulacak(tur, sim)
+		if aktif["bozuk"] == "":
+			aktif = {}
+			return
+		bozuk[aktif["bozuk"]] = true
+	elif tur == "silo":
+		aktif["yuk"] = _kizisan(sim)
+		if aktif["yuk"] == "":
+			aktif = {}
+			return
+	elif tur == "sis":
+		sis = true
 	elif tur == "firsat":
 		aktif["yuk"] = _bol_mal(sim)
 		if aktif["yuk"] == "":
@@ -176,8 +228,29 @@ func karar(i: int, sim: LimanSim, neden := "", ucret_c := 1.0) -> void:
 			aktif["sure"] = float(q["sure"][i]) * _atolye(sim)
 			if _tir(sim):
 				_tir(sim).ariza = aktif["sure"]
-		"ariza", "gumruk":
-			aktif["sure"] = float(q["sure"][i]) * (_atolye(sim) if aktif["tur"] == "ariza" else 1.0)
+		"bant", "kantar", "tren", "kalmar", "cekici":
+			aktif["sure"] = float(q["sure"][i]) * _atolye(sim)
+		"sis":
+			aktif["sure"] = float(q["sure"][i])
+			if i == 0:
+				sis = false      # radar ve kilavuz tekneleriyle devam
+				aktif["sure"] = 0.0
+		"silo":
+			if i == 1 and sim.rng.randf() < float(q["risk"]):
+				var kay: float = sim.silodan_al(aktif["yuk"], sim.stok(aktif["yuk"]) * float(q["kayip"]))[0]
+				sim.gelen_ton -= kay
+				sonuc = "BILDIRIM_SILO_CEZA"
+		"kaza":
+			aktif["sure"] = float(q["sure"][i])
+			durma[aktif["rihtim"]] = aktif["sure"]
+			if i == 0:
+				sim.itibar_degis(float(q["itibar_iyi"]))
+			elif sim.rng.randf() < float(q["risk"]):
+				sim._isle("ceza", -roundf(aktif["olcek"] * float(q["ceza_dk"])))
+				sim.itibar_degis(float(q["itibar"]))
+				sonuc = "BILDIRIM_KAZA_CEZA"
+		"ariza", "gumruk", "halat", "yukleyici":
+			aktif["sure"] = float(q["sure"][i]) * (_atolye(sim) if aktif["tur"] in ONARIM else 1.0)
 			durma[aktif["rihtim"]] = aktif["sure"]
 			if aktif["tur"] == "gumruk" and i == 1 and sim.rng.randf() < float(q["risk"]):
 				sim._isle("ceza", -roundf(aktif["olcek"] * float(q["ceza_dk"])))
@@ -243,6 +316,12 @@ func _bitir(sim: LimanSim) -> void:
 			sim.bildirim.emit("BILDIRIM_FIRTINA_BITTI", [], "iyi")
 	elif t == "tir":
 		sim.bildirim.emit("BILDIRIM_TIR_YOLDA", [], "iyi")
+	elif aktif.has("bozuk"):
+		bozuk.erase(aktif["bozuk"])
+		sim.bildirim.emit("BILDIRIM_OLAY_GIDERILDI", ["@OLAY_" + t.to_upper()], "iyi")
+	elif t == "sis" and sis:
+		sis = false
+		sim.bildirim.emit("BILDIRIM_SIS_DAGILDI", [], "iyi")
 	elif t == "elektrik" and tempo < 1.0:
 		sim.bildirim.emit("BILDIRIM_ELEKTRIK_GELDI", [], "iyi")
 	elif t == "grev" and tempo < 1.0:
@@ -266,3 +345,5 @@ func yukle(d: Dictionary) -> void:
 			set(a, d[a])
 	if not aktif.is_empty() and not _d["turler"].has(aktif["tur"]):
 		aktif = {}
+		bozuk = {}
+		sis = false

@@ -8,6 +8,7 @@ extends RefCounted
 
 const Y := 2.8                 ## kutu yuksekligi
 const ARAC_Y := 1.32           ## sasi ustu
+const MAK_ARA := 27.0          ## ayni seritteki iki istif makinesi arasi en az, m
 const SAKLA := ["hizli", "duzelt", "duzenle_kalan", "_kutu_no", "_arac_no", "_tir_bekle", "toplam_ithal", "toplam_ihrac", "gec_tir", "bozulan"]
 
 var acik := false
@@ -20,7 +21,7 @@ var kat := 3
 var kuru := {}                          ## acik kuru bolmeler
 var soguk := {}                         ## acik fisli bolmeler
 var vincler: Array = []
-var makine: Array = []                  ## 0: rihtim tarafi, 1: tir tarafi
+var makine: Array = []                  ## cift sira: rihtim tarafi, tek sira: tir tarafi; 2 ve 3 ayni seridin dogusunda calisir
 var cekiciler: Array = []
 var tirlar: Array = []
 var halka: Yol
@@ -38,12 +39,14 @@ var _cekici_n := 3
 var _tir_n := 3
 var _sts_hiz := 1.0
 var _mak_hiz := 1.0
+var _mak_n := 2
 var _hata := 0.1
 var _oto := false
 var _kutu_no := 0
 var _arac_no := 0
 var _tir_bekle := 0.0
 var _s_odeme := 0.0
+var _yol_ceza := {}
 
 
 func kur(d: Dictionary, h: Dictionary) -> void:
@@ -58,7 +61,7 @@ func kur(d: Dictionary, h: Dictionary) -> void:
 	_s_odeme = tir_yol.en_yakin(Vector2(o[0], o[1]), tir_yol.uzunluk * 0.6)
 	_vinc_ekle()
 	for i in 2:
-		makine.append({"x": 100.0, "z": float(h["istif_z"][i]), "yaw": PI / 2, "uz": 7.0, "y": 0.4, "kutu": {}, "is": [], "kilit": {}, "gorev": "", "tasinan": 0})
+		_makine_ekle()
 
 
 func _vinc_ekle() -> void:
@@ -67,10 +70,22 @@ func _vinc_ekle() -> void:
 		"neden": "BEKLE_GEMI", "tasinan": 0, "gb": -1, "olcum": 0.0, "engel": false})
 
 
+## Yeni istif makinesi sahanin dogu ucundan girer; orada is suruyorsa bekler.
+func _makine_ekle() -> void:
+	var i := makine.size()
+	var x := 100.0 if i < 2 else bolme_x(int(_h["bolme"]["adet"]) - 1)
+	if i >= 2:
+		var o: Dictionary = makine[i - 2]
+		if (o["alan"][1] if not o["alan"].is_empty() else o["x"]) > x - MAK_ARA:
+			return
+	makine.append({"x": x, "z": float(_h["istif_z"][i % 2]), "yaw": PI / 2, "uz": 7.0, "y": 0.4, "kutu": {}, "is": [], "kilit": {}, "gorev": "", "tasinan": 0, "hiz": {}, "alan": []})
+
+
 func uygula(gl: Gelistirme) -> void:
 	acik = gl.deger("konteyner", "acik") > 0.0
 	_sts_hiz = gl.deger("sts", "hiz")
 	_mak_hiz = gl.deger("istifci", "hiz")
+	_mak_n = int(gl.deger("istifci", "adet"))
 	_cekici_n = int(gl.deger("cekici", "adet"))
 	_tir_n = int(gl.deger("kapi", "tir"))
 	_hata = gl.deger("tos", "hata") / 100.0
@@ -227,6 +242,8 @@ func gemi_yukle(g: Gemi, n: int, ihrac: int, sim: LimanSim) -> void:
 	for i in n:
 		var q := _kutu(sim, i * 7 % n < sgn, false)
 		q["yuva"] = sira[i]
+		if i * 13 % 20 < 12:
+			q["m"] = g.hat()     # kutularin cogu geminin kendi hattinindir
 		g.kutular.append(q)
 	g.ihrac = ihrac
 	g.hareket_ilk = n + ihrac
@@ -261,7 +278,7 @@ func bosta() -> bool:
 ## Hareket basina ortalama sure (sn): vinc, cekici ve istif makinesinden yavas olani.
 func hareket_sn() -> float:
 	var sts := 15.5 / _sts_hiz / vincler.size()
-	var mak := 15.0 / _mak_hiz / (float(_d["hizli_c"]) if hizli else 1.0)
+	var mak := float(_d["istif"]["is_sn"]) / _mak_c() / (float(_d["hizli_c"]) if hizli else 1.0) / (1.1 if makine.size() > 2 else 1.0)
 	var cek := 60.0 / _cekici_n
 	return maxf(sts, maxf(mak, cek))
 
@@ -287,8 +304,11 @@ func ilerlet(dt: float, sim: LimanSim) -> void:
 	for i in vincler.size():
 		_vinc(i, dt, sim, g)
 	_tir_adim(dt, sim)
-	for i in 2:
-		_makine(i, dt, sim)
+	if makine.size() < _mak_n:
+		_makine_ekle()
+	for i in makine.size():
+		if not sim.olaylar.bozuk.has("mak%d" % i):
+			_makine(i, dt, sim)
 	_isi(dt, sim)
 
 
@@ -322,7 +342,7 @@ func _yer_sec(k: Dictionary, x: float, hizli_mi: bool, haric := -1) -> int:
 			var boy: int = yigin[i].size() + rez[i]
 			if boy >= kat or i == haric:
 				continue
-			var p := absf(bolme_x(b) - x) * 0.12 + r * 0.05
+			var p: float = absf(bolme_x(b) - x) * 0.12 + r * 0.05 + _yol_ceza.get(b, 0.0)
 			if not hizli_mi:
 				p += boy * 0.4
 				if rez[i] > 0:
@@ -587,6 +607,8 @@ func _cekici_adim(dt: float, sim: LimanSim, g: Gemi) -> void:
 			_:
 				if not calisan and g == null:
 					hedef = _s_serit(24.0)
+		if sim.olaylar.bozuk.has("cek%d" % c["no"]):
+			hedef = c["s"]
 		var L := halka.uzunluk
 		var mes := INF
 		if hedef < INF:
@@ -623,7 +645,15 @@ func _cekici_isle(sim: LimanSim, g: Gemi) -> void:
 		if c["is"] == "yer_bul":
 			var k: Dictionary = c["kutu"]
 			var x: float = vincler[c["vinc"]]["x"] if c["vinc"] >= 0 else 100.0
+			# serit tek yonlu: ondeki cekicinin durdugu yerin ilerisine giden arkasinda kalir
+			_yol_ceza.clear()
+			for q in cekiciler:
+				if q["is"] == "istif" and _ileri(c["s"], q["s"]) < _ileri(c["s"], q["dur"]) + 1.0:
+					for b in int(_h["bolme"]["adet"]):
+						if _ileri(c["s"], _s_serit(bolme_x(b))) > _ileri(c["s"], q["dur"]) - 26.0:
+							_yol_ceza[b] = _yol_ceza.get(b, 0.0) + 4.0
 			var i := _giris_yeri(k, x if hizli else clampf(makine[0]["x"], 40.0, 180.0), sim)
+			_yol_ceza.clear()
 			if i < 0:
 				dolu = true
 				c["dur"] = _s_serit(150.0)
@@ -831,44 +861,67 @@ func _makine(mi: int, dt: float, sim: LimanSim) -> void:
 	var m: Dictionary = makine[mi]
 	if m["is"].is_empty():
 		m["kilit"] = {}
+		m["alan"] = []
 		m["gorev"] = ""
 		if not _is_bul(mi, sim):
 			return
-	var e: Dictionary = _d["istif"]
-	var h := _mak_hiz * (float(_d["hizli_c"]) if hizli and mi == 0 else 1.0)
 	var a: Array = m["is"][0]
-	var ok := false
+	if a[0] == "plan":
+		m["is"].remove_at(0)
+		m["is"] = _yaklas(mi, a[1], a[2], false) + m["is"]
+		return
+	var h := _mak_c() * (float(_d["hizli_c"]) if hizli and mi % 2 == 0 else 1.0)
+	if _mak_adim(m, a, dt * h, sim):
+		m["is"].remove_at(0)
+
+
+## Gelistirme makineyi hizlandirir ama aracin yuruyusu hep inandirici kalir.
+func _mak_c() -> float:
+	return 1.0 + (_mak_hiz - 1.0) * float(_d["istif"]["seviye_c"])
+
+
+## Tek bir is adimi; bitince true.
+func _mak_adim(m: Dictionary, a: Array, dt: float, sim: LimanSim) -> bool:
+	var e: Dictionary = _d["istif"]
 	match a[0]:
+		"ve":
+			# ayni anda yapilanlar: hepsi bitince biter
+			var ok := true
+			for q: Array in a[1]:
+				ok = _mak_adim(m, q, dt, sim) and ok
+			return ok
 		"don":
-			m["yaw"] = wrapf(rotate_toward(m["yaw"], a[1], float(e["donus"]) * h * dt), -PI, PI)
-			ok = absf(angle_difference(m["yaw"], a[1])) < 0.001
-		"x":
-			m["x"] = move_toward(m["x"], a[1], float(e["surus"]) * h * dt)
-			ok = m["x"] == a[1]
-		"z":
-			m["z"] = move_toward(m["z"], a[1], float(e["yaklasma"]) * h * dt)
-			ok = m["z"] == a[1]
+			var f := angle_difference(m["yaw"], a[1])
+			var yol := _sur(m, "yaw", absf(f), float(e["donus"]), float(e["donus_ivme"]), dt)
+			m["yaw"] = wrapf(m["yaw"] + signf(f) * yol, -PI, PI)
+			return absf(angle_difference(m["yaw"], a[1])) < 0.001
+		"x", "z":
+			m[a[0]] = move_toward(m[a[0]], a[1], _sur(m, a[0], absf(m[a[0]] - a[1]), float(e["surus" if a[0] == "x" else "yaklasma"]), float(e["ivme"]), dt))
+			return m[a[0]] == a[1]
 		"uz":
-			m["y"] = move_toward(m["y"], a[2], float(e["kaldirma"]) * h * dt)
+			m["y"] = move_toward(m["y"], a[2], _sur(m, "y", absf(m["y"] - a[2]), float(e["kaldirma"]), float(e["ivme"]) * 1.5, dt))
 			# kutu once yukselir, sonra uzanir; inerken once uzanir
 			if m["y"] >= a[2] - 0.3:
-				m["uz"] = move_toward(m["uz"], a[1], float(e["uzanma"]) * h * dt)
-			ok = m["y"] == a[2] and m["uz"] == a[1]
+				m["uz"] = move_toward(m["uz"], a[1], _sur(m, "uz", absf(m["uz"] - a[1]), float(e["uzanma"]), float(e["ivme"]) * 1.5, dt))
+			return m["y"] == a[2] and m["uz"] == a[1]
 		"dur":
-			a[1] -= dt * h
-			ok = a[1] <= 0.0
-		"plan":
-			m["is"].remove_at(0)
-			m["is"] = _yaklas(mi, a[1], a[2], false) + m["is"]
-			return
+			a[1] -= dt
+			return a[1] <= 0.0
 		"al":
 			_al(m, a[1], a[2])
-			ok = true
 		"koy":
 			_koy(m, a[1], a[2], sim)
-			ok = true
-	if ok:
-		m["is"].remove_at(0)
+	return true
+
+
+## Eksenin bu adimda alacagi yol: agir agir hizlanir, hedefe yaklasirken yavaslar.
+func _sur(m: Dictionary, eksen: String, kalan: float, azami: float, ivme: float, dt: float) -> float:
+	var h: Dictionary = m["hiz"]
+	if kalan < 0.002:
+		h[eksen] = 0.0
+		return kalan
+	h[eksen] = minf(minf(float(h.get(eksen, 0.0)) + ivme * dt, azami), sqrt(2.0 * ivme * kalan) + 0.02)
+	return minf(h[eksen] * dt, kalan)
 
 
 func _arac(tur: String, no: int) -> Dictionary:
@@ -881,8 +934,9 @@ func _arac(tur: String, no: int) -> Dictionary:
 ## Makinenin hedefin onune gelip kutuyu alacagi/koyacagi adimlar.
 func _yaklas(mi: int, tur: String, no: int, al: bool) -> Array:
 	var m: Dictionary = makine[mi]
-	var merkez: float = _h["istif_z"][mi]
-	var dik := 0.0 if mi == 0 else PI      # yigin yonu
+	var tir_yani := mi % 2 == 1
+	var merkez: float = _h["istif_z"][mi % 2]
+	var dik := PI if tir_yani else 0.0      # yigin yonu
 	var x: float
 	var z: float
 	var yaw: float
@@ -893,7 +947,7 @@ func _yaklas(mi: int, tur: String, no: int, al: bool) -> Array:
 		x = bolme_x(no / 3)
 		yaw = dik
 		var sz: float = _h["sira_z"][no % 3]
-		z = float(_h["sira_z"][0]) - 7.0 if mi == 0 else float(_h["sira_z"][2]) + 7.0
+		z = float(_h["sira_z"][0]) - 7.0 if not tir_yani else float(_h["sira_z"][2]) + 7.0
 		uz = absf(sz - z)
 		y = (yigin[no].size() - (1 if al else 0)) * Y
 		var en := 0
@@ -905,7 +959,7 @@ func _yaklas(mi: int, tur: String, no: int, al: bool) -> Array:
 		var p := halka.konum(c["s"]) if tur == "cekici" else tir_yol.konum(c["s"])
 		x = p.x + 4.9
 		yaw = dik + PI
-		z = p.y + 7.0 if mi == 0 else p.y - 7.0
+		z = p.y + 7.0 if not tir_yani else p.y - 7.0
 		y = ARAC_Y
 		gec_y = y + (0.5 if not al else Y + 0.6)
 	if al:
@@ -918,11 +972,11 @@ func _yaklas(mi: int, tur: String, no: int, al: bool) -> Array:
 		l.append(["z", merkez])
 		if absf(m["x"] - x) > 0.05:
 			var yan := PI / 2 if x > m["x"] else -PI / 2
-			l.append(["uz", 7.0, tas])
-			l.append(["don", yan])
+			l.append(["ve", [["uz", 7.0, tas], ["don", yan]]])
 			l.append(["x", x])
-		l.append(["don", wrapf(yaw, -PI, PI)])
-	l.append(["uz", 7.0, gec_y])
+		l.append(["ve", [["don", wrapf(yaw, -PI, PI)], ["uz", 7.0, gec_y]]])
+	else:
+		l.append(["uz", 7.0, gec_y])
 	l.append(["z", z])
 	l.append(["uz", uz, gec_y])
 	l.append(["uz", uz, y])
@@ -978,7 +1032,51 @@ func _koy(m: Dictionary, tur: String, no: int, sim: LimanSim) -> void:
 
 
 func _bolme_bos(mi: int, i: int) -> bool:
-	return not makine[1 - mi]["kilit"].has(i / 3)
+	for j in makine.size():
+		if j != mi and makine[j]["kilit"].has(i / 3):
+			return false
+	return true
+
+
+## Ayni seritteki diger makine; yoksa -1.
+func _komsu(mi: int) -> int:
+	var j := mi + 2 if mi < 2 else mi - 2
+	return j if j < makine.size() else -1
+
+
+## Isin gecegi x araligi: makinenin yerinden alinacak ve konacak yere kadar.
+func _alan(mi: int, xs: Array) -> Array:
+	return [minf(makine[mi]["x"], xs.min()), maxf(makine[mi]["x"], xs.max())]
+
+
+## Komsu makineye carpmadan yapilabilir mi? 0 evet, 1 komsunun cekilmesi gerek, 2 hayir.
+func _sigar(mi: int, xs: Array) -> int:
+	var j := _komsu(mi)
+	if j < 0:
+		return 0
+	var a := _alan(mi, xs)
+	var o: Dictionary = makine[j]
+	var b: Array = o["alan"] if not o["alan"].is_empty() else [o["x"], o["x"]]
+	if (b[0] - a[1] if mi < j else a[0] - b[1]) >= MAK_ARA - 0.01:
+		return 0
+	var uc: float = a[1] + MAK_ARA if mi < j else a[0] - MAK_ARA
+	return 1 if uc >= bolme_x(0) - 6.0 and uc <= bolme_x(int(_h["bolme"]["adet"]) - 1) + 6.0 else 2
+
+
+## Bosta duran makine komsusuna yer acar.
+func _cekil(mi: int, x: float) -> void:
+	var m: Dictionary = makine[mi]
+	if absf(m["x"] - x) < 0.05:
+		return
+	m["alan"] = [minf(m["x"], x), maxf(m["x"], x)]
+	m["is"] = [["z", float(_h["istif_z"][mi % 2])], ["ve", [["uz", 7.0, 2.4], ["don", PI / 2 if x > m["x"] else -PI / 2]]], ["x", x]]
+
+
+func _is_x(tur: String, no: int) -> float:
+	if tur == "yigin":
+		return bolme_x(no / 3)
+	var c := _arac(tur, no)
+	return (halka.konum(c["s"]).x if tur == "cekici" else tir_yol.konum(c["s"]).x) + 4.9
 
 
 ## Kaynaktan hedefe tasima isi; bolmeler kilitlenir.
@@ -988,6 +1086,19 @@ func _tasi(mi: int, kt: String, kn: int, ht: String, hn: int, gorev: String) -> 
 		if q[0] == "yigin":
 			if not _bolme_bos(mi, q[1]):
 				return false
+	var xs := [_is_x(kt, kn), _is_x(ht, hn)]
+	var ko := _komsu(mi)
+	if ko >= 0:
+		var yer := _sigar(mi, xs)
+		var bos: bool = makine[ko]["is"].is_empty()
+		# is komsuya daha yakinsa onu bekler
+		if yer == 2 or (bos and _sigar(ko, xs) < 2 and absf(makine[ko]["x"] - xs[0]) < absf(m["x"] - xs[0]) - 0.5):
+			return false
+		if yer == 1:
+			if bos:
+				_cekil(ko, _alan(mi, xs)[1] + MAK_ARA if mi < ko else _alan(mi, xs)[0] - MAK_ARA)
+			return false
+		m["alan"] = _alan(mi, xs)
 	for q in [[kt, kn], [ht, hn]]:
 		if q[0] == "yigin":
 			m["kilit"][q[1] / 3] = true
@@ -1002,7 +1113,7 @@ func _cikar(mi: int, no: int, ht: String, hn: int) -> bool:
 	if i < 0 or not _bolme_bos(mi, i):
 		return false
 	if yigin[i][-1]["no"] == no:
-		return _tasi(mi, "yigin", i, ht, hn, "MAK_TESLIM" if mi == 1 else "MAK_YUKLEME")
+		return _tasi(mi, "yigin", i, ht, hn, "MAK_TESLIM" if mi % 2 == 1 else "MAK_YUKLEME")
 	var ust: Dictionary = yigin[i][-1]
 	if ht == "tir" and not ust["ih"] and _yer_sec(ust, bolme_x(i / 3), false, i) < 0:
 		# ustteki kutuyu koyacak yer yok: tir ustteki kutuyu alir, istenen kutu sonraki tira kalir
@@ -1034,39 +1145,39 @@ func _aktar(mi: int, i: int, gorev: String) -> bool:
 
 
 func _is_bul(mi: int, sim: LimanSim) -> bool:
-	if mi == 0:
+	if mi % 2 == 0:
 		var l := cekiciler.filter(func(c: Dictionary) -> bool: return c["vardi"] and c["is"] in ["istif", "ihrac_al"])
 		l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["t"] > b["t"])
 		for c in l:
 			if c["is"] == "istif":
-				if _tasi(0, "cekici", c["no"], "yigin", c["yer"], "MAK_ISTIF"):
+				if _tasi(mi, "cekici", c["no"], "yigin", c["yer"], "MAK_ISTIF"):
 					return true
-			elif _cikar(0, c["ist"], "cekici", c["no"]):
+			elif _cikar(mi, c["ist"], "cekici", c["no"]):
 				return true
 		return false
 	# once fissiz kalan sogutmali kutular
 	if duzelt or _oto:
 		for q in yanlislar():
 			if q[1] == yigin[q[0]].size() - 1:
-				if _aktar(1, q[0], "MAK_DUZELTME"):
+				if _aktar(mi, q[0], "MAK_DUZELTME"):
 					return true
-			elif _aktar(1, q[0], "MAK_AKTARMA"):
+			elif _aktar(mi, q[0], "MAK_AKTARMA"):
 				return true
 	# serit tek yonlu: ondeki tir cikmadan arkadakiler cikamaz
 	var l := tirlar.filter(func(t: Dictionary) -> bool: return t["durum"] == 1)
 	for t in l:
 		if t["yer"] >= 0:
-			if _tasi(1, "tir", t["no"], "yigin", t["yer"], "MAK_ISTIF"):
+			if _tasi(mi, "tir", t["no"], "yigin", t["yer"], "MAK_ISTIF"):
 				return true
-		elif _cikar(1, t["ist"], "tir", t["no"]):
+		elif _cikar(mi, t["ist"], "tir", t["no"]):
 			return true
 	if duzenle_kalan > 0:
-		return _duzenle_hamle()
+		return _duzenle_hamle(mi)
 	return false
 
 
 ## Saha duzenleme: erken cikacak kutunun ustundekini daha uygun yigina alir.
-func _duzenle_hamle() -> bool:
+func _duzenle_hamle(mi: int) -> bool:
 	for i in yigin.size():
 		var y: Array = yigin[i]
 		if y.size() < 2 or rez[i] > 0:
@@ -1081,7 +1192,7 @@ func _duzenle_hamle() -> bool:
 		var j := _yer_sec(ust, bolme_x(i / 3), false, i)
 		if j < 0 or (not yigin[j].is_empty() and yigin[j].any(func(q: Dictionary) -> bool: return q["cikis"] < ust["cikis"] - 1.0)):
 			continue
-		if _aktar(1, i, "MAK_DUZENLEME"):
+		if _aktar(mi, i, "MAK_DUZENLEME"):
 			duzenle_kalan -= 1
 			return true
 	duzenle_kalan = 0
@@ -1130,6 +1241,9 @@ func yukle(d: Dictionary) -> void:
 		rez = d["rez"]
 	for a in ["makine", "cekiciler", "tirlar"]:
 		set(a, d[a].duplicate(true))
+	for m in makine:
+		m["hiz"] = m.get("hiz", {})
+		m["alan"] = m.get("alan", [])
 	for t in tirlar:
 		if not t.has("ray"):
 			t.merge({"ray": -1, "ray_s": 0.0})

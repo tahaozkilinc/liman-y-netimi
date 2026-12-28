@@ -1,18 +1,19 @@
 extends Node
 ## Hareketli hicbir sey bir digerinin icinden gecmemeli: gemiler, romorkorler, tekneler, kamyonlar, yol trafigi.
-## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: LIMAN, TOHUM, DK, HIZ=1|2|3, KUR=0..5; 2: konteyner terminali, 3: sivi terminali ve demiryolu, 4: derin su rihtimi, 5: fabrika ve yolcu terminali de acik)
+## godot --headless --path . res://test/carpisma_testi.tscn   (ortam: LIMAN, TOHUM, DK, HIZ=1|2|3, KISA=1 konteyner ve ihracat gemileri cabuk kalkar, KUR=0..5; 2: konteyner terminali, 3: sivi terminali ve demiryolu, 4: derin su rihtimi, 5: fabrika ve yolcu terminali de acik)
 ## Sabit yapilarla cakisma icin: python3 araclar/yol_denetimi.py
 
 const ADIM := 1.0 / 15.0
 
 ## araclar/model/harita.py icindeki liman kara parcalari
-const KARA := [Rect2(-149.4, -264.4, 162.8, 409), Rect2(-149.4, 0.6, 479, 144), Rect2(198.6, -129.4, 131, 274), Rect2(196.6, -264.4, 103, 89), Rect2(300.6, -264.4, 29, 409), Rect2(361.6, -454.0, 8.8, 180), Rect2(350.6, -290, 41, 60)]
+const KARA := [Rect2(-149.4, -264.4, 162.8, 409), Rect2(-32.0, -317.4, 45.4, 54), Rect2(-149.4, 0.6, 479, 144), Rect2(198.6, -129.4, 131, 274), Rect2(196.6, -264.4, 103, 89), Rect2(300.6, -264.4, 29, 409), Rect2(361.6, -454.0, 8.8, 180), Rect2(350.6, -290, 41, 60)]
 
 var _say := {}
 var _hrk := []                     ## romorkor hareketi: [hiz, yana hiz, donus derece/sn] (oyun saniyesiyle)
 var _on := {}
 var _it := {}                      ## rihtim -> [yanasan gemi, en az bir romorkorun yaslandigi]
 var _ity := {}
+var _cek := {}                     ## kalkan gemi -> [rihtim, halatli romorkor, romorkor icin bekleme sn]
 
 
 func _ready() -> void:
@@ -30,7 +31,7 @@ func _ready() -> void:
 			sim.gl.seviye[id] = {"rihtim2": 1, "vinc1": 8, "vinc1b": 1, "bant": 5, "silo": 3, "dolum": 2, "kamyon1": 7, "kamyon2": 3, "vinc2": 4, "romorkor": 3}[id]
 		if OS.get_environment("KUR") in ["2", "3", "4", "5"]:
 			sim.liman_seviyesi = 30
-			for id in ["konteyner", "sts2"]:
+			for id in ["konteyner", "sts2", "ihracat"] + (["refakat"] if tohum % 2 else []):
 				sim.gl.seviye[id] = 1
 			if tohum % 2:
 				for id in ["sts", "istifci", "cekici", "saha", "soguk", "kapi"]:
@@ -67,10 +68,23 @@ func _ready() -> void:
 				if g.durum == Gemi.Durum.DEMIR and g.rihtim < 0 and g.no % 5 != 4 and i * ADIM * hiz > 40.0:
 					sim.rihtim_ver(g, sim.onerilen_rihtim(g))
 		d.guncelle(ADIM, ADIM * hiz)
+		if OS.get_environment("KISA") != "":
+			# yukleme ve bosaltma 40 sn surer: manevralar cogalsin
+			for g in sim.gemiler:
+				if g.durum == Gemi.Durum.CALISMA and g.t > 40.0 and (g.konteyner() or g.yukle):
+					g.kutular.clear()
+					g.ihrac_no.clear()
+					g.ihrac = g.yuklenen.size()
+					g.ambar = g.ambar_ilk.duplicate()
+		if not sim.ihracat.siparis.is_empty() and sim.ihracat.siparis["asama"] == "teklif":
+			sim.ihracat.kabul(sim)
+		for g in sim.gemiler:
+			if RomorkorFilo.cekilir(g) and g.durum == Gemi.Durum.AYRILMA and not _cek.has(g.no):
+				_cek[g.no] = [g.rihtim, d.cevre.filo.tek.filter(func(q: Dictionary) -> bool: return q["gemi"] == g.no).size(), roundi(g.halat_t)]
 		for g in sim.gemiler:
 			if g.durum == Gemi.Durum.YANASMA or g.durum == Gemi.Durum.BAGLAMA:
 				_ity[g.no] = [g.rihtim, _ity.get(g.no, [0, false])[1] or d.cevre.filo.tek.any(func(q: Dictionary) -> bool: return q["gemi"] == g.no)]
-		for j in 3:
+		for j in d.cevre.filo.tek.size():
 			var rn: Node3D = d.cevre.filo.tek[j]["n"]
 			if not rn.visible:
 				continue
@@ -90,14 +104,14 @@ func _ready() -> void:
 		if OS.get_environment("IZ") != "" and i % 30 == 0 and i * ADIM * hiz >= float(OS.get_environment("IZ")):
 			var y := []
 			for g in sim.gemiler:
-				if g.durum in [Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA, Gemi.Durum.BAGLAMA]:
-					y.append("%s r%d %s %.2f" % [d.gemiler[g.no].position.round(), g.rihtim, Gemi.Durum.keys()[g.durum], g.ilerleme()])
+				if g.durum in [Gemi.Durum.GIRIS, Gemi.Durum.DEMIR, Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA, Gemi.Durum.BAGLAMA]:
+					y.append("%s %s r%d %s %.2f" % [g.model, d.gemiler[g.no].position.round(), g.rihtim, Gemi.Durum.keys()[g.durum], g.ilerleme()])
 			print("%.0f rom %s %s | %s" % [i * ADIM * hiz, d.cevre.filo.tek[0]["n"].position.round(), d.cevre.filo.tek[1]["n"].position.round(), y])
 		if OS.get_environment("IZ_ROM") != "" and i % 15 == 0:
 			for g in sim.gemiler:
-				if g.durum in [Gemi.Durum.YANASMA, Gemi.Durum.BAGLAMA] and d.gemiler.has(g.no):
+				if g.durum in [Gemi.Durum.YANASMA, Gemi.Durum.BAGLAMA, Gemi.Durum.KAPAMA, Gemi.Durum.AYRILMA] and d.gemiler.has(g.no) and i * ADIM * hiz >= float(OS.get_environment("IZ_ROM")):
 					var is_: Dictionary = d.cevre.filo._isler.get(g.no, {})
-					print("%.0f r%d %s %.2f sakin %.2f | %s" % [i * ADIM * hiz, g.rihtim, d.gemiler[g.no].simdi().round(), g.ilerleme(), is_.get("sakin", -1), d.cevre.filo.tek.map(func(q: Dictionary) -> String: return "%s %.0f v%.1f faz%d gemi%d hedef%s ara%s" % [q["p"].round(), rad_to_deg(q["a"]), q["v"], q.get("faz", 0), q["gemi"], q.get("hedef", Vector2.ZERO).round(), d.cevre.filo._plan_yeri(q, 3.2).round()])])
+					print("%.0f r%d d%d %s %.2f sakin %.2f | %s" % [i * ADIM * hiz, g.rihtim, g.durum, d.gemiler[g.no].simdi().round(), g.ilerleme(), is_.get("sakin", -1), d.cevre.filo.tek.map(func(q: Dictionary) -> String: return "%s %.0f v%.1f faz%d gemi%d hedef%s ara%s" % [q["p"].round(), rad_to_deg(q["a"]), q["v"], q.get("faz", 0), q["gemi"], q.get("hedef", Vector2.ZERO).round(), d.cevre.filo._plan_yeri(q, 3.2).round()])])
 		if OS.get_environment("IZ_GEMI") != "" and absf(i * ADIM * hiz - float(OS.get_environment("IZ_GEMI"))) < 3.0:
 			print("%.1f %s" % [i * ADIM * hiz, d.gemiler.values().map(func(q: GemiGorsel) -> String: return "%s r%d d%d %.2f %s yari %s" % [q.gemi.model, q.gemi.rihtim, q.gemi.durum, q.gemi.ilerleme(), q.simdi().round(), q.yari])])
 		if i % 3 == 0 or hiz > 1.0:
@@ -117,6 +131,7 @@ func _ready() -> void:
 	var fl := d.cevre.filo
 	print("rota: %d kez, ortalama %.1f ms, en cok %.1f ms" % [fl.plan_say, fl.plan_us / 1000.0 / maxi(fl.plan_say, 1), fl.plan_en / 1000.0])
 	print("rihtim: [yanasan, romorkorun ittigi] ", _it)
+	print("halatla cekilen kalkislar [rihtim, romorkor, bekleme]: ", _cek.values())
 	print("gemi %d, kacan %d" % [gemi_say.size(), sim.kacan_gemi])
 	for k in _say:
 		var s: Dictionary = _say[k]
@@ -133,7 +148,7 @@ func _serit(g: GemiGorsel, rihtim: int) -> Dictionary:
 	var yz: float = g.yari.x * sn + g.yari.y * c
 	var r := Rect2(g.position.x - yx, g.position.z - yz, 2.0 * yx, 2.0 * yz)
 	var kenar: Array = Veri.harita["rihtim_kenar"]
-	r = r.expand([Vector2(kenar[0], g.position.z), Vector2(kenar[1], g.position.z), Vector2(g.position.x, 0.0), Vector2(-150.0, g.position.z), Vector2(kenar[1] - 2.0, g.position.z)][rihtim])
+	r = r.expand([Vector2(kenar[0], g.position.z), Vector2(kenar[1], g.position.z), Vector2(g.position.x, 0.0), Vector2(-150.0, g.position.z), Vector2(kenar[1] - 2.0, g.position.z), Vector2(kenar[0], g.position.z)][rihtim])
 	return DenizYolu.kutu(r.get_center(), 0.0, r.size.x * 0.5, r.size.y * 0.5)
 
 
@@ -174,7 +189,7 @@ func _bak(d: Dunya, t: float) -> void:
 		_kutu(su, "gemi" + ("_kacan" if g.gemi.kacti else ["_giris", "_demir", "_yanasma", "", "", "", "_ayrilma", ""][g.gemi.durum]), g.gemi.no, g, g.yari.x - 0.15, -g.yari.y, g.yari.y)
 	if d.yolcu and d.yolcu.gemi.visible:
 		_kutu(su, "kruvaziyer", 900, d.yolcu.gemi, YolcuGorsel.YARI.x - 0.15, -YolcuGorsel.YARI.y, YolcuGorsel.YARI.y)
-	for i in 3:
+	for i in d.cevre.filo.tek.size():
 		var n: Node3D = d.cevre.filo.tek[i]["n"]
 		if not n.visible:
 			continue
@@ -236,7 +251,7 @@ func _bak(d: Dunya, t: float) -> void:
 			if ko.tirlar.any(func(q: Dictionary) -> bool: return q["no"] == no and q["s"] > 6.0):
 				_kutu(kara, "tir", 8000 + no, d.kont._tir[no]["n"], 1.2, -1.6, 4.9)
 				_kutu(kara, "tir", 8000 + no, d.kont._tir[no]["s"], 1.25, -11.0, 0.9)
-		for i in 2:
+		for i in d.kont._makine.size():
 			_kutu(kara, "istifci", 9000 + i, d.kont._makine[i]["n"], 2.0, -5.0, 3.0)
 		for i in ko.vincler.size():
 			for z in [4.0, 22.0]:

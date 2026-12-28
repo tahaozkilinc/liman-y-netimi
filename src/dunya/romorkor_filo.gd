@@ -4,7 +4,8 @@ extends Node3D
 ## Gemilerin manevrasi onceden bellidir: her romorkore "hangi saniyede neresi bos" bilinerek rota cikarilir (_planla).
 ## Gemi manevrasini bitirmeden yanina gitmez: once geminin supurecegi suyun disinda bekler,
 ## gemi rihtima paralel olup yavaslayinca acik su yanindan yaslanip iter, baglaninca geri cekilip yerine doner.
-## Ayrilan geminin arkasindan havuz agzina kadar eslik eder.
+## Konteyner ve ihracat gemisini rihtimdan iki romorkor halatla ceker, donerken once kictaki sonra bastaki birakir;
+## refakat romorkoru (varsa) geminin yaninda havuz agzina kadar gider, yoksa bu isi de ayni ikisi yapar.
 
 const PAY := 3.4               ## romorkorle gemi govdesi arasinda kalan su
 ## Kameraya gore geminin arkasinda kalan yanda: yuksek govde arkasindaki suyu orter, bosluk ancak boyle gorunur
@@ -16,6 +17,8 @@ const DONUS := 0.55            ## rad/sn, en cok
 const TUTMA := 18.0            ## rihtima degen gemiyi halatlar alinana kadar tutma suresi, sn
 const HUCRE := 11.0            ## rota izgarasi, m
 const ADIM_SN := 2.1           ## rota adimi, sn
+const CEKME := 10.0            ## cekerken halatin uzadigi mesafe, m
+const REFAKAT := 3             ## refakat romorkorunun sirasi
 const YANAL := 1.7             ## yerine otururken yana kayma, m/sn
 
 var tek: Array = []            ## {n, iz, g, halat, v, w, ne, ...}
@@ -28,16 +31,17 @@ var _h: Dictionary
 var _arka := 1.0               ## kameranin baktigi yan: +x ya da -x
 var _t := 0.0
 var _durumlar := ""            ## gemilerin durumu degisince rotalar yenilenir
+var _gorseller := {}
 var _isler := {}               ## gemi no -> manevranin hesabi
 
 
 func kur(h: Dictionary) -> void:
 	_h = h
 	_arka = signf(sin(deg_to_rad(h["kamera"]["yon"])))
-	for i in 3:
+	for i in 4:
 		var n := Node3D.new()
 		add_child(n)
-		var gv := Malzeme.ornek(Malzeme.aglar("romorkor_" + ["a", "b", "b"][i])["govde"], n)
+		var gv := Malzeme.ornek(Malzeme.aglar("romorkor_" + ["a", "b", "b", "d"][i])["govde"], n)
 		var z := DumenIzi.new()
 		n.add_child(z)
 		z.kur(13, 34)
@@ -56,8 +60,10 @@ func kur(h: Dictionary) -> void:
 		var hl := Malzeme.ornek(ip, self, im, false)
 		hl.visible = false
 		tek.append({"n": n, "iz": z, "g": gv, "halat": hl, "p": b[0], "a": b[1], "v": 0.0, "w": 0.0,
-			"ekip": [0, 1] if i < 2 else [2], "gemi": 0, "yer": null, "faz": 0, "yan": 0.0, "gir": 0.0, "geri": 0.0, "hedef": b[0], "plan": [], "plan_t": 0.0, "plan_sor": 0.0})
-	tek[2]["n"].visible = false
+			"ekip": [2] if i == 2 else [0, 1, REFAKAT], "gemi": 0, "yer": null, "faz": 0, "yan": 0.0, "gir": 0.0, "geri": 0.0, "hedef": b[0], "plan": [], "plan_t": 0.0, "plan_sor": 0.0})
+	for i in [2, REFAKAT]:
+		tek[i]["n"].visible = false
+	tek[REFAKAT]["g"].scale = Vector3.ONE * 1.14
 
 
 func gelisim(k: int, sv: int) -> void:
@@ -67,8 +73,12 @@ func gelisim(k: int, sv: int) -> void:
 		tek[i]["g"].scale = Vector3.ONE * (1.0 + 0.07 * sv)
 
 
+func refakat(var_mi: bool) -> void:
+	tek[REFAKAT]["n"].visible = var_mi
+
+
 func bekleme(i: int) -> Array:
-	var b: Array = _h["romorkor_bekleme"][i] if i < 2 else _h["romorkor_sivi"]["bekleme"]
+	var b: Array = _h["romorkor_bekleme"][i] if i < 2 else (_h["romorkor_sivi"]["bekleme"] if i == 2 else _h["romorkor_refakat"])
 	return [Vector2(b[0], b[1]), deg_to_rad(b[2])]
 
 
@@ -81,14 +91,17 @@ func _su(i: int) -> Rect2:
 
 
 func _yari() -> Vector2:
-	return Vector2(4.1, 10.4) * float(tek[0]["g"].scale.x)
+	return Vector2(4.1, 10.4) * maxf(float(tek[0]["g"].scale.x), 1.14 if tek[REFAKAT]["n"].visible else 1.0)
 
 
 ## Verilen gemi durusunda i. romorkorun yaslanma yeri ve yonu.
 func _temas(g: GemiGorsel, poz: Vector3, i: int) -> Array:
-	var yan := -1.0 if g.gemi.rihtim in [1, 3, 4] else 1.0
+	# duvarin karsi yani; 6. rihtimda gemi ters durur
+	var yan := -1.0 if g.gemi.rihtim in [1, 3, 4, 5] else 1.0
+	var arkada: bool = (yan if g.gemi.rihtim != 5 else 1.0) * _arka < 0.0
+	var cek := CEKME * smoothstep(0.0, 0.14, g.gemi.ilerleme()) if g.gemi.durum == Gemi.Durum.AYRILMA else 0.0
 	var z: float = g.yari.y * (0.12 if i == 2 else (0.59 if i == 0 else -0.59) * (0.6 if g.gemi.dev() else 1.0))
-	var x: float = yan * (g.yari.x + (PAY_ARKA if yan * _arka < 0.0 else PAY) + _yari().y)
+	var x: float = yan * (g.yari.x + (PAY_ARKA if arkada else PAY) + cek + _yari().y)
 	var a := deg_to_rad(poz.z)
 	return [Vector2(poz.x, poz.y) + Vector2(cos(a), -sin(a)) * x + Vector2(sin(a), cos(a)) * z, a - PI * 0.5 * yan]
 
@@ -111,20 +124,91 @@ func _is_kur(g: GemiGorsel) -> Dictionary:
 			break
 		sakin = k / float(n)
 		son = q
+	var b := g.durak(Gemi.Durum.YANASMA, sakin)
+	return {"sakin": sakin, "bitis": 0.0, "takas": _takas(g, b), "cek": false, "bekle": [_bekleme_yeri(g, b, sakin, 0), _bekleme_yeri(g, b, sakin, 1), _bekleme_yeri(g, b, sakin, 2)]}
+
+
+## Geminin sakinlesene kadar supurecegi suyun disinda, yaslanma yerine en yakin bekleme noktasi.
+func _bekleme_yeri(g: GemiGorsel, b: Vector3, sakin: float, i: int) -> Vector2:
+	var c := _temas(g, b, i)
+	var ileri := pr_h(c[1])
+	var yana := Vector2(ileri.y, -ileri.x)
+	var su := _su(i).grow(-_yari().y - 2.0)
+	var pay := _yari().y + 3.0
+	var kutular := []
+	for k in 21:
+		kutular.append(DenizYolu.sis(_kutu(g, g.durak(Gemi.Durum.YANASMA, sakin * k / 20.0)), pay, pay))
+	for o: GemiGorsel in _gorseller.values():
+		if o != g and o.gemi.durum in [Gemi.Durum.BAGLAMA, Gemi.Durum.CALISMA, Gemi.Durum.KAPAMA]:
+			kutular.append(DenizYolu.sis(_kutu(o, o.simdi()), pay, pay))
+	var iyi: Vector2 = c[0] - ileri * 18.0
+	var en := INF
+	for x: float in [18.0, 28.0, 38.0, 50.0, 62.0]:
+		for z: float in [0.0, 12.0, -12.0, 24.0, -24.0, 38.0, -38.0, 52.0, -52.0]:
+			var p: Vector2 = c[0] - ileri * x + yana * z
+			var u := x + absf(z)
+			if u < en and p.x > su.position.x and p.x < su.end.x and p.y < su.end.y and not kutular.any(func(q: Dictionary) -> bool: return DenizYolu.icinde(q, p)):
+				en = u
+				iyi = p
+	return iyi
+
+
+## Romorkorler daha baska gemiye yasli mi?
+func _mesgul(g: GemiGorsel) -> bool:
+	for i: int in ([2] if g.gemi.sivi() else [0, 1]):
+		if tek[i]["gemi"] != 0 and tek[i]["gemi"] != g.gemi.no:
+			return true
+	return false
+
+
+## Romorkorlerden biri, yanasmaya baslayacak geminin birazdan gececegi suda mi?
+func _yolda_var(g: GemiGorsel) -> bool:
+	var pay := _yari().y + 6.0
+	for k in 9:
+		var q := DenizYolu.sis(_kutu(g, g.durak(Gemi.Durum.YANASMA, k * 0.05)), pay, pay)
+		for r in tek:
+			if r["n"].visible and DenizYolu.icinde(q, r["p"]):
+				return true
+	return false
+
+
+func _takas(g: GemiGorsel, b: Vector3) -> bool:
 	# iki romorkorden hangisi gemiye bas tarafa, hangisi kic tarafa yakinsa oraya gider; yollari kesismez
-	var takas := false
-	if not g.gemi.sivi():
-		var b := g.durak(Gemi.Durum.YANASMA, sakin)
-		var c0: Vector2 = _temas(g, b, 0)[0]
-		var c1: Vector2 = _temas(g, b, 1)[0]
-		takas = tek[0]["p"].distance_to(c1) + tek[1]["p"].distance_to(c0) < tek[0]["p"].distance_to(c0) + tek[1]["p"].distance_to(c1)
-	return {"sakin": sakin, "bitis": 0.0, "takas": takas}
+	if g.gemi.sivi():
+		return false
+	var c0: Vector2 = _temas(g, b, 0)[0]
+	var c1: Vector2 = _temas(g, b, 1)[0]
+	return tek[0]["p"].distance_to(c1) + tek[1]["p"].distance_to(c0) < tek[0]["p"].distance_to(c0) + tek[1]["p"].distance_to(c1)
+
+
+## Kalkarken romorkor ceken gemi mi, ve i. romorkor onu simdi cekiyor mu?
+static func cekilir(gm: Gemi) -> bool:
+	return (gm.konteyner() or gm.yukle) and not gm.kacti
+
+
+func _ceker(i: int, g: GemiGorsel) -> bool:
+	var gm := g.gemi
+	if gm.durum == Gemi.Durum.CALISMA:
+		return gm.oran() > 0.93
+	if gm.durum == Gemi.Durum.KAPAMA:
+		return true
+	if gm.durum != Gemi.Durum.AYRILMA or tek[i]["gemi"] != gm.no:
+		return false          # yetisemediyse yuruyen gemiye yanasmaz
+	var bas: bool = (i == 0) != bool(_isler.get(gm.no, {"takas": false})["takas"])
+	return gm.ilerleme() < ((0.49 if bas else 0.33) if gm.konteyner() else 0.24)
 
 
 ## Romorkorun calisacagi gemi: once yanasan ya da yeni baglanan, yoksa ayrilan. [gemi, yanasma mi, demirde bekleyen var mi]
 func _is_bul(i: int, gorseller: Dictionary) -> Array:
 	var ayrilan: GemiGorsel = null
+	var cekilen: GemiGorsel = null
 	var bekleyen := false
+	var yuke := false
+	if i == REFAKAT:
+		for g: GemiGorsel in gorseller.values():
+			if g.gemi.durum == Gemi.Durum.AYRILMA and cekilir(g.gemi) and g.position.z > -340.0:
+				ayrilan = g
+		return [ayrilan, false, false]
 	for g: GemiGorsel in gorseller.values():
 		var gm := g.gemi
 		if gm.sivi() != (i == 2):
@@ -134,13 +218,20 @@ func _is_bul(i: int, gorseller: Dictionary) -> Array:
 				_isler[gm.no] = _is_kur(g)
 			_isler[gm.no]["bitis"] = _t + TUTMA
 			return [g, true]
-		if _isler.has(gm.no) and gm.durum < Gemi.Durum.AYRILMA:
+		if _isler.has(gm.no) and not _isler[gm.no]["cek"] and gm.durum < Gemi.Durum.AYRILMA:
 			return [g, true]
+		if i != 2 and cekilir(gm) and _ceker(i, g):
+			cekilen = g
 		if gm.durum == Gemi.Durum.DEMIR or (gm.durum == Gemi.Durum.GIRIS and gm.ilerleme() > 0.6):
 			bekleyen = true
-		if gm.durum == Gemi.Durum.AYRILMA and i != 2 and not gm.kacti and not gm.dev() and g.position.z > -250.0:
+			yuke = yuke or gm.yukle
+		if gm.durum == Gemi.Durum.AYRILMA and i != 2 and not gm.kacti and not gm.dev() and g.position.z > -250.0 and not (cekilir(gm) and (gm.yukle or tek[REFAKAT]["n"].visible)):
 			ayrilan = g
-	return [ayrilan, false, bekleyen]
+	if cekilen:
+		if not _isler.has(cekilen.gemi.no):
+			_isler[cekilen.gemi.no] = {"sakin": -1.0, "bitis": INF, "takas": _takas(cekilen, cekilen.simdi()), "cek": true}
+		return [cekilen, true]
+	return [ayrilan, false, bekleyen, yuke]
 
 
 ## sn saniye sonra bulunmak istedigi yer: [yer, yon, gemiye yaslaniyor mu]
@@ -150,23 +241,29 @@ func _hedef(i: int, is_: Array, sn: float) -> Array:
 		if _isler[g.gemi.no]["takas"]:
 			i = 1 - i
 		if g.gemi.durum != Gemi.Durum.YANASMA:
-			return _temas(g, g.simdi(), i) + [true]
+			return _temas(g, g.ileride(sn) if g.gemi.durum == Gemi.Durum.AYRILMA and sn > 0.0 else g.simdi(), i) + [true]
 		var sakin: float = _isler[g.gemi.no]["sakin"]
 		if g.gemi.ilerleme() + sn / g.gemi.sure >= sakin:
 			return _temas(g, g.simdi() if sn <= 0.0 else g.ileride(sn), i) + [true]
 		var c := _temas(g, g.durak(Gemi.Durum.YANASMA, sakin), i)
-		return [c[0] - Vector2(sin(c[1]), cos(c[1])) * 18.0, c[1], false]
+		return [_isler[g.gemi.no]["bekle"][i], c[1], false]
+	if g and i == REFAKAT:
+		# geminin iskele yaninda, kic omuzlugu hizasinda gider; gemi donerken agizda onu bekler
+		var q := g.ileride(sn)
+		var kesit: bool = g.gemi.ilerleme() + sn / g.gemi.sure < 0.5
+		var z := clampf(q.y + g.yari.y * 0.35, -326.0, -196.0)
+		return [Vector2(clampf(q.x - g.yari.x - 30.0, 36.0, 70.0) if not kesit else 46.0, z), PI, false]
 	if g and g.gemi.ilerleme() + sn / g.gemi.sure > 0.36:
 		# ayrilan geminin kicinin arkasindan, dumen suyunun iki yaninda
 		var q := g.ileride(sn)
-		if q.y > -230.0:
+		if q.y > (-330.0 if g.gemi.yukle else -230.0):
 			var a := deg_to_rad(q.z)
 			var p := Vector2(q.x, q.y) - Vector2(sin(a), cos(a)) * (g.yari.y + 36.0) + Vector2(cos(a), -sin(a)) * (17.0 if i == 0 else -17.0)
 			var su := _su(i).grow_individual(-14.0, 0.0, -14.0, -14.0)
 			return [p.clamp(su.position, su.end), a, false]
-	if is_.size() > 2 and is_[2] and i != 2:
-		# demirde gemi var: iskeleden acilip havuzun ortasinda hazir bekler
-		var b: Array = _h["romorkor_hazir"][i]
+	if is_.size() > 2 and is_[2] and i < 2:
+		# demirde gemi var: iskeleden acilip havuzun ortasinda hazir bekler; ihracat gemisi icin havuz agzina iner
+		var b: Array = _h["romorkor_hazir"][i + (2 if is_.size() > 3 and is_[3] else 0)]
 		return [Vector2(b[0], b[1]), deg_to_rad(b[2]), false]
 	return bekleme(i) + [false]
 
@@ -219,7 +316,7 @@ func _plan_basla(i: int, is_: Array, gorseller: Dictionary) -> void:
 	# oteki romorkor: yolu varsa her adimdaki yeri, duruyorsa durdugu yer
 	var oteki := []
 	for j: int in r["ekip"]:
-		if j == i:
+		if j == i or not tek[j]["n"].visible:
 			continue
 		var o: Dictionary = tek[j]
 		var duruyor: bool = o["gemi"] != 0 or (absf(o["v"]) < 0.3 and o["p"].distance_to(_plan_yeri(o, 60.0)) < 6.0)
@@ -341,20 +438,26 @@ func guncelle(gorseller: Dictionary, dt: float) -> void:
 	if dt <= 0.0:
 		return
 	_t += dt
+	_gorseller = gorseller
 	for no in _isler.keys():
-		if not gorseller.has(no) or gorseller[no].gemi.durum >= Gemi.Durum.AYRILMA or _t > _isler[no]["bitis"]:
+		if not gorseller.has(no) or gorseller[no].gemi.durum > Gemi.Durum.AYRILMA or (gorseller[no].gemi.durum == Gemi.Durum.AYRILMA and not (_isler[no]["cek"] and gorseller[no].gemi.ilerleme() < 0.5)) or _t > _isler[no]["bitis"]:
 			_isler.erase(no)
 	var gemi := []
 	var d := ""
 	for g: GemiGorsel in gorseller.values():
 		gemi.append(_kutu(g, g.simdi()))
-		d += "%d.%d.%d " % [g.gemi.no, g.gemi.durum, int(_isler.has(g.gemi.no)) + int(g.gemi.durum == Gemi.Durum.GIRIS and g.gemi.ilerleme() > 0.6)]
+		d += "%d.%d.%d " % [g.gemi.no, g.gemi.durum, int(_isler.has(g.gemi.no)) + 2 * int(cekilir(g.gemi) and _ceker(0, g)) + int(g.gemi.durum == Gemi.Durum.GIRIS and g.gemi.ilerleme() > 0.6)]
 	if d != _durumlar:
 		_durumlar = d
 		for r in tek:
 			r["plan_sor"] = 0.0
+	for g: GemiGorsel in gorseller.values():
+		if cekilir(g.gemi) and g.gemi.durum == Gemi.Durum.KAPAMA:
+			g.gemi.halat_bekler = tek[0]["gemi"] != g.gemi.no or tek[1]["gemi"] != g.gemi.no
+		elif g.gemi.durum == Gemi.Durum.DEMIR:
+			g.gemi.halat_bekler = g.gemi.rihtim >= 0 and (_mesgul(g) or _yolda_var(g))
 	var n := int(ceilf(dt / 0.07))
-	for i in 3:
+	for i in tek.size():
 		var r: Dictionary = tek[i]
 		if not r["n"].visible:
 			continue
@@ -475,7 +578,7 @@ func _yuru(i: int, h: Array, evde: bool, gemi: Array, dt: float) -> void:
 		return
 	r["yan"] = 0.0
 	r["w"] = move_toward(r["w"], clampf(hata * 1.1, -DONUS, DONUS), 0.7 * dt)
-	var enhiz := HIZ * (1.0 + 0.08 * kademe)
+	var enhiz := HIZ * (1.35 if i == REFAKAT else 1.0 + 0.08 * kademe)
 	var iste := (minf(enhiz, L / 3.2 * 1.25) if not otur else enhiz) * pow(maxf(cos(clampf(hata * 1.15, -PI, PI)), 0.0), 2.0)
 	if otur:
 		iste = minf(iste, sqrt(2.0 * IVME * 0.7 * maxf(L - 4.0, 0.0)) + 1.0 + hiz_h.length())
@@ -502,7 +605,7 @@ func _adim(i: int, p: Vector2, a: float, gemi: Array, dt: float) -> void:
 	var su := _su(i)
 	var oteki := []
 	for j: int in r["ekip"]:
-		if j != i:
+		if j != i and tek[j]["n"].visible:
 			oteki.append(DenizYolu.kutu(tek[j]["p"], tek[j]["a"], yari.x + 0.3, yari.y + 0.3))
 	# yaslanma isi yokken gemiden biraz daha acik durur
 	var pay_g := 0.4 if r["faz"] == 1 or r["geri"] > 0.0 else 1.6
@@ -556,7 +659,7 @@ func _halat(r: Dictionary, g: GemiGorsel) -> void:
 	var u := n.to_global(Vector3(0, 3.0, 9.4) * olc)
 	var borda := g.to_global(Vector3(signf(y.x) * (g.yari.x - 0.3), 9.6 if g.gemi.dev() else 6.6 if not g.gemi.konteyner() else 5.4, clampf(y.z, 8.0 - g.yari.y, g.yari.y - 14.0)))
 	var d := borda - u
-	if d.length() > 17.0 or absf(y.x) < g.yari.x + 1.0:
+	if d.length() > 30.0 or absf(y.x) < g.yari.x + 1.0:
 		return
 	o.visible = true
 	o.position = (u + borda) * 0.5

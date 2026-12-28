@@ -3,7 +3,10 @@ extends RefCounted
 ## Dokme ihracat: siparis gelir, silodaki mal biriktirilir, bos gemi yanasir ve yukleyici doldurur.
 ## siparis: {"yuk", "ton", "fiyat", "t", "asama": teklif | topla | gemi, "gemi": ad}
 
-const SAKLA := ["siparis", "hedef", "_bekle", "z", "kol", "hazirlik", "toplam", "toplam_gemi", "_bos_t"]
+const RIHTIM := 5             ## 6. rihtim yalniz ihracat icindir
+## Yukleme sirasi: gemi dengede kalsin diye once ortaya, sonra uclara yarim pasa; ikinci turda ambarlar tamamlanir.
+const PASO := [[1, 0.5], [0, 0.5], [2, 1.0], [1, 1.0], [0, 1.0]]
+const SAKLA := ["siparis", "hedef", "_bekle", "z", "kol", "hazirlik", "toplam", "toplam_gemi", "_bos_t", "paso"]
 
 var acik := false
 var siparis := {}
@@ -11,6 +14,7 @@ var yeni := false            ## oyuncu teklifi henuz gormedi
 var z := 0.0                 ## yukleyicinin rihtim boyundaki yeri
 var kol := 0.0               ## 0 kalkik, 1 ambarin ustunde
 var hazirlik := 0.0          ## bant silodan gemiye dogru doluyor (0..1)
+var paso := 0                ## PASO sirasindaki yer
 var akis := 0.0              ## o an gemiye akan ton/sn
 var hedef := -1              ## doldurulan ambar
 var neden := "IH_BOS"
@@ -22,13 +26,15 @@ var _bos_t := 0.0
 var _d: Dictionary
 var _az: Array
 var _rz := 0.0
+var _park := 0.0
 
 
 func kur(d: Dictionary, h: Dictionary) -> void:
 	_d = d
 	_az = h["ambar_z"]
-	_rz = h["rihtimlar"][0]["z"]
-	z = float(d["park_z"])
+	_rz = h["rihtimlar"][RIHTIM]["z"]
+	_park = float(h["yukleyici"]["park_z"])
+	z = _park
 	_bekle = float(d["ilk_sn"])
 
 
@@ -136,18 +142,38 @@ func gemi_kacti(sim: LimanSim) -> void:
 	_kapat(sim)
 
 
+## Ambarin rihtim boyundaki yeri. Gemi bu rihtima pruvasi denize donuk baglanir.
+func ambar_z(g: Gemi, i: int) -> float:
+	return _rz - float(g.ambar_yeri(_az)[i])
+
+
+## Sirada doldurulacak ambar ve bu turda ulasacagi doluluk: [ambar, ton]; is bittiyse [-1, 0].
+func _siradaki(g: Gemi) -> Array:
+	while paso < PASO.size():
+		var q: Array = PASO[paso]
+		var son: float = g.ambar_ilk[q[0]] * float(q[1])
+		if g.ambar[q[0]] < son - 0.001:
+			return [q[0], son]
+		paso += 1
+	for i in 3:
+		if g.ambar[i] < g.ambar_ilk[i] - 0.001:
+			return [i, g.ambar_ilk[i]]
+	return [-1, 0.0]
+
+
 func _yukle(dt: float, vt: float, sim: LimanSim) -> void:
-	var g := sim.rihtimdaki_gemi(0)
-	var calis := g != null and g.yukle and g.durum == Gemi.Durum.CALISMA
+	var g := sim.rihtimdaki_gemi(RIHTIM)
+	var calis := g != null and g.durum == Gemi.Durum.CALISMA
 	if not calis or g.kalan() <= 0.001:
 		hedef = -1
+		paso = 0
 		neden = "IH_BOS" if siparis.is_empty() or not calis else "IH_BITTI"
 		kol = move_toward(kol, 0.0, dt / float(_d["kol_sn"]))
-		if kol <= 0.0 and (g == null or not g.yukle):
-			z = move_toward(z, float(_d["park_z"]), float(_d["hiz"]) * dt)
+		# gemi yanasirken kol havada, yukleyici ortada bekler
+		if kol <= 0.0 and not calis:
+			z = move_toward(z, _park, float(_d["hiz"]) * dt)
 		hazirlik = maxf(0.0, hazirlik - dt / float(_d["bant_sn"]))
 		return
-	var isk := sim.iskeleler[0]
 	if vt <= 0.0:
 		neden = "IH_DURDU"
 		return
@@ -155,23 +181,17 @@ func _yukle(dt: float, vt: float, sim: LimanSim) -> void:
 		neden = "BEKLE_YAGMUR"
 		kol = move_toward(kol, 0.0, vt / float(_d["kol_sn"]))
 		return
-	if isk.hat_yuk != "" or not isk.bosta():
-		neden = "IH_BANT"        # bantta onceki geminin mali var
-		return
 	hazirlik = minf(1.0, hazirlik + vt / float(_d["bant_sn"]))
-	if hedef < 0 or g.ambar[hedef] >= g.ambar_ilk[hedef] - 0.001:
-		hedef = -1
-		var yakin := INF
-		for i in 3:
-			var u := absf(_rz + g.ambar_yeri(_az)[i] - z)
-			if g.ambar[i] < g.ambar_ilk[i] - 0.001 and u < yakin:
-				yakin = u
-				hedef = i
-	var hz: float = _rz + g.ambar_yeri(_az)[hedef]
+	var s := _siradaki(g)
+	hedef = s[0]
+	if hedef < 0:
+		return
+	var hz := ambar_z(g, hedef)
 	if absf(z - hz) > 0.05:
 		neden = "IH_YURUYOR"
-		kol = move_toward(kol, 0.0, vt / float(_d["kol_sn"]))
-		if kol <= 0.0:
+		# komsu ambara gecerken boru ambardan cikacak kadar kalkar
+		kol = move_toward(kol, float(_d["kol_ara"]), vt / float(_d["kol_sn"]))
+		if kol <= float(_d["kol_ara"]) + 0.001:
 			z = move_toward(z, hz, float(_d["hiz"]) * vt)
 		return
 	if g.kapak[hedef] < 0.98:
@@ -181,7 +201,7 @@ func _yukle(dt: float, vt: float, sim: LimanSim) -> void:
 	if kol < 1.0 or hazirlik < 1.0:
 		neden = "IH_HAZIRLIK"
 		return
-	var r := sim.silodan_al(g.yuk, minf(ton_sn * vt, g.ambar_ilk[hedef] - g.ambar[hedef]))
+	var r := sim.silodan_al(g.yuk, minf(ton_sn * vt, float(s[1]) - g.ambar[hedef]))
 	if r[0] <= 0.0:
 		neden = "IH_MAL_YOK"
 		_bos_t += dt
@@ -194,7 +214,7 @@ func _yukle(dt: float, vt: float, sim: LimanSim) -> void:
 	_bos_t = 0.0
 	neden = "IH_YUKLUYOR"
 	akis = r[0] / vt
-	var once := g.toplam() - g.kalan()
+	var once := g.icinde()
 	g.kalite = (g.kalite * once + r[1] * r[0]) / (once + r[0])
 	g.ambar[hedef] += r[0]
 	if g.ambar_ilk[hedef] - g.ambar[hedef] < 0.001:
@@ -217,3 +237,8 @@ func yukle(d: Dictionary) -> void:
 	for a in SAKLA:
 		if d.has(a):
 			set(a, d[a])
+	if not d.has("paso"):
+		# eski kayitta yukleyici 1. rihtimdaydi
+		z = _park
+		kol = 0.0
+		hedef = -1
