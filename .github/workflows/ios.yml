@@ -25,8 +25,8 @@ env:
 
 jobs:
   derle:
-    # Godot'nun benzetici kitapligi yalniz x86_64: deneme Intel makinede yapilir
-    runs-on: ${{ contains(github.event.head_commit.message, 'DENEME') && 'macos-15-intel' || 'macos-26' }}
+    # Godot'nun benzetici kitapligi yalniz x86_64: gonderi mesajinda [benzetici] varsa Intel makine secilir
+    runs-on: ${{ contains(github.event.head_commit.message, '[benzetici]') && 'macos-15-intel' || 'macos-26' }}
     timeout-minutes: 60
     outputs:
       anahtar: ${{ steps.apple.outputs.anahtar }}
