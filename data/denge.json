@@ -22,7 +22,7 @@
   "sabir": {"_aciklama": "Demirdeki geminin sabri. sn: 1x hizda bekleyebilecegi sure; sozlesme_c: sozlesme gemisinin carpani; sira_c: rihtim sirasi verilmisse azalma hizi; muaf_gemi: ilk kac gemi beklemekten sikilmaz; uyari: sabir oraninin haber verilen esikleri.",
     "sn": 210, "sozlesme_c": 1.4, "sira_c": 0.35, "muaf_gemi": 2, "uyari": [0.5, 0.2]},
   "itibar": {"_aciklama": "0-100. Gemi yukunu ve sozlesme ikramiyesini carpan araliginda etkiler; dusukse gemiler seyrek gelir. zorluk: 50 ustunde kazanc ((100-itibar)/50)^zorluk ile kuculur.",
-    "ilk": 50, "zamaninda": 0.5, "gec": -1.5, "kacan": -6, "sozlesme": 1.5, "zorluk": 1.6, "carpan": [0.88, 1.12], "seyrek_c": 2.5},
+    "ilk": 50, "zamaninda": 0.35, "gec": -1.2, "kacan": -6, "sozlesme": 1.2, "zorluk": 1.6, "carpan": [0.88, 1.12], "seyrek_c": 2.5},
   "bildirim": {"en_erken_sn": 45, "ara_sn": 60, "bekleyen_sn": 600, "sabah_saat": 10, "ogle_saat": 12.5, "aksam_saat": 19.5, "_aciklama": "telefon bildirimleri: en erken, iki bildirim arasi ve bekleyen gemi hatirlatmasi (sn)"},
   "uzakta": {"_aciklama": "Uygulama kapaliyken liman once bu kadar saniye birebir calisir; kalan sure icin cevrimdisi gelir hesaplanir.", "sn": 1800},
   "kayit_sn": 20

@@ -98,7 +98,7 @@ func _satir(kok: Control) -> Dictionary:
 
 
 static func gunluk_yazi(q: Dictionary, sim: LimanSim) -> String:
-	return TranslationServer.translate(sim.hedef.tanim(q["id"])["ad"]).format([SayfaKasa.GunGrafigi.kisa(q["hedef"]).trim_prefix("$") if q["hedef"] >= 10000.0 else Tema.sayi(q["hedef"])])
+	return TranslationServer.translate(sim.hedef.tanim(q["id"])["ad"]).format([SayfaKasa.GunGrafigi.kisa(q["hedef"]).trim_prefix("$") if q["hedef"] >= 1.0e6 else Tema.sayi(q["hedef"])])
 
 
 func _tazele() -> void:

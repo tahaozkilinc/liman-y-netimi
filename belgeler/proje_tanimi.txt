@@ -12,8 +12,8 @@ onay alınmadan sonraki aşamaya geçilmez.
   Aşama 2  Ekonomi, geliştirmeler, kayıt   (onaylandı)
   Aşama 3  Konteyner   (onaylandı)
   Aşama 4  Sıvı yük ve demiryolu   (onaylandı)
-  Ek adım  İndirilebilir iki liman ve sesler (0.6.0, teslim edildi, onay bekliyor)
-  Aşama 5  Olaylar, görevler, 30 gün dengesi (benzetim betiğiyle denetlenir ve raporlanır)
+  Ek adım  İndirilebilir iki liman ve sesler (0.6.0, onaylandı)
+  Aşama 5  Olaylar, görevler, 30 gün dengesi   (0.7.0, onay bekliyor)
   Aşama 6  Ses, efekt, reklam ve satın alma
 
 TEKNİK KURALLAR
@@ -117,7 +117,27 @@ LİMANLAR VE SES (0.6.0)
   Oyun sesleri ve ortam sesi Ayarlar'dan ayrı ayrı kapatılır.
 - Depo ve Piyasa sayfası sadedir: silolar, fiyat eğrisi, Satılsın ve Depoda Tut.
 
+OLAYLAR, EKİP, HEDEFLER VE DERİN SU (Aşama 5, 0.7.0)
+- Olaylar (data/olaylar.json): vinç arızası, gümrük kontrolü, fırtına, alıcı teklifi, grev. Ekranda iki
+  seçenekli kart çıkar, oyun durmaz. Süresinde seçilmezse iş oluruna kalır. Ücretler kazançla ölçeklenir.
+- Ekip (data/ekip.json): Müdür Ofisi kademeleriyle Operasyon Şefi, Satış Sorumlusu, Teknik Şef ve
+  Sözleşme Uzmanı gelir. Limanı kendileri yönetir ama hata yapıp para kaybettirirler. Zeka 1'den 10'a
+  eğitimle çıkar, hata payı yüzde 38'den yüzde 1,5'e iner. Her iş tek tek "Kendim" yapılabilir.
+- Hedefler (data/hedefler.json): her gün üç görev, üst üste gün ödülü, her pazartesi haftanın gemisi,
+  üç kademeli 15 başarım. Gün ve hafta telefonun takvimiyle değişir. Görev panelinden açılır.
+- Derin su rıhtımı (data/derin.json): seviye 43. İki dev köprü vinci, yığın sahası, fabrika bandı;
+  kömür, demir cevheri, bakır cevheri. Sulama açıkken ton başına su parası, kapalıyken toz cezası.
+- Devir: seviye 45 ve derin su rıhtımı ile liman devredilir. Gelir, deneyim ya da ucuz geliştirme
+  bonusu seçilir; bütün limanlarda kalıcıdır (user://bonus.dat, yedekli). Liman sıfırlanır.
+- İtibar 50'den başlar, zor yükselir: zamanında gemi +0,35, geç gemi -1,2, kaçan gemi -6. 50 üstünde
+  kazanç giderek küçülür (data/denge.json içindeki itibar).
+- Düzeltilen hata: gemi boşalırken ikinci vinç kurulunca rıhtım kilitlenebiliyordu.
+- Yeni telefon bildirimleri: karar bekleyen olay, biten eğitim, günlük görevler, haftanın gemisi,
+  1, 3 ve 7 gün oynanmayınca hatırlatma. Hatırlatmalar yerel saatle 10.00 ile 20.00 arasında gelir.
+
 DENETİMLER
+  test/asama5_testi.gd      olaylar, ekip, hedefler, derin su
+  test/devir_testi.gd       limanı devretme ve bonus    test/ikinci_vinc_testi.gd  ikinci vinç kilidi
   test/paket_testi.gd       liman indirme ve açma     test/ses_testi.tscn     sesler
   test/sivi_testi.gd        sıvı terminali ve trenler
   test/benzetim_testi.gd    süreç, kayıt ve yedek       test/konteyner_testi.gd  terminal
