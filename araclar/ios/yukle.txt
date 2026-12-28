@@ -14,3 +14,4 @@ ASC_P8 gizli degeri varsa surum TestFlight'a yuklenir, yoksa yalniz derleme dene
 0.6.0  Yeni limanlar: indirme adresi depo klasorune alindi
 0.7.0  Asama 5  olaylar, ekip, gunluk ve haftalik hedefler, derin su rihtimi, liman devri, zor itibar
 DENEME  0.8.0  Asama 6  reklam kitapligi ve magaza koprusu, benzetici
+DENEME 0.8.0 b
