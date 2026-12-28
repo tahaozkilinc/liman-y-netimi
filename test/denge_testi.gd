@@ -1,6 +1,6 @@
 extends SceneTree
 ## Denge denemesi: tipik bir oyuncuyu gun gun oynatir (gunde 4 oturum x 8 dk, ortalama 2x hiz, araliklar kapali).
-## godot --headless --path . -s test/denge_testi.gd   (ortam: TOHUM, GUN, HIZ, TARZ=normal|tembel|acele)
+## godot --headless --path . -s test/denge_testi.gd   (ortam: TOHUM, GUN, HIZ, TARZ=normal|tembel|acele, BAS=1: terminal yeni kurulmus baslar)
 
 const OTURUM_DK := 8.0
 const ARALIK_SA := [4.4, 4.4, 4.4, 10.3]
@@ -25,6 +25,17 @@ func _init() -> void:
 	s.bildirim.connect(func(a: String, _g: Array, _t: String) -> void: bilgi[a] = int(bilgi.get(a, 0)) + 1)
 	print("tohum %d, tarz %s, hiz %.1fx" % [tohum, tarz, hiz])
 	print("gun | seviye | kasa | satis | konteyner | prim-ceza | sozlesme | gider | yatirim | kapaliyken | gemi (zamaninda) | alinan")
+	if OS.get_environment("BAS") != "":
+		s.liman_seviyesi = 23
+		s.xp = veri.seviyeler["xp"][22]
+		s.para = 1.4e6
+		for q in s.gl.liste:
+			for i in q["seviyeler"].size():
+				if i > 0 and int(q["seviyeler"][i]["sv"]) <= 17:
+					s.gl.seviye[q["id"]] = i
+		s.gl.seviye["konteyner"] = 1
+		s._uygula()
+	var kutu0 := 0
 	var bos_oturum := 0
 	var azami_bos := 0
 	for g in gun:
@@ -44,6 +55,13 @@ func _init() -> void:
 				if karar > (6.0 if tarz != "tembel" else 25.0) * hiz:
 					karar = 0.0
 					_karar(tarz, bot)
+			var kt: int = s.konteyner.toplam_ithal + s.konteyner.toplam_ihrac
+			if s.konteyner.acik and kt == kutu0 and kt > 0:
+				var ko := s.konteyner
+				print("TIKANDI gun %d oturum %d: kutu %d/%d ihrac %d bozuk yanlis %d tir %s" % [g + 1, o + 1, ko.kutu_sayisi(), ko.kapasite(), ko.kutu_sayisi(1), ko.yanlislar().size(), ko.tirlar.map(func(q): return [int(q["s"]), q["durum"], q["yer"]])])
+				if OS.get_environment("AYRINTI") != "": print("   gemi ", s.gemiler.map(func(q: Gemi) -> Array: return [q.yuk, q.durum, q.rihtim, q.kutular.size(), q.ihrac, q.yuklenen.size()]), " vinc ", ko.vincler.map(func(q): return [q["neden"], q["faz"]]), " makine ", ko.makine.map(func(q): return [q["gorev"], q["is"], q["kutu"]]))
+				if OS.get_environment("AYRINTI") != "": print("   cekici ", ko.cekiciler.map(func(q): return [int(q["s"]), q["is"], q["kutu"].size(), q["vinc"]]), " aktif ", s.sozlesme.aktif)
+			kutu0 = kt
 			bos_oturum = bos_oturum + 1 if alinan.size() + acilan.size() == yeni else 0
 			azami_bos = maxi(azami_bos, bos_oturum)
 			kap += s.uzakta_ilerle(ARALIK_SA[o] * 3600.0).get("tutar", 0.0)

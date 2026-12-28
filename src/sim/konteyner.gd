@@ -341,8 +341,8 @@ func _yer_sec(k: Dictionary, x: float, hizli_mi: bool, haric := -1) -> int:
 
 ## Sahaya giren kutunun yeri: kurala ve operator hatasina gore.
 func _giris_yeri(k: Dictionary, x: float, sim: LimanSim) -> int:
-	# yigin acmak icin hep biraz bos yer kalir
-	if bos_yer(k["sg"]) <= (1 if k["sg"] else kat):
+	# gomulu kutunun ustu acilabilsin diye hep biraz bos yer kalir
+	if bos_yer(k["sg"]) <= (kat - 1 if k["sg"] else kat):
 		return -1
 	var h := _hata * (float(_d["hata_hizli_c"]) if hizli else 1.0)
 	if k["sg"] and sim.rng.randf() < h and bos_yer() > kat + 2:
@@ -607,6 +607,15 @@ func _cekici_adim(dt: float, sim: LimanSim, g: Gemi) -> void:
 		c["t"] = c["t"] + dt if c["vardi"] else 0.0
 
 
+## Vincin bu gemiden daha indirecegi kutu sayisi (elindeki dahil).
+func _inecek(vi: int, g: Gemi) -> int:
+	var n := 1 if vincler[vi]["faz"] == "koy_arac" else 0
+	for q in g.kutular:
+		if _bolme_benim(vi, q["yuva"] / 100):
+			n += 1
+	return n
+
+
 ## Bosta kalan cekicilere is, yuklu olanlara sahada yer bulur.
 func _cekici_isle(sim: LimanSim, g: Gemi) -> void:
 	dolu = false
@@ -635,6 +644,16 @@ func _cekici_isle(sim: LimanSim, g: Gemi) -> void:
 		if c["is"] == "bosalt" and vincler[c["vinc"]]["engel"]:
 			c["is"] = ""
 			c["vinc"] = -1
+	# vincinde inecek kutu kalmayan bos cekici seridi kapatmasin; yoksa ihrac kutusu getirenler arkasinda kalir
+	for vi in vincler.size():
+		var fazla: int = -_inecek(vi, g)
+		for c in cekiciler:
+			if c["is"] == "bosalt" and c["vinc"] == vi:
+				fazla += 1
+				if fazla > 0:
+					c["is"] = ""
+					c["vinc"] = -1
+	var iniyor: bool = not g.kutular.is_empty() or vincler.any(func(v: Dictionary) -> bool: return v["faz"] == "koy_arac")
 	for c in cekiciler:
 		if c["is"] != "":
 			continue
@@ -643,12 +662,7 @@ func _cekici_isle(sim: LimanSim, g: Gemi) -> void:
 		for vi in vincler.size():
 			if vincler[vi]["engel"]:
 				continue
-			var kalan := 0
-			for q in g.kutular:
-				if _bolme_benim(vi, q["yuva"] / 100):
-					kalan += 1
-			if vincler[vi]["faz"] == "koy_arac":
-				kalan += 1
+			var kalan := _inecek(vi, g)
 			var gelen := cekiciler.filter(func(q: Dictionary) -> bool: return q["is"] == "bosalt" and q["vinc"] == vi).size()
 			if kalan > gelen and gelen < az:
 				az = gelen
@@ -657,7 +671,7 @@ func _cekici_isle(sim: LimanSim, g: Gemi) -> void:
 			c["is"] = "bosalt"
 			c["vinc"] = iyi
 			continue
-		if g.ihrac_no.is_empty() or not g.kutular.is_empty():
+		if g.ihrac_no.is_empty() or iniyor:
 			continue
 		# yukleme: ihrac kutusu sahadan alinip vince goturulur
 		az = 99
@@ -740,14 +754,15 @@ func _tir_yolla(sim: LimanSim) -> void:
 					puan = p
 					en = k
 	var t := {"no": _arac_no + 1, "s": 0.0, "v": float(_d["tir"]["hiz"]), "durum": 0, "t": 0.0, "kutu": {}, "ist": -1, "yer": -1, "dur": 0.0, "gec": false, "yuklendi": false}
-	if not en.is_empty():
+	# siradaki gemi icin ihrac kutusu; ithal kutular beklerken de her uc tirdan biri ihrac getirir
+	var ihr := kutu_sayisi(1) + tirlar.filter(func(q: Dictionary) -> bool: return q["yer"] >= 0).size()
+	var ihrac_olur := ihr < ihrac_hedefi(sim) and bos_yer() >= maxi(kat + 2, int(kapasite() * 0.3))
+	if not en.is_empty() and not (ihrac_olur and _arac_no % 3 == 2):
 		en["tir"] = true
 		t["ist"] = en["no"]
 		t["dur"] = _s_tir(bolme_x(_bul(en["no"]) / 3))
 	else:
-		# siradaki gemi icin ihrac kutusu
-		var ihr := kutu_sayisi(1) + tirlar.filter(func(q: Dictionary) -> bool: return q["yer"] >= 0).size()
-		if ihr >= ihrac_hedefi(sim) or bos_yer() < maxi(kat + 2, int(kapasite() * 0.3)):
+		if not ihrac_olur:
 			return
 		var k := _kutu(sim, false, true)
 		var i := _yer_sec(k, sim.rng.randf_range(60.0, 150.0), hizli)
@@ -763,7 +778,7 @@ func _tir_yolla(sim: LimanSim) -> void:
 
 
 func ihrac_hedefi(sim: LimanSim) -> int:
-	return mini(int(sim.seviye_verisi("kutu") * float(_d["ihrac_oran"])), int(kuru.size() * 3 * kat * 0.4))
+	return mini(int(sim.seviye_verisi("kutu") * float(_d["ihrac_oran"])), int(kuru.size() * 3 * kat * 0.3))
 
 
 # ------------------------------------------------------------------ istif makineleri
@@ -944,6 +959,21 @@ func _cikar(mi: int, no: int, ht: String, hn: int) -> bool:
 		return false
 	if yigin[i][-1]["no"] == no:
 		return _tasi(mi, "yigin", i, ht, hn, "MAK_TESLIM" if mi == 1 else "MAK_YUKLEME")
+	var ust: Dictionary = yigin[i][-1]
+	if ht == "tir" and not ust["ih"] and _yer_sec(ust, bolme_x(i / 3), false, i) < 0:
+		# ustteki kutuyu koyacak yer yok: tir ustteki kutuyu alir, istenen kutu sonraki tira kalir
+		var t := _arac("tir", hn)
+		var alt := {}
+		for q in yigin[i]:
+			if q["no"] == no:
+				alt = q
+		alt["tir"] = ust["tir"]
+		for q in tirlar:
+			if q["ist"] == ust["no"]:
+				q["ist"] = no
+		ust["tir"] = true
+		t["ist"] = ust["no"]
+		return _tasi(mi, "yigin", i, ht, hn, "MAK_TESLIM")
 	return _aktar(mi, i, "MAK_AKTARMA")
 
 

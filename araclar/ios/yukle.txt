@@ -8,3 +8,4 @@ ASC_P8 gizli degeri varsa surum TestFlight'a yuklenir, yoksa yalniz derleme dene
 0.3.0  Asama 2  yonetim guncellemesi: ana ekran, satislar, kaptan sabri, ikinci vinc, bildirimler
 0.3.0  Asama 2  uygulama kapaliyken liman 30 dakika birebir calisir
 0.3.1  Asama 2  araclar binalardan, tekneler gemilerden gecmez
+0.4.0  Asama 3  konteyner terminali: STS vinc, istif sahasi, sogutmali kutular, tirlar

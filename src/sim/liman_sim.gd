@@ -609,7 +609,7 @@ func _konteyner_uret() -> Gemi:
 
 ## Saha kuculdukce gemiler de kucuk gelir; yoksa sahaya sigmayan gemi hic cagrilamaz.
 func ortalama_kutu() -> float:
-	return minf(seviye_verisi("kutu") * itibar_carpani(), konteyner.kapasite() * 0.5)
+	return minf(seviye_verisi("kutu") * itibar_carpani(), konteyner.kuru.size() * 3 * konteyner.kat * 0.6)
 
 
 ## Terminali gec kuran oyuncu da ilk gemilerini yetistirebilsin: sure, eldeki makinelerin hizindan cok kopmaz.
