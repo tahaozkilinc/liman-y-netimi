@@ -127,7 +127,10 @@ def yukle(dosya):
         'primaryCategory': ('appCategories', 'GAMES'), 'primarySubcategoryOne': ('appCategories', 'GAMES_SIMULATION'),
         'primarySubcategoryTwo': ('appCategories', 'GAMES_STRATEGY')}) and '')
     by = {y['attributes']['locale']: y for y in m.al(f'appInfos/{b["id"]}/appInfoLocalizations', limit=50)}
-    sy = {y['attributes']['locale']: y for y in m.al(f'appStoreVersions/{s["id"]}/appStoreVersionLocalizations', limit=50)}
+
+    def sayfalar():
+        return {y['attributes']['locale']: y for y in m.al(f'appStoreVersions/{s["id"]}/appStoreVersionLocalizations', limit=50)}
+
     for d, t in veri['diller'].items():
         def ad():
             o = {'name': t['ad'], 'subtitle': t['alt'], 'privacyPolicyUrl': veri['gizlilik']}
@@ -143,6 +146,7 @@ def yukle(dosya):
                 sy[d] = m.yaz('appStoreVersionLocalizations', {'locale': d, **o}, iliski={'appStoreVersion': ('appStoreVersions', s['id'])})
 
         dene(d + ' ad', ad)
+        sy = sayfalar()        # yeni bir dilin adi yazilinca Apple surum sayfasini kendisi acar
         dene(d + ' metin', metin)
         if d in sy:
             dene(d + ' goruntu', lambda: goruntuler(m, sy[d]['id'], os.path.join(KOK, 'magaza/goruntu', d)))
