@@ -511,7 +511,7 @@ def bolge_dokme():
     for (z0, n) in ((-50, 4), (-160, 4), (-236, 5)):
         for i in range(n):
             for j in range(2):
-                m.kutu(-10.4 + j * 1.9, 0, z0 + i * 1.9, 1.6, 1.25 + 0.15 * ((i + j) % 2), 1.6, 'cadir', M.BEYAZ)
+                m.kutu(-10.8 + j * 1.9, 0, z0 + i * 1.9, 1.6, 1.25 + 0.15 * ((i + j) % 2), 1.6, 'cadir', M.BEYAZ)
     for z in np.arange(-232, -8, 16):
         m.kutu(-11.9, 0, z, 0.55, 0.85, 3.2, 'tehlike')
     # bakim atolyesi ve cuval yiginlari
@@ -816,7 +816,7 @@ def sehir():
         k += 1
     # yol boyu agac ve lambalar
     for x in np.arange(-200, 420, 13):
-        if abs(x + 38) > 14:
+        if abs(x + 38) > 14 and abs(x - 342) > 12:
             guney.ekle(M.agac(rng, 1), (x, 0, 147.4), rng.random() * 360, 0.85)
     for x in np.arange(-190, 420, 34):
         if abs(x + 38) > 14:

@@ -15,7 +15,7 @@
   "ilk_gemi_ton": 440,
   "gemi_ton_sapma": 0.14,
   "ambar_payi": [0.32, 0.38, 0.3],
-  "manevra_bosalir_oran": 0.6,
+  "manevra_bosalir_oran": 0.8,
   "gider": {"_aciklama": "Gunluk sabit gider ve gelistirme basina ek; ton_enerji: bosaltilan ton basina enerji.", "gun": 900, "gelistirme_gun": 350, "ton_enerji": 1.1},
   "tecrube": {"_aciklama": "XP kaynaklari.", "ton": 0.1, "gemi": 15, "zamaninda": 10, "sozlesme": 50},
   "cevrimdisi": {"_aciklama": "Kapaliyken gelir: son oyun gelirinin dakikaligi x mudur yuzdesi x dakika. azami_saat: 8.", "azami_saat": 8, "asgari_dk": 3, "ilk_dk_gelir": 2500, "pencere_dk": 15},

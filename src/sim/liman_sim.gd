@@ -492,7 +492,7 @@ func manevra_bos(haric: Gemi) -> bool:
 	for g in gemiler:
 		if g == haric:
 			continue
-		if g.durum == Gemi.Durum.YANASMA or (g.durum == Gemi.Durum.AYRILMA and not g.kacti and g.ilerleme() < _d["manevra_bosalir_oran"]):
+		if g.durum == Gemi.Durum.YANASMA or (g.durum == Gemi.Durum.AYRILMA and g.ilerleme() < _d["manevra_bosalir_oran"]):
 			return false
 	return true
 
@@ -562,12 +562,15 @@ func prim_hesabi(g: Gemi, ek_sure := 0.0) -> float:
 func _gemiler(dt: float) -> void:
 	var bekleyen := 0
 	var demirde := false
+	var agiz_dolu := false      # liman agzinda ayni anda tek gemi olur
 	for g in gemiler:
 		if g.durum <= Gemi.Durum.DEMIR:
 			bekleyen += 1
+		if (g.durum == Gemi.Durum.GIRIS and g.ilerleme() < 0.5) or (g.durum == Gemi.Durum.AYRILMA and g.ilerleme() > 0.7):
+			agiz_dolu = true
 		if g.durum == Gemi.Durum.DEMIR or (g.durum == Gemi.Durum.GIRIS and not g.sirada and g.ilerleme() > 0.3):
 			demirde = true
-	if bekleyen < _gemi_ihtiyaci():
+	if bekleyen < _gemi_ihtiyaci() and not agiz_dolu:
 		_gemi_bekle -= dt
 		if _gemi_bekle <= 0.0:
 			var g := gemi_uret()
@@ -631,7 +634,7 @@ func _sabir(g: Gemi, dt: float) -> void:
 	if g.uyari < s["uyari"].size() and g.sabir_orani() <= float(s["uyari"][g.uyari]):
 		g.uyari += 1
 		bildirim.emit("BILDIRIM_SABIR_%d" % g.uyari, [g.ad], "uyari")
-	if g.sabir <= 0.0:
+	if g.sabir <= 0.0 and manevra_bos(g):
 		g.kacti = true
 		g.rihtim = -1
 		g.gec(Gemi.Durum.AYRILMA, _d["gemi_sureleri"]["ayrilma"])
