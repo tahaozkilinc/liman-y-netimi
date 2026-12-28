@@ -267,6 +267,8 @@ func _gemi(g: Gemi) -> void:
 		_ambarlar[i][0].text = "%s %d: %s t" % [tr("AMBAR"), i + 1, Tema.sayi(g.ambar[i])]
 		_dolgu(_ambarlar[i][1], y["renk_c"], g.ambar[i] / maxf(g.ambar_ilk[i], 1.0))
 	var calis := g.durum == Gemi.Durum.CALISMA
+	if g.kacti:
+		_dur(tr("DURUM_KACTI"), Tema.KOTU)
 	var demir := g.durum == Gemi.Durum.DEMIR
 	var kal := "-"
 	if calis:
@@ -275,6 +277,10 @@ func _gemi(g: Gemi) -> void:
 		kal = "~" + _sure_yaz(sim.kalan_sure(g))
 	elif g.durum == Gemi.Durum.GIRIS or g.durum == Gemi.Durum.YANASMA or g.durum == Gemi.Durum.BAGLAMA:
 		kal = _sure_yaz(g.sure - g.t)
+	var ruh := Etiketler.ruh_hali(g)
+	var ruh_renk: Color = [Tema.IYI, Tema.UYARI, Tema.KOTU][ruh]
+	if demir:
+		_dolgu(_cubuk, ruh_renk, g.sabir_orani())
 	var gec := g.gecen > g.serbest
 	var bitti := g.durum >= Gemi.Durum.KAPAMA
 	# is surerken prim, bu hizla bitirilirse alinacak tutardir
@@ -282,15 +288,20 @@ func _gemi(g: Gemi) -> void:
 	var pr := sim.prim_hesabi(g, ek)
 	_hucreler([
 		["TONAJ", "%s / %s t" % [Tema.sayi(bos), Tema.sayi(g.toplam())]],
-		["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(g.rihtim) if calis else 0.0), tr("BIRIM_TON_SAAT")]],
+		["SABIR", tr("RUH_%d" % ruh), ruh_renk] if demir else ["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(g.rihtim) if calis else 0.0), tr("BIRIM_TON_SAAT")]],
 		["KALAN_SURE", kal],
-		["KAZANC", Tema.para(g.kazanc), Tema.IYI],
+		["KACAN_DEGER", Tema.para(g.kalan() * sim.fiyat(g.yuk)), Tema.KOTU] if g.kacti else ["MAL_DEGERI", Tema.para(g.toplam() * sim.fiyat(g.yuk) if g.durum < Gemi.Durum.CALISMA else g.kazanc)],
 		["GECIKME" if gec else "SERBEST", _sure_yaz(absf(g.serbest - g.gecen)), Tema.KOTU if gec else (Tema.UYARI if g.gecen > g.serbest * 0.75 else Tema.YAZI)],
-		["DEMURAJ" if pr < 0.0 else "PRIM", ("" if bitti else "~") + Tema.para(pr), Tema.KOTU if pr < 0.0 else Tema.IYI]])
+		["ITIBAR", "-" + Tema.sayi(-float(Veri.denge["itibar"]["kacan"]) / 20.0, 1), Tema.KOTU] if g.kacti else ["DEMURAJ" if pr < 0.0 else "PRIM", ("" if bitti else "~") + Tema.para(pr), Tema.KOTU if pr < 0.0 else Tema.IYI]])
 	_not.visible = demir or sozl != ""
 	if demir:
 		_not.text = tr("IPUCU_SIRADA").format([g.rihtim + 1]) if g.rihtim >= 0 else (tr("RIHTIM_SEC_IPUCU") if sim.rihtim_bos(0) or sim.rihtim_bos(1) else tr("IPUCU_DOLU"))
-	if sozl != "":
+	if demir and g.sabir_ilk > 0.0:
+		_not.text = tr("SABIR_NOT").format([_sure_yaz(g.sabir / (float(Veri.denge["sabir"]["sira_c"]) if g.rihtim >= 0 else 1.0))]) + " " + _not.text
+	if g.kacti:
+		_not.visible = true
+		_not.text = tr("KACTI_NOT")
+	if sozl != "" and not g.kacti:
 		_not.text = sozl + (". " + _not.text if demir else "")
 	for i in 2:
 		var b := _b_rihtim[i]
@@ -320,7 +331,7 @@ func _vinc(n: int) -> void:
 		["TASINAN", "%s t" % Tema.sayi(v.tasinan)],
 		["HIZ", "%s %s" % [Tema.sayi(sim.vinc_hizi_saat(n)), tr("BIRIM_TON_SAAT")]],
 		["KALAN_SURE", _sure_yaz(sim.kalan_sure(g)) if g and g.durum == Gemi.Durum.CALISMA else "-"],
-		["KAZANC", Tema.para(g.kazanc if g else 0.0), Tema.IYI]])
+		["MAL_DEGERI", Tema.para(g.kazanc if g else 0.0)]])
 	_not.visible = true
 	_not.text = tr("YAGMURDA_ACIK_DEVAM").format([int(sim.gl.deger("ortu", "islak"))]) if sim.yagmurda_devam else tr("YAGMURDA_ACIK_DUR")
 

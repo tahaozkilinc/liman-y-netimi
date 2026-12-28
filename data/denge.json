@@ -23,6 +23,7 @@
     "sn": 210, "sozlesme_c": 1.4, "sira_c": 0.35, "muaf_gemi": 2, "uyari": [0.5, 0.2]},
   "itibar": {"_aciklama": "0-100. Gemi yukunu ve sozlesme ikramiyesini carpan araliginda etkiler; dusukse gemiler seyrek gelir.",
     "ilk": 60, "zamaninda": 3, "gec": -3, "kacan": -12, "sozlesme": 5, "carpan": [0.88, 1.12], "seyrek_c": 2.5},
+  "bildirim": {"en_erken_sn": 45, "ara_sn": 60, "bekleyen_sn": 600, "_aciklama": "telefon bildirimleri: en erken, iki bildirim arasi ve bekleyen gemi hatirlatmasi (sn)"},
   "uzakta": {"_aciklama": "Uygulama kapaliyken liman once bu kadar saniye birebir calisir; kalan sure icin cevrimdisi gelir hesaplanir.", "sn": 480},
   "kayit_sn": 20
 }

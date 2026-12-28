@@ -45,11 +45,11 @@ func _init() -> void:
 					_karar(tarz, bot)
 			bos_oturum = bos_oturum + 1 if alinan.size() + acilan.size() == yeni else 0
 			azami_bos = maxi(azami_bos, bos_oturum)
-			kap += s.cevrimdisi(ARALIK_SA[o] * 3600.0).get("tutar", 0.0)
+			kap += s.uzakta_ilerle(ARALIK_SA[o] * 3600.0).get("tutar", 0.0)
 		var son := _toplamlar()
 		print("%3d | %2d | %s | %s | %s | %s | %s | %s | %s | %d (%d) | %s" % [g + 1, s.liman_seviyesi, _b(s.para), _b(son[0] - once[0]), _b(son[1] - once[1]),
 			_b(son[2] - once[2]), _b(son[3] - once[3]), _b(son[4] - once[4]), _b(kap), son[5] - once[5], son[6] - once[6], ", ".join(PackedStringArray(alinan))])
-	print("yeni bir sey olmayan en uzun oturum dizisi: %d, kutle hatasi %.4f, bildirim: depo dolu %d, gec gemi %d" % [azami_bos, s.kutle_hatasi(), bilgi.get("BILDIRIM_DEPO_DOLU", 0), bilgi.get("BILDIRIM_GEMI_GEC", 0)])
+	print("yeni bir sey olmayan en uzun oturum dizisi: %d, kutle hatasi %.4f, bildirim: depo dolu %d, gec gemi %d, kacan gemi %d, itibar %.0f" % [azami_bos, s.kutle_hatasi(), bilgi.get("BILDIRIM_DEPO_DOLU", 0), bilgi.get("BILDIRIM_GEMI_GEC", 0), s.kacan_gemi, s.itibar])
 	veri.free()
 	quit()
 

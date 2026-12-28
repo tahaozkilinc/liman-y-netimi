@@ -121,6 +121,12 @@ func _adim(a: Dictionary) -> void:
 		ana.sim.zaman += fposmod(float(a["saat"]) - ana.sim.gun_saati(), 24.0) / 24.0 * float(Veri.denge["gun_suresi_sn"])
 	if a.has("hava"):
 		ana.sim.hava_degistir(a["hava"])
+	if a.has("gemi_no"):
+		ana.sim._gemi_no = int(a["gemi_no"])
+	if a.has("uzakta"):
+		ana._kapaliyken(float(a["uzakta"]))
+	if a.has("cagir"):
+		ana.arayuz.call(a["cagir"])
 	if a.has("hizli"):
 		ana.sim.ilerlet(float(a["hizli"]))
 	if a.has("olc"):

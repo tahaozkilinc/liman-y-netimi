@@ -23,17 +23,29 @@ func kur(s: LimanSim, d: Dunya) -> void:
 
 
 func para_ekle(miktar: float, yer: Vector3) -> void:
-	if absf(miktar) >= 1.0:
+	if absf(miktar) >= 1.0 and not sim.uzakta:
 		_paralar.append({"m": ("+" if miktar > 0.0 else "") + Tema.para(miktar), "y": yer, "t": 0.0, "kotu": miktar < 0.0})
+
+
+## Kantar cikisinda satilan malin tutari; altinda ton x fiyat.
+func satis_ekle(s: Dictionary, ek: String) -> void:
+	_paralar.append({"m": "+" + Tema.para(s["tutar"]), "y": s["yer"], "t": 0.0, "kotu": false, "ek": ek, "sure": 2.8})
 
 
 func guncelle(dt: float) -> void:
 	_t += dt
 	for i in range(_paralar.size() - 1, -1, -1):
 		_paralar[i]["t"] += dt
-		if _paralar[i]["t"] > 1.9:
+		if _paralar[i]["t"] > _paralar[i].get("sure", 1.9):
 			_paralar.remove_at(i)
 	queue_redraw()
+
+
+## 0 sakin, 1 sabirsiz, 2 sinirli.
+static func ruh_hali(g: Gemi) -> int:
+	var e: Array = Veri.denge["sabir"]["uyari"]
+	var s := g.sabir_orani()
+	return 2 if s <= float(e[1]) else (1 if s <= float(e[0]) else 0)
 
 
 func _stil(renk: Color, cizgi: Color) -> StyleBoxFlat:
@@ -128,10 +140,16 @@ func _draw() -> void:
 		var ust := [g.ad, 26, Tema.YAZI, true]
 		if g.durum == Gemi.Durum.DEMIR:
 			var v := 0.5 + 0.5 * sin(_t * 5.0)
-			if g.rihtim < 0:
-				_cip(p, [ust, [tr("DEMIR_ETIKET"), 23, Tema.UYARI, false]], Tema.ZEMIN, Tema.UYARI.lerp(Tema.CIZGI, v), "gemi", Tema.UYARI)
-			else:
-				_cip(p, [ust, [tr("SIRA_ETIKET").format([g.rihtim + 1]), 23, Tema.SOLUK, false]], Tema.ZEMIN, Tema.CIZGI, "gemi", y["renk_c"])
+			var s := g.sabir_orani()
+			var ruh := ruh_hali(g)
+			var rr: Color = [Tema.IYI, Tema.UYARI, Tema.KOTU][ruh]
+			var alt: String = tr("DEMIR_ETIKET") if g.rihtim < 0 else tr("SIRA_ETIKET").format([g.rihtim + 1])
+			if ruh > 0:
+				alt = "%s  %s" % [tr("RUH_%d" % ruh), Tema.sure(g.sabir)]
+			_cip(p, [ust, [alt, 23, rr if ruh > 0 else (Tema.UYARI if g.rihtim < 0 else Tema.SOLUK), ruh > 0]], Tema.ZEMIN,
+				(rr if ruh > 0 else Tema.UYARI).lerp(Tema.CIZGI, v) if g.rihtim < 0 or ruh > 0 else Tema.CIZGI, "uyari" if ruh > 0 else "gemi", rr if ruh > 0 else Tema.UYARI, s, rr)
+		elif g.kacti:
+			_cip(p, [ust, [tr("KACTI_ETIKET"), 23, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU, "uyari", Tema.KOTU)
 		elif g.durum == Gemi.Durum.CALISMA:
 			if uz > 170.0:
 				_cip(p, [ust, ["%s  %s / %s t" % [tr(y["ad"]), Tema.sayi(g.toplam() - g.kalan()), Tema.sayi(g.toplam())], 23, Tema.SOLUK, false]],
@@ -148,13 +166,18 @@ func _draw() -> void:
 		var p = _ekran(q["y"])
 		if p == null:
 			continue
-		var u: float = q["t"] / 1.9
+		var u: float = q["t"] / float(q.get("sure", 1.9))
 		var a := smoothstep(0.0, 0.1, u) * smoothstep(1.0, 0.6, u)
 		var b := 40
 		var w := _k.get_string_size(q["m"], HORIZONTAL_ALIGNMENT_LEFT, -1, b).x
 		var yer: Vector2 = p + Vector2(-w * 0.5, -30.0 - 110.0 * (1.0 - pow(1.0 - u, 2.0)))
 		draw_string_outline(_k, yer, q["m"], HORIZONTAL_ALIGNMENT_LEFT, -1, b, 10, Color(0.02, 0.08, 0.05, a * 0.85))
 		draw_string(_k, yer, q["m"], HORIZONTAL_ALIGNMENT_LEFT, -1, b, Color(1.0, 0.52, 0.42, a) if q["kotu"] else Color(0.55, 0.98, 0.60, a))
+		if q.has("ek"):
+			w = _k.get_string_size(q["ek"], HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
+			yer = Vector2(p.x - w * 0.5, yer.y + 32.0)
+			draw_string_outline(_k, yer, q["ek"], HORIZONTAL_ALIGNMENT_LEFT, -1, 27, 9, Color(0.02, 0.06, 0.10, a * 0.9))
+			draw_string(_k, yer, q["ek"], HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(1, 1, 1, a))
 	_isaret_ciz()
 
 

@@ -12,6 +12,9 @@ var _sv: Label
 var _xp: ProgressBar
 var _xp_l: Label
 var _son_sv := 0
+var _itibar: ProgressBar
+var _itibar_l: Label
+var _itibar_n: Label
 
 
 func _kur() -> void:
@@ -31,6 +34,22 @@ func _kur() -> void:
 	v.add_child(_xp)
 	_sirada = Tema.kutu_sutun(4)
 	v.add_child(_sirada)
+	var pi := satir_kutusu()
+	icerik.add_child(pi)
+	var vi := Tema.kutu_sutun(6)
+	pi.add_child(vi)
+	var hi := Tema.kutu_satir(12)
+	vi.add_child(hi)
+	hi.add_child(Tema.simge("mudur", 40, Tema.VURGU))
+	hi.add_child(Tema.yazi(tr("ITIBAR"), 34, Tema.YAZI, true))
+	hi.add_child(Tema.bosluk())
+	_itibar_l = Tema.yazi("", 30, Tema.YAZI, true)
+	hi.add_child(_itibar_l)
+	_itibar = Tema.cubuk(Tema.VURGU, 16)
+	vi.add_child(_itibar)
+	_itibar_n = Tema.yazi("", 26, Tema.SOLUK)
+	_itibar_n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vi.add_child(_itibar_n)
 	var p2 := satir_kutusu()
 	icerik.add_child(p2)
 	var v2 := Tema.kutu_sutun(4)
@@ -70,6 +89,10 @@ static func isletme_neti(d: Dictionary) -> float:
 
 func _tazele() -> void:
 	_sag.text = Tema.para(sim.para)
+	_itibar.value = sim.itibar / 100.0
+	_itibar_l.text = "%s / 5" % Tema.sayi(sim.itibar / 20.0, 1)
+	var c := sim.itibar_carpani() - 1.0
+	_itibar_n.text = tr("ITIBAR_NOT").format([("+" if c >= 0.0 else "-") + "%" + Tema.sayi(absf(c) * 100.0)]) + "\n" + tr("ITIBAR_GEMI").format([Tema.sayi(sim.biten_gemi), Tema.sayi(sim.kacan_gemi), Tema.sayi(sim.toplam_ton)])
 	_sv.text = "%s %d" % [tr("LIMAN_SEVIYESI"), sim.liman_seviyesi]
 	_xp.value = sim.xp_orani()
 	var son := sim.sonraki_xp()

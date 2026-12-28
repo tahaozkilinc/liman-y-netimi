@@ -1,6 +1,7 @@
 """iOS disa aktarma ayarlari.
   once   TAKIM YAPIM   export_presets.cfg icine takim kodunu ve yapim numarasini yazar
-  sonra  KLASOR        olusan Xcode projesinden kullanilmayan izin metinlerini cikarir"""
+  sonra  KLASOR        olusan Xcode projesinden kullanilmayan izin metinlerini cikarir,
+                       bildirim kodunu (bildirim.mm) projeye ekler"""
 import plistlib
 import re
 import sys
@@ -34,6 +35,19 @@ def sonra(klasor):
         s = [x for x in f.read_text(encoding='utf-8').splitlines() if not x.startswith(KULLANILMAYAN)]
         f.write_text('\n'.join(s) + '\n', encoding='utf-8')
     print('Info.plist hazir')
+    # Godot'nun kendi dummy.cpp icerigi korunur, sonuna bildirim kodu eklenir
+    eski = k / 'dummy.cpp'
+    kod = Path(__file__).with_name('bildirim.mm').read_text(encoding='utf-8')
+    (k / 'liman.mm').write_text(eski.read_text(encoding='utf-8') + '\n' + kod, encoding='utf-8')
+    eski.unlink()
+    x = Path(klasor) / 'LimanUstasi.xcodeproj/project.pbxproj'
+    t = x.read_text(encoding='utf-8')
+    if 'sourcecode.cpp.cpp; path = dummy.cpp' not in t or t.count('OTHER_LDFLAGS = "') < 2:
+        sys.exit('HATA: Xcode projesi beklenen yapida degil')
+    t = t.replace('sourcecode.cpp.cpp; path = dummy.cpp', 'sourcecode.cpp.objcpp; path = liman.mm').replace('dummy.cpp', 'liman.mm')
+    t = t.replace('OTHER_LDFLAGS = "', 'OTHER_LDFLAGS = "-framework UserNotifications ')
+    x.write_text(t, encoding='utf-8')
+    print('bildirim kodu eklendi')
 
 
 {'once': once, 'sonra': sonra}[sys.argv[1]](*sys.argv[2:])

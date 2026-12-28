@@ -56,12 +56,30 @@ Kilitli bölgeler boş arsa olarak durur. Oyuncu satın alınca inşaat başlar,
 yerden yükselir ve bölge açılır. Yarım ya da çalışmayan yapı gösterilmez.
 
 EKONOMİ (Aşama 2)
-- 12 geliştirme: rıhtım vinci, kamyon filosu, konveyör, silo, yağmur örtüsü, dolum ağzı,
+- 13 geliştirme: rıhtım vinci, ikinci rıhtım vinci, kamyon filosu, konveyör, silo, yağmur örtüsü, dolum ağzı,
   2. rıhtım, müdür, döner vinç, 2. filo, römorkör, acente (data/gelistirmeler.json).
 - Fiyatlar gün içinde dalgalanır. Mal "Sat" ya da "Tut" ile yönetilir; tutulan mal kira öder.
 - Üç sözleşme: güvenli, dengeli, riskli. Erken biten gemi prim, geciken gemi demuraj getirir.
 - Seviye, tamamlanan işten gelen deneyimle artar ve yeni geliştirmeleri açar.
-- Kapalıyken gelir en az 3 dakika, en çok 8 saat için hesaplanır.
+- Kapalıyken liman ilk 8 dakika birebir çalışır, sonrası gelir olarak hesaplanır (en çok 8 saat).
+  İnşaatlar da ilerler. Bu sırada demirdeki gemiler sabırsızlanmaz.
+
+YÖNETİM (0.3.0)
+- Ana ekran: canlı liman üstünde devam et, yeni oyun, ayarlar ve limanın özeti.
+- Satış: her kamyonun tonu, fiyatı ve tutarı kantarda, haber şeridinde ve Piyasa sayfasında görünür.
+- Kaptanın sabrı: rıhtım verilmeyen gemi sabırsızlanır, sinirlenir ve yüküyle gider. İlk iki gemi
+  beklemekten kaçmaz. Sıraya alınan gemi daha uzun bekler (data/denge.json, sabir).
+- İtibar: zamanında biten gemiyle artar, gecikme ve kaçan gemiyle düşer; gemi yükünü ve
+  sözleşme ödülünü etkiler (data/denge.json, itibar).
+- Gün sonu raporu: satışlar, giderler, gemiler ve net kazanç.
+- Görünüm: vinçler, bant, kamyon filosu ve römorkörler gelişim seviyesine göre değişir
+  (data/gelistirmeler.json, gorunum). Rıhtım 1'e ikinci vinç kurulabilir; iki vinç aynı gemide çalışır.
+
+TELEFON BİLDİRİMLERİ
+Uygulama arka plana geçerken limanın kopyası ileri sarılır, olaylar zamanlı yerel bildirim olarak
+telefona verilir (src/bildirimler.gd). İnternet gerekmez. İzin, ilk gemi bitince sorulur.
+iOS kodu araclar/ios/bildirim.mm, Android kodu araclar/android/Bildirim.java dosyasındadır.
+Tarayıcı sürümünde bildirim yoktur.
 
 KAYIT
 Oyun 20 saniyede bir, ayrıca arka plana geçince ve kapanınca kaydeder. Dosyada sağlama
@@ -82,7 +100,8 @@ KLASÖRLER
 DERLEME
   1. godot --headless --path . --import
   2. python3 araclar/ice_aktarma.py   (yalnız modeller yeniden üretildiğinde)
-  3. godot --headless --path . --export-release Android cikti/liman-ustasi.apk
+  3. python3 araclar/android/hazirla.py   (android/build klasörünü kurar; Java 17+ ve Android SDK gerekir)
+     godot --headless --path . --export-release Android cikti/liman-ustasi.apk
   4. godot --headless --path . --export-release Web cikti/web/index.html
      python3 araclar/web_paketle.py cikti/web cikti/yayin KAPAK.png
 Android imzası GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER ve _PASSWORD ortam
@@ -99,5 +118,6 @@ MODELLERİ YENİDEN ÜRETME (numpy, pillow, scipy, shapely, trimesh, embreex)
   python3 araclar/ikonlar.py
 
 DENETİM
-  godot --headless --path . -s test/benzetim_testi.gd     (BOLUM=surec | kayit | dosya)
+  godot --headless --path . -s test/benzetim_testi.gd     (BOLUM=surec | kayit | dosya | yeni)
+  godot --headless --path . -s test/bildirim_testi.gd
   godot --headless --path . -s test/denge_testi.gd        (TOHUM, GUN, HIZ, TARZ=normal | tembel | acele)

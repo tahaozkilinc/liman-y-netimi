@@ -8,6 +8,9 @@ var _silo: HBoxContainer
 var _silolar: Array = []
 var _ozet: Label
 var _satir := {}
+var _son: VBoxContainer
+var _son_iz := -1.0
+var _gunluk: Label
 
 
 func _kur() -> void:
@@ -43,6 +46,20 @@ func _kur() -> void:
 	b.custom_minimum_size.y = 76
 	b.pressed.connect(func() -> void: depoya_git.emit())
 	h.add_child(b)
+	# son satislar: ne, kac ton, kactan, toplam
+	var sp := satir_kutusu(Color(0.20, 0.70, 0.40, 0.09), Color(Tema.IYI, 0.35))
+	icerik.add_child(sp)
+	var sv := Tema.kutu_sutun(6)
+	sp.add_child(sv)
+	var sh := Tema.kutu_satir(10)
+	sv.add_child(sh)
+	sh.add_child(Tema.simge("kamyon", 38, Tema.IYI))
+	sh.add_child(Tema.yazi(tr("SON_SATISLAR"), 32, Tema.YAZI, true))
+	sh.add_child(Tema.bosluk())
+	_gunluk = Tema.yazi("", 27, Tema.IYI, true)
+	sh.add_child(_gunluk)
+	_son = Tema.kutu_sutun(2)
+	sv.add_child(_son)
 	for id in Veri.yukler:
 		_satir[id] = _satir_yap(id)
 	var n := Tema.yazi(tr("PIYASA_IPUCU"), 26, Tema.SOLUK)
@@ -82,6 +99,9 @@ func _satir_yap(id: String) -> Dictionary:
 	var yon := Tema.yazi("", 24, Tema.SOLUK, true)
 	yon.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	f.add_child(yon)
+	var gun := Tema.yazi("", 25, Tema.SOLUK)
+	gun.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(gun)
 	var d := Tema.kutu_satir(12)
 	v.add_child(d)
 	var sat := Tema.dugme(tr("SAT"))
@@ -93,10 +113,50 @@ func _satir_yap(id: String) -> Dictionary:
 			sim.tut(id, q[1])
 			_tazele())
 		d.add_child(q[0])
-	return {"stok": stok, "egri": e, "fiyat": fiyat, "yon": yon, "sat": sat, "tut": tut, "dugmeler": d, "secim": -1}
+	return {"stok": stok, "egri": e, "fiyat": fiyat, "yon": yon, "sat": sat, "tut": tut, "dugmeler": d, "secim": -1, "gun": gun}
+
+
+## "Misir  28 t x $188,0  = $5.264" satirlari, en yenisi ustte.
+func _satislar() -> void:
+	var l := sim.satislar
+	var iz: float = l[-1]["zaman"] if not l.is_empty() else 0.0
+	var t := 0.0
+	for id in sim.satis_gun:
+		t += sim.satis_gun[id]["tutar"]
+	_gunluk.text = "%s +%s" % [tr("BUGUN"), Tema.para(t)]
+	if iz == _son_iz:
+		return
+	_son_iz = iz
+	_temizle(_son)
+	if l.is_empty():
+		_son.add_child(Tema.yazi(tr("SATIS_YOK"), 26, Tema.SOLUK))
+	for i in mini(l.size(), 5):
+		var s: Dictionary = l[-1 - i]
+		var y: Dictionary = Veri.yukler[s["yuk"]]
+		var h := Tema.kutu_satir(10)
+		var r := ColorRect.new()
+		r.color = y["renk_c"]
+		r.custom_minimum_size = Vector2(10, 30)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(r)
+		var ad := Tema.yazi(tr(y["ad"]), 28, Tema.YAZI, true)
+		ad.custom_minimum_size.x = 140
+		h.add_child(ad)
+		var m := Tema.yazi("%s t x $%s/t" % [Tema.sayi(s["ton"]), Tema.sayi(s["fiyat"], 1)] + ("  -%%%s %s" % [Tema.sayi((1.0 - s["kalite"]) * 100.0), tr("ISLAK")] if s["kalite"] < 0.995 else ""), 28, Tema.SOLUK)
+		m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		m.clip_text = true
+		h.add_child(m)
+		var f: float = s["fiyat"] / s["taban"] - 1.0
+		h.add_child(Tema.yazi("%s %s%%%d" % [tr("NORMALE_GORE"), "+" if f >= 0.0 else "-", int(roundf(absf(f) * 100.0))], 24, Tema.IYI if f >= 0.0 else Tema.UYARI))
+		var p := Tema.yazi("+" + Tema.para(s["tutar"]), 30, Tema.IYI, true)
+		p.custom_minimum_size.x = 140
+		p.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		h.add_child(p)
+		_son.add_child(h)
 
 
 func _tazele() -> void:
+	_satislar()
 	var kap := float(Veri.ekipman["silo"]["kapasite"])
 	for i in _silolar.size():
 		var var_mi := i < sim.silolar.size()
@@ -120,6 +180,7 @@ func _tazele() -> void:
 		var sv := int(Veri.yukler[id]["sv"])
 		var acik := sv <= sim.liman_seviyesi
 		s["dugmeler"].visible = acik
+		s["gun"].visible = acik
 		if not acik:
 			s["stok"].text = "%s %d" % [tr("SEVIYE"), sv]
 			s["fiyat"].text = "-"
@@ -130,11 +191,16 @@ func _tazele() -> void:
 		s["stok"].text = "%s t" % Tema.sayi(ton) if ton < 0.5 else "%s t = %s" % [Tema.sayi(ton), Tema.para(ton * sim.fiyat(id) * sim.stok_kalite(id))]
 		s["fiyat"].text = "$%s/t" % Tema.sayi(sim.fiyat(id), 1)
 		var e := sim.piyasa.egilim(id)
-		s["yon"].text = "%s%d%%  %s" % ["+" if c >= 1.0 else "-", int(roundf(absf(c - 1.0) * 100.0)), tr(["DUSUYOR", "YATAY", "YUKSELIYOR"][e + 1])]
+		s["yon"].text = "%s%%%d  %s" % ["+" if c >= 1.0 else "-", int(roundf(absf(c - 1.0) * 100.0)), tr(["DUSUYOR", "YATAY", "YUKSELIYOR"][e + 1])]
 		var renk: Color = [Tema.KOTU, Tema.SOLUK, Tema.IYI][e + 1]
 		s["yon"].add_theme_color_override("font_color", renk)
 		s["egri"].koy(sim.piyasa.gecmis[id], Tema.IYI if c >= 1.0 else Tema.UYARI)
 		var sec := 1 if sim.piyasa.tut[id] else 0
+		var q: Dictionary = sim.satis_gun.get(id, {})
+		var durum := tr("TUT_DURUM") if sec == 1 else (tr("SAT_DURUM") if ton > 0.5 else tr("SAT_BOS"))
+		if not q.is_empty():
+			durum += "  " + tr("BUGUN_SATILAN").format([Tema.sayi(q["ton"]), Tema.sayi(q["tutar"] / maxf(q["ton"], 0.1), 1), Tema.para(q["tutar"])])
+		s["gun"].text = durum
 		if sec != s["secim"]:
 			s["secim"] = sec
 			Tema.dugme_stili(s["sat"], "", Color(0.13, 0.50, 0.28) if sec == 0 else Tema.ZEMIN2, Color(0.45, 0.88, 0.55) if sec == 0 else Tema.CIZGI)

@@ -6,6 +6,9 @@ signal hiz_degisti(h: float)
 signal kalite_degisti(k: String)
 signal yeniden_baslat
 signal kaydet_iste
+signal ana_ekran_iste
+signal menu_kapandi
+signal bildirim_degisti(acik: bool)
 
 var sim: LimanSim
 var dunya: Dunya
@@ -18,12 +21,13 @@ var gorev: GorevPaneli
 var radar: Radar
 var etiket: Etiketler
 var pencere: Pencere
+var ana_ekran: AnaEkran
 var sayfalar := {}           ## ad -> Sayfa
 
 var _kok: MarginContainer
 var _para: Label
 var _gelir: Label
-var _ton: Label
+var _itibar: Label
 var _hava_s: TextureRect
 var _hava: Label
 var _tarih: Label
@@ -124,7 +128,21 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	ana.add_child(_ayar)
 	pencere = Pencere.new()
 	ana.add_child(pencere)
+	ana_ekran = AnaEkran.new()
+	ana.add_child(ana_ekran)
+	ana.move_child(ana_ekran, _ayar.get_index())
+	# acilista pencereler (hos geldin) menunun altinda bekler
+	ana.move_child(pencere, ana_ekran.get_index())
+	ana_ekran.kur(sim)
+	ana_ekran.visible = false
+	ana_ekran.basla.connect(menu_kapat)
+	ana_ekran.yeni_oyun.connect(func() -> void: yeniden_baslat.emit())
+	ana_ekran.ayarlar.connect(ayar_ac)
 	sim.para_geldi.connect(etiket.para_ekle)
+	sim.satildi.connect(_satildi)
+	sim.gun_bitti.connect(func(g: Dictionary) -> void:
+		if not sim.uzakta:
+			pencere.gun_sonu(g))
 	sim.seviye_atladi.connect(_seviye_atladi)
 	sim.insaat_bitti.connect(func(id: String) -> void:
 		var g: Dictionary = sim.gl.tanim[id]
@@ -180,9 +198,12 @@ func _ust_kur() -> Control:
 	h.add_child(Tema.bosluk())
 	var t := Tema.kutu_sutun(0)
 	h.add_child(t)
-	t.add_child(Tema.yazi(tr("TOPLAM_TON"), 23, Tema.SOLUK))
-	_ton = Tema.yazi("", 36, Tema.YAZI, true)
-	t.add_child(_ton)
+	t.add_child(Tema.yazi(tr("ITIBAR"), 23, Tema.SOLUK))
+	var ih := Tema.kutu_satir(6)
+	t.add_child(ih)
+	ih.add_child(Tema.simge("yildiz", 32, Tema.UYARI))
+	_itibar = Tema.yazi("", 36, Tema.YAZI, true)
+	ih.add_child(_itibar)
 	var b := Button.new()
 	b.icon = Tema.simge_doku("ayar")
 	b.expand_icon = true
@@ -190,7 +211,7 @@ func _ust_kur() -> Control:
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(84, 84)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.pressed.connect(func() -> void: _ayar.visible = true)
+	b.pressed.connect(ayar_ac)
 	h.add_child(b)
 	var h2 := Tema.kutu_satir(12)
 	v.add_child(h2)
@@ -283,6 +304,46 @@ func sayfa() -> String:
 	return ""
 
 
+func menu_ac(kayit_var: bool) -> void:
+	sayfa_kapat()
+	sec_birak()
+	_kok.visible = false
+	etiket.visible = false
+	ana_ekran.ac(kayit_var)
+
+
+func menu_kapat() -> void:
+	ana_ekran.visible = false
+	_kok.visible = true
+	etiket.visible = true
+	sekme("liman")
+	menu_kapandi.emit()
+
+
+func menude() -> bool:
+	return ana_ekran != null and ana_ekran.visible
+
+
+func ayar_ac() -> void:
+	_ayar_dugme["menu"].visible = not menude()
+	ayar_tazele()
+	_ayar.visible = true
+
+
+func _satildi(s: Dictionary) -> void:
+	if sim.uzakta:
+		return
+	var y: Dictionary = Veri.yukler[s["yuk"]]
+	var ek := "%s t %s x $%s" % [Tema.sayi(s["ton"]), tr(y["ad"]), Tema.sayi(s["fiyat"])]
+	etiket.satis_ekle(s, ek)
+	# onemli haberleri ezmesin: serit bosken gosterilir
+	if _serit_kuyruk.is_empty() and _serit_t > 3.0:
+		var m := tr("SATIS_SERIT").format([tr(y["ad"]), Tema.sayi(s["ton"]), Tema.sayi(s["fiyat"], 1), Tema.para(s["tutar"])])
+		if s["kalite"] < 0.995:
+			m += "  (%s)" % tr("SATIS_ISLAK").format([Tema.sayi((1.0 - s["kalite"]) * 100.0)])
+		_serit_kuyruk.append([m, "satis"])
+
+
 func sayfa_ac(ad: String) -> void:
 	if kart.visible:
 		sec_birak()
@@ -336,9 +397,9 @@ func _seviye_atladi(sv: int, odul: float) -> void:
 	kaydet_iste.emit()
 
 
-func hosgeldin(sn: float, tutar: float) -> void:
+func hosgeldin(sn: float, tutar: float, gemi: int, ton: float) -> void:
 	var c: Dictionary = Veri.denge["cevrimdisi"]
-	pencere.hosgeldin(sn, tutar, sim.gl.seviye["mudur"] > 0, sn >= float(c["azami_saat"]) * 3600.0 - 1.0)
+	pencere.hosgeldin(sn, tutar, sim.gl.seviye["mudur"] > 0, sn >= float(c["azami_saat"]) * 3600.0 - 1.0, gemi, ton)
 
 
 func _rozet_koy(ad: String, m: String) -> void:
@@ -385,20 +446,26 @@ func _ayar_kur() -> Control:
 	f.pressed.connect(func() -> void: fps_sec(not fps_goster))
 	v.add_child(f)
 	_ayar_dugme["fps"] = f
-	var y := Tema.dugme(tr("YENIDEN"))
+	if Bildirimler.destek():
+		v.add_child(Tema.yazi(tr("AYAR_BILDIRIM"), 30, Tema.SOLUK))
+		var bl := Tema.dugme("")
+		bl.pressed.connect(func() -> void:
+			bildirim_degisti.emit(not Bildirimler.acik)
+			ayar_tazele())
+		v.add_child(bl)
+		_ayar_dugme["bildirim"] = bl
+	var y := Tema.dugme(tr("MENU_DON"))
 	y.pressed.connect(func() -> void:
-		if y.text == tr("YENIDEN_ONAY"):
-			yeniden_baslat.emit()
-		y.text = tr("YENIDEN_ONAY"))
+		k.visible = false
+		ana_ekran_iste.emit())
 	v.add_child(y)
+	_ayar_dugme["menu"] = y
 	var n := Tema.yazi(tr("KAYIT_BILGI" if OS.is_userfs_persistent() else "KAYIT_KALICI_DEGIL"), 26, Tema.SOLUK if OS.is_userfs_persistent() else Tema.UYARI)
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(n)
 	v.add_child(Tema.yazi("%s  |  %s" % [ProjectSettings.get_setting("application/config/version"), tr("SURUM")], 26, Tema.SOLUK))
 	var z := Tema.dugme(tr("KAPAT"), true)
-	var kapa := func() -> void:
-		k.visible = false
-		y.text = tr("YENIDEN")
+	var kapa := func() -> void: k.visible = false
 	z.pressed.connect(kapa)
 	v.add_child(z)
 	k.gui_input.connect(func(o: InputEvent) -> void:
@@ -416,6 +483,8 @@ func _guvenli_alan() -> void:
 		var a := DisplayServer.get_display_safe_area()
 		ust = maxf(0.0, a.position.y) / w.y * g.y
 		alt = maxf(0.0, w.y - a.end.y) / w.y * g.y
+	if ana_ekran:
+		ana_ekran.bosluk_ver(ust, alt)
 	_kok.add_theme_constant_override("margin_top", int(16 + ust))
 	_kok.add_theme_constant_override("margin_bottom", int(16 + alt))
 	_kok.add_theme_constant_override("margin_left", 16)
@@ -612,8 +681,8 @@ func _serit_guncelle(dt: float) -> void:
 	if not _serit_kuyruk.is_empty() and _serit_t > 1.6:
 		var q: Array = _serit_kuyruk.pop_front()
 		_serit.text = q[0]
-		var r: Color = {"iyi": Tema.IYI, "uyari": Tema.UYARI, "bilgi": Tema.VURGU}.get(q[1], Tema.VURGU)
-		_serit_s.texture = Tema.simge_doku({"iyi": "tamam", "uyari": "uyari"}.get(q[1], "bilgi"))
+		var r: Color = {"iyi": Tema.IYI, "uyari": Tema.UYARI, "kotu": Tema.KOTU, "satis": Tema.IYI, "bilgi": Tema.VURGU}.get(q[1], Tema.VURGU)
+		_serit_s.texture = Tema.simge_doku({"iyi": "tamam", "uyari": "uyari", "kotu": "uyari", "satis": "kamyon"}.get(q[1], "bilgi"))
 		_serit_s.self_modulate = r
 		_serit_t = 0.0
 	_serit_k.modulate.a = 1.0 if _serit_t < 6.0 else maxf(0.55, 1.0 - (_serit_t - 6.0) * 0.5)
@@ -626,10 +695,12 @@ func geri() -> bool:
 		_ayar.visible = false
 	elif pencere.visible:
 		pencere.kapat()
-	elif sayfa() != "":
+	elif sayfa() != "" and not menude():
 		sayfa_kapat()
-	elif kart.visible:
+	elif kart.visible and not menude():
 		sec_birak()
+	elif menude():
+		return false
 	elif Time.get_ticks_msec() - _geri_an < 2500:
 		return false
 	else:
@@ -667,18 +738,28 @@ func ayar_tazele() -> void:
 		Tema.dugme_stili(_ayar_dugme[k], "", Color(0.10, 0.45, 0.76) if sec else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if sec else Tema.CIZGI)
 	var f: Button = _ayar_dugme["fps"]
 	f.text = tr("FPS_GOSTER")
+	if _ayar_dugme.has("bildirim"):
+		var b: Button = _ayar_dugme["bildirim"]
+		var a := Bildirimler.acik
+		b.text = tr("BILDIRIM_ACIK" if a and not Bildirimler.engelli() else ("BILDIRIM_ENGELLI" if a else "BILDIRIM_KAPALI"))
+		Tema.dugme_stili(b, "", Color(0.10, 0.45, 0.76) if a else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if a else Tema.CIZGI)
 	Tema.dugme_stili(f, "", Color(0.10, 0.45, 0.76) if fps_goster else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if fps_goster else Tema.CIZGI)
 
 
 # ------------------------------------------------------------------ kare guncelleme
 func guncelle(dt: float) -> void:
+	if menude():
+		ana_ekran.guncelle(dt, dunya.kamera)
+		pencere.guncelle(dt)
+		return
 	_para_g = lerpf(_para_g, sim.para, 1.0 - exp(-dt * 7.0))
 	if absf(_para_g - sim.para) < 1.0:
 		_para_g = sim.para
 	_para.text = Tema.para(_para_g)
 	var g := sim.dakikalik_gelir()
 	_gelir.text = "+%s/%s" % [Tema.para(g), tr("DK")] if g > 0.0 else ""
-	_ton.text = Tema.sayi(sim.toplam_ton) + " t"
+	_itibar.text = Tema.sayi(sim.itibar / 20.0, 1)
+	_itibar.add_theme_color_override("font_color", Tema.KOTU if sim.itibar < 30.0 else (Tema.UYARI if sim.itibar < 50.0 else Tema.YAZI))
 	var b: Dictionary = Veri.denge["baslangic"]
 	var gun := Time.get_unix_time_from_datetime_dict({"year": int(b["yil"]), "month": int(b["ay"]), "day": int(b["gun"]), "hour": 0, "minute": 0, "second": 0}) + sim.gecen_gun() * 86400
 	var td := Time.get_datetime_dict_from_unix_time(int(gun))

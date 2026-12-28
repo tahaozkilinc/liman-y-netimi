@@ -327,6 +327,7 @@ func uzakta_ilerle(sn: float) -> Dictionary:
 		return {}
 	var bas := minf(sn, float(_d["uzakta"]["sn"]))
 	var gemi0 := biten_gemi
+	var para0 := para
 	var ton0 := satilan_ton
 	uzakta = true
 	ilerlet(bas)
@@ -337,6 +338,7 @@ func uzakta_ilerle(sn: float) -> Dictionary:
 	var r := cevrimdisi(sn - bas)
 	if not r.is_empty():
 		r["sn"] = minf(sn, float(_d["cevrimdisi"]["azami_saat"]) * 3600.0)
+		r["tutar"] = maxf(r["tutar"], para - para0)      # canli gecen surenin kazanci da dahil
 		r["gemi"] = biten_gemi - gemi0
 		r["ton"] = satilan_ton - ton0
 	return r
@@ -635,7 +637,7 @@ func _sabir(g: Gemi, dt: float) -> void:
 		g.gec(Gemi.Durum.AYRILMA, _d["gemi_sureleri"]["ayrilma"])
 		kacan_gemi += 1
 		_gemi_say("kacan")
-		bildirim.emit("BILDIRIM_KACTI", [g.ad, "@" + _y[g.yuk]["ad"], g.kalan(), -float(_d["itibar"]["kacan"])], "kotu")
+		bildirim.emit("BILDIRIM_KACTI", [g.ad, "@" + _y[g.yuk]["ad"], g.kalan(), Tema.sayi(-float(_d["itibar"]["kacan"]) / 20.0, 1)], "kotu")
 		olay.emit("gemi_kacti", 1)
 		_sozlesme_say(g, true, 0.0)
 

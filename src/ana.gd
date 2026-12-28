@@ -14,6 +14,10 @@ var _olc_t := -3.0
 var _olc_n := 0
 var _kayit_t := 0.0
 var _son_an := 0.0          ## son karenin duvar saati
+var _plan_an := -INF        ## bildirim planinin kuruldugu an
+var _bildirim_ayar := ""    ## "" sorulmadi, acik, kapali
+
+static var _dogrudan := false   ## yeni oyundan sonra ana ekrana ugramadan baslar
 
 
 func _ready() -> void:
@@ -31,16 +35,30 @@ func _ready() -> void:
 	arayuz.hiz_degisti.connect(func(h: float) -> void: hiz = h)
 	arayuz.yeniden_baslat.connect(_bastan)
 	arayuz.kaydet_iste.connect(kaydet)
+	arayuz.ana_ekran_iste.connect(func() -> void:
+		kaydet()
+		arayuz.menu_ac(true))
+	arayuz.menu_kapandi.connect(func() -> void:
+		var b: Dictionary = Veri.harita["kamera"]["baslangic_2" if sim.iskeleler[1].acik else "baslangic"]
+		dunya.kamera.odakla(Vector3(b["x"], 0, b["z"]), b["uzaklik"], 1.4))
+	arayuz.bildirim_degisti.connect(_bildirim_sec)
+	sim.olay.connect(_olay)
 	dunya.kamera.dokunuldu.connect(arayuz.dokun)
 	arayuz.sec_birak()
 	var c := ConfigFile.new()
 	if c.load(AYAR) == OK:
 		arayuz.kalite = c.get_value("goruntu", "kalite", "oto")
 		arayuz.fps_sec(c.get_value("goruntu", "fps", false))
+		_bildirim_ayar = c.get_value("oyun", "bildirim", "")
+	Bildirimler.acik = _bildirim_ayar == "acik"
+	Bildirimler.temizle()
 	arayuz.ayar_tazele()
 	_kalite_uygula()
 	arayuz.kalite_degisti.connect(_kalite_degisti)
 	_son_an = Time.get_unix_time_from_system()
+	if kayitli and not _dogrudan:
+		arayuz.menu_ac(k.has("sim"))
+	_dogrudan = false
 	if k.has("an"):
 		_kapaliyken(_son_an - float(k["an"]))
 	if k.get("yedekten", false):
@@ -53,11 +71,11 @@ func _process(dt: float) -> void:
 	_olc(dt)
 	# uygulama arka plandayken gecen sure de cevrimdisi sayilir
 	var an := Time.get_unix_time_from_system()
-	if an - _son_an > 60.0:
+	if kayitli and an - _son_an > 3.0:
 		_kapaliyken(an - _son_an)
 	_son_an = an
 	dt = minf(dt, 0.1)
-	var sdt := dt * hiz
+	var sdt := dt * hiz if not arayuz.menude() else 0.0
 	if sdt > 0.0:
 		sim.ilerlet(sdt)
 	dunya.guncelle(dt, sdt)
@@ -68,10 +86,41 @@ func _process(dt: float) -> void:
 
 
 func _kapaliyken(sn: float) -> void:
-	var r := sim.cevrimdisi(sn)
+	var gemi := sim.biten_gemi
+	var ton := sim.satilan_ton
+	var r := sim.uzakta_ilerle(sn)
+	gemi = sim.biten_gemi - gemi
+	ton = sim.satilan_ton - ton
 	if not r.is_empty():
-		arayuz.hosgeldin(r["sn"], r["tutar"])
+		arayuz.hosgeldin(r["sn"], r["tutar"], gemi, ton)
+	elif sn > 30.0 and (gemi > 0 or ton >= 1.0):
+		arayuz.bildir(tr("HOSGELDIN_IS").format([gemi, Tema.sayi(ton)]), "bilgi")
+	if sn > 30.0:
 		kaydet()
+
+
+# ------------------------------------------------------------------ telefon bildirimleri
+## Ilk gemi bitince bir kez sorulur; telefonun kendi izin penceresi ancak "evet" denirse acilir.
+func _olay(ad: String, _m: float) -> void:
+	if ad == "gemi_tamamlandi" and _bildirim_ayar == "" and kayitli and not sim.uzakta and Bildirimler.destek():
+		get_tree().create_timer(4.0).timeout.connect(func() -> void:
+			if _bildirim_ayar == "" and not arayuz.pencere.visible and not arayuz.menude():
+				arayuz.pencere.soru("bilgi", tr("BILDIRIM_SOR_BASLIK"), tr("BILDIRIM_SOR"), tr("BILDIRIM_EVET"), tr("BILDIRIM_HAYIR"), _bildirim_sec))
+
+
+func _bildirim_sec(acik: bool) -> void:
+	_bildirim_ayar = "acik" if acik else "kapali"
+	Bildirimler.acik = acik
+	_ayar_yaz()
+	if acik:
+		Bildirimler.izin_iste()
+
+
+func _bildirim_kur() -> void:
+	var an := Time.get_ticks_msec() / 1000.0
+	if kayitli and an - _plan_an > 5.0:
+		_plan_an = an
+		Bildirimler.kur(sim)
 
 
 func kaydet() -> void:
@@ -82,6 +131,7 @@ func kaydet() -> void:
 
 func _bastan() -> void:
 	Kayit.sil()
+	_dogrudan = true
 	kayitli = false     # sahne yenilenirken eski oyun yeniden yazilmasin
 	get_tree().reload_current_scene()
 
@@ -91,24 +141,35 @@ func _notification(ne: int) -> void:
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			_olc_t = -2.0
 			_olc_n = 0
+			if arayuz:
+				_plan_an = -INF
+				Bildirimler.temizle()
+				arayuz.ayar_tazele()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			if arayuz:
 				kaydet()
+				_bildirim_kur()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if arayuz and not arayuz.geri():
 				kaydet()
+				_bildirim_kur()
 				get_tree().quit()
 
 
 # ------------------------------------------------------------------ goruntu kalitesi
-func _kalite_degisti(k: String) -> void:
+func _kalite_degisti(_k: String) -> void:
 	_kademe = 0
 	_olc_t = -1.0
-	var c := ConfigFile.new()
-	c.set_value("goruntu", "kalite", k)
-	c.set_value("goruntu", "fps", arayuz.fps_goster)
-	c.save(AYAR)
+	_ayar_yaz()
 	_kalite_uygula()
+
+
+func _ayar_yaz() -> void:
+	var c := ConfigFile.new()
+	c.set_value("goruntu", "kalite", arayuz.kalite)
+	c.set_value("goruntu", "fps", arayuz.fps_goster)
+	c.set_value("oyun", "bildirim", _bildirim_ayar)
+	c.save(AYAR)
 
 
 ## 3D goruntunun kisa kenari hedef piksele indirilir; arayuz her zaman tam cozunurluktedir.

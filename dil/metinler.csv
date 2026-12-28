@@ -38,7 +38,6 @@ DURUM_AYRILMA,AYRILIYOR
 TONAJ,Tonaj
 HIZ,Hız
 KALAN_SURE,Kalan süre
-KAZANC,Kazanç
 TASINAN,Taşınan
 CEVRIM,Çevrim
 AMBAR,Ambar
@@ -77,7 +76,7 @@ KALITE_OTO,Otomatik
 KALITE_DUSUK,Düşük
 KALITE_YUKSEK,Yüksek
 FPS_GOSTER,Kare hızını göster
-SURUM,Aşama 2 - ekonomi ve kayıt
+SURUM,Aşama 2 - yönetim güncellemesi
 KAPAT,Kapat
 DK,dk
 AY_1,Ocak
@@ -93,7 +92,6 @@ AY_10,Ekim
 AY_11,Kasım
 AY_12,Aralık
 IPUCU_DOLU,Rıhtım dolu. Gemiyi şimdiden sıraya alabilirsin; boşalınca kendisi yanaşır.
-TOPLAM_TON,Boşaltılan
 DEMIR_ETIKET,rıhtım bekliyor
 RIHTIM_ETIKET,RIHTIM {0}: dokun ve seç
 SILO_TOPLAM,Toplam stok
@@ -101,8 +99,6 @@ SILO_DEGER,Stok değeri
 GEMI_YOK,Şu an limanda gemi yok
 RIHTIM_SEC_IPUCU,Gemi rıhtım bekliyor. Mavi işaretli rıhtıma dokun ya da aşağıdan seç.
 DURAKLADI,DURAKLATILDI
-YENIDEN,Limanı baştan başlat
-YENIDEN_ONAY,Kayıt silinecek! Emin misin? Tekrar dokun
 CIKIS_TEKRAR,Çıkmak için bir kez daha bas
 BOLGE_RIHTIM2,2. RIHTIM
 BOLGE_KUZEY,KUZEY SAHASI
@@ -172,9 +168,9 @@ PIYASA_BASLIK,Depo ve Piyasa
 KASA_BASLIK,Kasa
 SILOLARI_GOR,Siloları Gör
 KIRA_OZET,Depo kirası: günde {0}
-PIYASA_IPUCU,"Fiyat düşükken Tut, yükselince Sat. Tutulan mal siloda yer kaplar ve kira öder; silolar dolarsa bant durur."
-SAT,Sat
-TUT,Tut
+PIYASA_IPUCU,"Para, kamyon çıkış kantarından geçtiği anda o günkü fiyattan kasaya girer. Fiyat düşükken depoda tut, yükselince sat. Tutulan mal kira öder; silolar dolarsa bant durur."
+SAT,Satılsın
+TUT,Depoda Tut
 YUKSELIYOR,yükseliyor
 DUSUYOR,düşüyor
 YATAY,yatay
@@ -231,7 +227,6 @@ ETKI_CEVRIM,Çevrim
 ETKI_KAMYON,Kamyon
 ETKI_BANT,Taşıma
 ETKI_SILO,Silo sayısı
-ETKI_ACIK,"İkinci gemi yeri, döner vinç ve doğrudan kamyona yükleme"
 ETKI_CEVRIMDISI,Kapalıyken gelir
 ETKI_ISLAK,Islanan malda kayıp
 ETKI_AGIZ,Dolum ağzı
@@ -252,7 +247,7 @@ AC_SILO,3. silo kurulabilir
 AC_AYCICEGI,Yeni yük: ayçiçeği
 AC_DOLUM,İkinci kamyon dolum ağzı
 AC_RIHTIM2,2. rıhtım ve 4. silo kurulabilir
-AC_ORTU,Yağmur örtüsü: ıslak mal kaybı azalır
+AC_ORTU,İkinci rıhtım vinci ve yağmur örtüsü
 AC_MUDUR,Müdür ofisi: liman sensiz de çalışsın
 AC_VINC2,Döner vinç ve 2. filo geliştirmesi
 AC_ROMORKOR,Güçlü römorkörler: daha hızlı yanaşma
@@ -265,3 +260,62 @@ KAYIT_BILGI,Oyun 20 saniyede bir kendiliğinden kaydedilir; iki yedek saklanır.
 KAYIT_KALICI_DEGIL,Bu tarayıcı kayıt saklamıyor: sayfa kapanınca liman baştan başlar.
 KAYIT_YEDEKTEN,Son kayıt bozuktu; liman yedekten açıldı
 KAYIT_BOZUK,Kayıt okunamadı; liman baştan başladı
+MENU_ALT,"Gemileri yanaştır, malı doğru zamanda sat, limanını büyüt"
+MENU_BASLA,OYNA
+MENU_DEVAM,DEVAM ET
+MENU_YENI,Yeni Oyun
+MENU_YENI_ONAY,Kayıt silinir! Tekrar dokun
+MENU_GEMI,Biten gemi
+MENU_DON,Ana ekrana dön
+ITIBAR,İtibar
+ITIBAR_NOT,"Zamanında bitirdikçe yükselir, gecikince ve gemi kaçınca düşer. Şu an gemi yükü ve ikramiyeler {0}."
+ITIBAR_GEMI,"Biten gemi {0}, kaçan gemi {1}, toplam {2} ton boşaltıldı."
+SABIR,Kaptan
+RUH_0,Sakin
+RUH_1,Sabırsız
+RUH_2,Çok sinirli!
+SABIR_NOT,"Kaptan en çok {0} daha bekler, sonra yüküyle gider."
+KACTI_ETIKET,"Beklemekten bıktı, gidiyor"
+KACTI_NOT,Bu gemi çok beklediği için yükünü boşaltmadan gitti. İtibarın düştü.
+DURUM_KACTI,KIZIP GİTTİ
+BILDIRIM_SABIR_1,{0} beklemekten sıkıldı: ona rıhtım ver
+BILDIRIM_SABIR_2,{0} çok sinirli: birazdan çekip gidecek!
+BILDIRIM_KACTI,"{0} kızıp gitti: {2} ton {1} kaçtı, itibar -{3}"
+SATIS_SERIT,{0} satıldı: {1} t x ${2} = {3}
+SATIS_ISLAK,ıslak mal: %{0} düşük
+ISLAK,ıslak
+SON_SATISLAR,Son satışlar
+SATIS_YOK,"Henüz satış yok. Mal, kamyon çıkış kantarından geçince satılır."
+SAT_DURUM,Satışta: kamyonlar yükleyip çıkışta bu fiyattan satıyor.
+SAT_BOS,"Satışta: depoda mal yok, gelince satılacak."
+TUT_DURUM,"Bekletiliyor: depoda durur, satılmaz."
+BUGUN_SATILAN,"Bugün {0} t, ortalama ${1}/t, toplam {2}"
+MAL_DEGERI,Mal değeri
+GUN_RAPORU,{0}. gün bitti
+GUN_NET,günün net kazancı (yatırım hariç)
+GUN_PRIM,Prim ve demuraj
+GUN_GIDER,Kira ve işletme gideri
+GUN_GEMI,Zamanında / geç biten gemi
+GUN_KACAN,Kızıp giden gemi
+GL_VINC1B,İkinci Rıhtım Vinci
+ETKI_ACIK_RIHTIM2,"İkinci gemi yeri, döner vinç ve doğrudan kamyona yükleme"
+ETKI_ACIK_VINC1B,"Rıhtım 1'e ikinci vinç: iki vinç aynı gemiyi birlikte boşaltır, bant hızlanır"
+BEKLE_DIGER,Diğer vinç bitiriyor
+AYAR_BILDIRIM,Telefon bildirimleri
+BILDIRIM_ACIK,Açık: gemi gelince haber ver
+BILDIRIM_KAPALI,Kapalı
+BILDIRIM_ENGELLI,Telefon ayarlarından izin ver
+BILDIRIM_SOR_BASLIK,Limanından haber al
+BILDIRIM_SOR,"Oyun kapalıyken gemi rıhtım beklediğinde, boşaltma ya da inşaat bittiğinde telefonuna bildirim gelsin mi?"
+BILDIRIM_EVET,"Evet, haber ver"
+BILDIRIM_HAYIR,Şimdi değil
+TB_DEMIRDE,"{0} limana geldi, rıhtım bekliyor"
+TB_BEKLIYOR,{0} hâlâ rıhtım bekliyor
+TB_GEMI_BITTI,{0} tamamlandı: {1} kazandın
+TB_GEMI_GEC,{0} geç bitti: {1} demuraj
+TB_DEPO,"Silolar doldu, boşaltma durdu. Satışı aç"
+TB_INSAAT,İnşaat bitti: {0}
+TB_KASA,Kasada 8 saatlik gelir birikti. Al ve limanını büyüt
+HOSGELDIN_IS,"Bu sırada {0} gemi bitti, {1} ton mal satıldı"
+NORMALE_GORE,normale göre
+KACAN_DEGER,Kaçan mal
