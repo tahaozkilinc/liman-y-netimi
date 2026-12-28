@@ -1199,3 +1199,169 @@ def yelkenli():
         a, b, c = (s, 1.4, 4.2), (s, 10.4, 1.0), (s, 1.8, 1.1)
         m.ucgen_ekle(a, b, c, rgb('f6f1e4')) if s < 0 else m.ucgen_ekle(a, c, b, rgb('f6f1e4'))
     return m
+
+
+# ================================================================== KONTEYNER TERMINALI (oyun parcalari)
+def sts_kademe(k):
+    """Rihtim konteyner vinci. +x deniz, orijin rihtim kenari hizasi; araba ve yayici ayri. 0 eski, 1 yenilenmis, 2 dev."""
+    renk = (rgb('5f7f8c'), rgb('2f74b8'), rgb('e8622a'))[k]
+    ikinci = (rgb('b08a4a'), SARI, BEYAZ)[k]
+    m = rihtim_vinci(-4, -22, 16.0, 31.0, (28.0, 30.0, 34.0)[k], (-30.0, -32.0, -36.0)[k], (46.0, 50.0, 56.0)[k], renk,
+                     ev=(rgb('b9ad98'), BEYAZ, BEYAZ)[k], olc=(0.95, 1.1, 1.28)[k])
+    if k >= 1:
+        for s in (1, -1):
+            for x in (-4, -22):
+                m.kutu(x, 4.2, s * 7.8, 1.9, 1.5, 1.9, 'duz', ikinci)
+            for x in (-12, 6, 20):
+                m.kutu(x, 29.2, s * 3.9, 1.3, 0.5, 0.9, 'far', (1, 0.97, 0.85), alt=True)
+    if k == 2:
+        for s in (1, -1):
+            m.kafes((-32, 33.6, s * 2.6), (30, 33.6, s * 2.6), 1.1, 1.5, 15, renk, 0.26, 0.15)
+            m.cubuk((-22, 9.0, s * 7.6), (-4, 9.0, s * 7.6), 0.95, 1.2, ikinci, 'metal')
+        m.cubuk((-5.5, 55.6, 0), (-5.5, 61.0, 0), 0.24, renk=KIRMIZI)
+        m.kutu(-4, 27.6, 0, 1.9, 1.7, 12.4, 'duz', ikinci, alt=True)
+    return m
+
+
+def yayici(renk=SARI):
+    """Konteyner yayicisi: y=0 kutunun ustu, uzun kenar x."""
+    m = Ag()
+    m.kutu(0, 0.22, 0, 11.6, 0.42, 1.0, 'duz', renk, alt=True)
+    for s in (1, -1):
+        m.kutu(s * 5.85, 0.16, 0, 0.5, 0.5, 2.6, 'duz', renk, alt=True)
+        for z in (1, -1):
+            m.kutu(s * 5.85, -0.12, z * 1.18, 0.42, 0.3, 0.3, 'duz', KOYU, alt=True)
+    m.kutu(0, 0.62, 0, 3.4, 0.7, 1.9, 'metal', KOYU)
+    return m
+
+
+def tek_kutu(soguk=False):
+    """Coklu cizimde renklendirilen beyaz konteyner; orijin alt yuzun ortasi, uzun kenar x."""
+    m = Ag()
+    konteyner(m, 0, 0, 0, 'x', (1, 1, 1), soguk=soguk)
+    if soguk:
+        # sogutma unitesi ve mavi kusak
+        m.kutu(6.12, 0.25, 0, 0.14, 2.3, 2.3, 'izgara', rgb('9fb0ba'))
+        m.silindir((6.18, 1.85, 0), (6.26, 1.85, 0), 0.62, 0.62, 10, renk=KOYU)
+        for s in (1, -1):
+            m.kutu(0, 0.55, s * 1.36, 11.8, 0.42, 0.05, 'duz', rgb('3f9fd0'))
+    return m
+
+
+def sasi_konteyner(renk=KOYU):
+    """Bos konteyner sasisi; ceki pimi orijinde."""
+    m = Ag()
+    m.kutu(0, 0.95, -4.9, 1.0, 0.33, 12.2, 'duz', renk)
+    for z in (0.7, -3.0, -6.8, -10.6):
+        m.kutu(0, 1.02, z, 2.4, 0.26, 0.34, 'duz', renk)
+    tekerler(m, 1.25, (-10.0, -8.8, -7.6))
+    return m
+
+
+def terminal_cekici(k):
+    """Saha cekicisi: tek kisilik yuksek kabin. on +z, orijin 5. teker."""
+    renk = (rgb('c8b23c'), SARI, BEYAZ)[k]
+    ek = (KOYU, rgb('2f74b8'), rgb('e8622a'))[k]
+    m = Ag()
+    m.kutu(0, 0.55, 1.0, 1.1, 0.5, 5.0, 'duz', KOYU)
+    m.pahli_kutu(0, 0.7, 3.1, 2.4, 1.0, 2.0, 0.15, 'duz', renk)
+    m.kutu(-0.45, 1.7, 2.8, 1.4, 1.6, 1.7, 'kabin_cam', renk, ust_renk=ek)
+    m.kutu(-0.45, 3.3, 2.8, 1.55, 0.18, 1.85, 'duz', ek)
+    m.kutu(0.72, 1.7, 3.0, 0.8, 0.5, 1.7, 'izgara', ek)
+    m.silindir((0.95, 1.7, 1.9), (0.95, 3.5, 1.9), 0.12, 0.12, 6, renk=rgb('c4c6c8'))
+    m.kutu(-0.45, 3.5, 2.8, 0.3, 0.26, 0.3, 'far', (1, 0.7, 0.2))
+    m.kutu(0, 0.45, 4.12, 2.4, 0.45, 0.16, 'duz', ek)
+    for s in (1, -1):
+        m.kutu(s * 0.9, 0.95, 4.12, 0.36, 0.24, 0.1, 'far', (1, 0.96, 0.8))
+    tekerler(m, 1.2, (3.0, 0.4, -0.6), 0.55)
+    return m
+
+
+IST_PIVOT = (3.5, -2.9)      # bom mafsali: yukseklik, geri
+
+
+def istif_govde(k):
+    """Reach stacker govdesi; bom ayri. on +z."""
+    renk = (rgb('b8792e'), TURUNCU, rgb('d8332a'))[k]
+    ek = (KOYU, KOYU, BEYAZ)[k]
+    m = Ag()
+    m.pahli_kutu(0, 0.95, -0.5, 2.2, 1.0, 6.6, 0.2, 'duz', renk)
+    m.pahli_kutu(0, 0.8, -4.0, 3.3, 1.9, 1.9, 0.3, 'duz', renk)
+    m.kutu(0, 2.68, -4.0, 2.9, 0.14, 1.5, 'izgara', KOYU)
+    for s in (1, -1):
+        m.kutu(s * 1.25, 1.55, -0.6, 0.7, 0.9, 3.4, 'duz', renk)
+        m.kutu(s * 0.95, 1.9, IST_PIVOT[1], 0.35, 1.9, 1.0, 'duz', ek)
+        m.kutu(s * 1.5, 1.5, 2.0, 0.9, 0.16, 1.9, 'duz', ek)
+        m.kutu(s * 0.8, 1.35, 2.85, 0.4, 0.3, 0.14, 'far', (1, 0.96, 0.8))
+    m.kutu(-1.15, 2.45, -0.5, 1.25, 1.7, 1.7, 'kabin_cam', BEYAZ, ust_renk=ek)
+    m.kutu(-1.15, 4.15, -0.5, 1.35, 0.14, 1.8, 'duz', ek)
+    m.kutu(-1.15, 4.3, -0.5, 0.3, 0.26, 0.3, 'far', (1, 0.7, 0.2))
+    m.kutu(0, 1.7, -4.98, 3.0, 0.5, 0.06, 'tehlike')
+    tekerler(m, 2.0, (2.0,), 0.92, 0.95)
+    tekerler(m, 1.65, (-3.4,), 0.78, 0.55)
+    return m
+
+
+def istif_bom(k, ic):
+    """Bom kademeleri: +z boyunca uzanir, mafsal orijinde. ic: teleskop."""
+    renk = (rgb('b8792e'), TURUNCU, rgb('d8332a'))[k]
+    m = Ag()
+    if ic:
+        m.kutu(0, -0.33, -5.5, 0.62, 0.66, 11.0, 'metal', rgb('d8dde0'), alt=True)
+        m.kutu(0, -0.5, -0.35, 0.95, 1.0, 0.7, 'duz', KOYU, alt=True)
+    else:
+        m.kutu(0, -0.48, 4.3, 0.95, 0.96, 9.4, 'metal', renk, alt=True)
+        m.kutu(0, -0.56, 8.7, 1.1, 1.12, 0.5, 'duz', KOYU, alt=True)
+    return m
+
+
+def fis_raf():
+    """Sogutmali konteyner fis rafi: iki bolmenin arasindaki servis iskelesi (z boyunca)."""
+    m = Ag()
+    for z in (-4.6, 0, 4.6):
+        for y0, y1 in ((0, 9.4),):
+            m.cubuk((0, y0, z), (0, y1, z), 0.26, renk=rgb('e2e6e8'))
+    for y in (2.9, 5.7, 8.5):
+        m.kutu(0, y, 0, 1.0, 0.12, 9.6, 'izgara', rgb('b9c3c9'), alt=True)
+        m.korkuluk([(0.46, y + 0.1, -4.7), (0.46, y + 0.1, 4.7)], 0.9, rgb('3f9fd0'), 3.0, 0.08)
+        for z in (-3.0, -0.2, 2.6):
+            m.kutu(-0.2, y - 1.6, z, 0.3, 0.6, 0.5, 'duz', rgb('3f9fd0'), alt=True)
+    m.kutu(0, 0, -5.2, 1.0, 1.9, 0.9, 'panel', rgb('dfe4e6'))
+    return m
+
+
+def kapi_kopru(en=4.4, yuk=6.2):
+    """Kamera okumali kapi kemeri; yol z boyunca gecer."""
+    m = Ag()
+    for s in (1, -1):
+        m.kutu(s * en, 0, 0, 0.7, yuk, 0.7, 'metal', rgb('dfe4e6'))
+        m.kutu(s * en, 0, 0, 1.2, 0.8, 1.2, 'tehlike')
+    m.kutu(0, yuk, 0, en * 2 + 1.4, 1.1, 1.0, 'duz', rgb('2f74b8'), alt=True)
+    for x in (-1.6, 1.6):
+        m.kutu(x, yuk - 0.4, 0.4, 0.5, 0.4, 0.6, 'duz', KOYU, alt=True)
+    m.kutu(en + 2.2, 0, 0.4, 2.2, 2.7, 2.8, 'kabin_cam', BEYAZ, ust_renk=rgb('2f74b8'))
+    return m
+
+
+def feeder(renk, alt, baca, tohum):
+    """Besleme konteyner gemisi. Ust kat bos: indirilecek kutular oyunda cizilir (harita.json konteyner.gemi_z)."""
+    rng = np.random.default_rng(tohum)
+    m = Ag()
+    L, B, D = 122.0, 20.6, 5.0
+    tekne(m, L, B, D, renk, alt, guverte_renk=rgb('6d8b74'), bas=0.2, parampet=1.3)
+    ust_yapi(m, -L / 2 + 13, B, D, kat=5, uz=9.5, baca=baca, tabaka=2.9)
+    bas_donanim(m, L, B, D)
+    for i, z in enumerate((-32, -19, -6, 7, 20, 33)):
+        dar = 5 if i == 5 else 7
+        m.kutu(0, D, z, 7 * 2.88 if dar == 7 else 5 * 2.88, 0.6, 12.5, 'metal', PAS)
+        for r in range(dar):
+            t = 0.88 + rng.random() * 0.2
+            k = KONT_RENK[rng.integers(14)]
+            atla = ('x+ ' if r < dar - 1 else '') + ('x- ' if r else '')
+            konteyner(m, (r - (dar - 1) / 2) * 2.88, D + 0.6, z, 'z', tuple(min(1, q * t) for q in k), atla=atla, tip=int(rng.choice([0, 0, 0, 1, 2])))
+        for s in (1, -1):
+            if dar == 7:
+                m.kutu(s * (B / 2 - 0.12), D, z + 6.55, 0.3, 6.6, 0.4, 'duz', MAVI_K)
+        m.kutu(0, D, z + 6.5, 7 * 2.88 if dar == 7 else 15, 3.6, 0.28, 'izgara', rgb('b9c3c9'), alt=True)
+    m.silindir((0, -1.7, L / 2 - 8), (0, -1.7, L / 2 - 0.8), 1.8, 0.9, 10, renk=alt)
+    return m

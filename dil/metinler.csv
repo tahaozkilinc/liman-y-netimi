@@ -76,7 +76,7 @@ KALITE_OTO,Otomatik
 KALITE_DUSUK,Düşük
 KALITE_YUKSEK,Yüksek
 FPS_GOSTER,Kare hızını göster
-SURUM,Aşama 2 - yönetim güncellemesi
+SURUM,Aşama 3 - konteyner terminali
 KAPAT,Kapat
 DK,dk
 AY_1,Ocak
@@ -255,7 +255,7 @@ AC_ACENTE,Gemi acentesi: daha büyük yükler
 AC_SILO5,5. silo kurulabilir
 AC_SILO6,6. silo kurulabilir
 AC_BANT_SON,En hızlı bant ve en iyi müdür
-AC_KONTEYNER,Son vinç seviyeleri. Konteyner terminali Aşama 3'te
+AC_KONTEYNER,Konteyner terminali kurulabilir
 KAYIT_BILGI,Oyun 20 saniyede bir kendiliğinden kaydedilir; iki yedek saklanır.
 KAYIT_KALICI_DEGIL,Bu tarayıcı kayıt saklamıyor: sayfa kapanınca liman baştan başlar.
 KAYIT_YEDEKTEN,Son kayıt bozuktu; liman yedekten açıldı
@@ -319,3 +319,101 @@ TB_KASA,Kasada 8 saatlik gelir birikti. Al ve limanını büyüt
 HOSGELDIN_IS,"Bu sırada {0} gemi bitti, {1} ton mal satıldı"
 NORMALE_GORE,normale göre
 KACAN_DEGER,Kaçan mal
+AC_VINC_SON,Dökme vinçlerin son seviyeleri
+AC_CEKICI,STS vinç ve terminal çekicisi geliştirmesi
+AC_TOS,Saha yazılımı: daha az yanlış istif
+AC_SOGUK,İkinci soğutmalı bölme ve daha hızlı STS vinç
+AC_STS2,İkinci STS vinci ve daha geniş saha
+AC_KAPI,Tır kapısı ve daha hızlı istif makineleri
+AC_STS,Saha yazılımı artık hatayı kendisi düzeltir
+AC_SAHA,Dört kat istif ve büyük çekici filosu
+AC_SOGUK3,Üçüncü soğutmalı bölme
+AC_STS_SON,En hızlı STS vinçler
+AC_SAHA_SON,En geniş saha ve en büyük çekici filosu
+AC_TOS_SON,En iyi saha yazılımı ve istif makineleri
+AC_SIVI,Liman ustası! Sıvı yük ve demiryolu Aşama 4'te
+YUK_KONTEYNER,Konteyner
+RIHTIM_3,RIHTIM 3
+RIHTIMA_AL_3,Rıhtım 3'e Al
+SIRAYA_AL_3,Rıhtım 3 Sırası
+ACIKLAMA_KONTEYNER,"Kendi rıhtımı, STS vinci, saha istifi, istif makineleri ve soğutmalı bölmesi olan terminal. Kutu başına taşıma ücreti kazanırsın. Dikkat: yanlış istiflenen soğutmalı kutu ısınır."
+BILDIRIM_KGEMI_GELIYOR,{0} yaklaşıyor ({1} konteyner)
+BILDIRIM_KGEMI_BASLADI,{0}: konteynerler indiriliyor
+BILDIRIM_KACTI_K,"{0} kızıp gitti: {2} kutuluk iş kaçtı, itibar -{3}"
+BILDIRIM_YANLIS_ISTIF,Yanlış istif: soğutmalı kutu fişsiz yerde ısınıyor! Sahaya dokun
+BILDIRIM_BOZULDU,Soğutmalı kutu bozuldu: ceza {0}
+BILDIRIM_DUZELDI,Soğutmalı kutu fişe takıldı
+BILDIRIM_DUZELT_BASLADI,İstif makinesi yanlış kutuyu soğutmalı bölmeye taşıyacak
+BILDIRIM_DUZENLE_BASLADI,Saha düzenleniyor: gömülü kutular üste alınıyor
+TB_YANLIS_ISTIF,Yanlış istif: soğutmalı bir kutu ısınıyor. Sahayı düzelt
+KUTU,Konteyner
+KUTU_KISA,kutu
+KUTU_ADET,{0} kutu
+KUTU_INECEK,İnecek: {0} kutu
+KUTU_BINECEK,Binecek: {0} kutu
+HAREKET,Kutu başı süre
+TASIMA_BEDELI,Taşıma bedeli
+STS_BASLIK,STS VİNÇLERİ
+VINC_SAYISI,Vinç
+CEKICI_SAYISI,Çekici
+KUTU_INDIRIYOR,Gemiden indiriyor
+KUTU_YUKLUYOR,Gemiye yüklüyor
+KOPRU_BOLME,Bölme değiştiriyor
+KOPRU_ENGEL,Diğer vince yol veriyor
+BEKLE_CEKICI,Çekici bekliyor
+BEKLE_SAHA,Saha dolu: bekliyor
+DARBOGAZ_STS,Şu an en yavaş halka vinç. STS vinci geliştir ya da ikinci vinci kur.
+DARBOGAZ_MAKINE,Şu an en yavaş halka istif makineleri. Onları geliştir ya da istif kuralını Hızlı yap.
+DARBOGAZ_CEKICI,Şu an en yavaş halka çekiciler. Vinç kutuyu koyacak araç bekliyor: çekici ekle.
+DARBOGAZ_SAHA,Saha dolmak üzere. Yeni bölme aç ya da tır kapısını büyüt.
+SAHA_BASLIK,KONTEYNER SAHASI
+YANLIS_ISTIF,YANLIŞ İSTİF
+SAHA_KUTU,Doluluk
+SAHA_SOGUK,Soğutmalı yer
+SAHA_GOMULU,Gömülü kutu
+SAHA_TIR,Bekleyen tır
+SAHA_IHRAC,Gemi bekleyen
+SAHA_YANLIS,Yanlış istif
+SAHA_NOT_YANLIS,Fişsiz yerde soğutmalı kutu var. {0} içinde düzeltilmezse bozulur ve ceza ödersin.
+SAHA_NOT_DUZELIYOR,Yanlış kutu soğutmalı bölmeye taşınıyor. Kalan süre {0}.
+SAHA_NOT_HIZLI,"Hızlı istif: kutu en yakın yere konur, gemi çabuk biter. Ama kutular gömülür, tırlar bekler ve yanlış istif artar."
+SAHA_NOT_DUZENLI,"Düzenli istif: önce çıkacak kutu üste konur, tırlar çabuk döner. Gemi biraz daha yavaş boşalır."
+SAHA_DUZELT,Yanlışı Düzelt
+SAHA_DUZENLE,Düzenle
+SAHA_DUZENLENIYOR,Düzenleniyor
+KURAL_HIZLI,İstif: Hızlı
+KURAL_DUZENLI,İstif: Düzenli
+ETIKET_ISINIYOR,Soğutmalı kutu ısınıyor
+MAK_ISTIF,İstifliyor
+SZ_OZET_KUTU,"{0} gemi {1}, her biri yaklaşık {2} kutu"
+KASA_KONTEYNER,Konteyner taşıma
+GL_KONTEYNER,Konteyner Terminali
+GL_STS,STS Vinç
+GL_STS2,İkinci STS Vinci
+GL_ISTIFCI,İstif Makineleri
+GL_CEKICI,Terminal Çekicileri
+GL_SAHA,İstif Sahası
+GL_SOGUK,Soğutmalı Bölme
+GL_KAPI,Tır Kapısı
+GL_TOS,Saha Yazılımı
+GLO_TOS_2,Yanlış istifi kendisi düzeltir
+GEREK_KONTEYNER,Terminal gerek
+ETKI_ACIK_KONTEYNER,"3. rıhtım, STS vinç, istif sahası ve soğutmalı bölme"
+ETKI_ACIK_STS2,İki vinç aynı gemiyi birlikte boşaltır
+ETKI_HIZ,Hız
+ETKI_CEKICI,Çekici
+ETKI_BOLME,Bölme
+ETKI_KAT,Kat
+ETKI_SOGUK,Fişli bölme
+ETKI_KAPI,Aynı anda tır
+ETKI_HATA,Yanlış istif olasılığı
+GOREV_KONTEYNER,Konteyner terminalini kur
+GOREV_KGEMI,İlk konteyner gemisini tamamla
+GOREV_KUTU_60,60 konteyner indir
+GOREV_TIR_30,30 tırı kapıdan uğurla
+GOREV_IHRAC_20,Gemilere 20 kutu yükle
+GOREV_DUZELT,Yanlış istiflenen bir kutuyu kurtar
+GOREV_STS2,İkinci STS vincini kur
+GOREV_KZAMAN_5,5 konteyner gemisini zamanında bitir
+GOREV_KUTU_400,400 konteyner indir
+GOREV_SEVIYE_30,Seviye 30'a ulaş

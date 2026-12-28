@@ -76,7 +76,7 @@ func _teklif(i: int, t: Dictionary) -> void:
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
 	a.add_child(Tema.yazi(tr(tur["ad"]), 34, RENK[t["tip"]], true))
-	a.add_child(Tema.yazi(tr("SZ_OZET").format([t["gemi"], tr(Veri.yukler[t["yuk"]]["ad"]), Tema.sayi(t["ton"])]), 28))
+	a.add_child(Tema.yazi(tr("SZ_OZET_KUTU" if t["yuk"] == "konteyner" else "SZ_OZET").format([t["gemi"], tr(Veri.yukler[t["yuk"]]["ad"]), Tema.sayi(t["ton"])]), 28))
 	var b := dugme(tr("IMZALA"), 210)
 	Tema.dugme_stili(b, "", Color(0.10, 0.45, 0.76), Color(0.42, 0.78, 1.0))
 	b.pressed.connect(func() -> void:
@@ -101,7 +101,7 @@ func _aktif(a: Dictionary) -> void:
 	var tur := sim.sozlesme.tur(a["tip"])
 	var v := _kart(a["tip"])
 	v.add_child(Tema.yazi(tr(tur["ad"]), 36, RENK[a["tip"]], true))
-	v.add_child(Tema.yazi(tr("SZ_OZET").format([a["gemi"], tr(Veri.yukler[a["yuk"]]["ad"]), Tema.sayi(a["ton"])]), 29))
+	v.add_child(Tema.yazi(tr("SZ_OZET_KUTU" if a["yuk"] == "konteyner" else "SZ_OZET").format([a["gemi"], tr(Veri.yukler[a["yuk"]]["ad"]), Tema.sayi(a["ton"])]), 29))
 	var c := Tema.cubuk(RENK[a["tip"]], 18)
 	c.value = float(a["biten"]) / a["gemi"]
 	v.add_child(c)

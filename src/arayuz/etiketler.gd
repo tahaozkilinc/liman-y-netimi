@@ -100,7 +100,7 @@ func _draw() -> void:
 	# arsalar ve suren insaatlar
 	var go := smoothstep(330.0, 480.0, uz)
 	for b in Veri.harita["bolgeler"]:
-		if b["acik"] or (b["id"] == "rihtim2" and sim.iskeleler[1].acik) or sim.gl.insaat.has(b["id"]):
+		if b["acik"] or sim.bolge_acik(b["id"]) or sim.gl.insaat.has(b["id"]):
 			continue
 		var gor := go
 		if b.get("yakin", false):
@@ -138,6 +138,7 @@ func _draw() -> void:
 			continue
 		var y: Dictionary = Veri.yukler[g.yuk]
 		var ust := [g.ad, 26, Tema.YAZI, true]
+		var kon := g.konteyner()
 		if g.durum == Gemi.Durum.DEMIR:
 			var v := 0.5 + 0.5 * sin(_t * 5.0)
 			var s := g.sabir_orani()
@@ -152,11 +153,21 @@ func _draw() -> void:
 			_cip(p, [ust, [tr("KACTI_ETIKET"), 23, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU, "uyari", Tema.KOTU)
 		elif g.durum == Gemi.Durum.CALISMA:
 			if uz > 170.0:
-				_cip(p, [ust, ["%s  %s / %s t" % [tr(y["ad"]), Tema.sayi(g.toplam() - g.kalan()), Tema.sayi(g.toplam())], 23, Tema.SOLUK, false]],
+				_cip(p, [ust, ["%s  %s / %s %s" % [tr(y["ad"]), Tema.sayi(g.toplam() - g.kalan()), Tema.sayi(g.toplam()), tr("KUTU_KISA") if kon else "t"], 23, Tema.SOLUK, false]],
 					Tema.ZEMIN, Tema.KOTU if g.gecen > g.serbest else Tema.CIZGI, "gemi", y["renk_c"], g.oran(), y["renk_c"])
 		elif uz > 170.0:
-			_cip(p, [ust, ["%s  %s t" % [tr(y["ad"]), Tema.sayi(g.toplam())], 23, Tema.SOLUK, false]], Tema.ZEMIN, Tema.CIZGI, "gemi", y["renk_c"])
-	for n in 2:
+			_cip(p, [ust, ["%s  %s %s" % [tr(y["ad"]), Tema.sayi(g.toplam()), tr("KUTU_KISA") if kon else "t"], 23, Tema.SOLUK, false]], Tema.ZEMIN, Tema.CIZGI, "gemi", y["renk_c"])
+	# yanlis istiflenen sogutmali kutular
+	if sim.konteyner.acik:
+		var ko := sim.konteyner
+		for q in ko.yanlislar():
+			var p = _ekran(ko.yer_konum(q[0], q[1] + 1))
+			if p != null:
+				var v := 0.5 + 0.5 * sin(_t * 6.0)
+				var kal := float(ko._d["bozulma_sn"]) - float(ko.yigin[q[0]][q[1]]["isi"])
+				_cip(p, [[tr("ETIKET_ISINIYOR"), 24, Tema.YAZI, true], [Tema.sure(kal), 23, Tema.KOTU, true]], Tema.ZEMIN, Tema.KOTU.lerp(Tema.UYARI, v),
+					"kar", Tema.KOTU, kal / float(ko._d["bozulma_sn"]), Tema.KOTU)
+	for n in 3:
 		if dunya.rihtim_acik(n):
 			var p = _ekran(dunya.rihtim_yeri(n) + Vector3(0, 3, 0))
 			if p != null:

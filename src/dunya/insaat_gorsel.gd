@@ -50,7 +50,16 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 			Malzeme.ornek(Malzeme.aglar("vinc2")["ayak_0"], self, _m).position = Vector3(v["x"], 0, v["z"])
 			toz_en = Vector3(50, 0.5, 60)
 			merkez = Vector3(268, 0, -60)
-	var yer := merkez if id != "rihtim2" else Vector3.ZERO
+		"konteyner":
+			Malzeme.ornek(Malzeme.aglar("bolge_konteyner")["bolge_konteyner"], self, _m)
+			_sts(Vector3(h["konteyner"]["sts"]["park"][0], 0, 0), 0)
+			toz_en = Vector3(80, 0.5, 36)
+			merkez = Vector3(104, 0, 50)
+		"sts2":
+			merkez = Vector3(h["konteyner"]["sts"]["park"][1], 0, 0)
+			_sts(merkez, sim.gl.gorunum("sts"))
+			toz_en = Vector3(9, 0.5, 11)
+	var yer := merkez if not id in ["rihtim2", "konteyner"] else Vector3.ZERO
 	for q in t.get("kule", []):
 		var g := Malzeme.ornek(Malzeme.aglar("insaat")["kule"], self)
 		g.position = yer + Vector3(q[0], 0, q[1])
@@ -60,7 +69,7 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 		kol.position = g.position + Vector3(0, 40.0 * b, 0)
 		_kol.append(kol)
 		_aci.append(deg_to_rad(q[2]))
-	var p := VincGorsel.toz_yap(Color(0.82, 0.74, 0.60, 0.26), 26 if id == "rihtim2" else 16, 7.0)
+	var p := VincGorsel.toz_yap(Color(0.82, 0.74, 0.60, 0.26), 26 if id in ["rihtim2", "konteyner"] else 16, 7.0)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = toz_en
 	p.explosiveness = 0.0
@@ -68,6 +77,12 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 	add_child(p)
 	p.emitting = true
 	guncelle(0.0, 0.0)
+
+
+func _sts(yer: Vector3, kademe: int) -> void:
+	var o := Malzeme.ornek(Malzeme.aglar("konteyner")["sts_%d" % kademe], self, _m)
+	o.position = yer
+	o.rotation.y = PI / 2
 
 
 func _iskele(no: int, yer: Vector3, yaw: float) -> void:

@@ -28,7 +28,7 @@ func kur(s: LimanSim, d: Dunya) -> void:
 func harita_yenile() -> void:
 	var yeni := {}
 	for b in Veri.harita["bolgeler"]:
-		if b["id"] == "rihtim2" and sim.iskeleler[1].acik:
+		if not b["acik"] and sim.bolge_acik(b["id"]):
 			yeni[b["id"]] = b["alan"]
 	if yeni.keys() == _dolu.keys():
 		return
@@ -102,6 +102,18 @@ func _draw() -> void:
 			var p := _nokta(Vector3(y.x, 0, y.y))
 			if _icinde(p):
 				draw_circle(p, 3.6, Color(1.0, 0.85, 0.35))
+	if sim.konteyner.acik:
+		var ko := sim.konteyner
+		for q in [[ko.tir_yol, ko.tirlar, Color(1.0, 0.85, 0.35)], [ko.halka, ko.cekiciler, Color(1.0, 0.62, 0.25)]]:
+			for k in q[1]:
+				var y: Vector2 = q[0].konum(k["s"])
+				var p := _nokta(Vector3(y.x, 0, y.y))
+				if _icinde(p):
+					draw_circle(p, 3.6, q[2])
+		for w in ko.vincler:
+			var v := _nokta(Vector3(w["x"], 0, 8))
+			if _icinde(v):
+				draw_rect(Rect2(v - Vector2(5, 5), Vector2(10, 10)), Color(0.45, 0.80, 1.0))
 	for isk in sim.iskeleler:
 		if isk.acik:
 			var v := _nokta(dunya.vinc_yeri(isk.no))

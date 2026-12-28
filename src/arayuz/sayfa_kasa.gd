@@ -2,7 +2,7 @@ class_name SayfaKasa
 extends Sayfa
 ## Kasa defteri (bugun, son gunler) ve sirada acilacak yenilikler.
 
-const KALEM := ["satis", "prim", "sozlesme", "odul", "cevrimdisi", "demuraj", "kira", "isletme", "yatirim"]
+const KALEM := ["satis", "konteyner", "prim", "sozlesme", "odul", "cevrimdisi", "demuraj", "kira", "isletme", "yatirim"]
 
 var _bugun := {}
 var _net: Label

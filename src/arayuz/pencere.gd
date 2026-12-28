@@ -76,6 +76,8 @@ func gun_sonu(g: Dictionary) -> void:
 		var s: Dictionary = g["satis"][id]
 		_satir("kamyon", "%s  %s t x $%s" % [tr(Veri.yukler[id]["ad"]), Tema.sayi(s["ton"]), Tema.sayi(s["tutar"] / maxf(s["ton"], 0.1), 1)], "+" + Tema.para(s["tutar"]), Tema.IYI)
 	var k: Dictionary = g["kalem"]
+	if k.get("konteyner", 0.0) >= 1.0:
+		_satir("istif", tr("KASA_KONTEYNER"), "+" + Tema.para(k["konteyner"]), Tema.IYI)
 	var prim: float = k.get("prim", 0.0) + k.get("demuraj", 0.0)
 	if absf(prim) >= 1.0:
 		_satir("saat", tr("GUN_PRIM"), Tema.para(prim), Tema.IYI if prim >= 0.0 else Tema.KOTU)

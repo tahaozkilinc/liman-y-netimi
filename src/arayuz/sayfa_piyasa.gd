@@ -61,6 +61,8 @@ func _kur() -> void:
 	_son = Tema.kutu_sutun(2)
 	sv.add_child(_son)
 	for id in Veri.yukler:
+		if Veri.yukler[id].get("kutu", false):
+			continue
 		_satir[id] = _satir_yap(id)
 	var n := Tema.yazi(tr("PIYASA_IPUCU"), 26, Tema.SOLUK)
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

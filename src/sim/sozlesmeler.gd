@@ -32,9 +32,15 @@ func yenile(sim: LimanSim) -> void:
 	for t in _s["turler"]:
 		var yuk: String = sim.rastgele_yuk()
 		var ton := roundf(sim.ortalama_ton() * t["ton"] / 10.0) * 10.0
+		var serbest := serbest_sure(ton, sim.norm_hizi(), t["id"])
+		if sim.konteyner.acik and sim.rng.randf() < 0.45:
+			# konteyner hatti: ton yerine kutu sayisi
+			yuk = "konteyner"
+			ton = roundf(sim.ortalama_kutu() * t["ton"])
+			serbest = sim.kutu_serbest(ton + sim.konteyner.ihrac_hedefi(sim), t["id"])
 		var n := sim.rng.randi_range(t["gemi"][0], t["gemi"][1])
 		teklifler.append({"tip": t["id"], "yuk": yuk, "gemi": n, "ton": ton,
-			"serbest": serbest_sure(ton, sim.norm_hizi(), t["id"]),
+			"serbest": serbest,
 			"odul": roundf(n * ton * sim.taban_fiyat(yuk) * t["odul"] * sim.itibar_carpani() / 100.0) * 100.0})
 	yeni = true
 	_t = 0.0

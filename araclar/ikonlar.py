@@ -183,7 +183,26 @@ def kasa(d):
     r(d, 10, 34, 118, 98, 255, 7); r(d, 18, 42, 110, 90, 0, 4); r(d, 24, 48, 104, 84, 255, 3); c(d, 64, 66, 13, 0); c(d, 64, 66, 6)
 
 
-for ad, f in dict(bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
+def kar(d):
+    for i in range(3):
+        a = math.pi / 3 * i + math.pi / 2
+        u = (math.cos(a), math.sin(a))
+        l(d, (64 - 52 * u[0], 64 - 52 * u[1]), (64 + 52 * u[0], 64 + 52 * u[1]), 8)
+        for s in (1, -1):
+            for e in (0.55, -0.55):
+                b = math.atan2(u[1] * s, u[0] * s) + math.pi + e * 1.3
+                k = (64 + 32 * s * u[0], 64 + 32 * s * u[1])
+                l(d, k, (k[0] - 20 * math.cos(b), k[1] - 20 * math.sin(b)), 7)
+
+
+def istif(d):
+    for x, y in ((8, 82), (66, 82), (37, 50), (37, 18)):
+        r(d, x, y, x + 54, y + 28, 255, 3)
+        for i in range(4):
+            r(d, x + 9 + i * 10, y + 7, x + 13 + i * 10, y + 21, 0)
+
+
+for ad, f in dict(kar=kar, istif=istif, bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
                   gemi=gemi, vinc=vinc, depo=depo, kamyon=kamyon, liman=liman, ayar=ayar, gunes=gunes, ay=ay,
                   bulut=bulut_ciz, yagmur=yagmur, kilit=kilit, kapat=kapat, saat=saat, tamam=tamam, uyari=uyari,
                   bilgi=bilgi, duraklat=duraklat, ok=ok, ton=ton, takip=takip).items():

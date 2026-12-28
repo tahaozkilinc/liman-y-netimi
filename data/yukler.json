@@ -1,8 +1,9 @@
 {
-  "_aciklama": "gelir_ton: ton basina ortalama dolar (piyasa carpaniyla degisir). sv: geldigi ilk liman seviyesi. renk/renk2: tane renkleri. agirlik: gelme olasiligi.",
+  "_aciklama": "gelir_ton: ton basina ortalama dolar (piyasa carpaniyla degisir). sv: geldigi ilk liman seviyesi. renk/renk2: tane renkleri. agirlik: gelme olasiligi. kutu: adetle olculur, piyasasi yoktur (gelir_ton kutu basina).",
   "yukler": [
     {"id": "misir", "ad": "YUK_MISIR", "renk": "e39a2d", "renk2": "b8701f", "gelir_ton": 42, "agirlik": 4, "sv": 1},
     {"id": "soya", "ad": "YUK_SOYA", "renk": "d9c08a", "renk2": "a98a52", "gelir_ton": 58, "agirlik": 3, "sv": 2},
-    {"id": "aycicegi", "ad": "YUK_AYCICEGI", "renk": "6b6660", "renk2": "2c2a2b", "gelir_ton": 66, "agirlik": 2, "sv": 6}
+    {"id": "aycicegi", "ad": "YUK_AYCICEGI", "renk": "6b6660", "renk2": "2c2a2b", "gelir_ton": 66, "agirlik": 2, "sv": 6},
+    {"id": "konteyner", "ad": "YUK_KONTEYNER", "renk": "4f8fc0", "renk2": "c4563c", "gelir_ton": 7000, "agirlik": 0, "sv": 1, "kutu": true}
   ]
 }

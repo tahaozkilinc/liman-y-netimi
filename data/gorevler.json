@@ -21,6 +21,16 @@
     {"id": "sozlesme_3", "ad": "GOREV_SOZLESME_3", "olay": "sozlesme_bitti", "hedef": 3, "gorununce": true, "sv": 7, "odul": 60000, "xp": 80},
     {"id": "gemi_25", "ad": "GOREV_GEMI_25", "olay": "gemi_tamamlandi", "hedef": 25, "gorununce": true, "sv": 10, "odul": 150000, "xp": 120},
     {"id": "zamaninda_15", "ad": "GOREV_ZAMANINDA_15", "olay": "gemi_zamaninda", "hedef": 15, "gorununce": true, "sv": 12, "odul": 200000, "xp": 150},
-    {"id": "seviye_17", "ad": "GOREV_SEVIYE_17", "olay": "seviye", "hedef": 16, "sv": 12, "odul": 300000, "xp": 0}
+    {"id": "seviye_17", "ad": "GOREV_SEVIYE_17", "olay": "seviye", "hedef": 16, "sv": 12, "odul": 300000, "xp": 0},
+    {"id": "konteyner", "ad": "GOREV_KONTEYNER", "olay": "bitti_konteyner", "hedef": 1, "sv": 18, "odul": 150000, "xp": 120},
+    {"id": "kgemi", "ad": "GOREV_KGEMI", "olay": "konteyner_gemisi", "hedef": 1, "gorununce": true, "sv": 18, "odul": 120000, "xp": 100},
+    {"id": "kutu_60", "ad": "GOREV_KUTU_60", "olay": "kutu_indirildi", "hedef": 60, "gorununce": true, "sv": 18, "odul": 200000, "xp": 150},
+    {"id": "tir_30", "ad": "GOREV_TIR_30", "olay": "tir_cikti", "hedef": 30, "gorununce": true, "sv": 19, "odul": 200000, "xp": 120},
+    {"id": "ihrac_20", "ad": "GOREV_IHRAC_20", "olay": "ihrac_yuklendi", "hedef": 20, "gorununce": true, "sv": 20, "odul": 250000, "xp": 150},
+    {"id": "duzelt", "ad": "GOREV_DUZELT", "olay": "istif_duzeltildi", "hedef": 1, "gorununce": true, "sv": 20, "odul": 150000, "xp": 80},
+    {"id": "sts2", "ad": "GOREV_STS2", "olay": "bitti_sts2", "hedef": 1, "sv": 22, "odul": 400000, "xp": 200},
+    {"id": "kzaman_5", "ad": "GOREV_KZAMAN_5", "olay": "konteyner_zamaninda", "hedef": 5, "gorununce": true, "sv": 22, "odul": 400000, "xp": 250},
+    {"id": "kutu_400", "ad": "GOREV_KUTU_400", "olay": "kutu_indirildi", "hedef": 400, "gorununce": true, "sv": 24, "odul": 700000, "xp": 400},
+    {"id": "seviye_30", "ad": "GOREV_SEVIYE_30", "olay": "seviye", "hedef": 29, "sv": 24, "odul": 1500000, "xp": 0}
   ]
 }

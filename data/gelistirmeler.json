@@ -151,7 +151,7 @@
       "gorunum": [0, 1, 1, 1],
       "ad": "GL_ROMORKOR",
       "simge": "gemi",
-      "yer": [186, 0, -14, 150],
+      "yer": [21, 0, -41, 150],
       "etki": [["ETKI_YANASMA", "yanasma", "sn", 0]],
       "seviyeler": [{"yanasma": 30}, {"sv": 12, "maliyet": 330000, "sure": 0, "yanasma": 26}, {"sv": 14, "maliyet": 520000, "sure": 0, "yanasma": 22}, {"sv": 17, "maliyet": 900000, "sure": 0, "yanasma": 18}]
     },
@@ -162,6 +162,136 @@
       "yer": [232, 8, 84, 170],
       "etki": [["ETKI_TONAJ", "tonaj", "%", 0]],
       "seviyeler": [{"tonaj": 0}, {"sv": 13, "maliyet": 420000, "sure": 0, "tonaj": 10}, {"sv": 15, "maliyet": 700000, "sure": 0, "tonaj": 20}, {"sv": 17, "maliyet": 1100000, "sure": 0, "tonaj": 30}]
+    },
+    {
+      "id": "konteyner",
+      "ad": "GL_KONTEYNER",
+      "simge": "liman",
+      "yer": [104, 8, 30, 430],
+      "etki": [["ETKI_ACIK", "acik", "", 0]],
+      "seviyeler": [
+        {"acik": 0},
+        {"sv": 18, "maliyet": 3600000, "sure": 90, "acik": 1}
+      ]
+    },
+    {
+      "id": "sts",
+      "gorunum": [0, 1, 1, 2, 2],
+      "ad": "GL_STS",
+      "simge": "vinc",
+      "gerek": "konteyner",
+      "yer": [100, 18, 0, 260],
+      "etki": [["ETKI_HIZ", "hiz", "x", 2]],
+      "seviyeler": [
+        {"hiz": 1.0},
+        {"sv": 19, "maliyet": 800000, "sure": 0, "hiz": 1.2},
+        {"sv": 21, "maliyet": 1300000, "sure": 20, "hiz": 1.45},
+        {"sv": 24, "maliyet": 2100000, "sure": 25, "hiz": 1.75},
+        {"sv": 27, "maliyet": 3200000, "sure": 30, "hiz": 2.1}
+      ]
+    },
+    {
+      "id": "sts2",
+      "ad": "GL_STS2",
+      "simge": "vinc",
+      "gerek": "konteyner",
+      "yer": [170, 18, 0, 260],
+      "etki": [["ETKI_ACIK", "acik", "", 0]],
+      "seviyeler": [
+        {"acik": 0},
+        {"sv": 22, "maliyet": 2600000, "sure": 60, "acik": 1}
+      ]
+    },
+    {
+      "id": "istifci",
+      "gorunum": [0, 0, 1, 1, 2, 2],
+      "ad": "GL_ISTIFCI",
+      "simge": "istif",
+      "gerek": "konteyner",
+      "yer": [100, 5, 46, 170],
+      "etki": [["ETKI_HIZ", "hiz", "x", 2]],
+      "seviyeler": [
+        {"hiz": 1.0},
+        {"sv": 18, "maliyet": 500000, "sure": 0, "hiz": 1.2},
+        {"sv": 20, "maliyet": 950000, "sure": 0, "hiz": 1.45},
+        {"sv": 23, "maliyet": 1700000, "sure": 0, "hiz": 1.75},
+        {"sv": 26, "maliyet": 2700000, "sure": 0, "hiz": 2.1},
+        {"sv": 29, "maliyet": 4000000, "sure": 0, "hiz": 2.5}
+      ]
+    },
+    {
+      "id": "cekici",
+      "gorunum": [0, 1, 1, 2, 2],
+      "ad": "GL_CEKICI",
+      "simge": "kamyon",
+      "gerek": "konteyner",
+      "yer": [60, 3, 24, 190],
+      "etki": [["ETKI_CEKICI", "adet", "", 0]],
+      "seviyeler": [
+        {"adet": 3},
+        {"sv": 19, "maliyet": 600000, "sure": 0, "adet": 4},
+        {"sv": 22, "maliyet": 1300000, "sure": 0, "adet": 5},
+        {"sv": 25, "maliyet": 2200000, "sure": 0, "adet": 6},
+        {"sv": 28, "maliyet": 3300000, "sure": 0, "adet": 8}
+      ]
+    },
+    {
+      "id": "saha",
+      "ad": "GL_SAHA",
+      "simge": "depo",
+      "gerek": "konteyner",
+      "yer": [90, 4, 58, 260],
+      "etki": [["ETKI_BOLME", "bolme", "", 0], ["ETKI_KAT", "kat", "", 0]],
+      "seviyeler": [
+        {"bolme": 4, "kat": 3},
+        {"sv": 19, "maliyet": 700000, "sure": 15, "bolme": 5, "kat": 3},
+        {"sv": 20, "maliyet": 1000000, "sure": 15, "bolme": 6, "kat": 3},
+        {"sv": 22, "maliyet": 1500000, "sure": 20, "bolme": 7, "kat": 3},
+        {"sv": 25, "maliyet": 2300000, "sure": 20, "bolme": 8, "kat": 4},
+        {"sv": 28, "maliyet": 3500000, "sure": 25, "bolme": 9, "kat": 4}
+      ]
+    },
+    {
+      "id": "soguk",
+      "ad": "GL_SOGUK",
+      "simge": "kar",
+      "gerek": "konteyner",
+      "yer": [173, 4, 58, 170],
+      "etki": [["ETKI_SOGUK", "bolme", "", 0]],
+      "seviyeler": [
+        {"bolme": 1},
+        {"sv": 21, "maliyet": 1400000, "sure": 20, "bolme": 2},
+        {"sv": 26, "maliyet": 2800000, "sure": 20, "bolme": 3}
+      ]
+    },
+    {
+      "id": "kapi",
+      "ad": "GL_KAPI",
+      "simge": "kamyon",
+      "gerek": "konteyner",
+      "yer": [190, 4, 96, 190],
+      "etki": [["ETKI_KAPI", "tir", "", 0]],
+      "seviyeler": [
+        {"tir": 3},
+        {"sv": 20, "maliyet": 800000, "sure": 0, "tir": 4},
+        {"sv": 23, "maliyet": 1600000, "sure": 0, "tir": 5},
+        {"sv": 26, "maliyet": 2500000, "sure": 0, "tir": 7}
+      ]
+    },
+    {
+      "id": "tos",
+      "ad": "GL_TOS",
+      "ozel": "GLO_TOS_",
+      "simge": "bilgi",
+      "gerek": "konteyner",
+      "yer": [104, 4, 66, 320],
+      "etki": [["ETKI_HATA", "hata", "%", 0]],
+      "seviyeler": [
+        {"hata": 9, "oto": 0},
+        {"sv": 20, "maliyet": 900000, "sure": 0, "hata": 6, "oto": 0},
+        {"sv": 24, "maliyet": 2000000, "sure": 0, "hata": 3, "oto": 1},
+        {"sv": 29, "maliyet": 3800000, "sure": 0, "hata": 1, "oto": 1}
+      ]
     }
   ]
 }

@@ -6,7 +6,8 @@ enum Durum { GIRIS, DEMIR, YANASMA, BAGLAMA, CALISMA, KAPAMA, AYRILMA, GITTI }
 
 const SAKLA := ["no", "ad", "model", "yuk", "ambar", "ambar_ilk", "durum", "t", "sure", "kapak", "kazanc", "rihtim",
 	"serbest", "gecen", "prim_c", "ceza_c", "sozlesme", "deger", "sirada",
-	"sabir", "sabir_ilk", "uyari", "kacti"]
+	"sabir", "sabir_ilk", "uyari", "kacti",
+	"tur", "kutular", "yuklenen", "ihrac", "ihrac_no", "hareket_ilk"]
 
 var no := 0
 var ad := ""
@@ -31,6 +32,16 @@ var sabir := 0.0             ## demirde daha ne kadar bekler (sn)
 var sabir_ilk := 0.0         ## 0: henuz islemiyor
 var uyari := 0               ## verilen sabir uyarisi sayisi
 var kacti := false           ## beklemekten bikip yukuyle gitti
+var tur := "dokme"           ## dokme ya da konteyner; konteynerde kalan() ve toplam() kutu sayisidir
+var kutular: Array = []      ## indirilecek kutular (yuva: guvertedeki yeri)
+var yuklenen: Array = []     ## bu limanda yuklenen ihrac kutulari
+var ihrac := 0               ## yuklenecek kutu sayisi
+var ihrac_no: Array = []     ## sahadan henuz istenmemis ihrac kutulari
+var hareket_ilk := 0
+
+
+func konteyner() -> bool:
+	return tur == "konteyner"
 
 
 ## Kalan sabir orani (1 tam). Sabri islemeyen gemide hep 1.
@@ -39,10 +50,14 @@ func sabir_orani() -> float:
 
 
 func toplam() -> float:
+	if konteyner():
+		return hareket_ilk
 	return ambar_ilk[0] + ambar_ilk[1] + ambar_ilk[2]
 
 
 func kalan() -> float:
+	if konteyner():
+		return kutular.size() + ihrac - yuklenen.size()
 	return ambar[0] + ambar[1] + ambar[2]
 
 

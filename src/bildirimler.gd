@@ -65,6 +65,8 @@ static func planla(sim: LimanSim) -> Array:
 				ekle.call("bitti", t[0], _tr("TB_GEMI_BITTI" if ad == "BILDIRIM_GEMI_BITTI" else "TB_GEMI_GEC").format(arg))
 			"BILDIRIM_DEPO_DOLU":
 				ekle.call("depo", t[0], _tr("TB_DEPO"))
+			"BILDIRIM_YANLIS_ISTIF":
+				ekle.call("istif", t[0], _tr("TB_YANLIS_ISTIF"))
 	k.bildirim.connect(dinle)
 	var sure: float = Veri.denge["uzakta"]["sn"]
 	while t[0] < sure:

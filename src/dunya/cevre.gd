@@ -135,7 +135,7 @@ func _romorkorler(gorseller: Dictionary, dt: float) -> void:
 	var yari := Vector2(4.1, 10.4) * olc
 	var gemi := []                  # govdeler
 	for g in gorseller.values():
-		gemi.append(DenizYolu.kutu(Vector2(g.position.x, g.position.z), g.rotation.y, 8.4, 49.0))
+		gemi.append(DenizYolu.kutu(Vector2(g.position.x, g.position.z), g.rotation.y, g.yari.x, g.yari.y))
 	var hedefler: Array = [null, null]
 	var esas := false
 	for g in gorseller.values():
@@ -148,12 +148,12 @@ func _romorkorler(gorseller: Dictionary, dt: float) -> void:
 			# 2. rihtimda acik su geminin diger yaninda
 			var yan := -1.0 if gm.rihtim == 1 and not kars else 1.0
 			for i in 2:
-				var z := 29.0 if i == 0 else -29.0
-				var x := 8.6 + yari.y
+				var z: float = g.yari.y * (0.59 if i == 0 else -0.59)
+				var x: float = g.yari.x + 0.2 + yari.y
 				var aci := -90.0
 				if kars:
 					# ikisi de acik su tarafinda: yanasirken gemiyle rihtim arasinda kalmazlar
-					x = 27.0
+					x = g.yari.x + 18.6
 					z = 26.0 if i == 0 else -14.0
 					aci = 0.0
 				elif it and gm.ilerleme() < 0.35:
@@ -236,7 +236,12 @@ func _romorkorler(gorseller: Dictionary, dt: float) -> void:
 ## Yol trafigi: onundekiyle arasini korur, liman kamyonu gecerken kavsakta bekler.
 func _trafik_yurut(sim: LimanSim, dt: float) -> void:
 	var dolu := []                  # [x0, x1] araliginda kavsak liman kamyonunun
-	for h in sim.hatlar:
+	var hatlar: Array = []
+	hatlar.append_array(sim.hatlar)
+	if sim.konteyner.acik:
+		hatlar.append({"yol": sim.konteyner.tir_yol, "kamyonlar": sim.konteyner.tirlar})
+	for h in hatlar:
+		var ayri: bool = absf(h.yol.nokta[0].x - h.yol.nokta[-1].x) > 20.0
 		var x := Vector2(INF, -INF)
 		for q in [h.yol.nokta[0].x, h.yol.nokta[-1].x]:
 			x = Vector2(minf(x.x, q - 2.2), maxf(x.y, q + 2.2))
@@ -245,8 +250,13 @@ func _trafik_yurut(sim: LimanSim, dt: float) -> void:
 			var z: float = h.yol.konum(k.s).y
 			# giriste z azalir, cikista artar; 5 sn once kavsak ayrilir
 			if (giriste and z > 138.0 and z < 168.0 + 5.0 * maxf(k.v, 8.0)) or (not giriste and z > 150.0 - 5.0 * maxf(k.v, 5.0) and z < 178.0):
-				dolu.append(x)
-				break
+				if ayri:
+					# giris ve cikis ayri kavsaklar
+					var kx: float = h.yol.nokta[0 if giriste else -1].x
+					dolu.append(Vector2(kx - 2.2, kx + 2.2))
+				else:
+					dolu.append(x)
+					break
 	for a in _trafik:
 		var y: Yol = a["yol"]
 		var on := 4.9 if a["d"] else 2.2

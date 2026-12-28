@@ -103,6 +103,18 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	kart.gelistir_iste.connect(_karttan_gelistir)
 	kart.takip_iste.connect(takip)
 	kart.yagmur_karari.connect(func() -> void: sim.yagmurda_devam = not sim.yagmurda_devam)
+	kart.saha_karari.connect(func(ne: String) -> void:
+		var ko := sim.konteyner
+		match ne:
+			"kural":
+				ko.hizli = not ko.hizli
+			"duzelt":
+				if ko.duzelt_iste():
+					bildir(tr("BILDIRIM_DUZELT_BASLADI"), "bilgi")
+			"duzenle":
+				if ko.duzenle_iste(sim):
+					bildir(tr("BILDIRIM_DUZENLE_BASLADI"), "bilgi")
+		kart.guncelle())
 	v.add_child(kart)
 	_sayfa_kap = Control.new()
 	_sayfa_kap.visible = false
@@ -507,6 +519,9 @@ func dokun(ekran: Vector2) -> void:
 		"silo":
 			_ac("silo")
 			takip()
+		"saha":
+			_ac("saha")
+			takip()
 		"yapi":
 			_ac("yapi", r["id"])
 		"kamyon":
@@ -568,17 +583,26 @@ func takip() -> void:
 				k.birak()
 				var iki := sim.iskeleler[1].acik
 				var o := (dunya.rihtim_yeri(0) + dunya.rihtim_yeri(1)) * 0.5 if iki else dunya.rihtim_yeri(0)
+				if g.konteyner():
+					o = dunya.rihtim_yeri(2)
 				k.odakla((gv.position + o) * 0.5 + Vector3(4, 0, 8), 800.0 if iki else 690.0)
 			else:
 				k.izle(func() -> Vector3: return gv.global_position + Vector3(0, 9, 0) if is_instance_valid(gv) else k.hedef, 270.0)
 		"vinc":
 			var n: int = kart.nesne
-			k.izle(func() -> Vector3: return dunya.vinc_yeri(n) + Vector3(0, 13, 0), 150.0)
+			k.izle(func() -> Vector3: return dunya.vinc_yeri(n) + Vector3(0, 13, 0), 150.0 if n < 2 else 190.0)
 		"kamyon":
 			var no: int = kart.nesne.no
 			k.izle(func() -> Vector3:
 				var y := dunya.kamyon_gorsel(no)
 				return y.position + Vector3(0, 2, 0) if y else k.hedef, 105.0)
+		"saha":
+			k.birak()
+			var yan := sim.konteyner.yanlislar()
+			if yan.is_empty():
+				k.odakla(Vector3(98, 0, 52), 330.0)
+			else:
+				k.odakla(sim.konteyner.yer_konum(yan[0][0], yan[0][1]), 190.0)
 		"silo":
 			k.birak()
 			k.odakla(_silo_yeri(), 225.0)
@@ -597,7 +621,7 @@ func sekme(ad: String) -> void:
 		"liman":
 			sayfa_kapat()
 			sec_birak()
-			var b: Dictionary = Veri.harita["kamera"]["baslangic_2" if sim.iskeleler[1].acik else "baslangic"]
+			var b: Dictionary = dunya.bas_kamera()
 			dunya.kamera.odakla(Vector3(b["x"], 0, b["z"]), b["uzaklik"])
 		"gemi":
 			var l: Array = sim.gemiler.filter(func(g: Gemi) -> bool: return g.durum < Gemi.Durum.AYRILMA)
@@ -642,14 +666,14 @@ func _ogretici_hedef() -> Variant:
 			var g := sim.bekleyen_gemi()
 			if g and kart.tur != "gemi":
 				return dunya.gemiler[g.no].position + Vector3(0, 40, 0) if dunya.gemiler.has(g.no) else null
-			if g and dunya.rihtim_acik(0):
+			if g and not g.konteyner() and dunya.rihtim_acik(0):
 				return dunya.rihtim_yeri(0) + Vector3(0, 22, 0)
 	return null
 
 
 ## Ogretici gorevinin istedigi sekme yanip soner.
 func _sekme_isareti() -> void:
-	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir",
+	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir", "konteyner": "gelistir", "sts2": "gelistir",
 		"tut": "piyasa", "sozlesme": "sozlesme"}.get(_gorev_gor, "")
 	if ad == "gelistir" and not _rozet["gelistir"][0].visible:
 		ad = ""
@@ -773,15 +797,15 @@ func guncelle(dt: float) -> void:
 	_sv.text = str(sim.liman_seviyesi)
 	_xp.value = sim.xp_orani()
 	if kart.visible:
-		if (kart.tur == "gemi" and kart.nesne.durum == Gemi.Durum.GITTI) or (kart.tur == "kamyon" and not (sim.hatlar[0].kamyonlar.has(kart.nesne) or sim.hatlar[1].kamyonlar.has(kart.nesne))) or (kart.tur == "bolge" and kart.nesne["id"] == "rihtim2" and sim.iskeleler[1].acik):
+		if (kart.tur == "gemi" and kart.nesne.durum == Gemi.Durum.GITTI) or (kart.tur == "kamyon" and not (sim.hatlar[0].kamyonlar.has(kart.nesne) or sim.hatlar[1].kamyonlar.has(kart.nesne))) or (kart.tur == "bolge" and sim.bolge_acik(kart.nesne["id"])):
 			sec_birak()
 		else:
 			kart.hiz = hiz
 			kart.guncelle()
 	# demirdeki gemi seciliyken uygun rihtimlar isaretlenir
 	var degisti := false
-	for n in 2:
-		var ac: bool = kart.tur == "gemi" and kart.nesne.durum == Gemi.Durum.DEMIR and kart.nesne.rihtim < 0 and sim.rihtim_bos(n)
+	for n in 3:
+		var ac: bool = kart.tur == "gemi" and kart.nesne.durum == Gemi.Durum.DEMIR and kart.nesne.rihtim < 0 and sim.rihtim_uygun(kart.nesne, n) and sim.rihtim_bos(n)
 		if ac != dunya.rihtim_acik(n):
 			dunya.rihtim_goster(n, ac)
 			degisti = degisti or ac

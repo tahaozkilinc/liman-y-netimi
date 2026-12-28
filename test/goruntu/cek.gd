@@ -12,6 +12,8 @@ func _ready() -> void:
 	var s: LimanSim = ana.sim
 	s.rng.seed = 5
 	for p in plan:
+		if p.has("gizle"):
+			ana.arayuz.visible = not p["gizle"]
 		if p.has("hava"):
 			s.hava = p["hava"]
 			s.hava_sure = 9999.0

@@ -3,7 +3,7 @@
   "su_y": -2.6,
   "kamera": {
     "sinir": {"x": [-190, 330], "z": [-330, 150]},
-    "baslangic": {"x": 76, "z": -158, "uzaklik": 800}, "baslangic_2": {"x": 84, "z": -128, "uzaklik": 900},
+    "baslangic": {"x": 76, "z": -158, "uzaklik": 800}, "baslangic_3": {"x": 98, "z": -88, "uzaklik": 950}, "baslangic_2": {"x": 84, "z": -128, "uzaklik": 900},
     "uzaklik": [70, 950],
     "egim_yakin": 27.0,
     "egim_uzak": 41.0,
@@ -13,7 +13,8 @@
   "rihtim_kenar": [14, 198],
   "rihtimlar": [
     {"id": "dokme_1", "ad": "RIHTIM_1", "x": 23.2, "z": -125, "yaw": 0, "boy": 104, "en": 19, "isaret_dx": 1.2, "etiket_z": -125},
-    {"id": "rihtim_2", "ad": "RIHTIM_2", "bolge": "rihtim2", "x": 188.8, "z": -68, "yaw": 0, "boy": 104, "en": 19, "isaret_dx": -1.2}
+    {"id": "rihtim_2", "ad": "RIHTIM_2", "bolge": "rihtim2", "x": 188.8, "z": -68, "yaw": 0, "boy": 104, "en": 19, "isaret_dx": -1.2},
+    {"id": "rihtim_3", "ad": "RIHTIM_3", "bolge": "konteyner", "x": 100, "z": -11.6, "yaw": 90, "boy": 134, "en": 23, "isaret_dx": 0}
   ],
   "vinc": {"kenar_x": 14, "ray_x": [-4, -20], "bunker_x": -12.5, "bom_y": 27.0, "araba_y": 26.0, "z_baslangic": -105, "kepce_ust_y": 21.0, "bunker_bosaltma_y": 19.4},
   "ambar_z": [20, 0, -20],
@@ -41,7 +42,8 @@
     "sira_orani": 0.45,
     "yanasma": [
       [[0.0, 137, -196, 12], [0.22, 108, -146, 18], [0.45, 74, -118, 8], [0.72, 39, -123, 0], [0.92, 25.0, -125, 0], [1.0, 23.2, -125, 0]],
-      [[0.0, 137, -196, 12], [0.25, 148, -160, 18], [0.5, 164, -116, 18], [0.72, 177, -82, 8], [0.92, 187.0, -69, 0], [1.0, 188.8, -68, 0]]
+      [[0.0, 137, -196, 12], [0.25, 148, -160, 18], [0.5, 164, -116, 18], [0.72, 177, -82, 8], [0.92, 187.0, -69, 0], [1.0, 188.8, -68, 0]],
+      [[0.0, 137, -196, 12], [0.3, 118, -132, 30], [0.55, 104, -92, 62], [0.75, 100, -62, 86], [0.92, 100, -20, 90], [1.0, 100, -11.6, 90]]
     ],
     "terk": [[0.0, 137, -196, 12], [0.12, 136, -182, 2], [0.26, 124, -162, -50], [0.38, 104, -162, -105], [0.5, 92, -184, -160], [0.62, 90, -226, -184], [0.8, 106, -340, -187], [1.0, 172, -640, -192]],
     "ayrilma": [
@@ -64,14 +66,24 @@
         [0.64, 97, -200, -180],
         [0.8, 106, -330, -187],
         [1.0, 172, -640, -192]
+      ],
+      [
+        [0.0, 100, -11.6, 90],
+        [0.1, 100, -26, 90],
+        [0.27, 100, -72, 92],
+        [0.42, 98, -98, 130],
+        [0.56, 93, -142, 168],
+        [0.68, 91, -210, 180],
+        [0.82, 104, -335, 172],
+        [1.0, 172, -640, 168]
       ]
     ]
   },
-  "romorkor_bekleme": [[152, -8, 90], [118, -8, 90]],
+  "romorkor_bekleme": [[21, -28, 0], [21, -54, 0]],
   "bolgeler": [
     {"id": "dokme", "ad": "BOLGE_DOKME", "x": -30, "y": 0, "z": -125, "acik": true},
     {"id": "rihtim2", "ad": "BOLGE_RIHTIM2", "x": 262, "y": 8, "z": -58, "acik": false, "gelistirme": "rihtim2", "alan": [[199.5, -129.5, 330, 26.9]], "tabela": [212, 12]},
-    {"id": "konteyner", "ad": "BOLGE_KONTEYNER", "x": 104, "y": 8, "z": 46, "acik": false, "not": "SONRAKI_3", "alan": [[1.6, 1.6, 207, 100.5]], "tabela": [26, 84]},
+    {"id": "konteyner", "ad": "BOLGE_KONTEYNER", "x": 104, "y": 8, "z": 46, "acik": false, "gelistirme": "konteyner", "alan": [[1.6, 1.6, 207, 100.5]], "tabela": [26, 84]},
     {"id": "sivi", "ad": "BOLGE_SIVI", "x": -101, "y": 8, "z": -86, "acik": false, "not": "SONRAKI_4", "alan": [[-141, -127, -61.5, -45]], "tabela": [-72, -54]},
     {"id": "demiryolu", "ad": "BOLGE_DEMIRYOLU", "x": 96, "y": 6, "z": 112, "acik": false, "not": "SONRAKI_4", "alan": [[-150, 101, 330, 122], [-900, 103, -150, 121]]},
     {"id": "derin_su", "ad": "BOLGE_DERIN_SU", "x": 248, "y": 8, "z": -220, "acik": false, "not": "SONRAKI_5", "alan": [[197, -264, 299, -176]], "tabela": [286, -186]},
@@ -119,6 +131,16 @@
     "dolum": [[236, -68]],
     "bekleme": [236, -92]
   },
+  "konteyner": {
+    "_aciklama": "Terminal ici yerlesim. bolme: saha bolmeleri (x0 + i x ara), sira_z: yiginlarin orta cizgileri. kuru_sira / soguk_sira: bolmelerin acilma sirasi. serit: [rihtim, donus] cekici seritleri. gemi_z: guverte bolmelerinin gemi icindeki yeri.",
+    "bolme": {"x0": 24, "ara": 13.6, "adet": 12}, "sira_z": [55.4, 58.3, 61.2],
+    "kuru_sira": [4, 5, 3, 6, 2, 7, 1, 8, 0], "soguk_sira": [11, 10, 9],
+    "serit": [12, 31], "halka": [[100, 12], [192, 12], [192, 31], [12, 31], [12, 12], [100, 12]],
+    "istif_z": [43, 74], "tir_z": 86,
+    "tir_yolu": {"noktalar": [[190, 234], [190, 86], [20, 86], [20, 93.5], [112, 93.5], [112, 234]], "kose_yaricap": 6, "odeme": [104, 93.5]},
+    "gemi_z": [-32, -19, -6, 7, 20, 33], "gemi_sira": 7, "gemi_kat": 2, "gemi_y": 8.4,
+    "sts": {"park": [66, 170], "ray_z": [4, 22], "bom_y": 31.0, "genislik": 16}
+  },
   "ekler": {"ofis": {"x": -58, "z": -90, "alan": [-70, -100, -48, -80]}, "agiz_1": {"alan": [-114, -166, -88.5, -154]}, "silo_alani": [-131, -190, -60, -162]},
   "insaat": {
     "_aciklama": "Insaat sahneleri. kule: kule vinci yerleri [x, z, yon]. iskele: [parca, x, z, yaw]. boy: yapinin yuksekligi. silo kulesinin yeri kurulan sutuna gore kayar.",
@@ -126,6 +148,8 @@
     "vinc1b": {"kule": [[-24, 5, 40]], "boy": 47},
     "mudur": {"kule": [[9, -7, 200]], "iskele": [1, 0, 0, 90], "boy": 15},
     "rihtim2": {"kule": [[292, -62, 160], [256, -112, 20]], "boy": 13},
-    "dolum": {"boy": 9}
+    "dolum": {"boy": 9},
+    "konteyner": {"kule": [[24, 44, 40], [176, 74, 200]], "boy": 52},
+    "sts2": {"kule": [[-20, 26, 300]], "boy": 52}
   }
 }

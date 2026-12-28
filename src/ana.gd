@@ -39,7 +39,7 @@ func _ready() -> void:
 		kaydet()
 		arayuz.menu_ac(true))
 	arayuz.menu_kapandi.connect(func() -> void:
-		var b: Dictionary = Veri.harita["kamera"]["baslangic_2" if sim.iskeleler[1].acik else "baslangic"]
+		var b: Dictionary = dunya.bas_kamera()
 		dunya.kamera.odakla(Vector3(b["x"], 0, b["z"]), b["uzaklik"], 1.4)
 		kaydet())
 	arayuz.bildirim_degisti.connect(_bildirim_sec)

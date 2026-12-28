@@ -5,6 +5,7 @@ extends Node3D
 const ACIK_ACI := deg_to_rad(84.0)
 
 var gemi: Gemi
+var saha: KonteynerSahasi
 var _harita: Dictionary
 var _kapak: Array = []
 var _yuk: Array[MeshInstance3D] = []
@@ -13,6 +14,9 @@ var _iz: DumenIzi
 var _ad: Label3D
 var _onceki := Vector3.ZERO
 var _t := 0.0
+var yari := Vector2(8.4, 49.0)  ## yari en, yari boy
+var _kutu: Array = []
+var _kutu_iz := -1
 var _giris := -1.0            ## yumusatilmis giris yolu orani
 
 
@@ -21,8 +25,11 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 	_harita = harita
 	var a := Malzeme.aglar(g.model)
 	Malzeme.ornek(a["govde"], self)
+	if g.konteyner():
+		yari = Vector2(10.5, 61.0)
+		_kutu = [KonteynerGorsel.coklu(self, false, 90), KonteynerGorsel.coklu(self, true, 40)]
 	var mm := Malzeme.mal(yuk)
-	for i in 3:
+	for i in (0 if g.konteyner() else 3):
 		var z: float = harita["ambar_z"][i]
 		var cift := []
 		for s in 2:
@@ -44,8 +51,8 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		_yuk.append(y)
 	_iz = DumenIzi.new()
 	add_child(_iz)
-	_iz.kur(34, 95)
-	_iz.position = Vector3(0, 0.12, -44)
+	_iz.kur(34 if not g.konteyner() else 42, 95)
+	_iz.position = Vector3(0, 0.12, 5.0 - yari.y)
 	for s in [1, -1]:
 		var l := Label3D.new()
 		l.text = g.ad.replace("MV ", "").to_upper()
@@ -56,7 +63,7 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		l.outline_size = 0
 		l.shaded = true
 		l.double_sided = false
-		l.position = Vector3(s * 8.27, 3.6, 6)
+		l.position = Vector3(s * (yari.x - 0.13), 3.6 if not g.konteyner() else 2.2, 6)
 		l.rotation.y = s * PI / 2
 		add_child(l)
 	_poz_uygula(0.0, true)
@@ -92,7 +99,7 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 			q = Malzeme.poz(y["terk"] if gemi.kacti else y["ayrilma"][r], pow(p, 1.35))
 		_:
 			q = Malzeme.poz(y["yanasma"][r], 1.0)
-	var draft := lerpf(1.75, 0.15, gemi.oran())
+	var draft := 1.0 if gemi.konteyner() else lerpf(1.75, 0.15, gemi.oran())
 	var su: float = _harita["su_y"]
 	position = Vector3(q.x, su - draft + sin(_t * 0.55) * 0.09, q.y)
 	rotation = Vector3(sin(_t * 0.42) * 0.0035, deg_to_rad(q.z), sin(_t * 0.6) * 0.006)
@@ -108,6 +115,15 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 func guncelle(dt: float, sim_dt: float) -> void:
 	_t += dt
 	_poz_uygula(sim_dt)
+	if gemi.konteyner():
+		var iz := gemi.kutular.size() * 1000 + gemi.yuklenen.size()
+		if iz != _kutu_iz:
+			_kutu_iz = iz
+			var l := []
+			for q in gemi.kutular + gemi.yuklenen:
+				l.append([q, Transform3D(Basis(Vector3.UP, PI / 2), saha.gemi_yuva(q["yuva"]))])
+			KonteynerGorsel.doldur(_kutu, l)
+		return
 	for i in 3:
 		var h := gemi.ambar[i] / maxf(gemi.ambar_ilk[i], 1.0)
 		_seviye[i] = lerpf(_seviye[i], h, 1.0 - exp(-sim_dt * 3.5))
