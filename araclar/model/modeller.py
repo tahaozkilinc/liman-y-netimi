@@ -1180,11 +1180,12 @@ def ofis(sx, kat, sz, renk=rgb('ece6d8'), bolge='ofis', kat_h=3.4, m=None, x=0, 
 def konut_blok(sx, kat, sz, tip, rng):
     m = Ag()
     h = kat * 3.1
-    renkler = [(rgb('f3e6cf'), 'konut'), (rgb('fff0e4'), 'konut2'), (rgb('e3ddd2'), 'konut'), (rgb('ffffff'), 'ofis'), (rgb('f6d9b8'), 'konut')]
-    r, b = renkler[tip % 5]
+    renkler = [(rgb('f3e6cf'), 'konut'), (rgb('fff0e4'), 'konut2'), (rgb('e3ddd2'), 'konut'), (rgb('ffffff'), 'ofis'), (rgb('f6d9b8'), 'konut'),
+               (rgb('d8e2e4'), 'konut2'), (rgb('f0cfae'), 'konut2'), (rgb('e9e6da'), 'konut'), (rgb('dfd0c0'), 'konut')]
+    r, b = renkler[tip % 9]
     m.kutu(0, 0, 0, sx, h, sz, b, r, doseme=(4.6, 3.1), ust='bitum', ust_renk=rgb('b9ada0'))
     if tip % 3 == 0:
-        m.besik_cati(0, h, 0, sx, sz, sz * 0.24, 0.6, rgb('c8694a'), 'kiremit', r, 'duz', eksen='x' if sx >= sz else 'z')
+        m.besik_cati(0, h, 0, sx, sz, sz * 0.24, 0.6, [rgb('c8694a'), rgb('b95b40'), rgb('d07a56')][tip % 7 % 3], 'kiremit', r, 'duz', eksen='x' if sx >= sz else 'z')
     else:
         for s in (1, -1):
             m.kutu(s * (sx / 2 - 0.15), h, 0, 0.45, 0.8, sz, 'duz', r)
@@ -1195,6 +1196,87 @@ def konut_blok(sx, kat, sz, tip, rng):
         for k in range(1, kat):
             m.kutu(0, k * 3.1 - 0.1, sz / 2 + 0.6, sx * 0.5, 0.2, 1.3, 'duz', BEYAZ)
             m.kutu(0, k * 3.1 + 0.1, sz / 2 + 1.2, sx * 0.5, 0.85, 0.08, 'izgara', BEYAZ)
+    return m
+
+
+def mustakil_ev(sx, kat, sz, tip, rng):
+    """Bahceli kucuk ev: kirma ya da besik kiremit cati, giris sacagi, baca; bazisinin yaninda alcak ek."""
+    m = Ag()
+    renkler = [rgb(h) for h in ('f4e9d6', 'ffffff', 'f0d3b0', 'e9ddc9', 'dfe6e2', 'f2c9a4', 'e8e2d6')]
+    cati = [rgb(h) for h in ('c8694a', 'b95b40', 'd07a56', 'a9563f')][tip % 4]
+    r, h = renkler[tip % 7], kat * 3.0
+    if tip % 3 == 0 and sx > 9:             # ek yapi
+        e = sx * 0.36
+        m.kutu(sx / 2 - e / 2, 0, -sz * 0.08, e, 2.9, sz * 0.72, 'konut2', r, doseme=(3.8, 2.9), atla='y+')
+        _kirma_cati(m, sx / 2 - e / 2, 2.9, -sz * 0.08, e, sz * 0.72, 1.3, cati)
+        ax, w = -e / 2, sx - e
+    else:
+        ax, w = 0.0, sx
+    m.kutu(ax, -1.5, 0, w, h + 1.5, sz, 'konut' if tip % 2 else 'konut2', r, doseme=(3.8, 3.0), atla='y+')
+    if tip % 5 < 3:
+        _kirma_cati(m, ax, h, 0, w, sz, min(w, sz) * 0.27, cati)
+    else:
+        m.besik_cati(ax, h, 0, w, sz, min(w, sz) * 0.30, 0.6, cati, 'kiremit', r, 'duz', eksen='x' if w >= sz else 'z')
+    m.kutu(ax + w * 0.22, h + 0.3, -sz * 0.2, 0.8, min(w, sz) * 0.32, 0.8, 'tugla', rgb('b9a79a'))
+    m.kutu(ax - w * 0.1, 2.5, sz / 2 + 0.7, 2.6, 0.18, 1.5, 'duz', cati)
+    return m
+
+
+def _kirma_cati(m, x, y, z, sx, sz, h, renk, s=0.55):
+    """Dort yana egimli cati."""
+    a, b = sx / 2 + s, sz / 2 + s
+    k = max(a - b, 0.0), max(b - a, 0.0)
+    A, B, C, D = (x - a, y, z + b), (x + a, y, z + b), (x + a, y, z - b), (x - a, y, z - b)
+    if a >= b:
+        P, Q = (x - k[0], y + h, z), (x + k[0], y + h, z)
+        m.dortgen(A, B, Q, P, 'kiremit', renk, max(1, round(sx / 6)), 1)
+        m.dortgen(C, D, P, Q, 'kiremit', renk, max(1, round(sx / 6)), 1)
+        m.ucgen_ekle(B, C, Q, tuple(q * 0.62 for q in renk))
+        m.ucgen_ekle(D, A, P, tuple(q * 0.62 for q in renk))
+    else:
+        P, Q = (x, y + h, z + k[1]), (x, y + h, z - k[1])
+        m.dortgen(B, C, Q, P, 'kiremit', renk, max(1, round(sz / 6)), 1)
+        m.dortgen(D, A, P, Q, 'kiremit', renk, max(1, round(sz / 6)), 1)
+        m.ucgen_ekle(A, B, P, tuple(q * 0.62 for q in renk))
+        m.ucgen_ekle(C, D, Q, tuple(q * 0.62 for q in renk))
+
+
+def koseli_blok(sx, kat, sz, tip, rng):
+    """L planli apartman: uzun kol ve daha alcak kisa kol, altta dukkan kati."""
+    m = Ag()
+    d = sz * 0.6
+    m.ekle(konut_blok(sx, kat, d, tip, rng), (0, 0, sz / 2 - d / 2))
+    w = sx * 0.42
+    m.ekle(konut_blok(w, max(2, kat - 2), sz - d, tip * 3 + 1, rng), ((sx - w) / 2 * (1 if tip % 2 else -1), 0, -sz / 2 + (sz - d) / 2))
+    m.kutu(0, 0, sz / 2 + 0.08, sx * 0.94, 2.9, 0.16, 'pencere_tek', rgb('e9e2d4'), doseme=(3.2, 2.9))
+    m.kutu(0, 2.9, sz / 2 + 0.7, sx * 0.94, 0.16, 1.5, 'duz', [rgb('c0503c'), rgb('3f6f8f'), rgb('d9a441'), rgb('5f8a5a')][tip % 4])
+    return m
+
+
+def saat_kulesi():
+    m = Ag()
+    t = rgb('d9c9a8')
+    m.pahli_kutu(0, 0, 0, 7.5, 0.9, 7.5, 0.2, 'beton', rgb('c9bca4'))
+    m.pahli_kutu(0, 0.9, 0, 5.2, 3.6, 5.2, 0.2, 'tugla', t)
+    m.kutu(0, 4.5, 0, 3.9, 9.5, 3.9, 'tugla', t, doseme=(3.0, 3.0))
+    m.kutu(0, 14.0, 0, 4.9, 0.5, 4.9, 'duz', rgb('efe6d2'))
+    m.kutu(0, 14.5, 0, 4.2, 4.2, 4.2, 'duz', rgb('efe6d2'))
+    for a in range(4):
+        c, s = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2)
+        m.silindir((s * 2.1, 16.6, c * 2.1), (s * 2.25, 16.6, c * 2.25), 1.5, 1.5, 14, renk=rgb('f7f4ea'))
+        m.cubuk((s * 2.3, 16.6, c * 2.3), (s * 2.3, 17.8, c * 2.3), 0.16, renk=rgb('2b2f33'))
+        m.cubuk((s * 2.3, 16.6, c * 2.3), (s * 2.3 + c * 0.8, 16.9, c * 2.3 - s * 0.8), 0.16, renk=rgb('2b2f33'))
+    m.kutu(0, 18.7, 0, 5.0, 0.4, 5.0, 'duz', rgb('efe6d2'))
+    _kirma_cati(m, 0, 19.1, 0, 4.2, 4.2, 4.6, rgb('4f7f78'), 0.3)
+    m.cubuk((0, 23.6, 0), (0, 25.6, 0), 0.16, renk=rgb('d9b65a'))
+    return m
+
+
+def kale_diregi():
+    m = Ag()
+    for s in (-1, 1):
+        m.cubuk((s * 2.6, 0, 0), (s * 2.6, 2.3, 0), 0.16, renk=BEYAZ)
+    m.cubuk((-2.6, 2.3, 0), (2.6, 2.3, 0), 0.16, renk=BEYAZ)
     return m
 
 

@@ -5,7 +5,7 @@ tepe: guneydeki sirtin yuksekligi; kar: bu yukseklikten sonrasi beyaz (None: kar
 """
 TEMA = {
     'ana': {
-        'renk': {}, 'agac': 'orman', 'sehir': 'mahalle', 'tepe': 40.0, 'kar': None, 'tepe_agac': 1250, 'yamac_ev': 0, 'adalar': [],
+        'renk': {}, 'agac': 'orman', 'sehir': 'mahalle', 'tepe': 40.0, 'kar': None, 'tepe_agac': 1100, 'yamac_ev': 150, 'adalar': [],
     },
     'mercan': {
         'renk': {
