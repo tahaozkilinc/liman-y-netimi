@@ -12,6 +12,7 @@ var _kapak: Array = []
 var _yuk: Array[MeshInstance3D] = []
 var _seviye: PackedFloat32Array = [1, 1, 1]
 var _iz: DumenIzi
+var _duman: CPUParticles3D
 var _dev_kapak: Array[MeshInstance3D] = []
 var _ad: Label3D
 var _onceki := Vector3.ZERO
@@ -71,6 +72,17 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 	add_child(_iz)
 	_iz.kur(34 if g.dokme() else (54 if g.dev() else 42), 95)
 	_iz.position = Vector3(0, 0.12, 5.0 - yari.y)
+	_duman = VincGorsel.toz_yap(Color(0.42, 0.44, 0.47, 0.22), 16, 5.0)
+	_duman.emission_sphere_radius = 0.6
+	_duman.explosiveness = 0.0
+	_duman.lifetime = 4.5
+	_duman.gravity = Vector3(0.9, 0.7, 0.4)
+	_duman.direction = Vector3.UP
+	_duman.spread = 14.0
+	_duman.initial_velocity_min = 2.5
+	_duman.scale_amount_max = 2.0
+	add_child(_duman)
+	_duman.position = Vector3(0, 24.8, -65.2) if g.dev() else (Vector3(0, 20.0, -53.5) if g.konteyner() else (Vector3(0, 18.5, -52.7) if g.sivi() else Vector3(0, 15.2, -42.7)))
 	for s in [1, -1]:
 		var l := Label3D.new()
 		l.text = g.ad.replace("MV ", "").to_upper()
@@ -151,6 +163,8 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 func guncelle(dt: float, sim_dt: float) -> void:
 	_t += dt
 	_poz_uygula(sim_dt)
+	# makine calisirken baca tuter
+	_duman.emitting = sim_dt > 0.0 and gemi.durum in [Gemi.Durum.GIRIS, Gemi.Durum.YANASMA, Gemi.Durum.AYRILMA]
 	if gemi.konteyner():
 		var iz := gemi.kutular.size() * 1000 + gemi.yuklenen.size()
 		if iz != _kutu_iz:

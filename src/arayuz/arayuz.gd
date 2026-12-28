@@ -20,6 +20,9 @@ var kalite := "oto"
 var fps_goster := false
 var efekt := true
 var ortam := true
+var muzik := true
+var titresim := true
+var dukkan: Dukkan              ## yoksa ya da telefon desteklemiyorsa magaza gorunmez
 
 var kart: BilgiKarti
 var olay_k: OlayKarti
@@ -155,6 +158,19 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	_sayfa_ekle("hedef", SayfaHedef.new(), "yildiz", "HEDEF_BASLIK")
 	sayfalar["hedef"].devret_iste.connect(_devir_sor)
 	_sayfa_ekle("kasa", SayfaKasa.new(), "kasa", "KASA_BASLIK")
+	if _dukkanli():
+		var sd := SayfaDukkan.new()
+		sd.dukkan = dukkan
+		_sayfa_ekle("dukkan", sd, "magaza", "DUKKAN_BASLIK")
+		dukkan.degisti.connect(sd.yenile)
+		dukkan.odul_verildi.connect(func(tur: String, x: float) -> void:
+			kutlama()
+			bildir(tr("ODUL_USTA_OLDU") if tur == "usta" else tr("ODUL_OLDU").format([Tema.para(x)]), "iyi"))
+		dukkan.urun_verildi.connect(func(id: String, x: float) -> void:
+			kutlama()
+			pencere.tesekkur(tr(dukkan.urun(id)["ad"]), x))
+		dukkan.olmadi.connect(func(n: String) -> void:
+			bildir(tr("DUKKAN_" + n.to_upper()), "iyi" if n == "geri_tamam" else ("bilgi" if n in ["bekliyor", "reklam_vazgecti"] else "uyari")))
 	sayfalar["gelistir"].yerine_git.connect(func(y: Array) -> void:
 		sayfa_kapat()
 		dunya.kamera.birak()
@@ -196,13 +212,40 @@ func kur(s: LimanSim, d: Dunya) -> void:
 		var g: Dictionary = sim.gl.tanim[id]
 		if float(g["seviyeler"][sim.gl.seviye[id]].get("sure", 0)) > 0.0:
 			bildir(tr("BILDIRIM_INSAAT").format([tr(g["ad"])]), "iyi")
+			if id in InsaatGorsel.GENIS and not sim.uzakta:
+				dunya.havai_fisek(Vector3(g["yer"][0], 0, g["yer"][2]))
 		radar.harita_yenile()
 		kaydet_iste.emit())
 	radar.harita_yenile()
 	sim.bildirim.connect(func(a: String, arg: Array, t: String) -> void: bildir(_bicim(a, arg), t))
 	hiz_sec(1.0)
+	get_tree().node_added.connect(_canlandir)
+	for b in ana.find_children("*", "BaseButton", true, false):
+		_canlandir(b)
 	get_viewport().size_changed.connect(_guvenli_alan)
 	_guvenli_alan()
+
+
+func _dukkanli() -> bool:
+	return dukkan != null and Dukkan.destek()
+
+
+## Basilan dugme hafifce iceri cekilir.
+func _canlandir(n: Node) -> void:
+	if n is BaseButton and is_ancestor_of(n):
+		var b: BaseButton = n
+		b.button_down.connect(func() -> void:
+			b.pivot_offset = b.size * 0.5
+			b.create_tween().tween_property(b, "scale", Vector2.ONE * 0.95, 0.06))
+		b.button_up.connect(func() -> void:
+			b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+
+
+## Ekranin ustunden kisa bir konfeti yagmuru.
+func kutlama() -> void:
+	var k := Konfeti.new()
+	pencere.get_parent().add_child(k)
+	k.baslat()
 
 
 # ------------------------------------------------------------------ kurulum
@@ -272,6 +315,19 @@ func _ust_kur() -> Control:
 	_hava = Tema.yazi("", 23, Tema.SOLUK)
 	tv.add_child(_hava)
 	h2.add_child(Tema.bosluk())
+	if _dukkanli():
+		var m := Button.new()
+		m.icon = Tema.simge_doku("magaza")
+		m.expand_icon = true
+		m.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		m.focus_mode = Control.FOCUS_NONE
+		m.custom_minimum_size = Vector2(92, 72)
+		m.pressed.connect(func() -> void:
+			if sayfa() == "dukkan":
+				sayfa_kapat()
+			else:
+				sayfa_ac("dukkan"))
+		h2.add_child(m)
 	for q in Veri.denge["hizlar"]:
 		var d := Button.new()
 		d.focus_mode = Control.FOCUS_NONE
@@ -475,12 +531,15 @@ func _karttan_gelistir(id: String) -> void:
 func _seviye_atladi(sv: int, odul: float) -> void:
 	var a: Array = Veri.seviyeler["acilan"]
 	pencere.seviye(sv, odul, a[sv - 1] if sv <= a.size() else [])
+	kutlama()
 	kaydet_iste.emit()
 
 
 func hosgeldin(sn: float, tutar: float, gemi: int, ton: float) -> void:
 	var c: Dictionary = Veri.denge["cevrimdisi"]
 	pencere.hosgeldin(sn, tutar, sim.gl.seviye["mudur"] > 0, sn >= float(c["azami_saat"]) * 3600.0 - 1.0, gemi, ton)
+	if _dukkanli():
+		pencere.odul_ekle(dukkan)
 
 
 func _rozet_koy(ad: String, m: String) -> void:
@@ -533,9 +592,12 @@ func _ayar_kur() -> Control:
 	v.add_child(f)
 	_ayar_dugme["fps"] = f
 	v.add_child(Tema.yazi(tr("AYAR_SES"), 30, Tema.SOLUK))
-	var hs := Tema.kutu_satir(12)
+	var hs := GridContainer.new()
+	hs.columns = 2
+	for ara in ["h_separation", "v_separation"]:
+		hs.add_theme_constant_override(ara, 12)
 	v.add_child(hs)
-	for q in ["efekt", "ortam"]:
+	for q in ["efekt", "ortam", "muzik"] + (["titresim"] if Ses.titresir() else []):
 		var b := Tema.dugme("")
 		b.pressed.connect(func() -> void:
 			set(q, not get(q))
@@ -551,6 +613,11 @@ func _ayar_kur() -> Control:
 			ayar_tazele())
 		v.add_child(bl)
 		_ayar_dugme["bildirim"] = bl
+	if _dukkanli():
+		var gz := Tema.dugme(tr("REKLAM_GIZLILIK"))
+		gz.pressed.connect(dukkan.gizlilik_ac)
+		v.add_child(gz)
+		_ayar_dugme["gizlilik"] = gz
 	var y := Tema.dugme(tr("MENU_DON"))
 	y.pressed.connect(func() -> void:
 		k.visible = false
@@ -903,10 +970,14 @@ func ayar_tazele() -> void:
 		Tema.dugme_stili(_ayar_dugme[k], "", Color(0.10, 0.45, 0.76) if sec else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if sec else Tema.CIZGI)
 	var f: Button = _ayar_dugme["fps"]
 	f.text = tr("FPS_GOSTER")
-	for k in ["efekt", "ortam"]:
+	for k in ["efekt", "ortam", "muzik", "titresim"]:
+		if not _ayar_dugme.has(k):
+			continue
 		var ac: bool = get(k)
 		_ayar_dugme[k].text = "%s: %s" % [tr("SES_" + k.to_upper()), tr("SES_ACIK" if ac else "SES_KAPALI")]
 		Tema.dugme_stili(_ayar_dugme[k], "", Color(0.10, 0.45, 0.76) if ac else Tema.ZEMIN2, Color(0.42, 0.78, 1.0) if ac else Tema.CIZGI)
+	if _ayar_dugme.has("gizlilik"):
+		_ayar_dugme["gizlilik"].visible = dukkan.durum.get("gizlilik", false)
 	if _ayar_dugme.has("bildirim"):
 		var b: Button = _ayar_dugme["bildirim"]
 		var a := Bildirimler.acik

@@ -1,0 +1,15 @@
+{
+  "_aciklama": "Magaza ve odullu reklamlar. acilis_sv: reklam onerilerinin basladigi seviye. gunluk: bir odulun gunde kac kez alinabilecegi. dk: son dakikalarin ortalama net kazancinin kac dakikasi. oran: kapaliyken kazancin eklenen payi. Urun: kod Apple'daki urun kimligi, saat: kac saatlik kazanc, en_az: en dusuk tutar.",
+  "acilis_sv": 4,
+  "odullu": {
+    "sponsor": {"gunluk": 4, "dk": 15, "en_az": 5000},
+    "usta": {"gunluk": 5},
+    "kapali": {"gunluk": 3, "oran": 0.5}
+  },
+  "urunler": [
+    {"id": "reklamsiz", "kod": "com.limanustasi.oyun.reklamsiz", "simge": "yildiz", "ad": "URUN_REKLAMSIZ", "aciklama": "URUN_REKLAMSIZ_A"},
+    {"id": "kasa1", "kod": "com.limanustasi.oyun.kasa1", "simge": "kasa", "ad": "URUN_KASA1", "saat": 1, "en_az": 40000},
+    {"id": "kasa2", "kod": "com.limanustasi.oyun.kasa2", "simge": "kasa", "ad": "URUN_KASA2", "saat": 3, "en_az": 150000},
+    {"id": "kasa3", "kod": "com.limanustasi.oyun.kasa3", "simge": "kasa", "ad": "URUN_KASA3", "saat": 8, "en_az": 500000}
+  ]
+}

@@ -10,6 +10,10 @@ var _boy := 10.0
 var _kol: Array[Node3D] = []
 var _aci: PackedFloat32Array = []
 var _t := 0.0
+var _kiv: Array[CPUParticles3D] = []
+var _kiv_t := 0.0
+var _merkez := Vector3.ZERO
+var _en := Vector3.ONE
 
 
 static func var_mi(kimlik: String) -> bool:
@@ -100,7 +104,28 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 	p.position = merkez + Vector3(0, 1.0, 0)
 	add_child(p)
 	p.emitting = true
+	_merkez = merkez
+	_en = toz_en
+	for i in 2:
+		var k := _kivilcim()
+		add_child(k)
+		_kiv.append(k)
 	guncelle(0.0, 0.0)
+
+
+## Kaynak kivilcimi: parlak, kisa omurlu, yere dokulen noktalar.
+func _kivilcim() -> CPUParticles3D:
+	var p := VincGorsel.isilti_yap(Color(1.0, 0.80, 0.42), 14, 0.9)
+	p.lifetime = 0.8
+	p.one_shot = true
+	p.explosiveness = 0.35
+	p.emission_sphere_radius = 0.2
+	p.direction = Vector3.UP
+	p.spread = 75.0
+	p.initial_velocity_min = 4.0
+	p.initial_velocity_max = 9.0
+	p.gravity = Vector3(0, -16, 0)
+	return p
 
 
 func _tank(h: Dictionary, i: int) -> Vector3:
@@ -125,5 +150,12 @@ func _iskele(no: int, yer: Vector3, yaw: float) -> void:
 func guncelle(oran: float, dt: float) -> void:
 	_t += dt
 	_m.set_shader_parameter("kesim", lerpf(0.6, _boy + 1.0, oran))
+	_kiv_t -= dt
+	if dt > 0.0 and _kiv_t <= 0.0:
+		_kiv_t = randf_range(0.4, 1.3)
+		var k: CPUParticles3D = _kiv[randi() % 2]
+		if not k.emitting:
+			k.position = _merkez + Vector3(randf_range(-1, 1) * _en.x * 0.6, maxf(_boy * oran, 1.5), randf_range(-1, 1) * _en.z * 0.6)
+			k.restart()
 	for i in _kol.size():
 		_kol[i].rotation.y = _aci[i] + sin(_t * 0.23 + i * 2.0) * 1.5 + sin(_t * 0.61 + i) * 0.25

@@ -6,6 +6,8 @@ var _icerik: VBoxContainer
 var _kapat_t := INF
 var _t := 0.0
 var _panel: PanelContainer
+var _odul: Button
+var _dukkan: Dukkan
 
 
 func _init() -> void:
@@ -28,12 +30,14 @@ func _init() -> void:
 
 func kapat() -> void:
 	visible = false
+	_odul = null
 
 
 func _ac(kapat_sn: float) -> void:
 	for c in _icerik.get_children():
 		_icerik.remove_child(c)
 		c.queue_free()
+	_odul = null
 	_kapat_t = kapat_sn
 	_t = 0.0
 	visible = true
@@ -152,6 +156,39 @@ func hosgeldin(sn: float, tutar: float, mudur: bool, azami: bool, gemi: int, ton
 	_icerik.add_child(b)
 
 
+## Hos geldin penceresine istege bagli ek kazanc dugmesi; reklam hazir degilse gorunmez.
+func odul_ekle(d: Dukkan) -> void:
+	_dukkan = d
+	_odul = Tema.dugme("")
+	_odul.icon = Tema.simge_doku("hediye" if d.reklamsiz() else "video")
+	_odul.expand_icon = true
+	_odul.add_theme_constant_override("icon_max_width", 48)
+	Tema.dugme_stili(_odul, "", Color(0.13, 0.42, 0.24), Tema.IYI)
+	_odul.pressed.connect(func() -> void: d.odul_iste("kapali"))
+	_icerik.add_child(_odul)
+	_icerik.move_child(_odul, _icerik.get_child_count() - 2)
+	_odul_bak()
+
+
+func _odul_bak() -> void:
+	if _odul:
+		_odul.visible = _dukkan.odul_var("kapali")
+		_odul.text = tr("ODUL_KAPALI_AL" if _dukkan.reklamsiz() else "ODUL_KAPALI").format([Tema.para(_dukkan.odul_degeri("kapali"))])
+
+
+## Satin alma tamamlandi.
+func tesekkur(ad: String, tutar: float) -> void:
+	_ac(INF)
+	_simge("hediye", 110, Tema.UYARI)
+	_orta(tr("TESEKKUR"), 46, Tema.YAZI, true)
+	_orta(ad, 32, Tema.SOLUK)
+	if tutar > 0.0:
+		_orta("+" + Tema.para(tutar), 62, Tema.IYI, true)
+	var b := Tema.dugme(tr("DEVAM"), true)
+	b.pressed.connect(kapat)
+	_icerik.add_child(b)
+
+
 func seviye(sv: int, odul: float, acilan: Array) -> void:
 	_ac(6.0)
 	_simge("yildiz", 120, Tema.UYARI)
@@ -175,6 +212,7 @@ func seviye(sv: int, odul: float, acilan: Array) -> void:
 func guncelle(dt: float) -> void:
 	if not visible:
 		return
+	_odul_bak()
 	_t += dt
 	_panel.pivot_offset = _panel.size * 0.5
 	var a := clampf(_t / 0.22, 0.0, 1.0)

@@ -45,6 +45,11 @@ var _yagmur_r: ColorRect
 var _hat := ""
 var _t := 0.0
 var golge_acik := true
+var _simsek := 0.0                ## 1: simsek yeni cakti, soner
+var _simsek_t := 6.0
+
+signal simsek_cakti
+signal fisek_patladi
 
 
 func kur(s: LimanSim) -> void:
@@ -343,6 +348,30 @@ func _gelisimler() -> void:
 				ray.gelisim(id, k, sv, yeni)
 
 
+## Buyuk bir tesis acilinca ustunde birkac havai fisek patlar.
+func havai_fisek(yer: Vector3) -> void:
+	for i in 6:
+		get_tree().create_timer(0.2 + i * 0.45).timeout.connect(func() -> void:
+			var r: Color = Konfeti.RENK[i % Konfeti.RENK.size()]
+			var p := VincGorsel.isilti_yap(r, 56, 3.6)
+			p.one_shot = true
+			p.explosiveness = 1.0
+			p.lifetime = 1.7
+			p.emission_sphere_radius = 0.4
+			p.direction = Vector3.UP
+			p.spread = 180.0
+			p.initial_velocity_min = 17.0
+			p.initial_velocity_max = 25.0
+			p.damping_min = 9.0
+			p.damping_max = 12.0
+			p.gravity = Vector3(0, -7, 0)
+			add_child(p)
+			p.position = yer + Vector3(randf_range(-30, 30), randf_range(22, 42), randf_range(-24, 24))
+			p.emitting = true
+			fisek_patladi.emit()
+			get_tree().create_timer(2.2).timeout.connect(p.queue_free))
+
+
 ## Zemin golgesinde hangi yapilarin var sayilacagi: kucuk bir maske dokusu.
 func _kurulu_haritasi(acik: Dictionary) -> void:
 	var n := 180
@@ -561,6 +590,19 @@ func _hava_guncelle(dt: float) -> void:
 	ortam.ambient_light_color = gok.lerp(kap, bul * 0.8)
 	ortam.ambient_light_energy = lerpf(a["ortam"], b["ortam"], u) * lerpf(1.0, 1.15, bul)
 	sis = sis.lerp(kap, bul * 0.7)
+	# firtinada arada bir, tek ve yumusak bir parlama
+	_simsek = move_toward(_simsek, 0.0, dt * 2.2)
+	if sim.olaylar.firtina:
+		_simsek_t -= dt
+		if _simsek_t <= 0.0:
+			_simsek_t = randf_range(9.0, 20.0)
+			_simsek = 1.0
+			simsek_cakti.emit()
+	if _simsek > 0.0:
+		var pr := _simsek * _simsek
+		ortam.ambient_light_energy += pr * 0.7
+		ortam.ambient_light_color = ortam.ambient_light_color.lerp(Color(0.80, 0.88, 1.0), pr * 0.6)
+		sis = sis.lerp(Color(0.72, 0.80, 0.95), pr * 0.45)
 	ortam.background_color = sis
 	ortam.fog_light_color = sis
 	ortam.fog_depth_begin = kamera.uzaklik * 1.02 + 60.0

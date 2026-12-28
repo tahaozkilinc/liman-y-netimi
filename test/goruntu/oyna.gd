@@ -9,10 +9,17 @@ var ana: Node
 func _ready() -> void:
 	if OS.get_environment("LIMAN") != "":
 		Veri.liman_sec(OS.get_environment("LIMAN"))
+	if OS.get_environment("MAGAZA") != "":
+		# telefon tarafi varmis gibi: urun fiyatlari ve hazir reklam
+		Dukkan.zorla = true
 	ana = load("res://src/ana.tscn").instantiate()
 	ana.kayitli = OS.get_environment("KAYIT") != ""
 	add_child(ana)
 	ana.sim.rng.seed = 5
+	if Dukkan.zorla:
+		ana.dukkan.durum = {"magaza": "hazir", "reklam": "hazir", "surec": "", "gizlilik": true, "fiyat": {}}
+		for u in Veri.dukkan["urunler"]:
+			ana.dukkan.durum["fiyat"][u["kod"]] = "49,99 TL"
 	await get_tree().process_frame
 	for a in JSON.parse_string(OS.get_environment("SENARYO")):
 		await _adim(a)
@@ -130,6 +137,13 @@ func _adim(a: Dictionary) -> void:
 	if a.has("bitsin"):
 		for q in ana.sim.hedef.gunluk:
 			q["bas"] = -1.0e9
+	if a.has("fisek"):
+		ana.dunya.havai_fisek(Vector3(a["fisek"][0], 0, a["fisek"][1]))
+	if a.has("simsek"):
+		ana.sim.olaylar.firtina = true
+		ana.dunya._simsek_t = 0.0
+	if a.has("insaat"):
+		ana.sim.gelistir(a["insaat"])
 	if a.has("sizinti"):
 		ana.sim.sivi.sizinti = {"t": 5.0, "yer": int(a["sizinti"]), "ton": 6.0}
 	if a.has("vana"):

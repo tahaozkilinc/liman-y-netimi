@@ -7,6 +7,7 @@ var sim: LimanSim
 var dunya: Dunya
 var arayuz: Arayuz
 var ses: Ses
+var dukkan: Dukkan
 var hiz := 1.0
 var kayitli := true         ## deneme araclari kapatir
 
@@ -44,8 +45,12 @@ func _ready() -> void:
 	dunya = Dunya.new()
 	add_child(dunya)
 	dunya.kur(sim)
+	dukkan = Dukkan.new()
+	add_child(dukkan)
+	dukkan.kur(sim, _yaz_kayit)
 	arayuz = Arayuz.new()
 	add_child(arayuz)
+	arayuz.dukkan = dukkan
 	arayuz.kur(sim, dunya)
 	ses = Ses.new()
 	add_child(ses)
@@ -65,8 +70,7 @@ func _ready() -> void:
 		kaydet())
 	arayuz.bildirim_degisti.connect(_bildirim_sec)
 	arayuz.ses_degisti.connect(func() -> void:
-		ses.efekt = arayuz.efekt
-		ses.ortam = arayuz.ortam
+		_ses_uygula()
 		_ayar_yaz())
 	sim.olay.connect(_olay)
 	dunya.kamera.dokunuldu.connect(arayuz.dokun)
@@ -77,8 +81,9 @@ func _ready() -> void:
 		_bildirim_ayar = c.get_value("oyun", "bildirim", "")
 		arayuz.efekt = c.get_value("ses", "efekt", true)
 		arayuz.ortam = c.get_value("ses", "ortam", true)
-		ses.efekt = arayuz.efekt
-		ses.ortam = arayuz.ortam
+		arayuz.muzik = c.get_value("ses", "muzik", true)
+		arayuz.titresim = c.get_value("ses", "titresim", true)
+		_ses_uygula()
 	Bildirimler.acik = _bildirim_ayar == "acik"
 	Bildirimler.temizle()
 	arayuz.ayar_tazele()
@@ -110,7 +115,9 @@ func _process(dt: float) -> void:
 		_kapaliyken(an - _son_an)
 	_son_an = an
 	dt = minf(dt, 0.1)
-	var sdt := dt * hiz if not arayuz.menude() else 0.0
+	var sdt := dt * hiz if not arayuz.menude() and not dukkan.gosteriliyor else 0.0
+	dukkan.guncelle(dt)
+	AudioServer.set_bus_mute(0, dukkan.gosteriliyor)
 	if sdt > 0.0:
 		sim.ilerlet(sdt)
 	dunya.guncelle(dt, sdt)
@@ -154,6 +161,7 @@ func _kapaliyken(sn: float) -> void:
 	gemi = sim.biten_gemi - gemi
 	ton = sim.satilan_ton - ton
 	if not r.is_empty():
+		dukkan.kapali_tutar = r["tutar"]
 		arayuz.hosgeldin(r["sn"], r["tutar"], gemi, ton)
 	elif sn > 30.0 and (gemi > 0 or ton >= 1.0):
 		arayuz.bildir(tr("HOSGELDIN_IS").format([gemi, Tema.sayi(ton)]), "bilgi")
@@ -187,8 +195,17 @@ func _bildirim_kur() -> void:
 
 func kaydet() -> void:
 	_kayit_t = 0.0
-	if kayitli and sim and not Kayit.yaz(sim):
+	if kayitli and sim and not _yaz_kayit():
 		push_warning("kayit yazilamadi")
+
+
+func _yaz_kayit() -> bool:
+	return Kayit.yaz(sim) if kayitli else false
+
+
+func _ses_uygula() -> void:
+	for a in ["efekt", "ortam", "muzik", "titresim"]:
+		ses.set(a, arayuz.get(a))
 
 
 func _bastan() -> void:
@@ -244,6 +261,8 @@ func _ayar_yaz(liman := "") -> void:
 	c.set_value("oyun", "bildirim", _bildirim_ayar)
 	c.set_value("ses", "efekt", arayuz.efekt)
 	c.set_value("ses", "ortam", arayuz.ortam)
+	c.set_value("ses", "muzik", arayuz.muzik)
+	c.set_value("ses", "titresim", arayuz.titresim)
 	c.set_value("oyun", "liman", liman if liman != "" else Veri.liman)
 	c.save(AYAR)
 

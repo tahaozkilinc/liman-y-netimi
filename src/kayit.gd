@@ -84,7 +84,16 @@ static func sil() -> void:
 
 ## Devredilen limanlardan kalan bonus; butun limanlarda gecerlidir, yeni oyunda silinmez.
 static func bonus_oku() -> Dictionary:
-	for ad in ["bonus.dat", "bonus_yedek.dat"]:
+	return ortak_oku("bonus")
+
+
+static func bonus_yaz(b: Dictionary) -> bool:
+	return ortak_yaz("bonus", b)
+
+
+## Limanlar arasi ortak kucuk kayit (bonus, dukkan); bir yedegi vardir.
+static func ortak_oku(dosya: String) -> Dictionary:
+	for ad in [dosya + ".dat", dosya + "_yedek.dat"]:
 		if FileAccess.file_exists(kok + ad):
 			var d := _coz(kok + ad)
 			if not d.is_empty():
@@ -92,17 +101,18 @@ static func bonus_oku() -> Dictionary:
 	return {}
 
 
-static func bonus_yaz(b: Dictionary) -> bool:
+static func ortak_yaz(dosya: String, b: Dictionary) -> bool:
 	var ic := var_to_bytes({"surum": SURUM, "sim": b})
-	for ad in ["bonus_yedek.dat", "bonus.dat"]:
-		var f := FileAccess.open(kok + "bonus.tmp", FileAccess.WRITE)
+	var gec := kok + dosya + ".tmp"
+	for ad in [dosya + "_yedek.dat", dosya + ".dat"]:
+		var f := FileAccess.open(gec, FileAccess.WRITE)
 		if f == null:
 			return false
 		f.store_buffer(IMZA.to_ascii_buffer())
 		f.store_buffer(_ozet(ic))
 		f.store_buffer(ic)
 		f.close()
-		if _coz(kok + "bonus.tmp").is_empty() or DirAccess.rename_absolute(kok + "bonus.tmp", kok + ad) != OK:
+		if _coz(gec).is_empty() or DirAccess.rename_absolute(gec, kok + ad) != OK:
 			return false
 	return true
 

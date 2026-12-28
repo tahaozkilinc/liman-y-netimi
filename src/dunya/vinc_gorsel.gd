@@ -114,6 +114,21 @@ static func akinti_agi(w: float) -> ArrayMesh:
 	return st.commit()
 
 
+## Kendisi parlayan parcaciklar (kivilcim, havai fisek): gece de gorunur.
+static func isilti_yap(renk: Color, adet: int, boy: float) -> CPUParticles3D:
+	var p := toz_yap(renk, adet, boy)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = renk
+	m.albedo_texture = load("res://assets/dokular/hale.png")
+	(p.mesh as QuadMesh).material = m
+	return p
+
+
 static func toz_yap(renk: Color, adet: int, boy: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	var q := QuadMesh.new()

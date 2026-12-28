@@ -224,7 +224,27 @@ def tren(d):
     l(d, (44, 92), (22, 118), 8); l(d, (84, 92), (106, 118), 8); r(d, 32, 102, 96, 109)
 
 
-for ad, f in dict(damla=damla, boru=boru, temizlik=temizlik, tren=tren, kar=kar, istif=istif, bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
+def magaza(d):
+    d.polygon(p((14, 44), (26, 14), (102, 14), (114, 44)), fill=255)
+    for k in range(4):
+        d.pieslice(((14 + 25 * k) * S, 32 * S, (39 + 25 * k) * S, 58 * S), 0, 180, fill=255 if k % 2 == 0 else 160)
+    r(d, 22, 62, 106, 114); r(d, 34, 72, 62, 96, 0); r(d, 72, 72, 92, 114, 0)
+
+
+def video(d):
+    r(d, 10, 26, 118, 102, 255, 14)
+    d.polygon(p((50, 44), (86, 64), (50, 84)), fill=0)
+
+
+def hediye(d):
+    r(d, 12, 44, 116, 62, 255, 3); r(d, 20, 68, 108, 116, 255, 3)
+    r(d, 58, 44, 70, 116, 0)
+    for s in (-1, 1):
+        d.ellipse(((64 + s * 20 - 18) * S, 14 * S, (64 + s * 20 + 18) * S, 42 * S), fill=255)
+        d.ellipse(((64 + s * 20 - 9) * S, 21 * S, (64 + s * 20 + 9) * S, 35 * S), fill=0)
+
+
+for ad, f in dict(magaza=magaza, video=video, hediye=hediye, damla=damla, boru=boru, temizlik=temizlik, tren=tren, kar=kar, istif=istif, bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
                   gemi=gemi, vinc=vinc, depo=depo, kamyon=kamyon, liman=liman, ayar=ayar, gunes=gunes, ay=ay,
                   bulut=bulut_ciz, yagmur=yagmur, kilit=kilit, kapat=kapat, saat=saat, tamam=tamam, uyari=uyari,
                   bilgi=bilgi, duraklat=duraklat, ok=ok, ton=ton, takip=takip).items():

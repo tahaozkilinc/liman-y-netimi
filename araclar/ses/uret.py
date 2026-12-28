@@ -1,6 +1,7 @@
 """Oyunun butun seslerini sifirdan uretir (hazir kayit kullanilmaz). numpy, scipy.
 Kullanim: python3 araclar/ses/uret.py  ->  assets/ses/*.wav"""
 import os
+import subprocess
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt, sosfiltfilt
@@ -191,6 +192,107 @@ def insaat():
     return yanki(y, 0.9, 0.3)
 
 
+def ruzgar():
+    """Direkler arasinda uguldayan firtina."""
+    sn = 11.5
+    e = yavas(sn, 0.5)
+    x = suz(gurultu(sn), 180, 700) * (0.35 + 0.65 * e) + suz(gurultu(sn), ust=160) * 1.2 * e
+    for f in (410, 562):
+        x += suz(gurultu(sn), f - 14, f + 14) * yavas(sn, 0.9) ** 2 * 2.5
+    return dongu(x)
+
+
+def gece():
+    """Uzak cirpircirlar."""
+    sn = 7.5
+    t = zaman(sn)
+    x = suz(gurultu(sn), ust=300) * 0.2
+    for f, h, g in [(4150, 2.3, 1.0), (4420, 1.9, 0.6), (3890, 2.7, 0.5)]:
+        ac = np.clip(np.sin(2 * np.pi * h * t + R.random() * 6) * 3 - 1.2, 0, 1)
+        x += g * 0.5 * np.sin(2 * np.pi * f * t) * ac * (0.5 + 0.5 * np.sin(2 * np.pi * 32 * t))
+    return dongu(x)
+
+
+def gok():
+    t = zaman(4.2)
+    e = np.exp(-t * 1.1) * (0.4 + 0.6 * yavas(4.2, 3.5)) * np.minimum(t * 14, 1)
+    x = suz(gurultu(4.2), ust=170) * 3.2 * e + suz(gurultu(4.2), 200, 900) * np.exp(-t * 3.2) * 0.5 * np.minimum(t * 20, 1)
+    return yanki(x, 2.0, 0.5, 500)
+
+
+def patlama():
+    t = zaman(0.9)
+    x = suz(gurultu(0.9), ust=420) * np.exp(-t * 9) * 3
+    for _ in range(26):
+        i = R.integers(int(0.12 * HZ), int(0.75 * HZ))
+        n = 260
+        x[i:i + n] += suz(R.standard_normal(n), 1800, 7000) * np.exp(-np.arange(n) / 60) * R.uniform(0.1, 0.6)
+    return yanki(x, 1.2, 0.35, 2000)
+
+
+# ---- muzik: 24 olcu, 76 vurus; halka uzerine yazilir, bu yuzden dikis yeri yoktur
+def muzik():
+    vurus = 60 / 76
+    olcu = 4 * vurus
+    akor = [(45, [57, 60, 64, 67]), (41, [57, 60, 65, 69]), (36, [55, 60, 64, 67]), (43, [55, 59, 62, 69]),
+            (38, [57, 60, 65, 69]), (41, [57, 60, 65, 67]), (45, [57, 60, 64, 71]), (40, [55, 59, 64, 67])]
+    n = int(24 * olcu * HZ)
+    y = np.zeros(n)
+
+    def koy(x, an, g):
+        i = (int(an * HZ) + np.arange(len(x))) % n
+        y[i] += x * g
+
+    def hz(m):
+        return 440 * 2 ** ((m - 69) / 12)
+
+    def ped(m, sn):
+        t = zaman(sn)
+        x = sum(np.sin(2 * np.pi * hz(m) * d * h * t + R.random() * 6) / h ** 1.8 for d in (0.9975, 1.0025) for h in (1, 2, 3, 4))
+        return x * zarf(len(t), 1.3, 1.6)
+
+    def tel(m, sn=2.6):
+        t = zaman(sn)
+        a = 2 * np.pi * hz(m) * t
+        return (np.sin(a + 1.3 * np.exp(-t * 5) * np.sin(2 * a)) + 0.25 * np.sin(4 * a) * np.exp(-t * 9)) * np.exp(-t * 2.2) * np.minimum(t * 250, 1)
+
+    penta = [69, 72, 74, 76, 79, 81, 84]
+    k = 3
+    for o in range(24):
+        kok, notalar = akor[o % 8]
+        an = o * olcu
+        for m in notalar:
+            koy(ped(m, olcu + 1.4), an, 0.055)
+        for v, u in [(0, 1.7), (2.5, 1.2)]:
+            t = zaman(u)
+            koy(np.sin(2 * np.pi * hz(kok) * t) * zarf(len(t), 0.03, 0.5), an + v * vurus, 0.20)
+        # kirik akor: orta bolumde yok
+        if not 8 <= o < 12:
+            for j in range(8):
+                koy(tel(notalar[[0, 2, 1, 3, 2, 1, 3, 2][j]]), an + j * vurus / 2, 0.055 if j % 2 else 0.075)
+        # ezgi: seyrek, besli dizi
+        if o >= 8 and o % 4 != 3:
+            for v in ([0, 1.5, 3] if o % 2 == 0 else [0.5, 2]):
+                k = int(np.clip(k + R.integers(-2, 3), 0, len(penta) - 1))
+                koy(tel(penta[k], 3.4), an + v * vurus, 0.10)
+        if o >= 4:
+            for j in range(8):
+                s = suz(gurultu(0.12), 5000) * np.exp(-zaman(0.12) * 60)
+                koy(s, an + j * vurus / 2, 0.012 if j % 2 else 0.006)
+    sn = 2.6
+    ir = np.zeros(n)
+    q = suz(R.standard_normal(int(sn * HZ)) * np.exp(-zaman(sn) * 2.4), 200, 3500)
+    ir[:len(q)] = q / np.sqrt((q ** 2).sum())
+    y = y + 0.45 * np.fft.irfft(np.fft.rfft(y) * np.fft.rfft(ir), n)
+    y = y / np.abs(y).max() * 0.7
+    gec = os.path.join(CIKTI, "_muzik.wav")
+    wavfile.write(gec, HZ, (y * 32767).astype(np.int16))
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", gec, "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "3",
+                    os.path.join(CIKTI, "muzik.ogg")], check=True)
+    os.remove(gec)
+    print("muzik %.1f sn  rms %.3f" % (n / HZ, np.sqrt((y ** 2).mean())))
+
+
 def main():
     os.makedirs(CIKTI, exist_ok=True)
     yaz("d_deniz", deniz(), 0.6)
@@ -209,6 +311,12 @@ def main():
     yaz("iyi", yanki(zil([784, 1046.5], 0.11, 5.0), 0.7, 0.2, 5000), 0.5)
     yaz("uyari", yanki(zil([587.3, 466.2], 0.17, 5.5), 0.6, 0.2, 4000), 0.55)
     yaz("seviye", yanki(zil([523.3, 659.3, 784, 1046.5, 1318.5], 0.11, 3.2), 1.2, 0.3, 5000), 0.65)
+    yaz("d_ruzgar", ruzgar(), 0.6)
+    yaz("d_gece", gece(), 0.4)
+    yaz("gok", gok(), 0.7)
+    yaz("patlama", patlama(), 0.55)
+    yaz("odul", yanki(zil([659.3, 830.6, 987.8, 1318.5], 0.08, 4.0), 1.0, 0.25, 6000), 0.6)
+    muzik()
 
 
 if __name__ == "__main__":

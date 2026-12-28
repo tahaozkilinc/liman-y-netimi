@@ -17,7 +17,7 @@ const SAKLA := ["zaman", "para", "toplam_ton", "satilan_ton", "gelen_ton", "bite
 	"hava_ilk", "yagmur", "bulut", "ruzgar", "yagmurda_devam", "mudur_acik", "xp", "liman_seviyesi", "defter", "gunler", "toplam_gelir",
 	"gelir_dk", "_dk_net", "_dk_t", "_gun", "_gemi_no", "_kamyon_no", "_gemi_bekle", "_son_ad", "_sozlesme_sira", "_dolu_t", "bant_dolu_sebep",
 	"itibar", "kacan_gemi", "satislar", "satis_gun", "gemi_gun", "_gemi_bekle_k", "_gemi_bekle_s", "_gemi_bekle_d",
-	"ek_fiyat", "ozel_gemi"]
+	"ek_fiyat", "ozel_gemi", "alinan_islem"]
 ## Kasa defteri kalemleri.
 const GELIR := ["satis", "sivi", "konteyner", "demiryolu", "derin", "prim", "sozlesme", "odul", "cevrimdisi"]
 const GIDER := ["demuraj", "kira", "isletme", "olay", "ceza", "yatirim"]
@@ -79,6 +79,7 @@ var gemi_gun := {}                      ## bugun: zamaninda, gec, kacan
 var ek_fiyat := {}                      ## yuk -> [carpan, kalan sure]: firsat ya da ekip hatasi
 var ozel_gemi := false                  ## haftanin gemisi cagrildi, siradaki gemi odur
 var bonus := {"gelir": 0, "xp": 0, "indirim": 0}   ## devredilen limanlardan kalan kalici bonus kademeleri
+var alinan_islem: Array = []            ## bu kayda islenmis satin alma numaralari
 var uzakta := false                     ## uygulama kapaliyken gecen sure isleniyor: demirdeki gemi sabirsizlanmaz
 
 var _dk_net := 0.0
@@ -358,7 +359,7 @@ func _isle(kalem: String, tutar: float) -> float:
 	defter[kalem] = float(defter.get(kalem, 0.0)) + tutar
 	if kalem in GELIR:
 		toplam_gelir += tutar
-	if not kalem in ["yatirim", "odul", "cevrimdisi"]:
+	if not kalem in ["yatirim", "odul", "cevrimdisi", "destek"]:
 		_dk_net += tutar
 	return tutar
 
@@ -504,6 +505,22 @@ func _insaat_bitir(id: String) -> void:
 	_uygula()
 	insaat_bitti.emit(id)
 	olay.emit("bitti_" + id, 1)
+
+
+## Magazadan ya da odullu reklamdan gelen para; kazanc ortalamasina karismaz.
+func destek_ekle(tutar: float, islem := "") -> void:
+	_isle("destek", tutar)
+	if islem != "":
+		alinan_islem.append(islem)
+		alinan_islem = alinan_islem.slice(-100)
+
+
+## Suren insaat ve egitimleri hemen bitirir.
+func isleri_bitir() -> void:
+	for id in gl.insaat:
+		gl.insaat[id]["t"] = gl.insaat[id]["sure"]
+	_insaatlar(0.0)
+	ekip.egitim_ilerlet(1.0e9, self)
 
 
 func _gorev_odul(g: Dictionary) -> void:

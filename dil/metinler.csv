@@ -81,7 +81,7 @@ KALITE_OTO,Otomatik
 KALITE_DUSUK,Düşük
 KALITE_YUKSEK,Yüksek
 FPS_GOSTER,Kare hızını göster
-SURUM,"Olaylar, ekip ve derin su rıhtımı"
+SURUM,"Müzik, efektler ve mağaza"
 KAPAT,Kapat
 DK,dk
 AY_1,Ocak
@@ -768,3 +768,44 @@ TB_DON_3,"Limanın üç gündür ustasız. Kasadaki geliri al, bir gemi yanaşt�
 TB_DON_7,Bir hafta oldu. Yeni haftanın gemisi ve günlük ödüller seni bekliyor
 AC_USTA,Dev gemilere bir seviye kaldı
 DEVIR_DERIN,Limanını devretmek için önce derin su rıhtımını kur.
+KASA_DESTEK,Mağaza ve sponsor
+SES_MUZIK,Müzik
+SES_TITRESIM,Titreşim
+REKLAM_GIZLILIK,Reklam gizlilik seçenekleri
+DUKKAN_BASLIK,Mağaza
+DUKKAN_ODUL_BASLIK,Ödüllü videolar
+DUKKAN_ODUL_A,İzlemek tamamen isteğe bağlı. Oyun hiçbir zaman kendiliğinden reklam açmaz.
+DUKKAN_ODUL_YOK,Şu an hazır video yok. Videolar için internet bağlantısı gerekir.
+DUKKAN_ODUL_BITTI,Bugünkü hakların bitti. Yarın yenilenir.
+DUKKAN_ODUL_SEVIYE,Ödüllü videolar seviye {0} olunca açılır.
+ODUL_SPONSOR_AD,Sponsor desteği
+ODUL_SPONSOR_A,Kasana {0} eklenir.
+ODUL_USTA_AD,Usta ekip
+ODUL_USTA_A,Süren inşaat ve eğitimler hemen biter. Kalan: {0}
+ODUL_KALAN,Bugün kalan hak: {0}
+ODUL_IZLE,İzle
+ODUL_AL,Al
+ODUL_KAPALI,Video izle: +{0}
+ODUL_KAPALI_AL,Ek kazancını al: +{0}
+ODUL_OLDU,Teşekkürler! Kasana {0} eklendi
+ODUL_USTA_OLDU,Usta ekip geldi: inşaat ve eğitimler tamamlandı
+DUKKAN_SATIS_BASLIK,Satın almalar
+DUKKAN_SATIS_A,Para paketleri limanının güncel kazancına göre büyür.
+DUKKAN_MAGAZA,Mağazaya şu an ulaşılamıyor. İnternet bağlantını kontrol et.
+DUKKAN_GERI,Satın almaları geri yükle
+DUKKAN_NOT,Bütün oyun satın alma yapmadan ve internetsiz oynanabilir.
+DUKKAN_SENDE,Sende var
+DUKKAN_BEKLE,Bekleniyor
+DUKKAN_KAPALI,Bu telefonda satın alma kapalı
+DUKKAN_ODEME,Ödeme tamamlanamadı
+DUKKAN_BEKLIYOR,Satın alma onay bekliyor. Onaylanınca hesabına işlenir
+DUKKAN_GERI_HATA,Geri yükleme yapılamadı. Biraz sonra yeniden dene.
+DUKKAN_GERI_TAMAM,Geri yükleme tamamlandı
+DUKKAN_REKLAM_VAZGECTI,Video bitmeden kapatıldı. Ödül verilmedi
+DUKKAN_REKLAM_HATA,Video açılamadı. Hakkın duruyor
+URUN_REKLAMSIZ,Reklamsız paket
+URUN_REKLAMSIZ_A,Bütün video ödüllerini izlemeden alırsın. Kalıcıdır.
+URUN_KASA1,Küçük kasa
+URUN_KASA2,Orta kasa
+URUN_KASA3,Büyük kasa
+TESEKKUR,Teşekkürler!
