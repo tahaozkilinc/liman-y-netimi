@@ -115,9 +115,29 @@ static func dugme(metin: String, ana := false) -> Button:
 	b.custom_minimum_size = Vector2(0, 92)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_text = true
+	b.draw.connect(sigdir.bind(b))
 	if ana:
 		dugme_stili(b, "", Color(0.10, 0.45, 0.76), Color(0.42, 0.78, 1.0))
 	return b
+
+
+## Dugme yazisi sigmazsa puntosu kuculur (Almanca ve Fransizca metinler daha uzundur).
+static func sigdir(b: Button) -> void:
+	if not b.has_meta("punto"):
+		b.set_meta("punto", b.get_theme_font_size("font_size"))
+	var tam: int = b.get_meta("punto")
+	var su_an := b.get_theme_font_size("font_size")
+	if su_an != int(b.get_meta("punto_son", su_an)):
+		tam = su_an        # baska bir yer puntoyu degistirmis
+		b.set_meta("punto", tam)
+	var yer := b.size.x - b.get_theme_stylebox("normal").get_minimum_size().x
+	if b.icon:
+		yer -= b.get_theme_constant("icon_max_width") + b.get_theme_constant("h_separation")
+	var en := b.get_theme_font("font").get_string_size(b.tr(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var n := tam if en <= yer or yer <= 0.0 else maxi(18, int(tam * yer / en))
+	b.set_meta("punto_son", n)
+	if n != su_an:
+		b.add_theme_font_size_override.call_deferred("font_size", n)
 
 
 static func cubuk(renk := VURGU, boy := 18) -> ProgressBar:
@@ -153,7 +173,7 @@ static func bosluk() -> Control:
 	return c
 
 
-# ------------------------------------------------------------------ sayi bicimleri (Turkce)
+# ------------------------------------------------------------------ sayi bicimleri (dile gore)
 static func _tr_mi() -> bool:
 	return TranslationServer.get_locale().begins_with("tr")
 
@@ -179,12 +199,14 @@ static func sayi(x: float, ondalik := 0) -> String:
 	var p := m.split(".")
 	var t := p[0]
 	var s := ""
+	var dil := TranslationServer.get_locale().left(2)
+	var ayrac := "," if dil == "en" else (char(0xA0) if dil == "fr" else ".")
 	while t.length() > 3:
-		s = ("." if _tr_mi() else ",") + t.right(3) + s
+		s = ayrac + t.right(3) + s
 		t = t.left(t.length() - 3)
 	s = t + s
 	if p.size() > 1:
-		s += ("," if _tr_mi() else ".") + p[1]
+		s += ("." if dil == "en" else ",") + p[1]
 	return ("-" if x < 0.0 and s.trim_prefix("0") != "" else "") + s
 
 

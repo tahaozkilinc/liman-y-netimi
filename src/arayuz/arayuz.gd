@@ -50,7 +50,7 @@ var _serit_k: PanelContainer
 var _serit_kuyruk: Array = []
 var _serit_t := 9.0
 var _fps: Label
-const DILLER := {"": "", "tr": "Türkçe", "en": "English"}   ## bos: telefonun dili
+const DILLER := {"": "", "tr": "Türkçe", "en": "English", "de": "Deutsch", "es": "Español", "fr": "Français"}   ## bos: telefonun dili
 var dil := ""
 var _ayar: Control
 var _ayar_dugme := {}
@@ -598,7 +598,10 @@ func _ayar_kur() -> Control:
 		h.add_child(b)
 		_ayar_dugme[q[0]] = b
 	v.add_child(Tema.yazi(tr("AYAR_DIL"), 30, Tema.SOLUK))
-	var hd := Tema.kutu_satir(12)
+	var hd := GridContainer.new()
+	hd.columns = 3
+	for ara in ["h_separation", "v_separation"]:
+		hd.add_theme_constant_override(ara, 12)
 	v.add_child(hd)
 	for q in DILLER:
 		var b := Tema.dugme(tr("DIL_OTO") if q == "" else DILLER[q])
@@ -638,6 +641,9 @@ func _ayar_kur() -> Control:
 		gz.pressed.connect(dukkan.gizlilik_ac)
 		v.add_child(gz)
 		_ayar_dugme["gizlilik"] = gz
+	var gp := Tema.dugme(tr("GIZLILIK_POLITIKASI"))
+	gp.pressed.connect(func() -> void: OS.shell_open(Veri.dukkan["gizlilik_adres"]))
+	v.add_child(gp)
 	var y := Tema.dugme(tr("MENU_DON"))
 	y.pressed.connect(func() -> void:
 		k.visible = false

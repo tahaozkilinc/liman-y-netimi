@@ -20,3 +20,4 @@ DENEME 0.8.0 d
 DENEME 0.8.0 e
 0.8.0  Asama 6  ihracat, tir sirasi, Ingilizce, yeni logo, gemi adlari, bariyer, grafik ve romorkor duzeltmeleri, reklam ve magaza
 0.8.0  Asama 6  yeni 3B logo ile
+1.0.0  Bes dil, gizlilik politikasi, App Store hazirligi

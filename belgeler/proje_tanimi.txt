@@ -14,7 +14,7 @@ onay alınmadan sonraki aşamaya geçilmez.
   Aşama 4  Sıvı yük ve demiryolu   (onaylandı)
   Ek adım  İndirilebilir iki liman ve sesler (0.6.0, onaylandı)
   Aşama 5  Olaylar, görevler, 30 gün dengesi   (0.7.0, onaylandı)
-  Aşama 6  Ses, efekt, reklam ve satın alma   (0.8.0, onay bekliyor)
+  Aşama 6  Ses, efekt, reklam ve satın alma   (1.0.0, onay bekliyor)
 
 TEKNİK KURALLAR
 - Godot 4. Şu an yalnız iOS sürümü çıkarılır; Android istenince, web sürümü artık yapılmaz.
@@ -23,8 +23,8 @@ TEKNİK KURALLAR
 - Tek parmakla sürükle, iki parmakla yakınlaştır, dokununca kamera yaklaşır.
 - Oyun internetsiz çalışır. Kayıt otomatik ve yedeklidir.
 - Sayılar ve dengeler koddan ayrı veri dosyalarında durur (data klasörü).
-- Diller: Türkçe ve İngilizce. Metinler dil/metinler.csv dosyasındadır, her dil bir sütundur. Oyun telefonun
-  dilinde açılır (Türkçe değilse İngilizce), Ayarlar'dan değiştirilir.
+- Diller: Türkçe, İngilizce, Almanca, İspanyolca, Fransızca. Metinler dil/metinler.csv dosyasındadır, her dil bir sütundur. Oyun telefonun
+  dilinde açılır (bunlardan biri değilse İngilizce), Ayarlar'dan değiştirilir.
 
 ANA DÖNGÜ
 Gemi demir yerine gelir, rıhtım seçilir, yanaşır, yük boşaltılır, mal depolanır,
@@ -222,3 +222,10 @@ DENETİM
   godot --headless --path . -s test/bildirim_testi.gd
   godot --headless --path . -s test/dukkan_testi.gd
   godot --headless --path . -s test/denge_testi.gd        (TOHUM, GUN, HIZ, TARZ=normal | tembel | acele)
+
+APP STORE YAYINI
+magaza/metin.json        beş dilde ad, alt başlık, açıklama, anahtar kelime, görüntü yazıları
+magaza/gizlilik.txt      gizlilik politikası (mağaza sayfası ve oyun ayarları buraya bağlanır)
+magaza/goruntu/<dil>     iPhone ekran görüntüleri; araclar/magaza/cek.sh ve goruntu.py ile üretilir
+magaza/islem.txt         son satırı "durum" mağaza kaydını okur, "yukle" taslağı doldurur; incelemeye göndermez
+Simge: araclar/logo3b.py (Blender) sonra araclar/logo.py

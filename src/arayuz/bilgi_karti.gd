@@ -261,12 +261,7 @@ func _bolge(b: Dictionary) -> void:
 	_baslik.text = tr(b["ad"])
 	_not.visible = true
 	_cubuk.visible = false
-	_b_gelistir.visible = b.has("gelistirme")
-	if not b.has("gelistirme"):
-		_dur(tr(b["not"]), Tema.UYARI)
-		_not.text = tr("KILITLI_ACIKLAMA")
-		_dugmeler.visible = false
-		return
+	_b_gelistir.visible = true
 	var id: String = b["gelistirme"]
 	_gelistir = id
 	var d := sim.gelistirme_durumu(id)

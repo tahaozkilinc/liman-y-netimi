@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Liman Ustası"
 config/description="Cevrimdisi 3D liman isletme oyunu"
-config/version="0.8.0"
+config/version="1.0.0"
 config/quit_on_go_back=false
 run/main_scene="res://src/ana.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -35,7 +35,7 @@ pointing/emulate_mouse_from_touch=true
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://dil/metinler.tr.translation", "res://dil/metinler.en.translation")
+locale/translations=PackedStringArray("res://dil/metinler.tr.translation", "res://dil/metinler.en.translation", "res://dil/metinler.de.translation", "res://dil/metinler.es.translation", "res://dil/metinler.fr.translation")
 locale/fallback="tr"
 
 [rendering]

@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 import asc
@@ -48,13 +50,18 @@ class Magaza:
 
 
 def istek(dosya, yol, govde, yontem):
-    r = urllib.request.Request(asc.KOK + yol, data=json.dumps(govde).encode() if govde else None, method=yontem,
-                               headers={'Authorization': 'Bearer ' + asc.jeton(dosya), 'Content-Type': 'application/json'})
-    try:
-        c = urllib.request.urlopen(r, timeout=60).read()
-        return json.loads(c)['data'] if c else {}
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f'{e.code} {yontem} {yol}: {e.read().decode(errors="replace")[:900]}') from None
+    """Apple arada bir gecerli anahtara 401 ya da 5xx doner: uc kez denenir."""
+    for n in range(3):
+        r = urllib.request.Request(asc.KOK + yol, data=json.dumps(govde).encode() if govde else None, method=yontem,
+                                   headers={'Authorization': 'Bearer ' + asc.jeton(dosya), 'Content-Type': 'application/json'})
+        try:
+            c = urllib.request.urlopen(r, timeout=60).read()
+            return json.loads(c)['data'] if c else {}
+        except urllib.error.HTTPError as e:
+            if n < 2 and (e.code == 401 or e.code >= 500):
+                time.sleep(4 * (n + 1))
+                continue
+            raise RuntimeError(f'{e.code} {yontem} {yol}: {e.read().decode(errors="replace")[:900]}') from None
 
 
 def kisa(o):

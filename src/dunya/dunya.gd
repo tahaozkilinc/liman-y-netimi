@@ -795,7 +795,7 @@ func sec(ekran: Vector2) -> Dictionary:
 	if iyi.is_empty():
 		var z := kamera.zemin_noktasi(ekran)
 		for b in Veri.harita["bolgeler"]:
-			if b["acik"] or sim.bolge_acik(b["id"]):
+			if b["acik"] or not b.has("gelistirme") or sim.bolge_acik(b["id"]):
 				continue
 			for r in b["alan"]:
 				if z.x > r[0] and z.x < r[2] and z.z > r[1] and z.z < r[3]:

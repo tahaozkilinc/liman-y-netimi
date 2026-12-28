@@ -78,7 +78,7 @@
     {"id": "sivi", "ad": "BOLGE_SIVI", "x": -101, "y": 8, "z": -86, "acik": false, "alan": [[-141, -127, -61.5, -45], [-118.9, -45, -63.4, -17.9]], "tabela": [-72, -54], "gelistirme": "sivi"},
     {"id": "demiryolu", "ad": "BOLGE_DEMIRYOLU", "x": 96, "y": 6, "z": 112, "acik": false, "alan": [[-150, 101, 330, 122], [-900, 103, -150, 121]], "gelistirme": "demiryolu"},
     {"id": "derin_su", "ad": "BOLGE_DERIN_SU", "x": 248, "y": 8, "z": -220, "acik": false, "gelistirme": "derin", "alan": [[197, -264, 299, -176]], "tabela": [286, -186]},
-    {"id": "kuzey", "ad": "BOLGE_KUZEY", "x": -84, "y": 4, "z": -224, "acik": false, "not": "SONRAKI_5", "yakin": true, "alan": [[-137, -251, -29.5, -197]]}
+    {"id": "kuzey", "ad": "BOLGE_KUZEY", "x": -84, "y": 4, "z": -224, "acik": false, "alan": [[-137, -251, -29.5, -197]]}
   ],
   "isciler": [
     {"bolge": "dokme", "yol": [[-26.5, -98], [-26.5, -118]]},

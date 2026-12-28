@@ -221,7 +221,7 @@ func _bastan() -> void:
 ## Bos dil telefonun dilidir; cevirisi olmayan dillerde Ingilizce acilir.
 static func dil_ayarla(d: String) -> void:
 	var t := OS.get_locale_language()
-	TranslationServer.set_locale(d if d != "" else (t if t in ["tr", "en"] else "en"))
+	TranslationServer.set_locale(d if d != "" else (t if Arayuz.DILLER.has(t) else "en"))
 
 
 func _dil_sec(d: String) -> void:

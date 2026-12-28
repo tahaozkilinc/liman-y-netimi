@@ -115,29 +115,24 @@ func _draw() -> void:
 	# arsalar ve suren insaatlar
 	var go := smoothstep(330.0, 480.0, uz)
 	for b in Veri.harita["bolgeler"]:
-		if b["acik"] or sim.bolge_acik(b["id"]) or sim.gl.insaat.has(b.get("gelistirme", "")):
+		if b["acik"] or not b.has("gelistirme") or sim.bolge_acik(b["id"]) or sim.gl.insaat.has(b["gelistirme"]):
 			continue
-		var gor := go
-		if b.get("yakin", false):
-			gor = go * (1.0 - smoothstep(620.0, 720.0, uz))
-		if gor < 0.02:
-			continue
+		if go < 0.02:
+			break
 		var p = _ekran(Vector3(b["x"], b["y"], b["z"]))
 		if p == null:
 			continue
-		var d := sim.gelistirme_durumu(b["gelistirme"]) if b.has("gelistirme") else "sonra"
+		var d := sim.gelistirme_durumu(b["gelistirme"])
 		var alt: String
 		var cizgi := Tema.CIZGI
 		match d:
-			"sonra":
-				alt = tr(b["not"])
 			"seviye":
 				alt = "%s %d" % [tr("SEVIYE"), int(sim.gl.sonraki(b["gelistirme"])["sv"])]
 			_:
 				alt = Tema.para(sim.gl.sonraki(b["gelistirme"])["maliyet"])
 				cizgi = Tema.IYI if d == "" else Tema.CIZGI
-		_cip(p, [[tr(b["ad"]), 24, Color(Tema.YAZI, gor), true], [alt, 21, Color(Tema.IYI if d == "" else Tema.SOLUK, gor), false]],
-			Color(Tema.ZEMIN, 0.72 * gor), Color(cizgi, 0.8 * gor), "gelistir" if d == "" or d == "para" else "kilit", Color(Tema.IYI if d == "" else Tema.UYARI, gor))
+		_cip(p, [[tr(b["ad"]), 24, Color(Tema.YAZI, go), true], [alt, 21, Color(Tema.IYI if d == "" else Tema.SOLUK, go), false]],
+			Color(Tema.ZEMIN, 0.72 * go), Color(cizgi, 0.8 * go), "gelistir" if d == "" or d == "para" else "kilit", Color(Tema.IYI if d == "" else Tema.UYARI, go))
 	for id in sim.gl.insaat:
 		var y: Array = sim.gl.tanim[id]["yer"]
 		var i: Dictionary = sim.gl.insaat[id]
