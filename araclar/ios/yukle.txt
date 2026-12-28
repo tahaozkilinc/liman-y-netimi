@@ -11,3 +11,4 @@ ASC_P8 gizli degeri varsa surum TestFlight'a yuklenir, yoksa yalniz derleme dene
 0.4.0  Asama 3  konteyner terminali: STS vinc, istif sahasi, sogutmali kutular, tirlar
 0.5.0  Asama 4  sivi yuk terminali, demiryolu, uydurma konteyner markalari, romorkor duzeltmesi
 0.6.0  Yeni limanlar: Mercan Korfezi, Buzkaya Fiyordu; sesler, sehir ve tunel duzeltmesi, sade piyasa
+0.6.0  Yeni limanlar: indirme adresi depo klasorune alindi
