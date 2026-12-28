@@ -198,6 +198,21 @@ Reklam Google Mobile Ads iledir; sürümü ve özeti araclar/ios/reklam.json iç
 kişiselleştirilmez, izleme izni istenmez. reklam.json içindeki kimlikler Google'ın deneme
 kimlikleridir; mağaza yayınından önce AdMob hesabının kimlikleriyle değiştirilmelidir.
 
+İHRACAT RIHTIMI, RÖMORKÖR VE AKSAKLIKLAR (1.0.0 ikinci tur)
+- İhracat gemisi artık ayrı bir rıhtıma (6. rıhtım) yanaşır. Mal silolardan kendi bandıyla iner, gemi
+  yükleyicisi ambarları iki turda dengeli doldurur. Boşaltma hattıyla kesişmez, ikisi birlikte çalışır.
+- Rıhtım bandı ile silo galerisi kapalı elevatör kovanıyla bağlıdır: gemi, bunker, bant, kovan, galeri, silo.
+- İstif makineleri (Kalmar türü) hızlanıp yavaşlayarak gerçek hızına yakın gider; geliştikçe sayısı 4'e çıkar.
+- Konteyner ve ihracat gemisini iki römorkör halatla çeker, dönüşte önce kıçtaki sonra baştaki bırakır.
+  Halatlar bağlanmadan gemi kalkmaz (en çok 80 sn bekler). Refakat römorkörü geliştirmesi (seviye 18) geminin
+  yanında liman ağzına kadar gider. İlk iki konteyner gemisinden sonra alınmamışsa gemi bekler, kaptan kızar, itibar düşer.
+- Gemi yolu kuralları: çıkan gemi varken konteyner gemisi ağızda bekler; römorkörler başka gemideyken yanaşma başlamaz.
+- Sekiz uydurma konteyner hattı: Poyraz, Manolya, Kutup, Çınar, Kuzgun, Anka, Turkuaz, Yakamoz. Gerçek marka adı yoktur.
+- Yeni aksaklıklar: bant arızası, kantar arızası, sis, halat kopması, silo tıkanması, yükleyici arızası, saha kazası,
+  istif makinesi, çekici ve tren arızası (data/olaylar.json). Hepsinde iki seçenek vardır; deneme: test/olay_testi.gd.
+- Şehirdeki halı saha kalktı, yerine bahçeli evler geldi.
+- Çakışma denemesi: test/carpisma_testi.gd (KISA=1 kalkışları çoğaltır, KUR=0..5, LIMAN).
+
 KAYIT
 Oyun 20 saniyede bir, ayrıca arka plana geçince ve kapanınca kaydeder. Dosyada sağlama
 toplamı vardır. Önce geçici dosyaya yazılır, doğrulanır, sonra yerine konur. İki yedek
