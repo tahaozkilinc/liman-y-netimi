@@ -1,0 +1,50 @@
+{
+  "_aciklama": "Gunluk gorevler, haftanin gemisi, basarimlar ve devir. Oduller dakikalik ortalama net gelirin katidir. olcu: gelir (hedef x dakikalik gelir) ya da ton (hedef x ortalama gemi yuku). gunluk_xp: seviye araliginin orani.",
+  "acilis_seviyesi": 3,
+  "gunluk_odul_dk": 2.0,
+  "gun_odul_dk": 4.0,
+  "gunluk_xp": 0.05,
+  "gunluk": [
+    {"id": "gemi", "ad": "GN_GEMI", "olay": "gemi_tamamlandi", "hedef": 5, "sv": 1},
+    {"id": "zamaninda", "ad": "GN_ZAMANINDA", "olay": "gemi_zamaninda", "hedef": 4, "sv": 1},
+    {"id": "gelir", "ad": "GN_GELIR", "olay": "para_kazanildi", "hedef": 14, "olcu": "gelir", "sv": 1},
+    {"id": "ton", "ad": "GN_TON", "olay": "ton_bosaltildi", "hedef": 4, "olcu": "ton", "sv": 1},
+    {"id": "kamyon", "ad": "GN_KAMYON", "olay": "kamyon_cikti", "hedef": 60, "sv": 3},
+    {"id": "gelistir", "ad": "GN_GELISTIR", "olay": "gelistirme", "hedef": 1, "sv": 3},
+    {"id": "sozlesme", "ad": "GN_SOZLESME", "olay": "sozlesme_bitti", "hedef": 1, "sv": 4},
+    {"id": "olay", "ad": "GN_OLAY", "olay": "olay_cozuldu", "hedef": 2, "sv": 6},
+    {"id": "kutu", "ad": "GN_KUTU", "olay": "kutu_indirildi", "hedef": 90, "sv": 18, "bolge": "konteyner"},
+    {"id": "kgemi", "ad": "GN_KGEMI", "olay": "konteyner_gemisi", "hedef": 3, "sv": 18, "bolge": "konteyner"},
+    {"id": "tanker", "ad": "GN_TANKER", "olay": "tanker_gemisi", "hedef": 3, "sv": 30, "bolge": "sivi"},
+    {"id": "dev", "ad": "GN_DEV", "olay": "dev_gemisi", "hedef": 2, "sv": 43, "bolge": "derin_su"}
+  ],
+  "haftalik": {"sv": 6, "ton_c": 1.7, "sure_c": 1.15, "odul_dk": 10, "gec_c": 0.4, "itibar": 3},
+  "basarim_odul_dk": [2, 4, 8],
+  "basarim": [
+    {"id": "gemi", "ad": "BS_GEMI", "simge": "gemi", "olay": "gemi_tamamlandi", "kademe": [10, 100, 1000]},
+    {"id": "zamaninda", "ad": "BS_ZAMANINDA", "simge": "saat", "olay": "gemi_zamaninda", "kademe": [10, 80, 700]},
+    {"id": "ton", "ad": "BS_TON", "simge": "ton", "olay": "ton_bosaltildi", "kademe": [10000, 150000, 1500000]},
+    {"id": "gelir", "ad": "BS_GELIR", "simge": "kasa", "olay": "#para", "kademe": [1000000, 100000000, 2000000000]},
+    {"id": "seviye", "ad": "BS_SEVIYE", "simge": "yildiz", "olay": "#seviye", "kademe": [10, 25, 45]},
+    {"id": "bolge", "ad": "BS_BOLGE", "simge": "liman", "olay": "#bolge", "kademe": [1, 3, 5]},
+    {"id": "gelistirme", "ad": "BS_GELISTIRME", "simge": "gelistir", "olay": "gelistirme", "kademe": [15, 60, 110]},
+    {"id": "sozlesme", "ad": "BS_SOZLESME", "simge": "sozlesme", "olay": "sozlesme_bitti", "kademe": [3, 25, 120]},
+    {"id": "olay", "ad": "BS_OLAY", "simge": "uyari", "olay": "olay_cozuldu", "kademe": [5, 50, 250]},
+    {"id": "gorev", "ad": "BS_GOREV", "simge": "tamam", "olay": "gunluk_gorev", "kademe": [5, 30, 90]},
+    {"id": "ekip", "ad": "BS_EKIP", "simge": "mudur", "olay": "#zeka", "kademe": [3, 6, 10]},
+    {"id": "kutu", "ad": "BS_KUTU", "simge": "istif", "olay": "kutu_indirildi", "kademe": [100, 2000, 15000]},
+    {"id": "tanker", "ad": "BS_TANKER", "simge": "damla", "olay": "tanker_gemisi", "kademe": [3, 50, 300]},
+    {"id": "hafta", "ad": "BS_HAFTA", "simge": "yildiz", "olay": "hafta_gemisi", "kademe": [1, 4, 12]},
+    {"id": "dev", "ad": "BS_DEV", "simge": "gemi", "olay": "dev_gemisi", "kademe": [1, 25, 150]}
+  ],
+  "devir": {
+    "sv": 45, "puan_ara": 4,
+    "secim": {
+      "gelir": {"ad": "DV_GELIR", "simge": "kasa", "c": 0.15},
+      "xp": {"ad": "DV_XP", "simge": "yildiz", "c": 0.2},
+      "indirim": {"ad": "DV_INDIRIM", "simge": "gelistir", "c": 0.08}
+    },
+    "indirim_azami": 0.4,
+    "para": 60000
+  }
+}

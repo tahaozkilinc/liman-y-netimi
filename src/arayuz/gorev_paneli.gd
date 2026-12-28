@@ -2,7 +2,11 @@ class_name GorevPaneli
 extends PanelContainer
 ## "Aktif Gorevler" paneli. Ilerleme benzetimdeki Gorevler sinifindadir; burasi yalniz gosterir.
 
+signal dokunuldu
+
 var sim: LimanSim
+var _rozet: Label
+var _gorunen: Array = []
 var _satir := {}
 var _liste: VBoxContainer
 var _baslik: HBoxContainer
@@ -21,6 +25,12 @@ func kur(s: LimanSim) -> void:
 	v.add_child(_baslik)
 	_baslik.add_child(Tema.simge("tamam", 34, Tema.VURGU))
 	_baslik.add_child(Tema.yazi(tr("GOREVLER"), 34, Tema.YAZI, true))
+	_baslik.add_child(Tema.bosluk())
+	_rozet = Tema.yazi("", 26, Tema.UYARI, true)
+	_baslik.add_child(_rozet)
+	gui_input.connect(func(o: InputEvent) -> void:
+		if o is InputEventMouseButton and o.pressed and o.button_index == MOUSE_BUTTON_LEFT:
+			dokunuldu.emit())
 	_liste = Tema.kutu_sutun(10)
 	v.add_child(_liste)
 
@@ -32,6 +42,15 @@ func dar(d: bool) -> void:
 
 func guncelle(dt: float) -> void:
 	var aktif := sim.gorev.guncelle(dt, sim.liman_seviyesi)
+	# siradaki gorevler azalinca bosalan yeri gunluk gorevler doldurur
+	aktif = aktif.duplicate()
+	for q in sim.hedef.gunluk:
+		if aktif.size() < 3 and not q["bitti"]:
+			aktif.append({"id": "gn_" + q["id"], "gunluk": q})
+	_gorunen = aktif
+	var n := sim.hedef.hazir_sayisi(sim) + (1 if sim.hedef.haftalik == "hazir" else 0)
+	_rozet.text = tr("HEDEF_ROZET").format([n]) if n > 0 else tr("HEDEF_AC")
+	_rozet.add_theme_color_override("font_color", Tema.UYARI if n > 0 else Tema.SOLUK)
 	if _dar and aktif.size() > 1:
 		aktif = aktif.slice(0, 1)
 	var var_olan := {}
@@ -44,7 +63,7 @@ func guncelle(dt: float) -> void:
 		if not var_olan.has(id):
 			_satir[id]["kok"].queue_free()
 			_satir.erase(id)
-	visible = not aktif.is_empty()
+	visible = not aktif.is_empty() or n > 0 or not sim.hedef.gunluk.is_empty()
 
 
 func _satir_ekle(g: Dictionary) -> void:
@@ -52,7 +71,7 @@ func _satir_ekle(g: Dictionary) -> void:
 	_liste.add_child(kok)
 	# sira: gorevler dosyasindaki duzen
 	var i := 0
-	for q in sim.gorev.liste:
+	for q in _gorunen:
 		if q["id"] == g["id"]:
 			break
 		if _satir.has(q["id"]):
@@ -62,7 +81,7 @@ func _satir_ekle(g: Dictionary) -> void:
 	kok.add_child(h)
 	var s := Tema.simge("tamam", 30, Color(1, 1, 1, 0.18))
 	h.add_child(s)
-	var ad := Tema.yazi(tr(g["ad"]), 28)
+	var ad := Tema.yazi(SayfaHedef.gunluk_yazi(g["gunluk"], sim) if g.has("gunluk") else tr(g["ad"]), 28)
 	ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h.add_child(ad)
@@ -75,6 +94,13 @@ func _satir_ekle(g: Dictionary) -> void:
 
 func _satir_guncelle(g: Dictionary) -> void:
 	var s: Dictionary = _satir[g["id"]]
+	if g.has("gunluk"):
+		var q: Dictionary = g["gunluk"]
+		s["say"].text = "+" + SayfaKasa.GunGrafigi.kisa(q["odul"])
+		s["cubuk"].value = sim.hedef.ilerleme(q, sim) / q["hedef"]
+		s["simge"].texture = Tema.simge_doku("saat")
+		s["simge"].self_modulate = Tema.SOLUK
+		return
 	var h := float(g["hedef"])
 	var bitti: bool = sim.gorev.biten.has(g["id"])
 	var d := h if bitti else clampf(sim.gorev.deger(g), 0.0, h)

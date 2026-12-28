@@ -301,7 +301,7 @@ func _isi(dt: float, sim: LimanSim) -> void:
 			k["bozuk"] = true
 			bozulan += 1
 			sim._isle("demuraj", -float(_d["bozulma_ceza"]))
-			sim.itibar = clampf(sim.itibar + float(_d["bozulma_itibar"]), 0.0, 100.0)
+			sim.itibar_degis(float(_d["bozulma_itibar"]))
 			sim.para_geldi.emit(-float(_d["bozulma_ceza"]), yer_konum(q[0], q[1] + 1))
 			sim.bildirim.emit("BILDIRIM_BOZULDU", ["$" + Tema.sayi(_d["bozulma_ceza"])], "kotu")
 		elif once < 1.0 and k["isi"] >= 1.0:
@@ -556,7 +556,7 @@ func _odeme(sim: LimanSim, k: Dictionary, gec: bool, yer: Vector3) -> void:
 	if k["bozuk"]:
 		return
 	var t: float = float(u["ihrac" if k["ih"] else "ithal"]) * (float(u["soguk"]) if k["sg"] else 1.0) * (float(u["gec_c"]) if gec else 1.0)
-	t = roundf(t * sim.itibar_carpani() / 10.0) * 10.0
+	t = roundf(t * sim.itibar_carpani() * sim.gelir_carpani() / 10.0) * 10.0
 	sim._isle("konteyner", t)
 	sim.gelir_gecmisi.append(Vector2(sim.zaman, t))
 	sim.para_geldi.emit(t, yer)

@@ -3,6 +3,7 @@ extends Node3D
 ## Bir geminin 3D gorunumu: govde, ambar kapaklari, azalan yuk, dumen izi.
 
 const ACIK_ACI := deg_to_rad(84.0)
+const DEV_AGIZ := 6.75
 
 var gemi: Gemi
 var saha: KonteynerSahasi
@@ -11,6 +12,7 @@ var _kapak: Array = []
 var _yuk: Array[MeshInstance3D] = []
 var _seviye: PackedFloat32Array = [1, 1, 1]
 var _iz: DumenIzi
+var _dev_kapak: Array[MeshInstance3D] = []
 var _ad: Label3D
 var _onceki := Vector3.ZERO
 var _t := 0.0
@@ -30,6 +32,8 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		_kutu = KonteynerGorsel.takim(self, 90)
 	elif g.sivi():
 		yari = Vector2(10.0, 61.0)
+	elif g.dev():
+		yari = Vector2(13.6, 82.5)
 	var mm := Malzeme.mal(yuk)
 	for i in (3 if g.dokme() else 0):
 		var z: float = harita["ambar_z"][i]
@@ -51,9 +55,21 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		var y := Malzeme.ornek(Malzeme.aglar("yukler")["ambar"], self, mm, false)
 		y.position = Vector3(0, 0, z)
 		_yuk.append(y)
+	for i in (3 if g.dev() else 0):
+		for s in [1.0, -1.0]:
+			# her ambarin iki agzi vardir; yarim kapaklar yanlara kayar
+			var z: float = harita["derin"]["ambar_z"][i] + s * DEV_AGIZ
+			var y := Malzeme.ornek(Malzeme.aglar("derin")["ambar"], self, mm, false)
+			y.position.z = z
+			_yuk.append(y)
+			for t in 2:
+				var k := Malzeme.ornek(a["kapak"], self)
+				k.position = Vector3(0, 11.2, z)
+				k.rotation.y = PI * t
+				_dev_kapak.append(k)
 	_iz = DumenIzi.new()
 	add_child(_iz)
-	_iz.kur(34 if g.dokme() else 42, 95)
+	_iz.kur(34 if g.dokme() else (54 if g.dev() else 42), 95)
 	_iz.position = Vector3(0, 0.12, 5.0 - yari.y)
 	for s in [1, -1]:
 		var l := Label3D.new()
@@ -65,7 +81,7 @@ func kur(g: Gemi, harita: Dictionary, yuk: Dictionary) -> void:
 		l.outline_size = 0
 		l.shaded = true
 		l.double_sided = false
-		l.position = Vector3(s * (yari.x - 0.13), 3.6 if not g.konteyner() else 2.2, 6)
+		l.position = Vector3(s * (yari.x - 0.13), (7.6 if g.dev() else 3.6) if not g.konteyner() else 2.2, 6)
 		l.rotation.y = s * PI / 2
 		add_child(l)
 		if g.konteyner():
@@ -88,6 +104,8 @@ func boru_agzi(i: int) -> Vector3:
 
 ## Ambar yuk yuzeyinin dunya yuksekligi.
 func yuk_y(i: int) -> float:
+	if gemi.dev():
+		return position.y + lerpf(3.0, 9.6, _seviye[i])
 	return position.y + lerpf(-3.2, 5.6, _seviye[i])
 
 
@@ -100,7 +118,7 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 	var p := gemi.ilerleme()
 	var q := Vector3.ZERO
 	var r := maxi(gemi.rihtim, 0)
-	var ek := "_k" if gemi.konteyner() else ("_s" if gemi.sivi() else "")      # her tur geminin demir yeri ayridir
+	var ek := "_d" if gemi.dev() else "_k" if gemi.konteyner() else ("_s" if gemi.sivi() else "")      # her tur geminin demir yeri ayridir
 	match gemi.durum:
 		Gemi.Durum.GIRIS:
 			var h := 1.0 - pow(1.0 - p, 1.7)
@@ -117,7 +135,7 @@ func _poz_uygula(dt: float, ilk := false) -> void:
 			q = Malzeme.poz(y["terk" + ek] if gemi.kacti else y["ayrilma"][r], pow(p, 1.35))
 		_:
 			q = Malzeme.poz(y["yanasma"][r], 1.0)
-	var draft := 1.0 if gemi.konteyner() else lerpf(1.75, 0.15, gemi.oran())
+	var draft := 1.0 if gemi.konteyner() else lerpf(2.6 if gemi.dev() else 1.75, 0.15, gemi.oran())
 	var su: float = _harita["su_y"]
 	position = Vector3(q.x, su - draft + sin(_t * 0.55) * 0.09, q.y)
 	rotation = Vector3(sin(_t * 0.42) * 0.0035, deg_to_rad(q.z), sin(_t * 0.6) * 0.006)
@@ -147,6 +165,14 @@ func guncelle(dt: float, sim_dt: float) -> void:
 	for i in 3:
 		var h := gemi.ambar[i] / maxf(gemi.ambar_ilk[i], 1.0)
 		_seviye[i] = lerpf(_seviye[i], h, 1.0 - exp(-sim_dt * 3.5))
+		if gemi.dev():
+			for j in 2:
+				var y := _yuk[i * 2 + j]
+				y.visible = gemi.ambar[i] > 0.0 and gemi.kapak[i] > 0.02
+				y.position.y = lerpf(3.0, 9.6, _seviye[i])
+				for t in 2:
+					_dev_kapak[i * 4 + j * 2 + t].position.x = (1.0 if t == 0 else -1.0) * smoothstep(0.0, 1.0, gemi.kapak[i]) * 7.9
+			continue
 		var k: float = gemi.kapak[i]
 		_yuk[i].visible = gemi.ambar[i] > 0.0 and k > 0.02
 		_yuk[i].position.y = lerpf(-3.2, 5.6, _seviye[i])

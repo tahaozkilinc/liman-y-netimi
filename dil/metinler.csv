@@ -81,7 +81,7 @@ KALITE_OTO,Otomatik
 KALITE_DUSUK,Düşük
 KALITE_YUKSEK,Yüksek
 FPS_GOSTER,Kare hızını göster
-SURUM,Yeni limanlar ve ses
+SURUM,"Olaylar, ekip ve derin su rıhtımı"
 KAPAT,Kapat
 DK,dk
 AY_1,Ocak
@@ -433,7 +433,6 @@ AC_LOKOMOTIF,Modern lokomotif ve en hızlı tank yıkama
 AC_TANKER,En büyük tanker filosu
 AC_VANA_SON,"6. tank, en güçlü pompa, en iyi vana sistemi"
 AC_ISTASYON,En uzun trenler ve en hızlı istasyon
-AC_USTA,Aşama 5'te: olaylar ve derin su rıhtımı
 GL_SIVI,Sıvı Yük Terminali
 GL_POMPA,Pompa İstasyonu
 GL_BORU,Boru Hattı
@@ -578,3 +577,193 @@ LIMAN_HATA_BAG,"İndirilemedi. İnternet bağlantınızı kontrol edip tekrar de
 LIMAN_HATA_YER,Telefonda yer açıp tekrar deneyin.
 LIMAN_HATA_BOZUK,İndirilen dosya eksik geldi. Tekrar deneyin.
 LIMAN_ACILMADI,"Bu limanın dosyası açılamadı, Limanlar sayfasından yeniden indirin."
+SEKME_EKIP,Ekip
+VAZGEC,Vazgeç
+RIHTIM_5,RIHTIM 5
+RIHTIMA_AL_5,Rıhtım 5'e Al
+SIRAYA_AL_5,Rıhtım 5 Sırası
+BEKLE_YIGIN,Yığın sahası dolu: bekliyor
+EKIP_BASLIK,Ekip
+EKIP_ACIKLAMA,"Ekip limanı senin yerine yönetir ama hata da yapar ve para kaybettirir. Eğitim zekayı artırır, zeka arttıkça hata azalır. İstediğin işi ""Kendim"" yapıp kendin yönetebilirsin."
+EKIP_MAAS,Maaş: günde {0}
+EKIP_OPERASYON,Operasyon Şefi
+EKIP_SATIS,Satış Sorumlusu
+EKIP_TEKNIK,Teknik Şef
+EKIP_SOZLESME,Sözleşme Uzmanı
+EKIP_IS_OPERASYON,Gemileri boş rıhtıma alır
+EKIP_IS_SATIS,Malı ne zaman satacağına karar verir
+EKIP_IS_TEKNIK,"Arıza, sızıntı, fırtına gibi olayları çözer"
+EKIP_IS_SOZLESME,Biten sözleşmenin yerine yenisini imzalar
+EKIP_KILITLI,Müdür Ofisi {0}. kademe ile gelir (seviye {1})
+EKIP_DURUM,"Hata payı %{0}. {1} karar verdi, {2} hata yaptı. Kaybettirdiği: {3}"
+EKIP_EGIT,Eğit {0} ({1})
+EKIP_EGITIMDE,Eğitimde {0}
+EKIP_USTA,Usta
+EKIP_OTO,Otomatik
+EKIP_BEN,Kendim
+ZEKA,Zeka
+MUDUR_NOT,Ofisteki ekip limanı senin yerine yönetir. Kimin ne yapacağını ve eğitimlerini Ekip sayfasından ayarla.
+BILDIRIM_EKIP_GELDI,{0} işe başladı. Ekip sayfasından eğitebilirsin.
+BILDIRIM_EGITIM,"{0} eğitimi bitirdi, zekası {1} oldu"
+BILDIRIM_EKIP_COZDU,Teknik Şef halletti: {0}
+BILDIRIM_HATA_OPERASYON,"{0} hata yaptı: {2} evrakları karıştı, {1} gitti"
+BILDIRIM_HATA_SATIS,{0} acele etti: {2} bir süre ucuza satılıyor
+BILDIRIM_HATA_TEKNIK,{0} yanlış karar verdi ({2}): {1} zarar
+BILDIRIM_HATA_SOZLESME,{0} kötü anlaşma yaptı: {1} zarar
+HEDEF_BASLIK,Hedefler
+HEDEF_ROZET,{0} ödül hazır
+HEDEF_AC,Tümü
+GUNLUK_BASLIK,Günlük görevler
+GUNLUK_SERI,{0} gün üst üste
+GUNLUK_KILITLI,Seviye {0} olunca her gün üç yeni görev gelir
+GUNLUK_TAMAM,Tamam
+HAFTA_BASLIK,Haftanın gemisi
+HAFTA_CAGIR,Gemiyi Çağır
+HAFTA_KILITLI,Seviye {0} olunca her hafta büyük bir gemi gelir
+HAFTA_YOK,Yeni gemi gelecek hafta.
+HAFTA_HAZIR,Büyük yüklü özel bir gemi limanını bekliyor. Zamanında boşaltırsan {0} ödül var.
+HAFTA_YOLDA,Gemi yolda ya da limanda. Zamanında bitir: {0}
+HAFTA_BITTI,Bu haftanın gemisi tamam. Yenisi pazartesi gelir.
+BASARIM_BASLIK,Başarımlar
+BASARIM_YILDIZ,Yıldız {0}/{1}
+BASARIM_AL,Al {0}
+BILDIRIM_HAFTA_HAZIR,Haftanın gemisi hazır. Hedefler sayfasından çağır.
+BILDIRIM_HAFTA_YOLDA,Haftanın gemisi yola çıktı
+BILDIRIM_HAFTA_KACTI,"Haftanın gemisi beklemekten vazgeçti, ödül gitti"
+BILDIRIM_HAFTA_BITTI,Haftanın gemisi tamam: {0} ödül
+BILDIRIM_GUNLUK,Günlük görev tamam: {1}
+BILDIRIM_GUNLUK_HEPSI,Bugünün üç görevi de bitti: {0} ek ödül
+OZEL_GEMI,HAFTANIN GEMİSİ
+GN_GEMI,{0} gemi boşalt
+GN_ZAMANINDA,{0} gemiyi zamanında bitir
+GN_GELIR,{0} dolar kazan
+GN_TON,{0} ton yük boşalt
+GN_KAMYON,{0} kamyon yükle
+GN_GELISTIR,{0} geliştirme yap
+GN_SOZLESME,{0} sözleşme tamamla
+GN_OLAY,{0} liman olayı çöz
+GN_KUTU,{0} konteyner indir
+GN_KGEMI,{0} konteyner gemisi bitir
+GN_TANKER,{0} tanker gemisi bitir
+GN_DEV,{0} dev gemi bitir
+BS_GEMI,{0} gemi boşalt
+BS_ZAMANINDA,{0} gemiyi zamanında bitir
+BS_TON,{0} ton yük boşalt
+BS_GELIR,Toplam {0} dolar kazan
+BS_SEVIYE,Seviye {0} ol
+BS_BOLGE,{0} yeni bölge aç
+BS_GELISTIRME,{0} geliştirme yap
+BS_SOZLESME,{0} sözleşme tamamla
+BS_OLAY,{0} liman olayı çöz
+BS_GOREV,{0} günlük görev bitir
+BS_EKIP,Bir çalışanı zeka {0} yap
+BS_KUTU,{0} konteyner indir
+BS_TANKER,{0} tanker gemisi bitir
+BS_HAFTA,{0} haftanın gemisi bitir
+BS_DEV,{0} dev gemi bitir
+DEVIR_BASLIK,Limanı devret
+DEVIR_DUGME,Devret ve Yeni Ülkede Başla
+DEVIR_KILITLI,Seviye {0} olunca limanını devredip kalıcı bonusla yeni bir ülkede başlayabilirsin.
+DEVIR_HAZIR,Limanını devredebilirsin: {0} bonus puanı. Yeni limanda baştan başlarsın ama bonus hep kalır.
+DEVIR_BONUS,"Kalıcı bonusların: gelir +%{0}, deneyim +%{1}, geliştirme -%{2}"
+DEVIR_SOR,Kalıcı bonusunu seç. Bütün limanlarında geçerli olur.
+DEVIR_EMIN,Emin misin?
+DEVIR_EMIN_A,"{0} devredilecek: parası, yapıları ve seviyesi sıfırlanır. Bu geri alınamaz."
+DEVIR_EVET,Devret
+DEVIR_YAZILAMADI,"Bonus kaydedilemedi, liman devredilmedi. Telefonda yer aç ve tekrar dene."
+DV_GELIR,Gelir +%{0}
+DV_XP,Deneyim +%{0}
+DV_INDIRIM,Geliştirme ücreti -%{0}
+OLAY_GOR,Göster
+OLAY_DURDU,durdu
+OLAY_EKIP,Seçmezsen Teknik Şef karar verecek.
+OLAY_ARIZA,Vinç arızası
+OLAY_ARIZA_A,"Rıhtım {1} vinci bozuldu, {0} bekliyor."
+OLAY_ARIZA_S,Rıhtım {1} vinci onarılıyor.
+OLAY_ARIZA_0,Dış servis: hızlı {0}
+OLAY_ARIZA_1,Kendi ekibin: yavaş {0}
+OLAY_GUMRUK,Gümrük kontrolü
+OLAY_GUMRUK_A,Müfettişler {0} gemisini incelemek istiyor.
+OLAY_GUMRUK_S,"{0} kontrol ediliyor, boşaltma durdu."
+OLAY_GUMRUK_0,Müşavir tut: hızlı {0}
+OLAY_GUMRUK_1,Kontrolü bekle: ceza çıkabilir
+OLAY_FIRTINA,Fırtına
+OLAY_FIRTINA_A,Sert rüzgar geliyor. Vinçleri bağla ya da riske girip çalış.
+OLAY_FIRTINA_S,Fırtına sürüyor.
+OLAY_FIRTINA_0,Vinçleri bağla: iş durur
+OLAY_FIRTINA_1,Çalış: hasar olabilir
+OLAY_FIRSAT,Alıcı teklifi
+OLAY_FIRSAT_A,Bir alıcı {2} için piyasanın %18 üstünde fiyat veriyor.
+OLAY_FIRSAT_S,Satış sürüyor.
+OLAY_FIRSAT_0,Kabul et ve sat
+OLAY_FIRSAT_1,Depoda tut
+OLAY_GREV,Grev uyarısı
+OLAY_GREV_A,"İşçiler zam istiyor, anlaşma olmazsa iş yavaşlar."
+OLAY_GREV_S,"Grev var, liman yavaş çalışıyor."
+OLAY_GREV_0,Zammı ver {0}
+OLAY_GREV_1,Pazarlık et {0}
+BILDIRIM_ARIZA_0,"Dış servis yolda, Rıhtım {0} az sonra çalışır"
+BILDIRIM_ARIZA_1,Kendi ekibin Rıhtım {0} vincini onarıyor
+BILDIRIM_GUMRUK_0,Gümrük müşaviri işlemi hızlandırdı
+BILDIRIM_GUMRUK_1,"Kontrol başladı, evraklar temiz"
+BILDIRIM_GUMRUK_CEZA,"Kontrolde eksik evrak çıktı, ceza yazıldı"
+BILDIRIM_FIRTINA_0,"Vinçler bağlandı, fırtınanın geçmesi bekleniyor"
+BILDIRIM_FIRTINA_1,Fırtınada çalışma sürüyor
+BILDIRIM_FIRTINA_HASAR,Fırtına vince zarar verdi: {0}
+BILDIRIM_FIRTINA_BITTI,Fırtına geçti
+BILDIRIM_FIRSAT_0,Teklif kabul: {0} yüksek fiyattan satılıyor
+BILDIRIM_FIRSAT_1,Teklif geri çevrildi
+BILDIRIM_GREV_0,"Zam verildi, iş sürüyor"
+BILDIRIM_GREV_ANLASMA,"Pazarlık tuttu, grev olmadı"
+BILDIRIM_GREV_BASLADI,"Pazarlık tutmadı, grev başladı"
+BILDIRIM_GREV_BITTI,Grev bitti
+BILDIRIM_OLAY_DEVAM,Rıhtım {0} yeniden çalışıyor
+BILDIRIM_OLAY_GEC,"{0}: karar verilmedi, iş oluruna bırakıldı"
+BILDIRIM_DEV_GELIYOR,"Dev gemi geliyor: {0}, {1}"
+BILDIRIM_YIGIN_DOLU,"Derin su yığınları doldu, boşaltma durdu"
+BILDIRIM_TOZ_CEZA,Kömür tozu şikayeti: {0} ceza. Sulamayı aç
+GL_DERIN,Derin Su Rıhtımı
+GL_DVINC,Dev Köprü Vinçler
+GL_DBANT,Fabrika Bandı
+GL_DYIGIN,Yığın Sahası
+ETKI_ACIK,Terminal
+ETKI_YIGIN,Yığın sayısı
+ETKI_YIGIN_TON,Yığın başına
+GEREK_DERIN,Derin su rıhtımı gerek
+ACIKLAMA_DERIN,"İki köprü vinci, yığın sahası ve fabrikaya giden bant. Dev gemilerle kömür, demir ve bakır cevheri gelir, bantla fabrikaya satılır. Dikkat: sulama kapalıysa toz cezası gelir."
+YUK_KOMUR,Kömür
+YUK_CEVHER,Demir cevheri
+YUK_BAKIR,Bakır cevheri
+YIGIN,Yığın {0}
+YIGIN_OZET,Derin su yığınları: {0} / {1} t
+FABRIKA_BANDI,Fabrika bandı
+TOZ,Toz
+SULAMA_ACIK,Sulama: Açık
+SULAMA_KAPALI,Sulama: Kapalı
+SULAMA_ACIK_A,"Yığınlar sulanıyor: ton başına su parası ödersin, toz kalkmaz."
+SULAMA_KAPALI_A,Sulama kapalı: su parası yok ama toz birikir. Dolunca {0} ceza gelir.
+KASA_DERIN,Derin su satışı
+KASA_OLAY,Olay ve ekip hatası
+AC_DERIN,"Derin su rıhtımı: dev gemiler, kömür ve cevher"
+AC_DVINC,Dev köprü vinçleri geliştirmesi
+AC_DEVIR,"Limanı devret, kalıcı bonusla yeni ülkede başla"
+AC_DBANT,Hızlı fabrika bandı
+AC_DYIGIN,3. yığın sahası
+AC_BAKIR,Yeni yük: bakır cevheri
+AC_DVINC2,58 tonluk kepçeler
+AC_DBANT2,Daha geniş fabrika bandı
+AC_DYIGIN2,4. yığın sahası
+AC_DVINC3,70 tonluk kepçeler
+AC_DBANT3,En hızlı fabrika bandı
+AC_DYIGIN3,En büyük yığınlar
+AC_DVINC4,84 tonluk kepçeler
+AC_EFSANE,Efsane liman ustası
+TB_GUNLUK,Yeni günlük görevler geldi. Ödülleri kaçırma
+TB_HAFTA,Haftanın büyük gemisi geldi. Çağır ve ödülü al
+TB_HAFTA_BEKLIYOR,Haftanın gemisi hâlâ seni bekliyor
+TB_EGITIM,"{0} eğitimini bitirdi, daha az hata yapacak"
+TB_OLAY,{0}: kararını bekliyor
+TB_DON_1,"Gemiler limanda sıra bekliyor, kaptanlar seni soruyor"
+TB_DON_3,"Limanın üç gündür ustasız. Kasadaki geliri al, bir gemi yanaştır"
+TB_DON_7,Bir hafta oldu. Yeni haftanın gemisi ve günlük ödüller seni bekliyor
+AC_USTA,Dev gemilere bir seviye kaldı

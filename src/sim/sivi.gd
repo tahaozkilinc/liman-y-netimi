@@ -277,7 +277,7 @@ func _boru(dt: float, sim: LimanSim) -> void:
 		# kimse ilgilenmedi: cevre ekibi vanayi kapatir, ceza keser
 		if not sim.uzakta:
 			var c := -sim._isle("ceza", -float(s["ceza"]))
-			sim.itibar = clampf(sim.itibar + float(s["itibar"]), 0.0, 100.0)
+			sim.itibar_degis(float(s["itibar"]))
 			sim.bildirim.emit("BILDIRIM_CEVRE_CEZA", ["$" + Tema.sayi(c)], "kotu")
 		onar(sim)
 

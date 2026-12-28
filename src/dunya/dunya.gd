@@ -16,6 +16,7 @@ var vinc2: Vinc2Gorsel
 var vinc_b: VincGorsel        ## 1. rihtimin ikinci vinci
 var kont: KonteynerGorsel     ## konteyner terminali; kurulunca olusur
 var sivi: SiviGorsel          ## sivi terminali
+var derin: DerinGorsel        ## derin su rihtimi
 var ray: DemiryoluGorsel      ## demiryolu istasyonu
 var bant: BantGorsel
 var silo: SiloGorsel
@@ -250,6 +251,10 @@ func _dolu_kur(id: String) -> void:
 		ray = DemiryoluGorsel.new()
 		k.add_child(ray)
 		ray.kur(sim)
+	elif id == "derin_su":
+		derin = DerinGorsel.new()
+		k.add_child(derin)
+		derin.kur(sim)
 	elif id == "rihtim2":
 		vinc2 = Vinc2Gorsel.new()
 		k.add_child(vinc2)
@@ -266,16 +271,16 @@ func _dolu_kur(id: String) -> void:
 
 ## Benzetimdeki kurulu/insaat durumunu sahneye yansitir; degisiklik yoksa hicbir sey yapmaz.
 func _yapilar() -> void:
-	var iz := "%s|%s%s%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.konteyner.acik, sim.sivi.acik, sim.demiryolu.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
+	var iz := "%s|%s%s%s%s%s|%d|%d" % [sim.gl.insaat.keys(), sim.iskeleler[1].acik, sim.konteyner.acik, sim.sivi.acik, sim.demiryolu.acik, sim.derin.acik, sim.silolar.size() + 10 * sim.hatlar[0].agiz, sim.gl.seviye["mudur"]]
 	if iz == _yapi_iz:
 		return
 	_yapi_iz = iz
-	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik, "sivi": sim.sivi.acik, "demiryolu": sim.demiryolu.acik}
+	var acik := {"dokme": true, "rihtim2": sim.iskeleler[1].acik, "konteyner": sim.konteyner.acik, "sivi": sim.sivi.acik, "demiryolu": sim.demiryolu.acik, "derin_su": sim.derin.acik}
 	for id in _bolge:
 		var a: bool = acik.get(id, false)
 		if a and _bolge[id]["dolu"] == null:
 			_dolu_kur(id)
-		_bolge[id]["bos"].visible = not a and not sim.gl.insaat.has(id)
+		_bolge[id]["bos"].visible = not a and not sim.gl.insaat.has("derin" if id == "derin_su" else id)
 		if _bolge[id]["zemin"]:
 			_bolge[id]["zemin"].visible = not a
 	_ofis.visible = sim.gl.seviye["mudur"] > 0
@@ -303,10 +308,10 @@ func _gelisimler() -> void:
 		add_child(vinc_b)
 		vinc_b.kur(Veri.harita, Veri.yukler["misir"])
 		_gelisim.erase("vinc1")
-	for id in ["vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon"]:
+	for id in ["vinc1", "bant", "vinc2", "romorkor", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc"]:
 		var sv: int = sim.gl.seviye[id]
 		if _gelisim.get(id, -1) == sv or (id == "vinc2" and vinc2 == null) or (kont == null and id in ["sts", "istifci", "cekici", "kapi"]) \
-				or (sivi == null and id in ["pompa", "boru", "kamyon3"]) or (ray == null and id in ["lokomotif", "istasyon"]):
+				or (sivi == null and id in ["pompa", "boru", "kamyon3"]) or (ray == null and id in ["lokomotif", "istasyon"]) or (id == "dvinc" and derin == null):
 			continue
 		var yeni: bool = _gelisim.has(id)
 		_gelisim[id] = sv
@@ -332,6 +337,8 @@ func _gelisimler() -> void:
 				kont.gelisim(id, k, sv, yeni)
 			"pompa", "boru", "kamyon3":
 				sivi.gelisim(id, k, sv, yeni)
+			"dvinc":
+				derin.gelisim(k, sv + 1, yeni)
 			"lokomotif", "istasyon":
 				ray.gelisim(id, k, sv, yeni)
 
@@ -349,7 +356,7 @@ func _kurulu_haritasi(acik: Dictionary) -> void:
 		var z1 := int(ceilf((r[3] + pay - a[1]) / a[2] * n))
 		im.fill_rect(Rect2i(x0, z0, x1 - x0, z1 - z0), Color.BLACK)
 	for b in Veri.harita["bolgeler"]:
-		if not acik.get(b["id"], false) and not sim.gl.insaat.has(b["id"]):
+		if not acik.get(b["id"], false) and not sim.gl.insaat.has(b.get("gelistirme", "")):
 			for r in b["alan"]:
 				boya.call(r, 6.0)
 	var s: Dictionary = Veri.harita["silo"]
@@ -496,6 +503,8 @@ func guncelle(dt: float, sim_dt: float) -> void:
 		kont.guncelle(sim_dt)
 	if sivi:
 		sivi.guncelle(gemiler.get(sim.rihtimdaki_gemi(3).no) if sim.rihtimdaki_gemi(3) else null, sim_dt)
+	if derin:
+		derin.guncelle(gemiler.get(sim.rihtimdaki_gemi(4).no) if sim.rihtimdaki_gemi(4) else null, sim_dt)
 	if ray:
 		ray.guncelle(sim_dt)
 	_hava_guncelle(dt)
@@ -613,6 +622,8 @@ func vinc_yeri(n: int) -> Vector3:
 		return kont.vinc_yeri()
 	if n == 3:
 		return Vector3(-140, 0, -112)
+	if n == 4 and derin:
+		return derin.vinc_yeri()
 	return vinc.position if n == 0 or vinc2 == null else vinc2.merkez()
 
 
@@ -677,6 +688,12 @@ func sec(ekran: Vector2) -> Dictionary:
 		if not sim.sivi.sizinti.is_empty():
 			var sy: Array = st["sizinti"][sim.sivi.sizinti["yer"]]
 			aday.append([Vector3(sy[0], 0, sy[2]), Vector3(sy[0], 6, sy[2]), 9.0, {"tur": "sivi", "no": -1}, 0.4])
+	if derin:
+		for n in derin.vincler():
+			var vz: float = n.position.z
+			aday.append([Vector3(180, 31, vz), Vector3(230, 31, vz), 8.0, {"tur": "vinc", "no": 4}, 0.9])
+			aday.append([Vector3(210, 5, vz), Vector3(210, 26, vz), 8.0, {"tur": "vinc", "no": 4}, 0.9])
+		aday.append([Vector3(262, 4, -250), Vector3(262, 4, -190), 24.0, {"tur": "derin"}, 1.1])
 	if ray:
 		for t in ["kutu", "sivi"]:
 			var kt: Dictionary = sim.demiryolu.katar[t]

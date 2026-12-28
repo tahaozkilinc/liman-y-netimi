@@ -5,6 +5,7 @@ extends RefCounted
 var liste: Array = []
 var tanim := {}         ## id -> tanim
 var seviye := {}        ## id -> kurulu seviye
+var indirim := 0.0      ## kalici bonus: maliyetlerden dusulur
 var insaat := {}        ## id -> {"t", "sure"}
 
 
@@ -28,7 +29,13 @@ func gorunum(id: String) -> int:
 ## Siradaki seviyenin verisi; son seviyedeyse bos sozluk.
 func sonraki(id: String) -> Dictionary:
 	var s: Array = tanim[id]["seviyeler"]
-	return s[seviye[id] + 1] if seviye[id] + 1 < s.size() else {}
+	if seviye[id] + 1 >= s.size():
+		return {}
+	if indirim <= 0.0:
+		return s[seviye[id] + 1]
+	var q: Dictionary = s[seviye[id] + 1].duplicate()
+	q["maliyet"] = roundf(float(q["maliyet"]) * (1.0 - indirim) / 100.0) * 100.0
+	return q
 
 
 func gerek_tamam(id: String) -> bool:

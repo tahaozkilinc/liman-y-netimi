@@ -1670,3 +1670,106 @@ def yamac_evi(tip, rng):
     m.kutu(0, -5, 0, w, 5 + k * 3.0, d, 'konut', c[tip % 7], doseme=(3.6, 3.0), ust='bitum', ust_renk=rgb('d9cdbd'))
     m.kutu(w * 0.2, k * 3.0, 0, w * 0.45, 2.6, d * 0.6, 'konut2', c[(tip + 3) % 7], doseme=(3.6, 3.0), ust_renk=rgb('c8694a'))
     return m
+
+
+# -- derin su rihtimi ---------------------------------------------------------------
+DEV_L, DEV_B, DEV_D = 165.0, 27.0, 9.5
+DEV_AMBAR = (48.75, 35.25, 21.75, 8.25, -5.25, -18.75)      # harita.json derin.ambar_z +- 6.75
+DEV_YG, DEV_YU = 7.6, 4.7
+
+
+def dev_gemi(renk, guverte, baca, serit):
+    """Alti acik ambarli dev dokme gemisi; vinci yoktur, yuku rihtim vincleri bosaltir."""
+    m = Ag()
+    D = DEV_D
+    dl = [(z - DEV_YU, z + DEV_YU, DEV_YG) for z in DEV_AMBAR]
+    tekne(m, DEV_L, DEV_B, D, renk, rgb('8f3a2c'), delikler=dl, guverte_renk=guverte, bas=0.17, burun=0.04)
+    r = tuple(k * 0.9 for k in guverte)
+    ic = rgb('7a5446')
+    for z in DEV_AMBAR:
+        w, u, h = DEV_YG, DEV_YU, 1.7
+        for s in (1, -1):
+            m.kutu(s * (w + 0.25), D, z, 0.5, h, 2 * u + 1.0, 'metal', r)
+            m.kutu(0, D, z + s * (u + 0.25), 2 * w, h, 0.5, 'metal', r)
+            for q in np.linspace(-u + 0.8, u - 0.8, 4):
+                m.kutu(s * (w + 0.75), D, z + q, 0.5, h - 0.2, 0.3, 'duz', r)
+            # yana kayan kapaklarin raylari
+            for q in (-u * 0.7, u * 0.7):
+                m.kutu(s * (w + 3.0), D, z + q, 5.0, h - 0.15, 0.35, 'duz', r)
+        yb, yt = 2.9, D + h
+        m.dortgen((-w, yb, z - u), (w, yb, z - u), (w, yt, z - u), (-w, yt, z - u), 'vagon', ic, 4, 2)
+        m.dortgen((w, yb, z + u), (-w, yb, z + u), (-w, yt, z + u), (w, yt, z + u), 'vagon', ic, 4, 2)
+        m.dortgen((-w, yb, z + u), (-w, yb, z - u), (-w, yt, z - u), (-w, yt, z + u), 'vagon', ic, 3, 2)
+        m.dortgen((w, yb, z - u), (w, yb, z + u), (w, yt, z + u), (w, yt, z - u), 'vagon', ic, 3, 2)
+        m.dortgen((-w, yb, z + u), (w, yb, z + u), (w, yb, z - u), (-w, yb, z - u), 'guverte', ic, 3, 2)
+    # yedinci ambar kapali
+    m.kutu(0, D, -32.25, 2 * DEV_YG + 1, 1.7, 2 * DEV_YU + 1, 'metal', r)
+    m.pahli_kutu(0, D + 1.7, -32.25, 2 * DEV_YG + 1.4, 0.8, 2 * DEV_YU + 1.2, 0.2, 'metal', guverte, 'ambar_kapak')
+    ust_yapi(m, -58.0, DEV_B * 0.86, D, kat=5, uz=13.0, baca=baca, tabaka=3.0, kopru=1.16)
+    bas_donanim(m, DEV_L, DEV_B * 0.8, D)
+    for s in (1, -1):
+        m.korkuluk([(s * 13.0, D, -46), (s * 13.0, D, 50)], 1.1, rgb('d9d4c6'), 5.0, 0.1)
+        for z in (-46, 1.5, 42):
+            m.kutu(s * 11.2, D, z, 1.4, 1.1, 1.6, 'metal', GRI)
+    # bordada marka seridi
+    for s in (1, -1):
+        m.kutu(s * (DEV_B / 2 - 0.02), D * 0.62, 0, 0.16, 1.1, 78, 'duz', serit)
+    m.silindir((0, -1.4, DEV_L / 2 - 9), (0, -1.4, DEV_L / 2 - 1.5), 2.4, 1.0, 8, renk=rgb('8f3a2c'))
+    return m
+
+
+def dev_kapak(renk):
+    """Yana kayan yarim kapak: +x yanina acilir; orijin ambar ortasi, mezarna ustu."""
+    m = Ag()
+    w, u = DEV_YG, DEV_YU
+    m.pahli_kutu(w / 2 + 0.2, 0, 0, w + 0.35, 0.8, 2 * u + 1.0, 0.18, 'metal', renk, 'ambar_kapak')
+    return m
+
+
+def dev_vinc(k):
+    """Derin su rihtiminin kopru vinci; yerel +x deniz, ray araligi 20."""
+    renk = (rgb('c8482e'), rgb('e0a020'), rgb('f1efe8'))[k]
+    ikinci = (rgb('f1efe8'), rgb('23415f'), rgb('1f7fb8'))[k]
+    olc = (1.0, 1.12, 1.26)[k]
+    m = rihtim_vinci(-4, -24, 11.0, 31.0, 31.0, (-34.0, -36.0, -38.0)[k], (48.0, 51.0, 56.0)[k], renk, bunker=False, ev=ikinci, olc=olc)
+    # bosaltma hunisi ve altindaki banda inen agiz
+    cx = -14.5
+    for (sx, sz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        def kose(w, y, t):
+            return (cx + sx * w + sz * t * w, y, sz * w - sx * t * w)
+        for a0, a1, y0, y1 in ((1.2, 5.0, 5.4, 13.0), (5.0, 5.3, 13.0, 15.6)):
+            m.dortgen(kose(a0, y0, -1), kose(a0, y0, 1), kose(a1, y1, 1), kose(a1, y1, -1), 'metal', ikinci)
+            m.dortgen(kose(a0 - 0.12, y0, 1), kose(a0 - 0.12, y0, -1), kose(a1 - 0.12, y1, -1), kose(a1 - 0.12, y1, 1), 'metal', rgb('8a7a55'))
+        m.cubuk(kose(5.3, 15.6, -1), kose(5.3, 15.6, 1), 0.45, renk=SARI)
+    for s in (1, -1):
+        m.cubuk((-4, 12.8, s * 5.2), (-24, 12.8, s * 5.2), 0.8, renk=renk)
+    m.silindir((cx, 4.0, 0), (cx, 5.6, 0), 1.1, 1.1, 8, renk=GRI)
+    for s in (1, -1):
+        for x in ((-12, 6, 20) if k else (6,)):
+            m.kutu(x, 29.0, s * 3.7, 1.4, 0.5, 1.0, 'far', (1, 0.97, 0.85), alt=True)
+        if k == 2:
+            m.kafes((-34, 33.8, s * 2.6), (28, 33.8, s * 2.6), 1.1, 1.6, 14, renk, 0.26, 0.15)
+    return m
+
+
+def dev_istif():
+    """Yigma makinesi: raylar uzerinde yurur, kolu +x yonunde yiginlarin ustune uzanir."""
+    m = Ag()
+    r, y = rgb('2f74b8'), SARI
+    for s in (1, -1):
+        for z in (-3.4, 3.4):
+            m.kutu(s * 2.9, 0.3, z, 1.2, 1.1, 2.4, 'duz', KOYU)
+        m.kutu(s * 2.9, 1.3, 0, 1.2, 1.0, 9.0, 'metal', r)
+        for z in (-3.6, 3.6):
+            m.cubuk((s * 2.9, 2.2, z), (s * 1.6, 9.0, z * 0.5), 0.7, renk=r, bolge='metal')
+    m.kutu(0, 9.0, 0, 4.6, 1.2, 5.2, 'metal', r)
+    m.kutu(-2.6, 10.2, 0, 7.0, 2.2, 3.6, 'panel', BEYAZ, ust_renk=r)
+    m.kutu(1.2, 10.2, 3.0, 2.2, 2.3, 2.0, 'kabin_cam', BEYAZ)
+    m.kutu(-7.5, 10.4, 0, 3.4, 2.6, 4.4, 'duz', GRI)
+    m.kafes((-6, 10.9, 0), (31.5, 13.6, 0), 2.2, 1.7, 13, r, 0.26, 0.15)
+    m.dortgen((31.5, 14.6, 0.8), (31.5, 14.6, -0.8), (-1.0, 12.3, -0.8), (-1.0, 12.3, 0.8), 'duz', rgb('2a2a2c'))
+    m.cubuk((0, 10.2, 0), (0, 19.0, 0), 0.7, renk=y, bolge='metal')
+    for h in (29.0, 15.0, -6.5):
+        m.cubuk((0, 18.8, 0), (h, 13.8 if h > 0 else 12.6, 0), 0.2, renk=y, uc=False)
+    m.kutu(31.7, 12.4, 0, 1.4, 1.9, 1.8, 'metal', y, alt=True)
+    return m

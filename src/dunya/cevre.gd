@@ -119,7 +119,7 @@ func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) ->
 	# dokme ve konteyner gemilerinin iki romorkoru; tanker rihtiminin kendi romorkoru
 	var bati: Array = _h["rihtim_kenar"]
 	var a0: Array = _h["romorkor_sivi"]["alan"]
-	_romorkorler(gorseller, sim_dt, [0, 1], Rect2(bati[0] + 0.8, -340.0, bati[1] - bati[0] - 1.6, 339.2))
+	_romorkorler(gorseller, sim_dt, [0, 1], Rect2(bati[0] + 0.8, -340.0, bati[1] - bati[0] - 3.6, 339.2))
 	if _rom[2]["n"].visible:
 		_romorkorler(gorseller, sim_dt, [2], Rect2(a0[0], a0[1], a0[2] - a0[0], a0[3] - a0[1]))
 	for a in _isci:
@@ -174,8 +174,10 @@ func _serit(g: GemiGorsel, rihtim: int) -> Dictionary:
 			r = r.expand(Vector2(g.position.x, 0.0))
 		3:
 			r = r.expand(Vector2(-150.0, g.position.z))
+		4:
+			r = r.expand(Vector2(kenar[1] - 2.0, g.position.z))
 	var k := DenizYolu.kutu(r.get_center(), 0.0, r.size.x * 0.5, r.size.y * 0.5)
-	k["acik"] = [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.LEFT][rihtim]
+	k["acik"] = [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.LEFT, Vector2.LEFT][rihtim]
 	return k
 
 
@@ -197,15 +199,19 @@ func _romorkorler(gorseller: Dictionary, dt: float, ekip: Array, su: Rect2) -> v
 			continue
 		var it := gm.durum == Gemi.Durum.YANASMA
 		var cek := gm.durum == Gemi.Durum.AYRILMA and not gm.kacti and gm.ilerleme() < (0.4 if tanker else 0.62)
-		var kars := gm.durum == Gemi.Durum.GIRIS and gm.ilerleme() > 0.55 and not tanker and not gm.konteyner()
+		if gm.dev():
+			# dev gemi acikta kendi gider; romorkorler yalniz rihtim onunde calisir
+			it = it and gm.ilerleme() > 0.62
+			cek = cek and gm.ilerleme() < 0.25
+		var kars := gm.durum == Gemi.Durum.GIRIS and gm.ilerleme() > 0.55 and not tanker and gm.dokme()
 		if it or cek:
 			serit = _serit(g, gm.rihtim)
 		if it or cek or (kars and not esas):
 			esas = esas or not kars
 			# 2. rihtimda ve tanker rihtiminda acik su geminin diger yaninda
-			var yan := -1.0 if (gm.rihtim == 1 or gm.rihtim == 3) and not kars else 1.0
+			var yan := -1.0 if gm.rihtim in [1, 3, 4] and not kars else 1.0
 			for i: int in ekip:
-				var z: float = g.yari.y * (0.12 if tanker else (0.59 if i == 0 else -0.59))
+				var z: float = g.yari.y * (0.12 if tanker else (0.59 if i == 0 else -0.59) * (0.6 if gm.dev() else 1.0))
 				# arada gozle gorulur su kalir; geminin yukunu halat tasir
 				var x: float = g.yari.x + (PAY_ARKA if yan * _arka < 0.0 else PAY) + yari.y
 				var aci := -90.0
@@ -352,7 +358,7 @@ func _halat(r: Dictionary, g: GemiGorsel, olc: float) -> void:
 	var y := g.to_local(n.global_position)
 	var bas := n.to_global(Vector3(0, 3.0, 9.4) * olc)
 	var kic := n.to_global(Vector3(0, 3.0, -9.4) * olc)
-	var borda := g.to_global(Vector3(signf(y.x) * (g.yari.x - 0.3), 6.6 if not g.gemi.konteyner() else 5.4, clampf(y.z, 8.0 - g.yari.y, g.yari.y - 14.0)))
+	var borda := g.to_global(Vector3(signf(y.x) * (g.yari.x - 0.3), 9.6 if g.gemi.dev() else 6.6 if not g.gemi.konteyner() else 5.4, clampf(y.z, 8.0 - g.yari.y, g.yari.y - 14.0)))
 	var u := bas if bas.distance_to(borda) < kic.distance_to(borda) else kic
 	var d := borda - u
 	if d.length() > 17.0 or absf(y.x) < g.yari.x + 1.0:

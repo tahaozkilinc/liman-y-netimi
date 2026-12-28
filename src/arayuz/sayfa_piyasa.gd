@@ -119,13 +119,15 @@ func _tazele() -> void:
 	_ozet.text = tr("KIRA_OZET").format([Tema.para(t * float(Veri.piyasa["kira_ton_gun"]))])
 	if sim.sivi.acik:
 		_ozet.text += "\n" + tr("TANK_OZET").format([Tema.sayi(sim.sivi.ton()), Tema.sayi(sim.sivi.kapasite())])
+	if sim.derin.acik:
+		_ozet.text += "\n" + tr("YIGIN_OZET").format([Tema.sayi(sim.derin.ton()), Tema.sayi(sim.derin.kapasite())])
 	var sonraki := false
 	for id in _satir:
 		var s: Dictionary = _satir[id]
 		var sv := int(Veri.yukler[id]["sv"])
-		var acik: bool = sv <= sim.liman_seviyesi and (sim.sivi.acik or not Veri.yukler[id].get("sivi", false))
+		var acik: bool = sv <= sim.liman_seviyesi and (sim.sivi.acik or not Veri.yukler[id].get("sivi", false)) and (sim.derin.acik or not Veri.yukler[id].get("derin", false))
 		s["dugmeler"].visible = acik
-		s["satir"].visible = acik or (not sonraki and not Veri.yukler[id].get("sivi", false))      # kilitlilerden yalniz siradaki
+		s["satir"].visible = acik or (not sonraki and not Veri.yukler[id].get("sivi", false) and not Veri.yukler[id].get("derin", false))      # kilitlilerden yalniz siradaki
 		sonraki = sonraki or not acik
 		if not acik:
 			s["stok"].text = "%s %d" % [tr("SEVIYE"), sv]

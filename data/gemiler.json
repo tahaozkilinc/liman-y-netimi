@@ -5,6 +5,8 @@
   "konteyner_adlar": ["MV Atlas Hattı", "MV Piri Reis", "MV Bosfor Ekspres", "MV Mavi Kuşak", "MV Truva", "MV Levant Yıldızı", "MV Barbaros", "MV Kuzey Hattı"],
   "sivi_modeller": ["gemi_tanker_a", "gemi_tanker_b"],
   "sivi_adlar": ["MT Altın Damla", "MT Zeytin Dalı", "MT Kehribar", "MT Göksu", "MT Marmara Yıldızı", "MT Bal Liman", "MT Deniz Feneri", "MT Kapıdağ"],
+  "dev_modeller": ["gemi_dev_a", "gemi_dev_b"],
+  "dev_adlar": ["MV Koca Yusuf", "MV Ağrı Dağı", "MV Okyanus Devi", "MV Demir Kale", "MV Erciyes", "MV Kaf Dağı", "MV Nemrut", "MV Uludağ"],
   "adlar": [
     "MV Karadeniz Yıldızı",
     "MV Anadolu Bereketi",

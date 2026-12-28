@@ -1,0 +1,12 @@
+{
+  "_aciklama": "Derin su rihtimi. gemi: dev geminin ortalama yuku = ton + ton_seviye x (liman seviyesi - sv), en cok azami. toz: sulama kapaliyken sinir_ton bosaltilinca ceza kesilir; ucret_ton sulamanin ton basina bedeli.",
+  "gemi": {"sv": 43, "ton": 4200, "ton_seviye": 420, "azami": 11000},
+  "gemi_ara_sn": 25,
+  "yanasma_c": 1.7,
+  "giris_c": 1.3,
+  "vinc": {"yuruyus": 3.0, "aralik": 17.0},
+  "bant": {"parti_ton": 120},
+  "ton_enerji": 9,
+  "toz": {"ucret_ton": 14, "sinir_ton": 9000, "ceza": 900000, "itibar": -5},
+  "tecrube_ton": 0.3
+}

@@ -14,10 +14,12 @@ var _kademe := 0            ## otomatik kalite: 0 en iyi
 var _olc_t := -3.0
 var _olc_n := 0
 var _kayit_t := 0.0
+var _gun_t := 0.0
 var _son_an := 0.0          ## son karenin duvar saati
 var _plan_an := -INF        ## bildirim planinin kuruldugu an
 var _bildirim_ayar := ""    ## "" sorulmadi, acik, kapali
 
+static var _limanlara := false  ## devirden sonra yeni liman secimi acilir
 static var _dogrudan := false   ## yeni oyundan sonra ana ekrana ugramadan baslar
 
 
@@ -36,6 +38,9 @@ func _ready() -> void:
 		sim.yukle(k["sim"])
 	elif Veri.liman_bilgi.has("basla"):
 		sim.hazir_baslat(Veri.liman_bilgi["basla"])
+	var bonus := Kayit.bonus_oku() if kayitli else {}
+	sim.bonus_ayarla(bonus, not k.has("sim"))
+	_gun_bak()
 	dunya = Dunya.new()
 	add_child(dunya)
 	dunya.kur(sim)
@@ -48,6 +53,7 @@ func _ready() -> void:
 	arayuz.hiz_degisti.connect(func(h: float) -> void: hiz = h)
 	arayuz.yeniden_baslat.connect(_bastan)
 	arayuz.kaydet_iste.connect(kaydet)
+	arayuz.devret.connect(_devret)
 	arayuz.ana_ekran_iste.connect(func() -> void:
 		kaydet()
 		arayuz.menu_ac(true))
@@ -80,6 +86,9 @@ func _ready() -> void:
 	_son_an = Time.get_unix_time_from_system()
 	if kayitli and not _dogrudan:
 		arayuz.menu_ac(k.has("sim"))
+		if _limanlara:
+			arayuz.limanlar.ac()
+	_limanlara = false
 	_dogrudan = false
 	if k.has("an"):
 		_kapaliyken(_son_an - float(k["an"]))
@@ -106,9 +115,35 @@ func _process(dt: float) -> void:
 	dunya.guncelle(dt, sdt)
 	arayuz.guncelle(dt)
 	ses.guncelle(dt, sdt)
+	_gun_t += dt
+	if _gun_t > 5.0:
+		_gun_bak()
 	_kayit_t += dt
 	if _kayit_t > float(Veri.denge["kayit_sn"]):
 		kaydet()
+
+
+## Gunluk gorevler ve haftanin gemisi telefonun yerel takvimiyle yenilenir.
+func _gun_bak() -> void:
+	_gun_t = 0.0
+	sim.hedef.gun_ayarla(int(Bildirimler.yerel_an() / 86400.0), sim)
+
+
+## Liman devredilir: kalici bonus yazilir, bu limanin kaydi silinir, yeni liman secimi acilir.
+func _devret(secim: String) -> void:
+	var p := sim.devir_puani()
+	if p <= 0:
+		return
+	var b := Kayit.bonus_oku()
+	b[secim] = int(b.get(secim, 0)) + p
+	b["devir"] = int(b.get("devir", 0)) + 1
+	if not Kayit.bonus_yaz(b):
+		arayuz.bildir(tr("DEVIR_YAZILAMADI"), "kotu")
+		return
+	Kayit.sil()
+	_limanlara = true
+	kayitli = false
+	get_tree().reload_current_scene()
 
 
 func _kapaliyken(sn: float) -> void:

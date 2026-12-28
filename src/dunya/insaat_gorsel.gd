@@ -2,7 +2,7 @@ class_name InsaatGorsel
 extends Node3D
 ## Suren bir insaatin sahnesi: kule vinci, iskele, alttan yukari yukselen yapi ve toz.
 
-const GENIS := ["rihtim2", "konteyner", "sivi", "demiryolu"]
+const GENIS := ["rihtim2", "konteyner", "sivi", "demiryolu", "derin"]
 
 var id := ""
 var _m: ShaderMaterial
@@ -71,6 +71,14 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 			Malzeme.ornek(Malzeme.aglar("sivi")["ray_vinci_0"], self, _m).position = Vector3(h["demiryolu"]["vinc"]["park"], 0, 0)
 			toz_en = Vector3(150, 0.5, 8)
 			merkez = Vector3(-20, 0, 111)
+		"derin":
+			Malzeme.ornek(Malzeme.aglar("bolge_derin_su")["bolge_derin_su"], self, _m)
+			for z in h["derin"]["vinc_z"]:
+				var o := Malzeme.ornek(Malzeme.aglar("derin")["govde_0"], self, _m)
+				o.position = Vector3(h["derin"]["kenar_x"], 0, z)
+				o.rotation.y = PI
+			toz_en = Vector3(46, 0.5, 40)
+			merkez = Vector3(248, 0, -220)
 		"sts2":
 			merkez = Vector3(h["konteyner"]["sts"]["park"][1], 0, 0)
 			_sts(merkez, sim.gl.gorunum("sts"))

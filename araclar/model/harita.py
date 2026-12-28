@@ -722,6 +722,87 @@ def mudur_ofisi():
     return m
 
 
+def bolge_derin():
+    """Derin su rihtimi: raylar, bantlar, acik yiginlar ve tepedeki fabrikaya giden uzun bant.
+    Vincler, yigma makinesi ve mal oyunda ayrica cizilir."""
+    bolge('derin_su')
+    m = Ag()
+    q = H['derin']
+    kx, bx = q['kenar_x'], q['bunker_x']
+    ist, tb = q['istif_x'], q['bant_x']
+    r, bet = rgb('2f74b8'), rgb('a9a498')
+    for z in np.arange(-260, -178, 9.0):
+        m.kutu(kx - 0.4, -2.2, z, 0.8, 2.0, 2.0, 'lastik')
+        M.baba(m, kx + 1.5, z + 4)
+    # ray hatlari
+    for x in (*q['ray_x'], ist - 2.9, ist + 2.9):
+        m.kutu(x, 0, -220, 0.9, 0.09, 87, 'duz', bet)
+        m.kutu(x, 0.09, -220, 0.16, 0.14, 87, 'duz', rgb('6b6f75'))
+    # rihtim bandi: vinc hunilerinin altinda, ucunda yer alti galerisine iner
+    for s in (1, -1):
+        m.cubuk((bx + s * 1.05, 2.5, -177.5), (bx + s * 1.05, 2.5, -263), 0.22, 0.6, r, 'metal')
+    for z in np.arange(-178, -262, -7):
+        for s in (1, -1):
+            m.cubuk((bx + s * 1.1, 0, z), (bx + s * 1.0, 2.4, z), 0.26, renk=r, uc=False)
+    m.kutu(bx, 0, -262.6, 3.4, 3.8, 2.6, 'panel', M.SARI)
+    m.kutu((bx + ist) / 2, 0, -262.8, ist - bx - 2, 0.14, 2.4, 'izgara', M.GRI)
+    # yigma bandi: yer altindan cikar, makinenin altinda yatak boyunca gider
+    m.kutu(ist, 0, -262.6, 3.2, 3.0, 2.2, 'panel', M.SARI)
+    for s in (1, -1):
+        m.cubuk((ist + s * 0.95, 1.5, -177.5), (ist + s * 0.95, 1.5, -262), 0.2, 0.5, r, 'metal')
+    # yigin yataklari ve aralarindaki duvarlar
+    (yx, _), (a, b) = q['yigin'][0], q['yigin_boy']
+    for i, (x, z) in enumerate(q['yigin']):
+        m.kutu(x, 0, z, 2 * a + 2, 0.06, 2 * b + 1.6, 'duz', rgb('7d776c'))
+        for s in (1, -1):
+            m.silindir((x + s * (a + 2.4), 0, z + b + 1.1), (x + s * (a + 2.4), 4.6, z + b + 1.1), 0.16, 0.16, 6, renk=r)
+            m.silindir((x + s * (a + 2.4), 4.6, z + b + 1.1), (x + s * (a + 0.6), 5.3, z + b + 1.1), 0.22, 0.12, 6, renk=M.SARI)
+    for i in range(3):
+        z = (q['yigin'][i][1] + q['yigin'][i + 1][1]) / 2
+        for x in np.arange(yx - a + 1.4, yx + a, 2.9):
+            m.kutu(x, 0, z, 2.8, 1.5, 0.9, 'duz', rgb('b9b3a6'))
+    # toplama bandi ve fabrikaya giden yuksek bant
+    for s in (1, -1):
+        m.cubuk((tb + s * 1.0, 1.6, -258), (tb + s * 1.0, 1.6, -182), 0.22, 0.6, r, 'metal')
+    for z in np.arange(-256, -183, 6):
+        m.kutu(tb, 0, z, 1.6, 1.3, 0.5, 'duz', bet)
+    m.kutu(tb, 0, -220, 7.0, 7.4, 8.0, 'panel', rgb('dfd7c6'), ust='sac', ust_renk=r)
+    yol3 = [v3(tb + 2, 6.4, -220), v3(306, 15.6, -220), v3(384, 17.0, -220)]
+    for A, B in zip(yol3[:-1], yol3[1:]):
+        n = max(2, int(np.linalg.norm(B - A) / 6))
+        for s in (1, -1):
+            o = v3(0, 0, s * 1.5)
+            m.cubuk(A + o, B + o, 0.35, 0.55, r, 'metal')
+            m.cubuk(A + o + v3(0, 2.4, 0), B + o + v3(0, 2.4, 0), 0.24, renk=r, uc=False)
+            for i in range(n):
+                p, u = A + (B - A) * i / n, A + (B - A) * (i + 1) / n
+                m.cubuk(p + o + v3(0, 2.4 * (i % 2), 0), u + o + v3(0, 2.4 * ((i + 1) % 2), 0), 0.17, renk=r, uc=False)
+        # kapali catisi: mal yagmurdan korunur
+        for (z0, h0, z1, h1) in ((1.7, 2.4, 0.8, 3.2), (0.8, 3.2, -0.8, 3.2), (-0.8, 3.2, -1.7, 2.4)):
+            m.dortgen(A + v3(0, h0, z0), B + v3(0, h0, z0), B + v3(0, h1, z1), A + v3(0, h1, z1), 'sac', rgb('d8d3c6'), n, 1)
+        m.dortgen(B + v3(0, -0.3, 1.4), A + v3(0, -0.3, 1.4), A + v3(0, -0.3, -1.4), B + v3(0, -0.3, -1.4), 'izgara', M.GRI, n, 1)
+    for x in (303, 334, 352, 370):
+        yy = 15.2 + max(0, x - 306) * 0.018 - max(0, 306 - x) * 0.7
+        for s in (1, -1):
+            m.cubuk((x, 0, -220 + s * 2.6), (x, yy, -220 + s * 1.5), 0.55, renk=r)
+        for h in (0.35, 0.7):
+            m.cubuk((x, yy * h, -222.3), (x, yy * h, -217.7), 0.3, renk=r)
+    # tepenin eteginde fabrika
+    m.kutu(393, -1, -220, 20, 21, 26, 'panel', rgb('cfc8b8'), ust='sac', ust_renk=rgb('8c97a0'))
+    m.kutu(393, 20, -226, 12, 7, 10, 'panel', rgb('dfd7c6'), ust='sac', ust_renk=r)
+    m.kutu(393, 13, -220, 20.3, 1.4, 26.3, 'duz', r)
+    for z in (-229, -213):
+        m.silindir((408, 0, z), (408, 30, z), 1.7, 1.3, 10, renk=rgb('d8d3c6'))
+        m.silindir((408, 26, z), (408, 28.4, z), 1.42, 1.38, 10, renk=M.KIRMIZI)
+    # su tankerleri, bakim binasi, isiklar
+    m.ekle(M.kantar_kulubesi(), (226, 0, -180), 90)
+    m.silindir((282, 0, -180.5), (282, 5.0, -180.5), 2.6, 2.6, 14, renk=rgb('dfe6e8'))
+    m.silindir((282, 5.0, -180.5), (282, 5.9, -180.5), 2.7, 0.6, 14, renk=r)
+    for (x, z) in ((222.8, -177.8), (227.0, -260.6), (296.5, -186), (296.5, -254)):
+        projektor_koy(m, x, z)
+    return m
+
+
 def bolge_kuzey():
     bolge('kuzey')
     rng = np.random.default_rng(7)
@@ -1077,7 +1158,7 @@ def sehir():
             guney2.ekle(ev, (x, 0, z + (6 if x == 386 else 0)), 90)
     for i in range(210):
         x, z = 352 + rng.random() * (250 if i > 80 else 60), (-230 + rng.random() * 370) if i <= 80 else (64 + rng.random() * 80)
-        if yol.buffer(4).contains(Point(x, z)) or any(abs(x - a) < 9 for a in (362, 386)) and z < 110:
+        if z < -200 and (abs(z + 220) < 6 or x > 376) or yol.buffer(4).contains(Point(x, z)) or any(abs(x - a) < 9 for a in (362, 386)) and z < 110:
             continue
         guney.ekle(agac(rng, int(rng.integers(3))), (x, 0, z), rng.random() * 360, 0.9 + rng.random() * 0.5)
     return bati, guney, guney2
@@ -1115,7 +1196,7 @@ def pisir_ve_yaz():
     ana['sehir_bati'], ana['sehir_guney'], ana['sehir_guney2'] = sehir()
     # oyuncu actikca kurulanlar
     kurulu = {'bolge_rihtim2': bolge_rihtim2(), 'bolge_sivi': bolge_sivi(), 'bolge_konteyner': bolge_konteyner(), 'bolge_demiryolu': demiryolu(),
-              'bolge_kuzey': bolge_kuzey(), 'gemi_genel': gemi_genel(), 'gemi_konteyner': gemi_konteyner()}
+              'bolge_derin_su': bolge_derin(), 'bolge_kuzey': bolge_kuzey(), 'gemi_genel': gemi_genel(), 'gemi_konteyner': gemi_konteyner()}
     silo, agiz, ofis = silolar(), dolum_agizlari(), mudur_ofisi()
     bos = {'bos_' + z: bos_arsa(z) for z in BOLGELER}
     su = Ag()
@@ -1218,6 +1299,8 @@ def mini_harita():
                 ciz(Point(x, z).buffer(8), (228, 224, 212))
             for z in (105.5, 111.5, 117.5):
                 ciz(LineString([(-900, z), (330, z)]).buffer(1.2), (196, 190, 178))
+            for (x, z), c in zip(H['derin']['yigin'], ((58, 58, 64), (165, 73, 46), (63, 154, 134), (58, 58, 64))):
+                ciz(dik(x - 24, z - 7, x + 24, z + 7), c)
             for q in (dik(261, -121, 287, -63), dik(261, -54, 285, -14)):
                 ciz(q, (206, 200, 188))
         else:
@@ -1366,6 +1449,16 @@ def hareketli():
         gemi = M.feeder(r, a, b, t)
         golge_pisir([gemi], None, mesafe=14, taban=0.15)
         glb_yaz(os.path.join(MODEL, ad + '.glb'), [('govde', gemi, (0, 0, 0))])
+    # derin su rihtimi
+    dp = [('govde_%d' % k, golge_pisir([M.dev_vinc(k)], 0.0, mesafe=16, taban=0.3)[0], (0, 0, 0)) for k in range(3)]
+    dp += [('istif', golge_pisir([M.dev_istif()], 0.0, mesafe=10, taban=0.3)[0], (0, 0, 0)),
+           ('ambar', M.yuk_yuzeyi(M.DEV_YG, M.DEV_YU, 8, 6, 1.6, 6), (0, 0, 0)),
+           ('yigin', M.yuk_yuzeyi(H['derin']['yigin_boy'][0], H['derin']['yigin_boy'][1], 22, 10, 1.0, 7), (0, 0, 0))]
+    glb_yaz(os.path.join(MODEL, 'derin.glb'), dp)
+    for ad, r, g, b, s in (('gemi_dev_a', rgb('22394f'), rgb('9c5140'), M.SARI, rgb('e0a020')), ('gemi_dev_b', rgb('3b3f3a'), rgb('6f8578'), M.KIRMIZI, rgb('efe9dc'))):
+        gemi, kap = M.dev_gemi(r, g, b, s), M.dev_kapak(tuple(min(1, q * 1.1) for q in g))
+        golge_pisir([gemi], None, mesafe=16, taban=0.15)
+        glb_yaz(os.path.join(MODEL, ad + '.glb'), [('govde', gemi, (0, 0, 0)), ('kapak', kap, (0, 0, 0))])
     # sivi terminali ve demiryolu
     S, R = H['sivi'], H['demiryolu']['vinc']
     sp = [('tank', golge_pisir([M.sivi_tank(S['r'], S['boy'])], 0.0, mesafe=12, taban=0.25)[0], (0, 0, 0)),

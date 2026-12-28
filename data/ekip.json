@@ -1,0 +1,19 @@
+{
+  "_aciklama": "Limani yoneten ekip. hata: zeka 1..10 icin yanlis karar olasiligi. egitim_*: zeka 1'den 2'ye, 2'den 3'e ... gecis. op_zarar ve sozlesme_zarar: geminin mal degerinin orani. teknik_zarar_dk: dakikalik gelirin kati.",
+  "hata": [0.38, 0.31, 0.25, 0.20, 0.155, 0.12, 0.09, 0.06, 0.035, 0.015],
+  "dusunme_sn": [16, 3],
+  "egitim_ucret": [60000, 110000, 200000, 380000, 800000, 1800000, 4000000, 8000000, 15000000],
+  "egitim_sn": [60, 120, 240, 420, 600, 900, 1500, 2400, 3600],
+  "egitim_sv": [10, 11, 13, 16, 19, 23, 28, 34, 40],
+  "maas_gun": 2500,
+  "maas_c": 1.35,
+  "op_gecikme_sn": 25,
+  "op_zarar": 0.015,
+  "elle_sn": 240,
+  "satis_ara_sn": 45,
+  "satis_c": 0.88,
+  "satis_ton": 300,
+  "teknik_zarar_dk": 0.8,
+  "bakim_zeka": 4,
+  "sozlesme_zarar": 0.05
+}

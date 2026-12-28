@@ -7,7 +7,7 @@ enum Durum { GIRIS, DEMIR, YANASMA, BAGLAMA, CALISMA, KAPAMA, AYRILMA, GITTI }
 const SAKLA := ["no", "ad", "model", "yuk", "ambar", "ambar_ilk", "durum", "t", "sure", "kapak", "kazanc", "rihtim",
 	"serbest", "gecen", "prim_c", "ceza_c", "sozlesme", "deger", "sirada",
 	"sabir", "sabir_ilk", "uyari", "kacti",
-	"tur", "kutular", "yuklenen", "ihrac", "ihrac_no", "hareket_ilk"]
+	"ozel", "tur", "kutular", "yuklenen", "ihrac", "ihrac_no", "hareket_ilk"]
 
 var no := 0
 var ad := ""
@@ -32,7 +32,8 @@ var sabir := 0.0             ## demirde daha ne kadar bekler (sn)
 var sabir_ilk := 0.0         ## 0: henuz islemiyor
 var uyari := 0               ## verilen sabir uyarisi sayisi
 var kacti := false           ## beklemekten bikip yukuyle gitti
-var tur := "dokme"           ## dokme, konteyner ya da sivi; konteynerde kalan() ve toplam() kutu sayisidir
+var ozel := false            ## haftanin gemisi
+var tur := "dokme"           ## dokme, konteyner, sivi ya da dev; konteynerde kalan() ve toplam() kutu sayisidir
 var kutular: Array = []      ## indirilecek kutular (yuva: guvertedeki yeri)
 var yuklenen: Array = []     ## bu limanda yuklenen ihrac kutulari
 var ihrac := 0               ## yuklenecek kutu sayisi
@@ -46,6 +47,10 @@ func konteyner() -> bool:
 
 func sivi() -> bool:
 	return tur == "sivi"
+
+
+func dev() -> bool:
+	return tur == "dev"
 
 
 func dokme() -> bool:

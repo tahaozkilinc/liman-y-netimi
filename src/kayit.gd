@@ -82,6 +82,31 @@ static func sil() -> void:
 	_yedek_an = -INF
 
 
+## Devredilen limanlardan kalan bonus; butun limanlarda gecerlidir, yeni oyunda silinmez.
+static func bonus_oku() -> Dictionary:
+	for ad in ["bonus.dat", "bonus_yedek.dat"]:
+		if FileAccess.file_exists(kok + ad):
+			var d := _coz(kok + ad)
+			if not d.is_empty():
+				return d["sim"]
+	return {}
+
+
+static func bonus_yaz(b: Dictionary) -> bool:
+	var ic := var_to_bytes({"surum": SURUM, "sim": b})
+	for ad in ["bonus_yedek.dat", "bonus.dat"]:
+		var f := FileAccess.open(kok + "bonus.tmp", FileAccess.WRITE)
+		if f == null:
+			return false
+		f.store_buffer(IMZA.to_ascii_buffer())
+		f.store_buffer(_ozet(ic))
+		f.store_buffer(ic)
+		f.close()
+		if _coz(kok + "bonus.tmp").is_empty() or DirAccess.rename_absolute(kok + "bonus.tmp", kok + ad) != OK:
+			return false
+	return true
+
+
 static func _ozet(b: PackedByteArray) -> PackedByteArray:
 	var h := HashingContext.new()
 	h.start(HashingContext.HASH_SHA256)

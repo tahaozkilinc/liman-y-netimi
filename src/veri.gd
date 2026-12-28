@@ -15,6 +15,10 @@ var sozlesmeler: Dictionary
 var konteyner: Dictionary
 var sivi: Dictionary
 var demiryolu: Dictionary
+var derin: Dictionary
+var olaylar: Dictionary
+var ekip: Dictionary
+var hedefler: Dictionary
 var uretim: Dictionary
 var limanlar: Array = []            ## data/limanlar.json
 var paket_adres := ""
@@ -45,6 +49,10 @@ func yukle() -> void:
 	sozlesmeler = json_oku("res://data/sozlesmeler.json")
 	konteyner = json_oku("res://data/konteyner.json")
 	sivi = json_oku("res://data/sivi.json")
+	derin = json_oku("res://data/derin.json")
+	olaylar = json_oku("res://data/olaylar.json")
+	ekip = json_oku("res://data/ekip.json")
+	hedefler = json_oku("res://data/hedefler.json")
 	demiryolu = json_oku("res://data/demiryolu.json")
 	yukler = {}
 	for y in json_oku("res://data/yukler.json")["yukler"]:

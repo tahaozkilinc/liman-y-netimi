@@ -80,6 +80,10 @@ func gun_sonu(g: Dictionary) -> void:
 		_satir("istif", tr("KASA_KONTEYNER"), "+" + Tema.para(k["konteyner"]), Tema.IYI)
 	if k.get("demiryolu", 0.0) >= 1.0:
 		_satir("tren", tr("GUN_DEMIRYOLU"), "+" + Tema.para(k["demiryolu"]), Tema.IYI)
+	if k.get("derin", 0.0) >= 1.0:
+		_satir("gemi", tr("KASA_DERIN"), "+" + Tema.para(k["derin"]), Tema.IYI)
+	if k.get("olay", 0.0) <= -1.0:
+		_satir("uyari", tr("KASA_OLAY"), Tema.para(k["olay"]), Tema.KOTU)
 	if k.get("ceza", 0.0) <= -1.0:
 		_satir("uyari", tr("KASA_CEZA"), Tema.para(k["ceza"]), Tema.KOTU)
 	var prim: float = k.get("prim", 0.0) + k.get("demuraj", 0.0)
@@ -108,6 +112,26 @@ func soru(simge: String, baslik: String, metin: String, evet: String, hayir: Str
 			kapat()
 			cevap.call(q[1]))
 		_icerik.add_child(b)
+
+
+## Birkac secenekten biri: [[anahtar, simge, metin]].
+func secim(simge: String, baslik: String, metin: String, liste: Array, cevap: Callable) -> void:
+	_ac(INF)
+	_simge(simge, 90, Tema.IYI)
+	_orta(baslik, 44, Tema.YAZI, true)
+	_orta(metin, 29, Tema.SOLUK)
+	for q in liste:
+		var b := Tema.dugme(q[2], true)
+		b.icon = Tema.simge_doku(q[1])
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 48)
+		b.pressed.connect(func() -> void:
+			kapat()
+			cevap.call(q[0]))
+		_icerik.add_child(b)
+	var z := Tema.dugme(tr("VAZGEC"))
+	z.pressed.connect(kapat)
+	_icerik.add_child(z)
 
 
 func hosgeldin(sn: float, tutar: float, mudur: bool, azami: bool, gemi: int, ton: float) -> void:

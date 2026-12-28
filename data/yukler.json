@@ -7,6 +7,9 @@
     {"id": "konteyner", "ad": "YUK_KONTEYNER", "renk": "4f8fc0", "renk2": "c4563c", "gelir_ton": 7000, "agirlik": 0, "sv": 1, "kutu": true},
     {"id": "yag", "ad": "YUK_YAG", "renk": "e8c23a", "renk2": "c79a1e", "gelir_ton": 600, "agirlik": 3, "sv": 30, "sivi": true},
     {"id": "melas", "ad": "YUK_MELAS", "renk": "8a4a22", "renk2": "5c2f14", "gelir_ton": 400, "agirlik": 3, "sv": 30, "sivi": true},
-    {"id": "kimyasal", "ad": "YUK_KIMYASAL", "renk": "4cc3b0", "renk2": "2a8f86", "gelir_ton": 850, "agirlik": 2, "sv": 30, "sivi": true}
+    {"id": "kimyasal", "ad": "YUK_KIMYASAL", "renk": "4cc3b0", "renk2": "2a8f86", "gelir_ton": 850, "agirlik": 2, "sv": 30, "sivi": true},
+    {"id": "komur", "ad": "YUK_KOMUR", "renk": "3a3a40", "renk2": "1b1b1f", "gelir_ton": 340, "agirlik": 0, "sv": 43, "derin": true},
+    {"id": "cevher", "ad": "YUK_CEVHER", "renk": "7d4433", "renk2": "4e271c", "gelir_ton": 430, "agirlik": 0, "sv": 43, "derin": true},
+    {"id": "bakir", "ad": "YUK_BAKIR", "renk": "3f9a86", "renk2": "a8703c", "gelir_ton": 620, "agirlik": 0, "sv": 48, "derin": true}
   ]
 }

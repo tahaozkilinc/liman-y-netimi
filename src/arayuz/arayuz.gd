@@ -11,6 +11,7 @@ signal menu_kapandi
 signal liman_sec(id: String)
 signal bildirim_degisti(acik: bool)
 signal ses_degisti
+signal devret(secim: String)
 
 var sim: LimanSim
 var dunya: Dunya
@@ -21,6 +22,7 @@ var efekt := true
 var ortam := true
 
 var kart: BilgiKarti
+var olay_k: OlayKarti
 var gorev: GorevPaneli
 var radar: Radar
 var etiket: Etiketler
@@ -86,6 +88,7 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	gorev = GorevPaneli.new()
 	gorev.kur(sim)
 	h.add_child(gorev)
+	gorev.dokunuldu.connect(func() -> void: sekme("hedef"))
 	sim.gorev.tamamlandi.connect(func(g: Dictionary) -> void: bildir("%s: %s  +%s" % [tr("GOREV_TAMAM"), tr(g["ad"]), Tema.para(g["odul"])], "iyi"))
 	radar = Radar.new()
 	radar.kur(sim, dunya)
@@ -103,6 +106,10 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	_bosluk.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_bosluk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_bosluk)
+	olay_k = OlayKarti.new()
+	olay_k.kur(sim)
+	olay_k.git.connect(_olaya_git)
+	v.add_child(olay_k)
 	kart = BilgiKarti.new()
 	kart.kur(sim)
 	kart.kapandi.connect(sec_birak)
@@ -144,6 +151,9 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	_sayfa_ekle("gelistir", SayfaGelistir.new(), "gelistir", "SEKME_GELISTIR")
 	_sayfa_ekle("piyasa", SayfaPiyasa.new(), "piyasa", "PIYASA_BASLIK")
 	_sayfa_ekle("sozlesme", SayfaSozlesme.new(), "sozlesme", "SEKME_SOZLESME")
+	_sayfa_ekle("ekip", SayfaEkip.new(), "mudur", "EKIP_BASLIK")
+	_sayfa_ekle("hedef", SayfaHedef.new(), "yildiz", "HEDEF_BASLIK")
+	sayfalar["hedef"].devret_iste.connect(_devir_sor)
 	_sayfa_ekle("kasa", SayfaKasa.new(), "kasa", "KASA_BASLIK")
 	sayfalar["gelistir"].yerine_git.connect(func(y: Array) -> void:
 		sayfa_kapat()
@@ -297,14 +307,14 @@ func _sekme_kur() -> Control:
 	var p := Tema.panel(Tema.ZEMIN, 8)
 	var h := Tema.kutu_satir(6)
 	p.add_child(h)
-	for q in [["liman", "SEKME_LIMAN"], ["gemi", "SEKME_GEMI"], ["piyasa", "SEKME_PIYASA"], ["gelistir", "SEKME_GELISTIR"], ["sozlesme", "SEKME_SOZLESME"]]:
+	for q in [["liman", "SEKME_LIMAN"], ["gemi", "SEKME_GEMI"], ["piyasa", "SEKME_PIYASA"], ["gelistir", "SEKME_GELISTIR"], ["sozlesme", "SEKME_SOZLESME"], ["ekip", "SEKME_EKIP"]]:
 		var b := Button.new()
 		b.text = tr(q[1])
-		b.icon = Tema.simge_doku(q[0])
+		b.icon = Tema.simge_doku("mudur" if q[0] == "ekip" else q[0])
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_font_size_override("font_size", 27)
+		b.add_theme_font_size_override("font_size", 25)
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(0, 128)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -421,9 +431,42 @@ func _alindi(id: String) -> void:
 		bildir(tr("BILDIRIM_GELISTI").format([tr(g["ad"]), sim.gl.seviye[id]]), "iyi")
 
 
+## Olayin oldugu yere gider.
+func _olaya_git() -> void:
+	var a := sim.olaylar.aktif
+	if a.is_empty():
+		return
+	if a["rihtim"] >= 0:
+		dunya.kamera.birak()
+		dunya.kamera.odakla(dunya.vinc_yeri(a["rihtim"]), 300.0)
+	elif a["tur"] == "firsat":
+		sayfa_ac("piyasa")
+	else:
+		sekme("liman")
+
+
+## Limani devretme: once bonus secilir, sonra bir kez daha sorulur.
+func _devir_sor() -> void:
+	var p := sim.devir_puani()
+	if p <= 0:
+		return
+	var d: Dictionary = Veri.hedefler["devir"]["secim"]
+	var l := []
+	for k in d:
+		l.append([k, d[k]["simge"], tr(d[k]["ad"]).format([int(roundf(p * float(d[k]["c"]) * 100.0))])])
+	pencere.secim("liman", tr("DEVIR_BASLIK"), tr("DEVIR_SOR"), l, func(k: String) -> void:
+		pencere.soru("uyari", tr("DEVIR_EMIN"), tr("DEVIR_EMIN_A").format([tr(Veri.liman_bilgi["ad"])]), tr("DEVIR_EVET"), tr("VAZGEC"), func(e: bool) -> void:
+			if e:
+				devret.emit(k)))
+
+
 func _karttan_gelistir(id: String) -> void:
-	if id == "#mudur":
-		sim.mudur_acik = not sim.mudur_acik
+	if id.begins_with("#"):
+		if id == "#mudur":
+			sayfa_ac("ekip")
+		elif id == "#sulama":
+			sim.derin.sulama = not sim.derin.sulama
+			kart.guncelle()
 	elif sim.gelistir(id):
 		sec_birak()
 		_alindi(id)
@@ -454,6 +497,11 @@ func _rozetler() -> void:
 	_rozet_koy("sozlesme", "!" if sim.sozlesme.yeni and sim.sozlesme.aktif.is_empty() else "")
 	var b := sim.bekleyen_gemi()
 	_rozet_koy("gemi", "!" if b and b.rihtim < 0 else "")
+	var eg := 0
+	for r in Ekip.ROL:
+		if sim.ekip.egitim_durumu(r, sim) == "":
+			eg += 1
+	_rozet_koy("ekip", str(eg) if eg > 0 else "")
 	_rozet_koy("piyasa", "!" if sim.bant_dolu_sebep else "")
 
 
@@ -567,6 +615,9 @@ func dokun(ekran: Vector2) -> void:
 		"tren":
 			_ac("tren", r["id"])
 			takip()
+		"derin":
+			_ac("derin")
+			takip()
 		"yapi":
 			_ac("yapi", r["id"])
 		"kamyon":
@@ -639,6 +690,9 @@ func sec_birak() -> void:
 func takip() -> void:
 	var k := dunya.kamera
 	match kart.tur:
+		"derin":
+			k.birak()
+			k.odakla(Vector3(246, 0, -220), 300.0)
 		"sivi":
 			k.birak()
 			var h: Dictionary = Veri.harita["sivi"]
@@ -664,7 +718,7 @@ func takip() -> void:
 			if gv == null:
 				return
 			if not g.dokme():
-				k.izle(func() -> Vector3: return gv.global_position + Vector3(0, 9, 0) if is_instance_valid(gv) else k.hedef, 380.0)
+				k.izle(func() -> Vector3: return gv.global_position + Vector3(0, 9, 0) if is_instance_valid(gv) else k.hedef, 500.0 if g.dev() else 380.0)
 			elif g.durum == Gemi.Durum.DEMIR:
 				# gemi ve rihtimlar ayni karede gorunsun
 				k.birak()
@@ -675,7 +729,7 @@ func takip() -> void:
 				k.izle(func() -> Vector3: return gv.global_position + Vector3(0, 9, 0) if is_instance_valid(gv) else k.hedef, 270.0)
 		"vinc":
 			var n: int = kart.nesne
-			k.izle(func() -> Vector3: return dunya.vinc_yeri(n) + Vector3(0, 13, 0), 150.0 if n < 2 else 190.0)
+			k.izle(func() -> Vector3: return dunya.vinc_yeri(n) + Vector3(0, 13, 0), 150.0 if n < 2 else (300.0 if n == 4 else 190.0))
 		"kamyon":
 			var no: int = kart.nesne.no
 			k.izle(func() -> Vector3:
@@ -758,7 +812,7 @@ func _ogretici_hedef() -> Variant:
 
 ## Ogretici gorevinin istedigi sekme yanip soner.
 func _sekme_isareti() -> void:
-	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir", "konteyner": "gelistir", "sts2": "gelistir", "sivi": "gelistir", "demiryolu": "gelistir",
+	var ad: String = {"vinc_gelistir": "gelistir", "filo": "gelistir", "bant": "gelistir", "silo": "gelistir", "rihtim2": "gelistir", "mudur": "gelistir", "konteyner": "gelistir", "sts2": "gelistir", "sivi": "gelistir", "demiryolu": "gelistir", "derin": "gelistir", "egitim": "ekip",
 		"tut": "piyasa", "sozlesme": "sozlesme"}.get(_gorev_gor, "")
 	if ad == "gelistir" and not _rozet["gelistir"][0].visible:
 		ad = ""
@@ -880,7 +934,7 @@ func guncelle(dt: float) -> void:
 	var td := Time.get_datetime_dict_from_unix_time(int(gun))
 	var s := sim.gun_saati()
 	_tarih.text = "%d %s %d  |  %02d:%02d" % [td["day"], tr("AY_%d" % td["month"]), td["year"], int(s), int(fmod(s, 1.0) * 60.0)]
-	_hava.text = tr(Veri.hava["durumlar"][sim.hava]["ad"]) if hiz > 0.0 else tr("DURAKLADI")
+	_hava.text = tr("OLAY_FIRTINA" if sim.olaylar.firtina else Veri.hava["durumlar"][sim.hava]["ad"]) if hiz > 0.0 else tr("DURAKLADI")
 	var gece := s < 5.8 or s > 20.6
 	_hava_s.texture = Tema.simge_doku({"acik": "ay" if gece else "gunes", "bulutlu": "bulut", "yagmur": "yagmur"}[sim.hava])
 	_hava_s.self_modulate = {"acik": Color(0.75, 0.85, 1.0) if gece else Tema.UYARI, "bulutlu": Tema.SOLUK, "yagmur": Tema.VURGU}[sim.hava]
@@ -895,7 +949,7 @@ func guncelle(dt: float) -> void:
 			kart.guncelle()
 	# demirdeki gemi seciliyken uygun rihtimlar isaretlenir
 	var degisti := false
-	for n in 4:
+	for n in 5:
 		var ac: bool = kart.tur == "gemi" and kart.nesne.durum == Gemi.Durum.DEMIR and kart.nesne.rihtim < 0 and sim.rihtim_uygun(kart.nesne, n) and sim.rihtim_bos(n)
 		if ac != dunya.rihtim_acik(n):
 			dunya.rihtim_goster(n, ac)
@@ -905,6 +959,7 @@ func guncelle(dt: float) -> void:
 	if kart.tur == "gemi" and dunya.gemiler.has(kart.nesne.no):
 		dunya.secim_goster(dunya.gemiler[kart.nesne.no])
 	gorev.guncelle(dt)
+	olay_k.guncelle(not _sayfa_kap.visible and not kart.visible)
 	_gorev_gor = sim.gorev.siradaki(sim.liman_seviyesi)
 	_rozetler()
 	_sekme_isareti()
