@@ -8,12 +8,14 @@ var _dokulen: MeshInstance3D
 var _dok_m: ShaderMaterial
 var _toz: CPUParticles3D
 var _rihtim_boy := 0.0
+var _x := 0.0
 
 
 func kur(h: Dictionary) -> void:
 	_dizi.resize(96)
 	var r: Dictionary = h["bant"]["rihtim"]
 	var e: Dictionary = h["bant"]["egik"]
+	_x = r["x"]
 	_rihtim_boy = absf(r["z1"] - r["z0"])
 	var a := Vector3(r["x"], r["y"], r["z0"])
 	var b := Vector3(r["x"], r["y"], r["z1"])
@@ -76,5 +78,5 @@ func guncelle(sim: LimanSim, bunker_z: float) -> void:
 	var ak := sim.iskeleler[0].bunker > 0.01 and sim.bant_calisiyor
 	_dokulen.visible = ak
 	if ak:
-		_dokulen.position = Vector3(-12.5, 4.6, bunker_z)
+		_dokulen.position = Vector3(_x, 4.6, bunker_z)
 		_dokulen.scale = Vector3(1, 1.7, 1)

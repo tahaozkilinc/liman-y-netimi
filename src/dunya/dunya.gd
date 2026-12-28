@@ -551,9 +551,10 @@ func sec(ekran: Vector2) -> Dictionary:
 		var gv := g as GemiGorsel
 		aday.append([gv.to_global(Vector3(0, 6, -42)), gv.to_global(Vector3(0, 5, 44)), 11.0, {"tur": "gemi", "gemi": gv.gemi}, 1.0])
 	var vz := vinc.position.z
-	aday.append([Vector3(-20, 24, vz), Vector3(6, 27, vz), 9.0, {"tur": "vinc", "no": 0}, 0.9])
-	aday.append([Vector3(-12, 5, vz), Vector3(-12, 20, vz), 8.0, {"tur": "vinc", "no": 0}, 0.9])
-	aday.append([Vector3(-6, 44, vz), Vector3(-6, 28, vz), 6.0, {"tur": "vinc", "no": 0}, 0.9])
+	var vx := vinc.position.x
+	aday.append([Vector3(vx - 20, 24, vz), Vector3(vx + 6, 27, vz), 9.0, {"tur": "vinc", "no": 0}, 0.9])
+	aday.append([Vector3(vx - 12, 5, vz), Vector3(vx - 12, 20, vz), 8.0, {"tur": "vinc", "no": 0}, 0.9])
+	aday.append([Vector3(vx - 6, 44, vz), Vector3(vx - 6, 28, vz), 6.0, {"tur": "vinc", "no": 0}, 0.9])
 	var kp := vinc.kepce_yeri()
 	aday.append([kp, kp + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 0}, 0.6])
 	if vinc2:

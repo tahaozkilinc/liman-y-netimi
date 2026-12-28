@@ -2,6 +2,7 @@ class_name Vinc2Gorsel
 extends Node3D
 ## 2. rihtimin donen vinci: ust yapi doner, bom iner kalkar, kepce gemiden huniye tasir.
 
+var gemi_x := 188.8
 var _h: Dictionary
 var _ust: Node3D
 var _bom: Node3D
@@ -25,6 +26,7 @@ var _seviye := 0.0
 
 func kur(h: Dictionary, yuk: Dictionary) -> void:
 	_h = h["vinc2"]
+	gemi_x = h["rihtimlar"][1]["x"]
 	var a := Malzeme.aglar("vinc2")
 	var ayak := Malzeme.ornek(a["ayak"], self)
 	ayak.position = Vector3(_h["x"], 0, _h["z"])
@@ -110,7 +112,7 @@ func guncelle(isk: Iskele, gemi: GemiGorsel, dt: float) -> void:
 	var bos_y: float = _h["bosaltma_y"]
 	var c := v.cevrim
 	var gz := isk.ambar_yeri(v.hedef) if v.hedef >= 0 else isk.merkez_z
-	var gp := Vector3(200.8 + sin(c * 2.4) * 2.2, 0, gz + sin(c * 1.7 + 0.6) * 3.2)
+	var gp := Vector3(gemi_x + sin(c * 2.4) * 2.2, 0, gz + sin(c * 1.7 + 0.6) * 3.2)
 	var gk := _kutup(gp)
 	var hk := _kutup(_huni_ustu())
 	# gemi tarafi PI civari, huni 0: donus hep +z (kamera) tarafindan

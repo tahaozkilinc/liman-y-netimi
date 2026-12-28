@@ -23,6 +23,7 @@ var _boya := ""
 
 func kur(h: Dictionary, yuk: Dictionary) -> void:
 	_h = h["vinc"]
+	position.x = _h["kenar_x"]
 	var a := Malzeme.aglar("vinc")
 	Malzeme.ornek(a["govde"], self)
 	_araba = Node3D.new()

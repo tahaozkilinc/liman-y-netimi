@@ -5,7 +5,7 @@
       "id": "vinc1",
       "ad": "GL_VINC1",
       "simge": "vinc",
-      "yer": [-6, 13, -125, 190],
+      "yer": [8, 13, -125, 190],
       "etki": [["ETKI_KEPCE", "kepce", "t", 0], ["ETKI_CEVRIM", "cevrim", "sn", 1]],
       "seviyeler": [
         {"kepce": 16, "cevrim": 8.0},
@@ -93,7 +93,7 @@
       "ad": "GL_VINC2",
       "simge": "vinc",
       "gerek": "rihtim2",
-      "yer": [219, 16, -68, 190],
+      "yer": [207, 16, -68, 190],
       "etki": [["ETKI_KEPCE", "kepce", "t", 0], ["ETKI_CEVRIM", "cevrim", "sn", 1]],
       "seviyeler": [
         {"kepce": 18, "cevrim": 9.0},
@@ -116,7 +116,7 @@
       "id": "ortu",
       "ad": "GL_ORTU",
       "simge": "yagmur",
-      "yer": [2, 8, -125, 220],
+      "yer": [16, 8, -125, 220],
       "etki": [["ETKI_ISLAK", "islak", "%", 0]],
       "seviyeler": [{"islak": 35}, {"sv": 9, "maliyet": 180000, "sure": 0, "islak": 25}, {"sv": 12, "maliyet": 330000, "sure": 0, "islak": 15}, {"sv": 15, "maliyet": 540000, "sure": 0, "islak": 6}]
     },
