@@ -6,3 +6,4 @@ ASC_P8 gizli degeri varsa surum TestFlight'a yuklenir, yoksa yalniz derleme dene
 0.2.0  Asama 2  TestFlight yuklemesi, yeni deneme
 0.2.0  Asama 2  TestFlight yuklemesi, acik depo
 0.3.0  Asama 2  yonetim guncellemesi: ana ekran, satislar, kaptan sabri, ikinci vinc, bildirimler
+0.3.0  Asama 2  uygulama kapaliyken liman 30 dakika birebir calisir

@@ -16,7 +16,8 @@ onay alınmadan sonraki aşamaya geçilmez.
   Aşama 6  Ses, efekt, reklam ve satın alma
 
 TEKNİK KURALLAR
-- Godot 4, önce Android sonra iOS. Dikey ekran, tek parmak.
+- Godot 4. Şu an yalnız iOS sürümü çıkarılır; Android istenince, web sürümü artık yapılmaz.
+  Dikey ekran, tek parmak.
 - Orta seviye telefonda en az 30 FPS. Low-poly 3D, izometrik kamera.
 - Tek parmakla sürükle, iki parmakla yakınlaştır, dokununca kamera yaklaşır.
 - Oyun internetsiz çalışır. Kayıt otomatik ve yedeklidir.
@@ -61,7 +62,7 @@ EKONOMİ (Aşama 2)
 - Fiyatlar gün içinde dalgalanır. Mal "Sat" ya da "Tut" ile yönetilir; tutulan mal kira öder.
 - Üç sözleşme: güvenli, dengeli, riskli. Erken biten gemi prim, geciken gemi demuraj getirir.
 - Seviye, tamamlanan işten gelen deneyimle artar ve yeni geliştirmeleri açar.
-- Kapalıyken liman ilk 8 dakika birebir çalışır, sonrası gelir olarak hesaplanır (en çok 8 saat).
+- Kapalıyken liman ilk 30 dakika birebir çalışır, sonrası gelir olarak hesaplanır (en çok 8 saat).
   İnşaatlar da ilerler. Bu sırada demirdeki gemiler sabırsızlanmaz.
 
 YÖNETİM (0.3.0)
