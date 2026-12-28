@@ -1612,7 +1612,9 @@ func bosaltma_hizi(n: int) -> float:
 
 
 func vinc_hizi_saat(n: int) -> float:
-	## ton / oyun saati
+	## ton / oyun saati; iskele nesnesi olmayan rihtim derin sudur
+	if n >= iskeleler.size():
+		return derin.hiz() / saat_carpani()
 	return iskeleler[n].hiz_olcum() / saat_carpani()
 
 

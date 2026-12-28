@@ -22,3 +22,4 @@ DENEME 0.8.0 e
 0.8.0  Asama 6  yeni 3B logo ile
 1.0.0  Bes dil, gizlilik politikasi, App Store hazirligi
 1.0.0  Acilista cokme duzeltmesi: konteyner, sivi ve demiryolu modelleri pakete eklendi
+1.0.0  Hikaye, yem fabrikasi, yolcu terminali, yavas yanasma, dev gemi karti duzeltmesi

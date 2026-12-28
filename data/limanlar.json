@@ -1,7 +1,7 @@
 {
   "_aciklama": "Oynanabilir limanlar. ana oyunla gelir; digerleri istege bagli indirilen paketlerdir. boyut ve sha256 araclar/paket.sh ile yazilir. harita: data/harita.json uzerine yazilan alanlar. fiyat: mal -> satis fiyati carpani. basla: ilk acilista verilen liman (gelistirme_sv: bu seviyeye kadar acilan gelistirmeler hazir gelir).",
-  "surum": "limanlar-3",
-  "adres": "https://raw.githubusercontent.com/tahaozkilinc/liman-y-netimi/8816d94840890f9b3c8c3a39a01d8b357b07804b/paketler/",
+  "surum": "limanlar-4",
+  "adres": "https://raw.githubusercontent.com/tahaozkilinc/liman-y-netimi/8ebf3c7c744c7d8e4a9bc7ae3494965d77dbcf9e/paketler/",
   "limanlar": [
     {"id": "ana", "ad": "LIMAN_ANA", "aciklama": "LIMAN_ANA_A"},
     {

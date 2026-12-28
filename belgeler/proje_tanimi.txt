@@ -50,6 +50,20 @@ arıza, grev, fırtına ve gümrük olayları.
 Günde 3 görev, haftalık büyük gemi, başarımlar. Kapalıyken en çok 8 saatlik gelir.
 Her 2-3 oturumda yeni bir şey açılır, uzun boş bekletme olmaz.
 
+HİKÂYE, FABRİKA VE YOLCU TERMİNALİ (1.0.0)
+- Hikâye (data/hikaye.json, src/sim/hikaye.gd): ana limanda 16, Mercan ve Fiyort'ta üçer bölüm. Bölümler
+  seviyeyle açılır; seçimler parayı, itibarı ve sonu etkiler. Pencere açıkken oyun durur. Okunan bölümler
+  Hedefler sayfasındaki "Limanın Hikâyesi" kartından yeniden okunur.
+- Yem fabrikası: seviye 25, kuzeydeki yeni arsa. Tahılı yeme çevirir (data/fabrika.json).
+- Yolcu terminali: seviye 39. Yolcu gemisi gelir, çarşı ve şehir turu kazandırır (data/yolcu.json).
+- Personel arabaları akşam şehre döner, sabah gelir. Halı sahanın yola bağlantısı vardır.
+- Yanaşma ve ayrılma yavaşladı; süreler data/denge.json içindedir.
+
+AÇILIŞ HATASI (1.0.0, yapım 20.1; 21.1 ile düzeldi)
+Konteyner, sıvı, demiryolu ve kuzey bölgelerinin modelleri uygulama paketine konmamıştı. Bu terminalleri
+kuran oyuncuda oyun açılmıyordu; kayıt dosyası zarar görmez. Kaynak klasöründen yapılan denemeler bunu
+göstermez. Bu yüzden her yüklemeden önce disa_aktarma_testi ve paketle kurulum_testi çalıştırılır.
+
 PARA KAZANMA
 İsteğe bağlı ödüllü reklam, reklamsız paket, küçük satın almalar. Zorla reklam ve
 ödeme duvarı yoktur. İnternet yoksa reklam düğmeleri gizlenir.
@@ -140,6 +154,9 @@ OLAYLAR, EKİP, HEDEFLER VE DERİN SU (Aşama 5, 0.7.0)
   1, 3 ve 7 gün oynanmayınca hatırlatma. Hatırlatmalar yerel saatle 10.00 ile 20.00 arasında gelir.
 
 DENETİMLER
+  test/disa_aktarma_testi.gd  pakette eksik model var mı
+  test/kurulum_testi.gd     uygulama paketiyle bütün geliştirmeler, sayfalar ve kartlar
+  test/hikaye_testi.gd      hikâye, fabrika, yolcu terminali
   test/asama5_testi.gd      olaylar, ekip, hedefler, derin su
   test/devir_testi.gd       limanı devretme ve bonus    test/ikinci_vinc_testi.gd  ikinci vinç kilidi
   test/paket_testi.gd       liman indirme ve açma     test/ses_testi.tscn     sesler
