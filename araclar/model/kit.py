@@ -102,11 +102,11 @@ class Ag:
         col = np.tile(np.array([*renk, 1.0]), (len(ps), 1))
         self._ekle(ps, ns, us, col, fs)
 
-    def ucgen_ekle(self, a, b, c, renk=(1, 1, 1), bolge='duz'):
+    def ucgen_ekle(self, a, b, c, renk=(1, 1, 1), bolge='duz', normaller=None):
         a, b, c = (np.asarray(q, float) for q in (a, b, c))
         n = norm(np.cross(b - a, c - a))
         u0, v0, u1, v1 = BOLGE[bolge]
-        self._ekle([a, b, c], [n] * 3, [(u0, v1), (u1, v1), (u0, v0)],
+        self._ekle([a, b, c], normaller or [n] * 3, [(u0, v1), (u1, v1), (u0, v0)],
                    np.tile(np.array([*renk, 1.0]), (3, 1)), [(0, 1, 2)])
 
     def kutu(self, x, y, z, sx, sy, sz, bolge='duz', renk=(1, 1, 1), ust=None, ust_renk=None,
@@ -341,6 +341,9 @@ def golge_pisir(ag_listesi, zemin_y=0.0, ek=(), isin=48, mesafe=18.0, taban=0.0)
         d_ = mer - p
         L = np.linalg.norm(d_, axis=1, keepdims=True)
         q = p + d_ * np.minimum(0.35, 0.5 / np.maximum(L, 1e-6))
+        # yumusak normalli kubbelerde merkez agin icinde kalir: iceri giden payi geri al
+        ic = np.minimum(np.einsum('ij,ij->i', q - p, n), 0)[:, None]
+        q = q + n * (-ic + np.where(ic < -1e-4, 0.12, 0.0))
         ao = g.hesapla(q, n, isin, mesafe)
         c = c.copy()
         c[:, 3] = np.clip(taban + (1 - taban) * ao, 0.02, 1)

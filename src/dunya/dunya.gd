@@ -100,7 +100,9 @@ func _ortam_kur() -> void:
 	ortam = Environment.new()
 	ortam.background_mode = Environment.BG_COLOR
 	ortam.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ortam.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	ortam.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	ortam.tonemap_white = 3.0
+	ortam.tonemap_exposure = 0.92
 	ortam.fog_enabled = true
 	ortam.fog_mode = Environment.FOG_MODE_DEPTH
 	ortam.fog_sun_scatter = 0.0
@@ -623,6 +625,9 @@ func _hava_guncelle(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("gun_isigi", (gr * gc * 0.8 + gok * 0.35).clamp())
 	RenderingServer.global_shader_parameter_set("gok_rengi", gok.lerp(kap, bul))
 	_su.set_shader_parameter("yagmur", sim.yagmur)
+	_su.set_shader_parameter("gunes_yon", gunes.basis.z)
+	var pr2 := gunes.light_color * gunes.light_energy
+	_su.set_shader_parameter("gunes_renk", Vector3(pr2.r, pr2.g, pr2.b))
 	_su.set_shader_parameter("ruzgar", sim.ruzgar)
 	_yagmur_r.visible = sim.yagmur > 0.02
 	if _yagmur_r.visible:
@@ -771,7 +776,8 @@ func sec(ekran: Vector2) -> Dictionary:
 	return iyi
 
 
-func kalite(golge: bool, olcek: float) -> void:
+func kalite(golge: bool, olcek: float, ince := true) -> void:
+	RenderingServer.global_shader_parameter_set("ince", 1.0 if ince else 0.0)
 	golge_acik = golge
 	gunes.shadow_enabled = golge
 	get_viewport().scaling_3d_scale = olcek

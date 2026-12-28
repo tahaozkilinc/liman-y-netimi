@@ -272,7 +272,7 @@ func _kalite_uygula() -> void:
 	var kisa := float(mini(get_window().size.x, get_window().size.y))
 	var hedef: float = {"yuksek": 1440.0, "dusuk": 560.0}.get(arayuz.kalite, [900.0, 720.0, 600.0, 540.0][_kademe])
 	var golge: bool = arayuz.kalite != "dusuk" and _kademe < 3
-	dunya.kalite(golge, clampf(hedef / maxf(kisa, 1.0), 0.4, 1.0))
+	dunya.kalite(golge, clampf(hedef / maxf(kisa, 1.0), 0.4, 1.0), arayuz.kalite != "dusuk" and _kademe < 2)
 	get_viewport().msaa_3d = Viewport.MSAA_2X if arayuz.kalite != "dusuk" and _kademe < 2 else Viewport.MSAA_DISABLED
 
 

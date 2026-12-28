@@ -5,7 +5,8 @@ import atlas
 
 import numpy as np
 
-from kit import Ag, rgb, v3
+from atlas import BOLGE
+from kit import Ag, norm, rgb, v3
 
 MAVI = rgb('56789f')
 MAVI_K = rgb('3f5d80')
@@ -1410,7 +1411,7 @@ def agac(rng, tip=0):
         return m
     h = 3.0 + rng.random() * 1.6
     m.cubuk((0, 0, 0), (0, h, 0), 0.42, renk=rgb('77573d'), uc=False)
-    c = [rgb('7d9a4a'), rgb('6a8c44')][tip % 2]
+    c = [rgb('93ad5c'), rgb('7f9f55')][tip % 2]
     for i in range(3):
         r = 1.7 + rng.random() * 1.0
         a = rng.random() * 6.28
@@ -1421,28 +1422,33 @@ def agac(rng, tip=0):
     return m
 
 
-def _top(m, x, y, z, r, renk, rng, n=5, k=3):
-    P = []
+def _top(m, x, y, z, r, renk, rng, n=6, k=3):
+    """Yaprak topu: ortak koseli, yumusak normalli; renk alttan uste acilir."""
+    o = v3(x, y, z)
+    u0, v0, u1, v1 = BOLGE['yaprak']
+    P, N, U, C, F = [], [], [], [], []
     for j in range(k + 1):
         f = math.pi * j / k
-        P.append([v3(x + r * math.sin(f) * math.cos(2 * math.pi * (i + 0.5 * (j % 2)) / n) * (0.9 + 0.2 * rng.random()),
-                     y - r * 0.85 * math.cos(f), z + r * math.sin(f) * math.sin(2 * math.pi * (i + 0.5 * (j % 2)) / n) * (0.9 + 0.2 * rng.random())) for i in range(n)])
-    o = v3(x, y, z)
+        g = 0.62 + 0.46 * (j / k)
+        for i in range(n + 1):
+            if i == n:
+                p = P[-n]
+            else:
+                a, e = 2 * math.pi * (i + 0.5 * (j % 2)) / n, (0.9 + 0.2 * rng.random()) if 0 < j < k else 1.0
+                p = o + v3(r * math.sin(f) * math.cos(a) * e, -r * 0.85 * math.cos(f), r * math.sin(f) * math.sin(a) * e)
+            P.append(p)
+            N.append(norm(p - o))
+            U.append((u0 + (u1 - u0) * i / n, v1 + (v0 - v1) * j / k))
+            C.append([min(1.0, q * g) for q in renk] + [1.0])
+    w = n + 1
     for j in range(k):
         for i in range(n):
-            a, b, c, d = P[j][(i + 1) % n], P[j][i], P[j + 1][i], P[j + 1][(i + 1) % n]
-            if j == 0:
-                a = b = o - v3(0, r * 0.85, 0)
-            if j == k - 1:
-                c = d = o + v3(0, r * 0.85, 0)
-            g = 0.78 + 0.22 * j / (k - 1)
-            cc = tuple(q * g for q in renk)
-            if j == 0:
-                m.ucgen_ekle(a, c, d, cc, 'yaprak')
-            elif j == k - 1:
-                m.ucgen_ekle(a, b, c, cc, 'yaprak')
-            else:
-                m.dortgen(a, b, c, d, 'yaprak', cc, normaller=[(q - o) / r for q in (a, b, c, d)])
+            a, b, c, d = j * w + i + 1, j * w + i, (j + 1) * w + i, (j + 1) * w + i + 1
+            if j > 0:
+                F.append((a, b, c))
+            if j < k - 1:
+                F.append((a, c, d))
+    m._ekle(P, N, U, C, F)
 
 
 def lamba(yuk=9.0, cift=False):

@@ -16,6 +16,7 @@ static func liman() -> ShaderMaterial:
 		_liman = ShaderMaterial.new()
 		_liman.shader = load("res://shaders/liman.gdshader")
 		_liman.set_shader_parameter("atlas", load("res://assets/dokular/atlas.png"))
+		_liman.set_shader_parameter("detay", load("res://assets/dokular/zemin_detay.png"))
 	return _liman
 
 

@@ -226,10 +226,10 @@ katman = [  # alttan uste
     (kara, 'cim', rgb('8f9a58')),
     (kum, 'kum', rgb('e3c795')),
     (liman, 'asfalt', rgb('aca291')),
-    (kaldirim, 'beton', rgb('c4b9a5')),
+    (kaldirim, 'beton', rgb('a9a498')),
     (saha.intersection(kara), 'asfalt', rgb('a1998b')),
     (park, 'asfalt', rgb('8f8a82')),
-    (apron.intersection(kara), 'beton', rgb('cbbda5')),
+    (apron.intersection(kara), 'beton', rgb('b9b2a4')),
     (unary_union([RS, RS2]), 'asfalt', rgb('a39a8b')),
     (yol, 'asfalt', rgb('86817a')),
     (MEYDAN, 'beton', rgb('cbbda5')),
@@ -1405,7 +1405,7 @@ def pisir_ve_yaz():
     for ad, m in {**ana, **kurulu, **bos}.items():
         if LIMAN != 'ana' and ad in SONRAKI:
             continue
-        glb_yaz(os.path.join(MODEL, ad + '.glb'), [(ad, m, (0, 0, 0))])
+        glb_yaz(os.path.join(MODEL, ad + '.glb'), dilimle(ad, m) if ad in ('tepeler', 'tepe_agaclari', 'sehir_guney', 'sehir_guney2') else [(ad, m, (0, 0, 0))])
         print('  %-18s %7d ucgen' % (ad, m.ucgen()))
         top += m.ucgen() if ad not in SONRAKI else 0
     kok = [(silo_x(k), 0, H['silo']['z']) for k in range(len(silo))]
@@ -1502,6 +1502,21 @@ def mini_harita():
     return [x0, z0, boy]
 
 
+def dilimle(ad, m, boy=170.0):
+    """Buyuk agi karelere boler: kamera disinda kalan kare hic cizilmez."""
+    p, n, u, c, f = m.dizi()
+    o = p[f].mean(1)
+    kare = np.floor(o[:, 0] / boy).astype(int) * 1000 + np.floor(o[:, 2] / boy).astype(int)
+    d = []
+    for k, q in enumerate(np.unique(kare)):
+        g = f[kare == q]
+        ix, ters = np.unique(g, return_inverse=True)
+        a = Ag()
+        a._ekle(p[ix], n[ix], u[ix], c[ix], ters.reshape(-1, 3))
+        d.append(('%s_%d' % (ad, k), a, (0, 0, 0)))
+    return d
+
+
 def detay_dokusu():
     """Karolanan zemin ayrintisi. R beton dokum plakalari, G asfalt, B cim/toprak, A lekeler. Ayrica su dalga normali."""
     n = 512
@@ -1516,12 +1531,30 @@ def detay_dokusu():
         for j in range(2):
             beton[i * 256:(i + 1) * 256, j * 256:(j + 1) * 256] += (r2.random() - 0.5) * 0.09
     ince = r2.random((n, n))
-    asf = 0.5 + 0.16 * (ince - 0.5) + 0.30 * (a - 0.5)
+    # hucre dokusu: cakil tanesi / ot obegi (karolanir)
+    from scipy.spatial import cKDTree
+    nk = r2.random((1900, 2)) * n
+    kar = np.concatenate([nk + (i * n, j * n) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    dd, no = cKDTree(kar).query(np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2), k=2)
+    tane = (np.clip((dd[:, 1] - dd[:, 0]) / 6.0, 0, 1) ** 0.6 * (0.62 + 0.38 * r2.random(1900)[no[:, 0] % 1900])).reshape(n, n)
+    # beton: ince catlak, yag lekesi, kum tanesi
+    cat = np.abs(g(4, 4) - 0.5)
+    beton -= np.clip(0.005 - cat, 0, 0.005) * 34 * (g(3, 2) > 0.52)
+    beton += 0.10 * (ince - 0.5)
+    yy, xx = np.mgrid[0:n, 0:n]
+    for _ in range(26):
+        q, w, r = r2.random() * n, r2.random() * n, 4 + r2.random() ** 2 * 16
+        m = np.hypot((xx - q + n / 2) % n - n / 2, (yy - w + n / 2) % n - n / 2)
+        beton -= np.clip(1 - m / r, 0, 1) ** 0.7 * (0.05 + 0.10 * r2.random())
+    asf = 0.5 + 0.30 * (ince - 0.5) + 0.26 * (a - 0.5) + 0.10 * (tane - 0.5)
     catlak = np.abs(g(5, 3) - 0.5)
     asf -= np.clip(0.006 - catlak, 0, 0.006) * 9
     asf[60:150, 300:420] -= 0.05
     asf[330:400, 80:260] += 0.045
-    cim = 0.5 + 0.55 * (g(12, 4) - 0.5) + 0.2 * (ince - 0.5)
+    for x in (118, 131, 402, 415):          # lastik izleri
+        iz = np.clip(1 - np.abs(xx - x - 5 * np.sin(yy / n * 2 * np.pi + x)) / 4.0, 0, 1)
+        asf -= iz * 0.07 * (0.4 + g(5, 2))
+    cim = 0.5 + 0.42 * (g(12, 4) - 0.5) + 0.42 * (tane - 0.45)
     leke = np.clip(0.5 + 1.3 * (c - 0.5), 0, 1)
     Image.fromarray((np.clip(np.dstack([beton, asf, cim, leke]), 0, 1) * 255).astype('u1'), 'RGBA').save(os.path.join(DOKU, 'zemin_detay.png'))
     # su: RG normal, B kopuk

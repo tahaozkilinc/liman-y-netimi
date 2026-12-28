@@ -26,6 +26,7 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 	var t: Dictionary = h["insaat"][id]
 	_boy = t["boy"]
 	_m = Malzeme.golgeli("insaat")
+	_m.set_shader_parameter("detay", load("res://assets/dokular/zemin_detay.png"))
 	_m.set_shader_parameter("atlas", load("res://assets/dokular/atlas.png"))
 	var merkez := Vector3.ZERO
 	var toz_en := Vector3(12, 0.5, 12)

@@ -194,6 +194,8 @@ func _adim(a: Dictionary) -> void:
 			for j in 3:
 				t[j] += z[j + 1] - z[j]
 		ana.set_process(true)
+		await RenderingServer.frame_post_draw
+		print("cizim: %d ucgen, %d cagri" % [Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 		print("betik ms/kare: benzetim %.3f, dunya %.3f, arayuz %.3f" % [t[0] / 1000.0 / a["olc"], t[1] / 1000.0 / a["olc"], t[2] / 1000.0 / a["olc"]])
 	if a.has("geri"):
 		print("geri -> ", ana.arayuz.geri(), " kart=", ana.arayuz.kart.tur, " ayar=", ana.arayuz._ayar.visible)

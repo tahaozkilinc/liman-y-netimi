@@ -3,7 +3,10 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 global uniform float gece;
+global uniform float ince;
 global uniform vec4 gok_rengi : source_color;
+uniform vec3 gunes_yon = vec3(0.3, 0.8, 0.4); // gunese dogru, dunya uzayinda
+uniform vec3 gunes_renk = vec3(1.0);
 uniform sampler2D doku : filter_linear_mipmap, repeat_enable;
 uniform sampler2D kiyi : filter_linear, repeat_disable;
 uniform vec3 kiyi_alani = vec3(-500.0, -640.0, 1000.0);
@@ -52,9 +55,23 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(vn, VIEW), 0.0, 1.0), 4.0);
 	c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 1.0, 1.06), max(yagmur * 0.45, gece * 0.5));
 	c *= mix(1.0, 0.85, gece);
+	// gokyuzu yansimasi: dalga egimine gore ufuk acik, tepe koyu
+	vec3 yans = gok_rengi.rgb * mix(0.72, 1.05, clamp(0.5 + (ni.x + ni.y) * 3.0, 0.0, 1.0));
+	c = mix(c, yans, (0.03 + 0.42 * fr) * (1.0 - sigl * 0.5) * mix(1.0, 0.35, gece));
+	// gunes piriltisi: ince dalgalarin tek tek parlayan yuzleri
+	vec3 parla = vec3(0.0);
+	if (ince > 0.5) {
+		vec2 n4 = texture(doku, d / 11.0 + vec2(t * 0.02, -t * 0.027)).rg - 0.5;
+		vec3 bak = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+		vec3 ince_n = normalize(vec3(-n.x * 0.9 - n4.x * 0.55, 1.0, -n.y * 0.9 - n4.y * 0.55));
+		float p = max(dot(ince_n, normalize(bak + gunes_yon)), 0.0);
+		p *= p; p *= p; p *= p; p *= p; p *= p; p *= p; // 64. kuvvet
+		parla = gunes_renk * p * p * p * (1.0 - kop) * (1.0 - yagmur) * mix(0.55, 0.2, gece);
+	}
 	NORMAL = vn;
+	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.12) * 0.86;
 	ALBEDO = mix(c, vec3(0.86, 0.92, 0.92), kop);
-	EMISSION = gok_rengi.rgb * fr * 0.55 * (1.0 - kop) + c * 0.05;
+	EMISSION = gok_rengi.rgb * fr * 0.25 * (1.0 - kop) + c * 0.05 + parla;
 	ROUGHNESS = mix(mix(0.36, 0.62, yagmur), 0.8, kop);
 	SPECULAR = mix(0.36, 0.18, max(yagmur, gece * 0.75));
 }
