@@ -17,6 +17,7 @@ signal devret(secim: String)
 var sim: LimanSim
 var dunya: Dunya
 var hiz := 1.0
+var acilista := false          ## acilis animasyonu suruyor
 var kalite := "oto"
 var fps_goster := false
 var efekt := true
@@ -195,7 +196,7 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	ana_ekran = AnaEkran.new()
 	ana.add_child(ana_ekran)
 	ana.move_child(ana_ekran, _ayar.get_index())
-	# acilista pencereler (hos geldin) menunun altinda bekler
+	# pencereler (hos geldin) menunun altinda bekler
 	ana.move_child(pencere, ana_ekran.get_index())
 	ana_ekran.kur(sim)
 	ana_ekran.visible = false
@@ -419,6 +420,7 @@ func menu_ac(kayit_var: bool) -> void:
 	_kok.visible = false
 	etiket.visible = false
 	ana_ekran.ac(kayit_var)
+	pencere.modulate.a = 0.0      # hos geldin gibi pencereler limana girince gorunur
 
 
 func menu_kapat() -> void:
@@ -426,7 +428,16 @@ func menu_kapat() -> void:
 	_kok.visible = true
 	etiket.visible = true
 	sekme("liman")
+	pencere.create_tween().tween_property(pencere, "modulate:a", 1.0, 0.35).set_delay(0.7 if pencere.visible else 0.0)
 	menu_kapandi.emit()
+
+
+## Oyun acilirken bir kez oynar; altinda menu hazir bekler.
+func acilis_oynat() -> void:
+	var a := Acilis.new()
+	pencere.get_parent().add_child(a)
+	acilista = true
+	a.bitti.connect(func() -> void: acilista = false)
 
 
 func menude() -> bool:
@@ -1023,7 +1034,7 @@ func _serit_guncelle(dt: float) -> void:
 func geri() -> bool:
 	if _ayar.visible:
 		_ayar.visible = false
-	elif pencere.visible:
+	elif pencere.visible and not menude():
 		pencere.kapat()
 	elif sayfa() != "" and not menude():
 		sayfa_kapat()

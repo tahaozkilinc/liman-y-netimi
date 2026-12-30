@@ -21,6 +21,7 @@ var _plan_an := -INF        ## bildirim planinin kuruldugu an
 var _bildirim_ayar := ""    ## "" sorulmadi, acik, kapali
 
 static var _limanlara := false  ## devirden sonra yeni liman secimi acilir
+static var _acildi := false    ## acilis animasyonu uygulama basina bir kez oynar
 static var _dogrudan := false   ## yeni oyundan sonra ana ekrana ugramadan baslar
 
 
@@ -97,6 +98,10 @@ func _ready() -> void:
 		arayuz.menu_ac(k.has("sim"))
 		if _limanlara:
 			arayuz.limanlar.ac()
+		elif not _acildi:
+			arayuz.acilis_oynat()
+			get_tree().create_timer(0.7).timeout.connect(ses.cal.bind("gemi", -9.0))
+	_acildi = true
 	_limanlara = false
 	_dogrudan = false
 	if k.has("an"):

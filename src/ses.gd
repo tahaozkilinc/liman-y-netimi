@@ -124,7 +124,7 @@ func _uzak(yer: Vector3) -> float:
 
 
 func cal(ad: String, ek := 0.0) -> void:
-	if not efekt or sim.uzakta or not is_inside_tree() or (arayuz.menude() and ad != "dokun"):
+	if not efekt or sim.uzakta or not is_inside_tree() or (arayuz.menude() and ad != "dokun" and not arayuz.acilista):
 		return
 	var e: Array = EFEKT[ad]
 	if ek <= -24.0 or _t - _son.get(ad, -100.0) < e[1]:
