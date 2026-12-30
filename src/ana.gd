@@ -18,6 +18,12 @@ var _kayit_t := 0.0
 var _gun_t := 0.0
 var _son_an := 0.0          ## son karenin duvar saati
 var _plan_an := -INF        ## bildirim planinin kuruldugu an
+var _tahmin: Bildirimler.Tahmin       ## son biten tahmin; sonraki kare kare hesaplanir
+var _tahmin_yeni: Bildirimler.Tahmin
+var _tahmin_t := 5.0
+var _uzak := {}             ## islenmekte olan, uygulama kapaliyken gecen sure
+var _uzak_t := 0.0
+var _perde: Acilis
 var _bildirim_ayar := ""    ## "" sorulmadi, acik, kapali
 
 static var _limanlara := false  ## devirden sonra yeni liman secimi acilir
@@ -34,6 +40,7 @@ func _ready() -> void:
 	dil_ayarla(c.get_value("oyun", "dil", "") if kayitli else OS.get_environment("DIL").rpad(1, "t").rpad(2, "r"))
 	var acildi := true
 	if kayitli:
+		Kayit.hazir_limanlari_kaldir(Veri.limanlar)
 		acildi = Veri.liman_sec(c.get_value("oyun", "liman", "ana"))
 		Kayit.liman = Veri.liman
 	Malzeme.bosalt()
@@ -41,8 +48,6 @@ func _ready() -> void:
 	var k := Kayit.oku() if kayitli else {}
 	if k.has("sim"):
 		sim.yukle(k["sim"])
-	elif Veri.liman_bilgi.has("basla"):
-		sim.hazir_baslat(Veri.liman_bilgi["basla"])
 	var bonus := Kayit.bonus_oku() if kayitli else {}
 	sim.bonus_ayarla(bonus, not k.has("sim"))
 	_gun_bak()
@@ -101,8 +106,7 @@ func _ready() -> void:
 		if _limanlara:
 			arayuz.limanlar.ac()
 		elif not _acildi:
-			arayuz.acilis_oynat()
-			get_tree().create_timer(0.7).timeout.connect(ses.cal.bind("gemi", -9.0))
+			_perde = arayuz.acilis_oynat()
 	_acildi = true
 	_limanlara = false
 	_dogrudan = false
@@ -125,6 +129,9 @@ func _process(dt: float) -> void:
 		_kapaliyken(an - _son_an)
 	_son_an = an
 	dt = minf(dt, 0.1)
+	if not _uzak.is_empty():
+		_uzak_isle(dt)
+		return
 	var sdt := dt * hiz if not arayuz.menude() and not dukkan.gosteriliyor and not arayuz.pencere.hikayede() else 0.0
 	dukkan.guncelle(dt)
 	AudioServer.set_bus_mute(0, dukkan.gosteriliyor)
@@ -133,6 +140,7 @@ func _process(dt: float) -> void:
 	dunya.guncelle(dt, sdt)
 	arayuz.guncelle(dt)
 	ses.guncelle(dt, sdt)
+	_tahmin_isle(dt)
 	_gun_t += dt
 	if _gun_t > 5.0:
 		_gun_bak()
@@ -164,12 +172,33 @@ func _devret(secim: String) -> void:
 	get_tree().reload_current_scene()
 
 
+## Kapaliyken gecen sure kare kare islenir; uzun surerse simge ve ilerleme cizgisi gorunur.
 func _kapaliyken(sn: float) -> void:
-	var gemi := sim.biten_gemi
-	var ton := sim.satilan_ton
-	var r := sim.uzakta_ilerle(sn)
-	gemi = sim.biten_gemi - gemi
-	ton = sim.satilan_ton - ton
+	if sn <= 0.0:
+		return
+	if _uzak.is_empty():
+		_uzak = sim.uzakta_basla(sn)
+		_uzak_t = 0.0
+	else:
+		sim.uzakta_uzat(_uzak, sn)
+
+
+func _uzak_isle(dt: float) -> void:
+	_uzak_t += dt
+	var bitti := sim.uzakta_adim(_uzak, 24.0)
+	if not is_instance_valid(_perde) and not bitti and _uzak_t > 0.25:
+		_perde = arayuz.acilis_oynat()
+	if is_instance_valid(_perde):
+		_perde.oran = 1.0 if bitti else 1.0 - _uzak["kalan"] / _uzak["bas"]
+	if not bitti:
+		return
+	var sn: float = _uzak["sn"]
+	var gemi: int = sim.biten_gemi - _uzak["gemi"]
+	var ton: float = sim.satilan_ton - _uzak["ton"]
+	var r := sim.uzakta_bitir(_uzak)
+	_uzak = {}
+	if arayuz.menude():
+		arayuz.ana_ekran.ac(arayuz.ana_ekran.kayit_var)
 	if not r.is_empty():
 		dukkan.kapali_tutar = r["tutar"]
 		arayuz.hosgeldin(r["sn"], r["tutar"], gemi, ton)
@@ -196,11 +225,25 @@ func _bildirim_sec(acik: bool) -> void:
 		Bildirimler.izin_iste()
 
 
+func _tahmin_isle(dt: float) -> void:
+	if not Bildirimler.acik or not Bildirimler.destek():
+		return
+	if _tahmin_yeni:
+		if _tahmin_yeni.adim():
+			_tahmin = _tahmin_yeni
+			_tahmin_yeni = null
+			_tahmin_t = 60.0
+	else:
+		_tahmin_t -= dt
+		if _tahmin_t <= 0.0:
+			_tahmin_yeni = Bildirimler.Tahmin.new(sim)
+
+
 func _bildirim_kur() -> void:
 	var an := Time.get_ticks_msec() / 1000.0
 	if kayitli and an - _plan_an > 5.0:
 		_plan_an = an
-		Bildirimler.kur(sim)
+		Bildirimler.kur(sim, _tahmin)
 
 
 func kaydet() -> void:
@@ -210,7 +253,7 @@ func kaydet() -> void:
 
 
 func _yaz_kayit() -> bool:
-	return Kayit.yaz(sim) if kayitli else false
+	return Kayit.yaz(sim, _uzak["sn"] - _uzak["bas"] + _uzak["kalan"] if not _uzak.is_empty() else 0.0) if kayitli else false
 
 
 func _ses_uygula() -> void:

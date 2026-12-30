@@ -17,6 +17,8 @@ signal devret(secim: String)
 var sim: LimanSim
 var dunya: Dunya
 var hiz := 1.0
+const COKME := "user://cokme.txt"   ## araclar/ios/bildirim.mm yazar
+
 var acilista := false          ## acilis animasyonu suruyor
 var kalite := "oto"
 var fps_goster := false
@@ -440,11 +442,12 @@ func menu_kapat() -> void:
 
 
 ## Oyun acilirken bir kez oynar; altinda menu hazir bekler.
-func acilis_oynat() -> void:
+func acilis_oynat() -> Acilis:
 	var a := Acilis.new()
 	pencere.get_parent().add_child(a)
 	acilista = true
 	a.bitti.connect(func() -> void: acilista = false)
+	return a
 
 
 func menude() -> bool:
@@ -731,6 +734,12 @@ func _ayar_kur() -> Control:
 		gz.pressed.connect(dukkan.gizlilik_ac)
 		v.add_child(gz)
 		_ayar_dugme["gizlilik"] = gz
+	if FileAccess.file_exists(COKME):
+		var ck := Tema.dugme(tr("COKME_KOPYALA"))
+		ck.pressed.connect(func() -> void:
+			DisplayServer.clipboard_set(FileAccess.get_file_as_string(COKME))
+			ck.text = tr("COKME_KOPYALANDI"))
+		v.add_child(ck)
 	var gp := Tema.dugme(tr("GIZLILIK_POLITIKASI"))
 	gp.pressed.connect(func() -> void: OS.shell_open(Veri.dukkan["gizlilik_adres"]))
 	v.add_child(gp)

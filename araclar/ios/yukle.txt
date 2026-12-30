@@ -32,3 +32,4 @@ DENEME kapanis denemesi 4
 DENEME kapanis denemesi 5
 1.0.0  Yeni limanlar ve seviye kilidi, gelistirme animasyonu, yeni vinc silo ve fabrika, acilis animasyonu, kapanis duzeltmesi
 1.0.0  Ilk seviyeler %10 daha zor
+1.0.0  Arka planda cokme duzeltmesi, yeni simge, acilista yalniz simge, butun limanlar sifirdan ve ayni yonden

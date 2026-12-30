@@ -1,5 +1,5 @@
 LIMAN USTASI - PRIVACY POLICY / GİZLİLİK POLİTİKASI
-Last updated / Son güncelleme: 28.12.2026
+Last updated / Son güncelleme: 30.12.2026
 Contact / İletişim: https://github.com/tahaozkilinc/liman-y-netimi/issues
 
 
@@ -9,18 +9,11 @@ ENGLISH
    your phone. We do not collect your name, e-mail address, contacts, photos or location. Deleting the game
    deletes your progress.
 2. Notifications. If you allow them, reminders are created on your phone. Nothing is sent to us.
-3. Ads. Reward videos are optional and open only when you tap a button. They are served by Google AdMob, which
-   may process your IP address (from which an approximate location can be derived), device identifiers, device
-   and app information, ad interactions and crash data to show ads, measure them and prevent fraud. The game asks
-   for non-personalised ads and does not ask for permission to track you across other apps. Where the law requires
-   it, you are asked for consent first and can change your choice in Settings.
-   Google's policy: https://policies.google.com/privacy
-4. Purchases. Purchases are handled by Apple. We never see your card or payment details.
-   Apple's policy: https://www.apple.com/legal/privacy/
-5. Downloads. Extra ports are downloaded from GitHub only when you ask for them. GitHub sees your IP address,
+3. No ads, no purchases, no tracking. This version shows no ads, sells nothing and contains no analytics.
+4. Downloads. Extra ports are downloaded from GitHub only when you ask for them. GitHub sees your IP address,
    as with any download. GitHub's policy: https://docs.github.com/site-policy/privacy-policies
-6. Children. The game is not directed at children under 13 and we do not knowingly collect their data.
-7. Questions and requests. Write to the contact page above. Please do not post personal data there, as it is public.
+5. Children. The game is not directed at children under 13 and we do not knowingly collect their data.
+6. Questions and requests. Write to the contact page above. Please do not post personal data there, as it is public.
 
 
 TÜRKÇE
@@ -28,42 +21,29 @@ TÜRKÇE
 1. Oyunun kendisi. Liman Ustası'nda hesap ve bize ait bir sunucu yoktur. İlerlemen ve ayarların telefonunda durur.
    Adını, e-posta adresini, rehberini, fotoğraflarını ya da konumunu toplamayız. Oyunu silince ilerlemen de silinir.
 2. Bildirimler. İzin verirsen hatırlatmalar telefonunda oluşturulur. Bize bir şey gönderilmez.
-3. Reklamlar. Ödüllü videolar isteğe bağlıdır ve yalnız sen düğmeye basınca açılır. Reklamları Google AdMob sunar.
-   AdMob; reklam göstermek, ölçmek ve sahteciliği önlemek için IP adresini (bundan yaklaşık konum çıkarılabilir),
-   cihaz kimliklerini, cihaz ve uygulama bilgilerini, reklam etkileşimlerini ve çökme verilerini işleyebilir. Oyun
-   kişiselleştirilmemiş reklam ister ve seni başka uygulamalarda izlemek için izin istemez. Yasanın gerektirdiği
-   yerlerde önce onayın sorulur; seçimini Ayarlar'dan değiştirebilirsin.
-   Google'ın politikası: https://policies.google.com/privacy
-4. Satın almalar. Ödemeleri Apple yürütür. Kart ya da ödeme bilgilerini görmeyiz.
-   Apple'ın politikası: https://www.apple.com/legal/privacy/
-5. İndirmeler. Ek limanlar yalnız sen isteyince GitHub'dan iner. Her indirmede olduğu gibi GitHub IP adresini görür.
+3. Reklam, satın alma ve izleme yok. Bu sürümde reklam gösterilmez, bir şey satılmaz ve ölçüm kodu yoktur.
+4. İndirmeler. Ek limanlar yalnız sen isteyince GitHub'dan iner. Her indirmede olduğu gibi GitHub IP adresini görür.
    GitHub'ın politikası: https://docs.github.com/site-policy/privacy-policies
-6. Çocuklar. Oyun 13 yaş altına yönelik değildir ve bilerek çocuklardan veri toplamayız.
-7. Soru ve istekler. Yukarıdaki iletişim sayfasına yaz. Sayfa herkese açıktır, kişisel bilgi paylaşma.
+5. Çocuklar. Oyun 13 yaş altına yönelik değildir ve bilerek çocuklardan veri toplamayız.
+6. Soru ve istekler. Yukarıdaki iletişim sayfasına yaz. Sayfa herkese açıktır, kişisel bilgi paylaşma.
 
 
 DEUTSCH (Kurzfassung)
 
 Das Spiel hat keine Konten und keinen eigenen Server; Spielstand und Einstellungen bleiben auf deinem Telefon.
-Belohnungsvideos sind freiwillig und kommen von Google AdMob. AdMob kann dafür IP-Adresse, Gerätekennungen,
-Geräte- und Nutzungsdaten sowie Absturzdaten verarbeiten. Das Spiel fordert nicht personalisierte Werbung an und
-fragt, wo nötig, vorher nach deiner Einwilligung. Käufe wickelt Apple ab. Weitere Häfen werden nur auf deinen
-Wunsch von GitHub geladen. Maßgeblich ist die englische Fassung.
+Es gibt keine Werbung, keine Käufe und keine Analyse. Weitere Häfen werden nur auf deinen Wunsch von GitHub
+geladen. Maßgeblich ist die englische Fassung.
 
 
 ESPAÑOL (resumen)
 
-El juego no tiene cuentas ni servidor propio; la partida y los ajustes se quedan en tu teléfono. Los vídeos con
-premio son opcionales y los sirve Google AdMob, que puede tratar la dirección IP, identificadores del dispositivo,
-datos del dispositivo y de uso y datos de fallos. El juego pide anuncios no personalizados y, donde hace falta,
-solicita antes tu consentimiento. Apple gestiona las compras. Los puertos adicionales se descargan de GitHub solo
-cuando tú lo pides. Prevalece la versión en inglés.
+El juego no tiene cuentas ni servidor propio; la partida y los ajustes se quedan en tu teléfono. No hay anuncios,
+compras ni análisis. Los puertos adicionales se descargan de GitHub solo cuando tú lo pides. Prevalece la versión
+en inglés.
 
 
 FRANÇAIS (résumé)
 
-Le jeu n'a ni compte ni serveur propre ; la partie et les réglages restent sur votre téléphone. Les vidéos
-récompensées sont facultatives et fournies par Google AdMob, qui peut traiter l'adresse IP, des identifiants
-d'appareil, des données d'appareil et d'utilisation et des données de plantage. Le jeu demande des publicités non
-personnalisées et, si nécessaire, votre accord préalable. Apple gère les achats. Les ports supplémentaires sont
-téléchargés depuis GitHub uniquement à votre demande. La version anglaise fait foi.
+Le jeu n'a ni compte ni serveur propre ; la partie et les réglages restent sur votre téléphone. Il n'y a ni
+publicité, ni achat, ni mesure d'audience. Les ports supplémentaires sont téléchargés depuis GitHub uniquement à
+votre demande. La version anglaise fait foi.

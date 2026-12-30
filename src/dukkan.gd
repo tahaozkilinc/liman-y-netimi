@@ -38,7 +38,7 @@ var _hazirla := false
 
 
 static func destek() -> bool:
-	return zorla or OS.get_name() == "iOS"
+	return zorla or (Veri.dukkan.get("acik", false) and OS.get_name() == "iOS")
 
 
 func kur(s: LimanSim, kaydedici: Callable) -> void:

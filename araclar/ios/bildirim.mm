@@ -3,9 +3,36 @@
 //   bildirim_plan.json    oyun arka plana gecerken yazar, bildirimler kurulur
 //   bildirim_durum.txt    burada yazilir: var, red, yok
 #import <UIKit/UIKit.h>
+#import <MetricKit/MetricKit.h>
 #import <UserNotifications/UserNotifications.h>
 #import <objc/runtime.h>
 #include <unistd.h>
+
+// Coken surumun nedenini telefon bir sonraki acilista verir; Documents/cokme.txt dosyasina yazilir.
+// Hicbir yere gonderilmez; oyuncu isterse Ayarlar'dan kopyalar.
+@interface LimanCokme : NSObject <MXMetricManagerSubscriber>
+@end
+
+@implementation LimanCokme
+
+- (void)didReceiveDiagnosticPayloads:(NSArray<MXDiagnosticPayload *> *)yukler API_AVAILABLE(ios(14.0)) {
+	NSMutableString *m = [NSMutableString string];
+	for (MXDiagnosticPayload *y in yukler) {
+		for (MXCrashDiagnostic *c in y.crashDiagnostics) {
+			NSString *yigin = [[NSString alloc] initWithData:c.callStackTree.JSONRepresentation encoding:NSUTF8StringEncoding];
+			[m appendFormat:@"%@ surum %@ (%@) iOS %@\nneden %@\ntur %@ kod %@ sinyal %@\n%@\n\n", y.timeStampEnd, c.applicationVersion, c.metaData.applicationBuildVersion,
+					c.metaData.osVersion, c.terminationReason, c.exceptionType, c.exceptionCode, c.signal, [yigin substringToIndex:MIN((NSUInteger)6000, yigin.length)]];
+		}
+	}
+	if (m.length) {
+		NSString *b = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+		[m writeToFile:[b stringByAppendingPathComponent:@"cokme.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+	}
+}
+
+@end
+
+static LimanCokme *cokme;
 
 @interface LimanBildirim : NSObject
 @end
@@ -102,6 +129,10 @@ static void kapanis(id, SEL, UIApplication *) {
 	Method k = class_getInstanceMethod(objc_getClass("GDTAppDelegateService"), @selector(applicationWillTerminate:));
 	if (kur && k) {
 		method_setImplementation(k, (IMP)kapanis);
+	}
+	if (@available(iOS 14.0, *)) {
+		cokme = [LimanCokme new];
+		[MXMetricManager.sharedManager addSubscriber:cokme];
 	}
 	NSNotificationCenter *n = NSNotificationCenter.defaultCenter;
 	[n addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *_) {

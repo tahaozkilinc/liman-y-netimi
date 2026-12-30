@@ -7,3 +7,4 @@ cokme
 cokme
 varlik
 cokme
+cin

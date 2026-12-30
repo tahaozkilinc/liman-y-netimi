@@ -17,11 +17,12 @@ KULLANILMAYAN = ('NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription')
 
 
 BURASI = Path(__file__).parent
+ACIK = json.loads((BURASI / '../../data/dukkan.json').read_text(encoding='utf-8'))['acik']      # magaza ve reklam bu surumde var mi
 REKLAM = json.loads((BURASI / 'reklam.json').read_text(encoding='utf-8'))
 # kitapliklarin istedigi sistem parcalari (GoogleMobileAds module.modulemap)
 CERCEVE = ('AdSupport AudioToolbox AVFoundation CFNetwork CoreGraphics CoreMedia CoreTelephony CoreVideo JavaScriptCore '
            'MarketplaceKit MediaPlayer MessageUI MobileCoreServices Network QuartzCore SafariServices Security StoreKit '
-           'SystemConfiguration UIKit WebKit UserNotifications').split()
+           'SystemConfiguration UIKit WebKit UserNotifications MetricKit').split()
 
 
 def reklam_kur(klasor):
@@ -85,9 +86,10 @@ def sonra(klasor):
     for a in KULLANILMAYAN:
         d.pop(a, None)
     d['CFBundleDevelopmentRegion'] = 'tr'
-    d['GADApplicationIdentifier'] = REKLAM['uygulama']
-    d['LimanOdulluReklam'] = REKLAM['odullu']
-    d['SKAdNetworkItems'] = [{'SKAdNetworkIdentifier': a} for a in REKLAM['skadnetwork']]
+    if ACIK:
+        d['GADApplicationIdentifier'] = REKLAM['uygulama']
+        d['LimanOdulluReklam'] = REKLAM['odullu']
+        d['SKAdNetworkItems'] = [{'SKAdNetworkIdentifier': a} for a in REKLAM['skadnetwork']]
     bos = [a for a, v in d.items() if a.endswith('UsageDescription') and not v]
     if bos or d.get('ITSAppUsesNonExemptEncryption') is not False:
         sys.exit(f'HATA: Info.plist eksik: {bos}')
@@ -98,7 +100,7 @@ def sonra(klasor):
     print('Info.plist hazir')
     # Godot'nun kendi dummy.cpp icerigi korunur, sonuna bildirim kodu eklenir
     eski = k / 'dummy.cpp'
-    kod = '\n'.join((BURASI / a).read_text(encoding='utf-8') for a in ('bildirim.mm', 'magaza.mm'))
+    kod = '\n'.join((BURASI / a).read_text(encoding='utf-8') for a in ['bildirim.mm'] + ['magaza.mm'] * ACIK)
     (k / 'liman.mm').write_text(eski.read_text(encoding='utf-8') + '\n' + kod, encoding='utf-8')
     eski.unlink()
     x = Path(klasor) / 'LimanUstasi.xcodeproj/project.pbxproj'
@@ -106,6 +108,11 @@ def sonra(klasor):
     if 'sourcecode.cpp.cpp; path = dummy.cpp' not in t or t.count('OTHER_LDFLAGS = "') < 2 or t.count('"$(PROJECT_DIR)/**"') < 2:
         sys.exit('HATA: Xcode projesi beklenen yapida degil')
     t = t.replace('sourcecode.cpp.cpp; path = dummy.cpp', 'sourcecode.cpp.objcpp; path = liman.mm').replace('dummy.cpp', 'liman.mm')
+    if not ACIK:
+        t = t.replace('OTHER_LDFLAGS = "', 'OTHER_LDFLAGS = "-framework UserNotifications -framework UIKit -framework MetricKit ')
+        x.write_text(t, encoding='utf-8')
+        print('bildirim eklendi; magaza ve reklam bu surumde yok')
+        return
     sdk = reklam_kur(klasor)
     gizlilik_birlestir(klasor, sdk)
     yer = '$(PROJECT_DIR)/../reklam_sdk/$(PLATFORM_NAME)'

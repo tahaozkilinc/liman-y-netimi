@@ -1,6 +1,7 @@
 {
   "gizlilik_adres": "https://github.com/tahaozkilinc/liman-y-netimi/blob/claude/inspiring-planck-1vop4q/magaza/gizlilik.txt",
-  "_aciklama": "Magaza ve odullu reklamlar. acilis_sv: reklam onerilerinin basladigi seviye. gunluk: bir odulun gunde kac kez alinabilecegi. dk: son dakikalarin ortalama net kazancinin kac dakikasi. oran: kapaliyken kazancin eklenen payi. Urun: kod Apple'daki urun kimligi, saat: kac saatlik kazanc, en_az: en dusuk tutar.",
+  "acik": false,
+  "_aciklama": "Magaza ve odullu reklamlar. acik: false iken magaza ve reklam gorunmez, reklam kitapligi uygulamaya hic baglanmaz (araclar/ios/proje_ayari.py). acilis_sv: reklam onerilerinin basladigi seviye. gunluk: bir odulun gunde kac kez alinabilecegi. dk: son dakikalarin ortalama net kazancinin kac dakikasi. oran: kapaliyken kazancin eklenen payi. Urun: kod Apple'daki urun kimligi, saat: kac saatlik kazanc, en_az: en dusuk tutar.",
   "acilis_sv": 4,
   "odullu": {
     "sponsor": {"gunluk": 4, "dk": 15, "en_az": 5000},

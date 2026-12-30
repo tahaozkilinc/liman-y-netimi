@@ -13,6 +13,7 @@ signal satildi(s: Dictionary)          ## bir kamyon mal satildi: yuk, ton, fiya
 signal gun_bitti(g: Dictionary)
 
 const KUME := 1.0 / 15.0
+const KUME_UZAK := 0.25                ## uygulama kapaliyken gecen surenin adimi: sonuc ayni, hesap 4 kat hizli
 const SAKLA := ["kutu_gemisi", "zaman", "para", "toplam_ton", "satilan_ton", "gelen_ton", "biten_gemi", "bant_kayma", "bant_artik", "hava", "hava_sure",
 	"hava_ilk", "yagmur", "bulut", "ruzgar", "yagmurda_devam", "mudur_acik", "xp", "liman_seviyesi", "defter", "gunler", "toplam_gelir",
 	"gelir_dk", "_dk_net", "_dk_t", "_gun", "_gemi_no", "_kamyon_no", "_gemi_bekle", "_son_adlar", "_sozlesme_sira", "_dolu_t", "_sira_t", "bant_dolu_sebep",
@@ -212,7 +213,7 @@ func _uygula() -> void:
 # ------------------------------------------------------------------ genel
 func ilerlet(dt: float) -> void:
 	while dt > 0.0:
-		var a := minf(dt, KUME)
+		var a := minf(dt, KUME_UZAK if uzakta else KUME)
 		_adim(a)
 		dt -= a
 
@@ -446,23 +447,49 @@ func cevrimdisi(sn: float) -> Dictionary:
 func uzakta_ilerle(sn: float) -> Dictionary:
 	if sn <= 0.0:
 		return {}
+	var u := uzakta_basla(sn)
+	while not uzakta_adim(u, 1000.0):
+		pass
+	return uzakta_bitir(u)
+
+
+## Uzun hesap telefonu dondurmasin: ayni is parca parca yapilir (basla, bitene kadar adim, bitir).
+func uzakta_basla(sn: float) -> Dictionary:
 	var bas := minf(sn, float(_d["uzakta"]["sn"]))
-	var gemi0 := biten_gemi
-	var para0 := para
-	var ton0 := satilan_ton
+	return {"sn": sn, "bas": bas, "kalan": bas, "gemi": biten_gemi, "para": para, "ton": satilan_ton}
+
+
+func uzakta_uzat(u: Dictionary, sn: float) -> void:
+	u["sn"] += sn
+	var bas := minf(u["sn"], float(_d["uzakta"]["sn"]))
+	u["kalan"] += bas - u["bas"]
+	u["bas"] = bas
+
+
+## En cok ms kadar calisir; bitince true.
+func uzakta_adim(u: Dictionary, ms: float) -> bool:
+	var t := Time.get_ticks_usec()
 	uzakta = true
-	ilerlet(bas)
+	while u["kalan"] > 0.0 and Time.get_ticks_usec() - t < ms * 1000.0:
+		var a := minf(u["kalan"], KUME_UZAK)
+		_adim(a)
+		u["kalan"] = u["kalan"] - a if u["kalan"] > a else 0.0
 	uzakta = false
+	return u["kalan"] <= 0.0
+
+
+func uzakta_bitir(u: Dictionary) -> Dictionary:
+	var ek: float = u["sn"] - u["bas"]
 	for id in gl.insaat:
-		gl.insaat[id]["t"] += sn - bas
+		gl.insaat[id]["t"] += ek
 	_insaatlar(0.0)
-	ekip.egitim_ilerlet(sn - bas, self)
-	var r := cevrimdisi(sn - bas)
+	ekip.egitim_ilerlet(ek, self)
+	var r := cevrimdisi(ek)
 	if not r.is_empty():
-		r["sn"] = minf(sn, float(_d["cevrimdisi"]["azami_saat"]) * 3600.0)
-		r["tutar"] = maxf(r["tutar"], para - para0)      # canli gecen surenin kazanci da dahil
-		r["gemi"] = biten_gemi - gemi0
-		r["ton"] = satilan_ton - ton0
+		r["sn"] = minf(u["sn"], float(_d["cevrimdisi"]["azami_saat"]) * 3600.0)
+		r["tutar"] = maxf(r["tutar"], para - u["para"])      # canli gecen surenin kazanci da dahil
+		r["gemi"] = biten_gemi - u["gemi"]
+		r["ton"] = satilan_ton - u["ton"]
 	return r
 
 
@@ -1701,23 +1728,6 @@ static func _koy(o: Object, d: Dictionary, alanlar: Array) -> void:
 	for a in alanlar:
 		if d.has(a):
 			o.set(a, d[a])
-
-
-## Hazir limanla baslar (sonradan indirilen buyuk limanlar): seviye, para ve kurulu gelistirmeler.
-func hazir_baslat(b: Dictionary) -> void:
-	liman_seviyesi = int(b["seviye"])
-	xp = _sv["xp"][liman_seviyesi - 1]
-	para = b["para"]
-	for q in gl.liste:
-		for i in q["seviyeler"].size():
-			if i > 0 and int(q["seviyeler"][i]["sv"]) <= int(b["gelistirme_sv"]):
-				gl.seviye[q["id"]] = i
-	for id in b["acik"]:
-		gl.seviye[id] = 1
-	for g in gorev.liste:
-		if int(g.get("sv", 1)) < liman_seviyesi:
-			gorev.biten[g["id"]] = -99.0
-	_uygula()
 
 
 func kaydet() -> Dictionary:

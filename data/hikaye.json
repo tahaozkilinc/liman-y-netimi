@@ -27,12 +27,12 @@
       {"id": "m3", "sv": 26, "kisi": "lale", "gorev": {"olay": "gemi_tamamlandi", "hedef": 4, "sure": 900, "odul_dk": 15, "itibar": 5}}
     ],
     "fiyort": [
-      {"id": "f1", "sv": 1, "kisi": "ingvar", "gorev": {"olay": "konteyner_gemisi", "hedef": 2, "odul_dk": 6, "itibar": 2}},
+      {"id": "f1", "sv": 1, "kisi": "ingvar", "gorev": {"olay": "gemi_zamaninda", "hedef": 2, "odul_dk": 6, "itibar": 2}},
       {"id": "f2", "sv": 27, "kisi": "ingvar", "secim": [{"para_dk": -7, "itibar": 6}, {"itibar": -3}]},
       {"id": "f3", "sv": 32, "kisi": "ingvar", "gorev": {"olay": "gemi_tamamlandi", "hedef": 5, "sure": 900, "odul_dk": 16, "itibar": 5}}
     ],
     "altinkum": [
-      {"id": "c1", "sv": 1, "kisi": "nadir", "gorev": {"olay": "tanker_gemisi", "hedef": 2, "odul_dk": 6, "itibar": 2}},
+      {"id": "c1", "sv": 1, "kisi": "nadir", "gorev": {"olay": "gemi_zamaninda", "hedef": 3, "odul_dk": 6, "itibar": 2}},
       {"id": "c2", "sv": 33, "kisi": "nadir", "secim": [{"para_dk": -7, "itibar": 6}, {"itibar": -3}]},
       {"id": "c3", "sv": 38, "kisi": "nadir", "gorev": {"olay": "gemi_tamamlandi", "hedef": 5, "sure": 900, "odul_dk": 16, "itibar": 5}}
     ]

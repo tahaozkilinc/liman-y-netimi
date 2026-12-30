@@ -52,7 +52,7 @@ func _calis() -> void:
 		root.add_child(ana)
 		for i in 60:
 			await process_frame
-		_bak(id + " oyun kuruldu, seviye %d, para %d" % [ana.sim.liman_seviyesi, ana.sim.para], ana.sim.liman_seviyesi == int(b["basla"]["seviye"]))
+		_bak(id + " oyun kuruldu, seviye %d, para %d" % [ana.sim.liman_seviyesi, ana.sim.para], ana.sim.liman_seviyesi == 1)
 		ana.free()
 	print("paket: ", "TAMAM" if _hata == 0 else "%d HATA" % _hata)
 	quit(_hata)

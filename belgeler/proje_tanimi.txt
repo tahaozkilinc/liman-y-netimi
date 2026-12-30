@@ -184,6 +184,8 @@ Tarayıcı sürümünde bildirim yoktur.
 - Gemi adları data/gemiler.json dosyasındadır; son 16 geminin adı tekrar gelmez.
 
 SES, EFEKT, REKLAM VE SATIN ALMA (Aşama 6, 0.8.0)
+İlk mağaza sürümünde reklam ve mağaza kapalıdır: data/dukkan.json içinde "acik": false. Bu durumda
+reklam kitaplığı uygulamaya hiç bağlanmaz. Açmak için değer true yapılır; gizlilik metni de güncellenir.
 Müzik ve bütün sesler araclar/ses/uret.py ile üretilir, hazır kayıt yoktur. Oyun sesleri, ortam,
 müzik ve titreşim ayarlardan ayrı ayrı kapatılır. Efektler: seviye konfetisi, büyük tesis açılınca
 havai fişek, inşaatta kaynak kıvılcımı, gemi bacasında duman, fırtınada şimşek ve gök gürültüsü.
@@ -264,6 +266,13 @@ MODELLERİ YENİDEN ÜRETME (numpy, pillow, scipy, shapely, trimesh, embreex)
   python3 araclar/model/harita.py
   python3 araclar/ikonlar.py
 
+ARKA PLAN VE KAPALIYKEN GEÇEN SÜRE
+Telefon, arka plana geçişte ya da açılışta uzun süre cevap vermeyen uygulamayı kapatır. Bu yüzden bildirim
+tahmini oyun sırasında kare kare hesaplanır (Bildirimler.Tahmin), kapanırken yalnız kayıt ve liste yazılır.
+Kapalıyken geçen süre de açılışta parça parça işlenir (LimanSim.uzakta_adim). Çökme olursa telefonun verdiği
+neden cokme.txt dosyasına yazılır ve Ayarlar'da "Çökme Kaydını Kopyala" düğmesi görünür.
+Her liman 1. seviyeden başlar; kayıtları ayrıdır ve biri oynanırken diğerleri kapalıyken geçen süre kuralıyla ilerler.
+
 DENETİM
   godot --headless --path . -s test/benzetim_testi.gd     (BOLUM=surec | kayit | dosya | yeni)
   godot --headless --path . -s test/bildirim_testi.gd
@@ -276,5 +285,6 @@ magaza/gizlilik.txt      gizlilik politikası (mağaza sayfası ve oyun ayarlar�
 magaza/goruntu/<dil>     iPhone ekran görüntüleri; araclar/magaza/cek.sh ve goruntu.py ile üretilir
 magaza/varlik            sayfa basligi (3840x1646) ve bes dilde arama sonucu gorseli (3840x2560);
                          araclar/magaza/varlik_cek.sh ve varlik.py ile uretilir, islem "varlik" ile yuklenir
-magaza/islem.txt         son satırı "durum" mağaza kaydını okur, "yukle" taslağı doldurur; incelemeye göndermez
-Simge: araclar/logo.py (amblem, simgeler ve acilis animasyonunun katmanlari)
+magaza/islem.txt         son satırı "durum" mağaza kaydını okur, "yukle" taslağı doldurur,
+                         "cin" Çin anakarasını satış ülkelerinden çıkarır; incelemeye göndermez
+Simge: araclar/model/simge.py (Blender, Cycles) cizer, araclar/logo.py boyutlarını üretir. Açılışta yalnız simge görünür.

@@ -1,6 +1,7 @@
 """App Store sayfasini taslak olarak doldurur. Incelemeye GONDERMEZ, satin alma urunu acmaz.
   durum DOSYA   magazadaki su anki kaydi yazdirir, hicbir seyi degistirmez
   cokme DOSYA   TestFlight cokme kayitlarinin teknik kismini yazdirir (kisi bilgisi yazilmaz)
+  cin DOSYA     Cin anakarasini satis ulkelerinden cikarir (orada oyun icin ayri devlet izni gerekir)
   varlik DOSYA  magaza/varlik icindeki baslik ve arama gorsellerini Asset Library'ye yukler, bes dile yerlestirir
   yukle DOSYA   magaza/metin.json ve magaza/goruntu icerigini taslak surume yazar
 Ortam: asc.py ile ayni."""
@@ -54,7 +55,7 @@ class Magaza:
 def istek(dosya, yol, govde, yontem):
     """Apple arada bir gecerli anahtara 401 ya da 5xx doner: uc kez denenir."""
     for n in range(3):
-        r = urllib.request.Request(asc.KOK + yol, data=json.dumps(govde).encode() if govde else None, method=yontem,
+        r = urllib.request.Request((asc.KOK[:-3] if yol.startswith('v2/') else asc.KOK) + yol, data=json.dumps(govde).encode() if govde else None, method=yontem,
                                    headers={'Authorization': 'Bearer ' + asc.jeton(dosya), 'Content-Type': 'application/json'})
         try:
             c = urllib.request.urlopen(r, timeout=60).read()
@@ -112,6 +113,22 @@ def cokme(dosya):
                 print('TANI', v, q['attributes'])
         except RuntimeError as e:
             print('TANI', v, str(e)[:160])
+
+
+def cin(dosya):
+    m = Magaza(dosya)
+    a = m.al(f'apps/{m.u["id"]}/appAvailabilityV2')
+    yol, l = f'v2/appAvailabilities/{a["id"]}/territoryAvailabilities', []
+    r = istek(dosya, yol + '?limit=200&include=territory', None, 'GET')
+    for q in r:
+        l.append((q['relationships']['territory']['data']['id'], q['id'], q['attributes'].get('available')))
+    print('ULKE', len(l), 'ACIK', sum(bool(x[2]) for x in l))
+    for ulke, id_, acik in l:
+        if ulke == 'CHN':
+            print('CIN once', acik)
+            if acik:
+                m.yaz('territoryAvailabilities', {'available': False}, id_)
+            print('CIN simdi', [q['attributes'].get('available') for q in istek(dosya, yol + '?limit=200&include=territory', None, 'GET') if q['id'] == id_])
 
 
 def goruntuler(m, yer, klasor):
@@ -276,6 +293,6 @@ def yukle(dosya):
 
 if __name__ == '__main__':
     try:
-        {'durum': durum, 'cokme': cokme, 'yukle': yukle, 'varlik': varlik}[sys.argv[1]](sys.argv[2])
+        {'durum': durum, 'cin': cin, 'cokme': cokme, 'yukle': yukle, 'varlik': varlik}[sys.argv[1]](sys.argv[2])
     except RuntimeError as h:
         asc.dur(str(h))

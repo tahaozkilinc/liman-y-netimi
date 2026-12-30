@@ -20,8 +20,9 @@ static func adlar() -> Array:
 	return [_yol("kayit.dat"), _yol("kayit_yedek1.dat"), _yol("kayit_yedek2.dat")]
 
 
-static func yaz(sim: LimanSim) -> bool:
-	var ic := var_to_bytes({"surum": SURUM, "an": Time.get_unix_time_from_system(), "sim": sim.kaydet()})
+## geri: oyuna henuz islenmemis sure (sn); sonraki aciliste hesaplanir.
+static func yaz(sim: LimanSim, geri := 0.0) -> bool:
+	var ic := var_to_bytes({"surum": SURUM, "sifir": true, "an": Time.get_unix_time_from_system() - geri, "sim": sim.kaydet()})
 	var gec := _yol("kayit.tmp")
 	var f := FileAccess.open(gec, FileAccess.WRITE)
 	if f == null:
@@ -86,6 +87,22 @@ static func liman_ac(id: String) -> void:
 	var a: Array = ortak_oku("limanlar").get("acik", [])
 	if not id in a:
 		ortak_yaz("limanlar", {"acik": a + [id]})
+
+
+## Eskiden diger limanlar yuksek seviyeyle hazir geliyordu; artik hepsi sifirdan baslar.
+## O kayitlar silinmez, .hazir adiyla kenara konur; liman acik kalir.
+static func hazir_limanlari_kaldir(limanlar: Array) -> void:
+	var eski := liman
+	for b in limanlar:
+		liman = b["id"]
+		if liman == "ana":
+			continue
+		var hazir := adlar().filter(func(y: String) -> bool: return FileAccess.file_exists(y) and not _coz(y).has("sifir"))
+		if not hazir.is_empty():
+			liman_ac(liman)
+			for y in hazir:
+				DirAccess.rename_absolute(y, y + ".hazir")
+	liman = eski
 
 
 static func sil() -> void:

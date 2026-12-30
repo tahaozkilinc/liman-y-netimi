@@ -23,8 +23,6 @@ func _init() -> void:
 		veri.liman = liman
 		veri.yukle()
 	s = LimanSim.new(veri, tohum)
-	if veri.liman_bilgi.has("basla"):
-		s.hazir_baslat(veri.liman_bilgi["basla"])
 	var bot := RandomNumberGenerator.new()
 	bot.seed = tohum
 	s.seviye_atladi.connect(func(sv: int, _o: float) -> void: acilan.append(sv))

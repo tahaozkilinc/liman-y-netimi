@@ -45,38 +45,74 @@ static func engelli() -> bool:
 	return false
 
 
-## Uygulama kapaninca gelecek bildirimler: [{"sn", "tur", "metin"}], zamana gore sirali.
+## Gelecek yarim saatin olaylari. Uzun surdugu icin oyun sirasinda kare kare hesaplanir: uygulama kapanirken
+## beklenirse telefon "cevap vermiyor" diye oyunu kapatir ve cokme sayar.
+class Tahmin extends RefCounted:
+	var l := []
+	var zaman := 0.0        ## hesabin basladigi oyun ani
+	var _k: LimanSim
+	var _t := 0.0
+	var _sure := 0.0
+
+	func _init(sim: LimanSim) -> void:
+		zaman = sim.zaman
+		_k = LimanSim.new(Veri, 1)
+		_k.yukle(bytes_to_var(var_to_bytes(sim.kaydet())))
+		_k.uzakta = true
+		_sure = Veri.denge["uzakta"]["sn"]
+		_k.bildirim.connect(_dinle)
+
+	## Bitince true.
+	func adim() -> bool:
+		if _k and _t < _sure:
+			_k.ilerlet(LimanSim.KUME_UZAK)
+			_t += LimanSim.KUME_UZAK
+		if _k and _t >= _sure:
+			_k = null
+		return _k == null
+
+	func _ekle(tur: String, metin: String) -> void:
+		if l.all(func(q: Dictionary) -> bool: return q["tur"] != tur):
+			l.append({"sn": _t, "tur": tur, "metin": metin})
+
+	func _dinle(ad: String, arg: Array, _tur: String) -> void:
+		match ad:
+			"BILDIRIM_DEMIRDE":
+				if not _k.mudur_var():
+					_ekle("demir", Bildirimler._tr("TB_DEMIRDE").format(arg))
+			"BILDIRIM_GEMI_BITTI", "BILDIRIM_GEMI_GEC":
+				_ekle("bitti", Bildirimler._tr("TB_GEMI_BITTI" if ad == "BILDIRIM_GEMI_BITTI" else "TB_GEMI_GEC").format(arg))
+			"BILDIRIM_DEPO_DOLU":
+				_ekle("depo", Bildirimler._tr("TB_DEPO"))
+			"BILDIRIM_TANK_DOLU":
+				_ekle("tank", Bildirimler._tr("TB_TANK").format([Bildirimler._tr(str(arg[0]).trim_prefix("@"))]))
+			"BILDIRIM_YANLIS_ISTIF":
+				_ekle("istif", Bildirimler._tr("TB_YANLIS_ISTIF"))
+			_ when str(ad).begins_with("OLAY_"):
+				if not _k.ekip.calisiyor("teknik", _k):
+					_ekle("olay", Bildirimler._tr("TB_OLAY").format([Bildirimler._tr(ad)]))
+
+
+## Denetim icin: tahmini beklemeden hesaplar.
 static func planla(sim: LimanSim, yerel := yerel_an()) -> Array:
+	var h := Tahmin.new(sim)
+	while not h.adim():
+		pass
+	return liste(sim, h, yerel)
+
+
+## Uygulama kapaninca gelecek bildirimler: [{"sn", "tur", "metin"}], zamana gore sirali. Aninda biter.
+static func liste(sim: LimanSim, tahmin: Tahmin, yerel := yerel_an()) -> Array:
 	var a: Dictionary = Veri.denge["bildirim"]
 	var l := []
-	var k := LimanSim.new(Veri, 1)
-	k.yukle(bytes_to_var(var_to_bytes(sim.kaydet())))
-	k.uzakta = true
-	var t := [0.0]
 	var ekle := func(tur: String, sn: float, metin: String) -> void:
 		if l.all(func(q: Dictionary) -> bool: return q["tur"] != tur):
 			l.append({"sn": maxf(sn, float(a["en_erken_sn"])), "tur": tur, "metin": metin})
-	var dinle := func(ad: String, arg: Array, _tur: String) -> void:
-		match ad:
-			"BILDIRIM_DEMIRDE":
-				if not k.mudur_var():
-					ekle.call("demir", t[0], _tr("TB_DEMIRDE").format(arg))
-			"BILDIRIM_GEMI_BITTI", "BILDIRIM_GEMI_GEC":
-				ekle.call("bitti", t[0], _tr("TB_GEMI_BITTI" if ad == "BILDIRIM_GEMI_BITTI" else "TB_GEMI_GEC").format(arg))
-			"BILDIRIM_DEPO_DOLU":
-				ekle.call("depo", t[0], _tr("TB_DEPO"))
-			"BILDIRIM_TANK_DOLU":
-				ekle.call("tank", t[0], _tr("TB_TANK").format([_tr(str(arg[0]).trim_prefix("@"))]))
-			"BILDIRIM_YANLIS_ISTIF":
-				ekle.call("istif", t[0], _tr("TB_YANLIS_ISTIF"))
-			_ when str(ad).begins_with("OLAY_"):
-				if not k.ekip.calisiyor("teknik", k):
-					ekle.call("olay", t[0], _tr("TB_OLAY").format([_tr(ad)]))
-	k.bildirim.connect(dinle)
-	var sure: float = Veri.denge["uzakta"]["sn"]
-	while t[0] < sure:
-		k.ilerlet(1.0)
-		t[0] += 1.0
+	if tahmin:
+		var gecen := sim.zaman - tahmin.zaman
+		for q in tahmin.l:
+			if q["sn"] > gecen:
+				ekle.call(q["tur"], q["sn"] - gecen, q["metin"])
 	for id in sim.gl.insaat:
 		var i: Dictionary = sim.gl.insaat[id]
 		ekle.call("insaat", i["sure"] - i["t"], _tr("TB_INSAAT").format([_tr(sim.gl.tanim[id]["ad"])]))
@@ -118,10 +154,10 @@ static func _tr(m: String) -> String:
 
 
 ## Arka plana gecerken: plani telefona verir.
-static func kur(sim: LimanSim) -> void:
+static func kur(sim: LimanSim, tahmin: Tahmin) -> void:
 	if not acik or not destek():
 		return
-	var l := planla(sim)
+	var l := liste(sim, tahmin)
 	var j := JSON.stringify({"baslik": _tr("OYUN_ADI"), "liste": l})
 	if OS.get_name() == "iOS":
 		var f := FileAccess.open(PLAN, FileAccess.WRITE)
