@@ -5,3 +5,4 @@ yukle
 cokme
 cokme
 cokme
+varlik

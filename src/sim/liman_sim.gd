@@ -1750,6 +1750,7 @@ func kaydet() -> Dictionary:
 
 func yukle(d: Dictionary) -> void:
 	_koy(self, d, SAKLA)
+	xp = maxf(xp, _sv["xp"][clampi(liman_seviyesi, 1, _sv["xp"].size()) - 1])      # esikler yukselince eski kayit seviye kaybetmez
 	piyasa.yukle(d["piyasa"])
 	gl.yukle(d["gelistirme"])
 	sozlesme.yukle(d["sozlesme"])

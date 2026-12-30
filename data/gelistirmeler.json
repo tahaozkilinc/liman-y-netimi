@@ -10,12 +10,12 @@
       "etki": [["ETKI_KEPCE", "kepce", "t", 0], ["ETKI_CEVRIM", "cevrim", "sn", 1]],
       "seviyeler": [
         {"kepce": 16, "cevrim": 8.0},
-        {"sv": 1, "maliyet": 12000, "sure": 0, "kepce": 18, "cevrim": 7.6},
-        {"sv": 2, "maliyet": 30000, "sure": 0, "kepce": 20, "cevrim": 7.2},
-        {"sv": 3, "maliyet": 62000, "sure": 20, "kepce": 23, "cevrim": 6.9},
-        {"sv": 5, "maliyet": 130000, "sure": 20, "kepce": 26, "cevrim": 6.6},
-        {"sv": 7, "maliyet": 300000, "sure": 25, "kepce": 29, "cevrim": 6.3},
-        {"sv": 10, "maliyet": 460000, "sure": 30, "kepce": 32, "cevrim": 6.1},
+        {"sv": 1, "maliyet": 13200, "sure": 0, "kepce": 18, "cevrim": 7.6},
+        {"sv": 2, "maliyet": 33000, "sure": 0, "kepce": 20, "cevrim": 7.2},
+        {"sv": 3, "maliyet": 68200, "sure": 20, "kepce": 23, "cevrim": 6.9},
+        {"sv": 5, "maliyet": 143000, "sure": 20, "kepce": 26, "cevrim": 6.6},
+        {"sv": 7, "maliyet": 330000, "sure": 25, "kepce": 29, "cevrim": 6.3},
+        {"sv": 10, "maliyet": 506000, "sure": 30, "kepce": 32, "cevrim": 6.1},
         {"sv": 14, "maliyet": 650000, "sure": 30, "kepce": 36, "cevrim": 5.8},
         {"sv": 17, "maliyet": 950000, "sure": 30, "kepce": 40, "cevrim": 5.5}
       ]
@@ -26,7 +26,7 @@
       "simge": "vinc",
       "yer": [8, 13, -135, 230],
       "etki": [["ETKI_ACIK", "acik", "", 0]],
-      "seviyeler": [{"acik": 0, "bant_c": 1.0}, {"sv": 9, "maliyet": 360000, "sure": 50, "acik": 1, "bant_c": 1.6}]
+      "seviyeler": [{"acik": 0, "bant_c": 1.0}, {"sv": 9, "maliyet": 396000, "sure": 50, "acik": 1, "bant_c": 1.6}]
     },
     {
       "id": "kamyon1",
@@ -37,11 +37,11 @@
       "etki": [["ETKI_KAMYON", "azami", "", 0]],
       "seviyeler": [
         {"azami": 5},
-        {"sv": 1, "maliyet": 16000, "sure": 0, "azami": 6},
-        {"sv": 2, "maliyet": 40000, "sure": 0, "azami": 7},
-        {"sv": 4, "maliyet": 85000, "sure": 0, "azami": 8},
-        {"sv": 6, "maliyet": 180000, "sure": 0, "azami": 9},
-        {"sv": 9, "maliyet": 330000, "sure": 0, "azami": 11},
+        {"sv": 1, "maliyet": 17600, "sure": 0, "azami": 6},
+        {"sv": 2, "maliyet": 44000, "sure": 0, "azami": 7},
+        {"sv": 4, "maliyet": 93500, "sure": 0, "azami": 8},
+        {"sv": 6, "maliyet": 198000, "sure": 0, "azami": 9},
+        {"sv": 9, "maliyet": 363000, "sure": 0, "azami": 11},
         {"sv": 15, "maliyet": 560000, "sure": 0, "azami": 13},
         {"sv": 17, "maliyet": 850000, "sure": 0, "azami": 14}
       ]
@@ -55,9 +55,9 @@
       "etki": [["ETKI_BANT", "ton_sn", "t/sn", 1]],
       "seviyeler": [
         {"ton_sn": 2.8},
-        {"sv": 4, "maliyet": 50000, "sure": 20, "ton_sn": 3.6},
-        {"sv": 6, "maliyet": 140000, "sure": 20, "ton_sn": 4.5},
-        {"sv": 9, "maliyet": 300000, "sure": 25, "ton_sn": 5.6},
+        {"sv": 4, "maliyet": 55000, "sure": 20, "ton_sn": 3.6},
+        {"sv": 6, "maliyet": 154000, "sure": 20, "ton_sn": 4.5},
+        {"sv": 9, "maliyet": 330000, "sure": 25, "ton_sn": 5.6},
         {"sv": 13, "maliyet": 520000, "sure": 30, "ton_sn": 6.8},
         {"sv": 16, "maliyet": 850000, "sure": 30, "ton_sn": 8.0}
       ]
@@ -70,8 +70,8 @@
       "etki": [["ETKI_SILO", "adet", "", 0]],
       "seviyeler": [
         {"adet": 2},
-        {"sv": 5, "maliyet": 110000, "sure": 45, "adet": 3},
-        {"sv": 8, "maliyet": 280000, "sure": 50, "adet": 4},
+        {"sv": 5, "maliyet": 121000, "sure": 45, "adet": 3},
+        {"sv": 8, "maliyet": 308000, "sure": 50, "adet": 4},
         {"sv": 14, "maliyet": 560000, "sure": 60, "adet": 5},
         {"sv": 15, "maliyet": 720000, "sure": 60, "adet": 6}
       ]
@@ -82,7 +82,7 @@
       "simge": "liman",
       "yer": [238, 8, -60, 330],
       "etki": [["ETKI_ACIK", "acik", "", 0]],
-      "seviyeler": [{"acik": 0}, {"sv": 8, "maliyet": 420000, "sure": 75, "acik": 1}]
+      "seviyeler": [{"acik": 0}, {"sv": 8, "maliyet": 462000, "sure": 75, "acik": 1}]
     },
     {
       "id": "mudur",
@@ -93,8 +93,8 @@
       "etki": [["ETKI_CEVRIMDISI", "cevrimdisi", "%", 1]],
       "seviyeler": [
         {"cevrimdisi": 1.0, "oto_yanas": 0, "oto_sat": 0},
-        {"sv": 10, "maliyet": 480000, "sure": 40, "cevrimdisi": 1.6, "oto_yanas": 1, "oto_sat": 0},
-        {"sv": 12, "maliyet": 480000, "sure": 0, "cevrimdisi": 2.2, "oto_yanas": 1, "oto_sat": 1},
+        {"sv": 10, "maliyet": 528000, "sure": 40, "cevrimdisi": 1.6, "oto_yanas": 1, "oto_sat": 0},
+        {"sv": 12, "maliyet": 528000, "sure": 0, "cevrimdisi": 2.2, "oto_yanas": 1, "oto_sat": 1},
         {"sv": 14, "maliyet": 680000, "sure": 0, "cevrimdisi": 2.8, "oto_yanas": 1, "oto_sat": 1},
         {"sv": 16, "maliyet": 1000000, "sure": 0, "cevrimdisi": 3.4, "oto_yanas": 1, "oto_sat": 1}
       ]
@@ -109,8 +109,8 @@
       "etki": [["ETKI_KEPCE", "kepce", "t", 0], ["ETKI_CEVRIM", "cevrim", "sn", 1]],
       "seviyeler": [
         {"kepce": 18, "cevrim": 9.0},
-        {"sv": 11, "maliyet": 220000, "sure": 0, "kepce": 21, "cevrim": 8.6},
-        {"sv": 12, "maliyet": 340000, "sure": 20, "kepce": 25, "cevrim": 8.2},
+        {"sv": 11, "maliyet": 242000, "sure": 0, "kepce": 21, "cevrim": 8.6},
+        {"sv": 12, "maliyet": 374000, "sure": 20, "kepce": 25, "cevrim": 8.2},
         {"sv": 16, "maliyet": 560000, "sure": 25, "kepce": 29, "cevrim": 7.8},
         {"sv": 17, "maliyet": 820000, "sure": 30, "kepce": 34, "cevrim": 7.4}
       ]
@@ -123,7 +123,7 @@
       "gerek": "rihtim2",
       "yer": [243, 2, -30, 170],
       "etki": [["ETKI_KAMYON", "azami", "", 0]],
-      "seviyeler": [{"azami": 6}, {"sv": 11, "maliyet": 230000, "sure": 0, "azami": 7}, {"sv": 13, "maliyet": 360000, "sure": 0, "azami": 9}, {"sv": 17, "maliyet": 700000, "sure": 0, "azami": 10}]
+      "seviyeler": [{"azami": 6}, {"sv": 11, "maliyet": 253000, "sure": 0, "azami": 7}, {"sv": 13, "maliyet": 360000, "sure": 0, "azami": 9}, {"sv": 17, "maliyet": 700000, "sure": 0, "azami": 10}]
     },
     {
       "id": "ortu",
@@ -131,7 +131,7 @@
       "simge": "yagmur",
       "yer": [16, 8, -125, 220],
       "etki": [["ETKI_ISLAK", "islak", "%", 0]],
-      "seviyeler": [{"islak": 35}, {"sv": 9, "maliyet": 180000, "sure": 0, "islak": 25}, {"sv": 12, "maliyet": 330000, "sure": 0, "islak": 15}, {"sv": 15, "maliyet": 540000, "sure": 0, "islak": 6}]
+      "seviyeler": [{"islak": 35}, {"sv": 9, "maliyet": 198000, "sure": 0, "islak": 25}, {"sv": 12, "maliyet": 363000, "sure": 0, "islak": 15}, {"sv": 15, "maliyet": 540000, "sure": 0, "islak": 6}]
     },
     {
       "id": "dolum",
@@ -141,8 +141,8 @@
       "etki": [["ETKI_AGIZ", "agiz", "", 0], ["ETKI_DOLUM", "ton_sn", "t/sn", 0]],
       "seviyeler": [
         {"agiz": 1, "ton_sn": 6},
-        {"sv": 7, "maliyet": 240000, "sure": 35, "agiz": 2, "ton_sn": 6},
-        {"sv": 11, "maliyet": 380000, "sure": 0, "agiz": 2, "ton_sn": 8},
+        {"sv": 7, "maliyet": 264000, "sure": 35, "agiz": 2, "ton_sn": 6},
+        {"sv": 11, "maliyet": 418000, "sure": 0, "agiz": 2, "ton_sn": 8},
         {"sv": 16, "maliyet": 780000, "sure": 0, "agiz": 2, "ton_sn": 10}
       ]
     },
@@ -153,7 +153,7 @@
       "simge": "gemi",
       "yer": [21, 0, -41, 150],
       "etki": [["ETKI_YANASMA", "yanasma", "sn", 0]],
-      "seviyeler": [{"yanasma": 48}, {"sv": 12, "maliyet": 330000, "sure": 0, "yanasma": 43}, {"sv": 14, "maliyet": 520000, "sure": 0, "yanasma": 39}, {"sv": 17, "maliyet": 900000, "sure": 0, "yanasma": 35}]
+      "seviyeler": [{"yanasma": 48}, {"sv": 12, "maliyet": 363000, "sure": 0, "yanasma": 43}, {"sv": 14, "maliyet": 520000, "sure": 0, "yanasma": 39}, {"sv": 17, "maliyet": 900000, "sure": 0, "yanasma": 35}]
     },
     {
       "id": "acente",
@@ -163,7 +163,7 @@
       "etki": [["ETKI_TONAJ", "tonaj", "%", 0]],
       "seviyeler": [{"tonaj": 0}, {"sv": 13, "maliyet": 420000, "sure": 0, "tonaj": 10}, {"sv": 15, "maliyet": 700000, "sure": 0, "tonaj": 20}, {"sv": 17, "maliyet": 1100000, "sure": 0, "tonaj": 30}]
     },
-    {"id": "ihracat", "ad": "GL_IHRACAT", "simge": "gemi", "gerek": "silo", "yer": [4, 10, -255, 260], "etki": [["ETKI_ACIK", "acik", "", 0], ["ETKI_YUKLEME", "ton_sn", "t/sn", 0]], "seviyeler": [{"acik": 0, "ton_sn": 0}, {"sv": 11, "maliyet": 420000, "sure": 45, "acik": 1, "ton_sn": 5}, {"sv": 19, "maliyet": 1100000, "sure": 0, "acik": 1, "ton_sn": 8}, {"sv": 23, "maliyet": 2200000, "sure": 0, "acik": 1, "ton_sn": 11}, {"sv": 27, "maliyet": 3900000, "sure": 0, "acik": 1, "ton_sn": 15}]},
+    {"id": "ihracat", "ad": "GL_IHRACAT", "simge": "gemi", "gerek": "silo", "yer": [4, 10, -255, 260], "etki": [["ETKI_ACIK", "acik", "", 0], ["ETKI_YUKLEME", "ton_sn", "t/sn", 0]], "seviyeler": [{"acik": 0, "ton_sn": 0}, {"sv": 11, "maliyet": 462000, "sure": 45, "acik": 1, "ton_sn": 5}, {"sv": 19, "maliyet": 1100000, "sure": 0, "acik": 1, "ton_sn": 8}, {"sv": 23, "maliyet": 2200000, "sure": 0, "acik": 1, "ton_sn": 11}, {"sv": 27, "maliyet": 3900000, "sure": 0, "acik": 1, "ton_sn": 15}]},
     {"id": "atolye", "ad": "GL_ATOLYE", "simge": "gelistir", "yer": [-58, 5, -90, 160], "etki": [["ETKI_ATOLYE", "kisalma", "%", 0]], "seviyeler": [{"kisalma": 0}, {"sv": 20, "maliyet": 1100000, "sure": 0, "kisalma": 25}, {"sv": 24, "maliyet": 2700000, "sure": 0, "kisalma": 45}, {"sv": 28, "maliyet": 4600000, "sure": 0, "kisalma": 60}]},
     {"id": "refakat", "ad": "GL_REFAKAT", "simge": "gemi", "gerek": "konteyner", "yer": [21, 0, -193, 150], "etki": [["ETKI_ACIK", "acik", "", 0]], "seviyeler": [{"acik": 0}, {"sv": 18, "maliyet": 1300000, "sure": 0, "acik": 1}]},
     {

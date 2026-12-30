@@ -1,6 +1,7 @@
 """App Store sayfasini taslak olarak doldurur. Incelemeye GONDERMEZ, satin alma urunu acmaz.
   durum DOSYA   magazadaki su anki kaydi yazdirir, hicbir seyi degistirmez
   cokme DOSYA   TestFlight cokme kayitlarinin teknik kismini yazdirir (kisi bilgisi yazilmaz)
+  varlik DOSYA  magaza/varlik icindeki baslik ve arama gorsellerini Asset Library'ye yukler, bes dile yerlestirir
   yukle DOSYA   magaza/metin.json ve magaza/goruntu icerigini taslak surume yazar
 Ortam: asc.py ile ayni."""
 import hashlib
@@ -139,6 +140,88 @@ def goruntuler(m, yer, klasor):
     return f'{len(dosyalar)} goruntu'
 
 
+def gorsel_yukle(m, kitap, yol, var):
+    """Ayni dosya kitaplikta varsa yeniden yuklenmez (ad icindeki ozetten taninir)."""
+    v = open(yol, 'rb').read()
+    ad = 'liman_%s_%s' % (os.path.splitext(os.path.basename(yol))[0], hashlib.md5(v).hexdigest()[:8])
+    g = var.get(ad)
+    if not g or g['attributes']['state'] in ('FAILED', 'AWAITING_UPLOAD', 'ARCHIVED'):
+        g = m.yaz('appAssetLibraryImages', {'category': 'CREATIVE_ASSETS', 'fileName': os.path.basename(yol), 'fileSize': len(v), 'referenceName': ad},
+                  iliski={'assetLibrary': ('appAssetLibraries', kitap)})
+        for p in g['attributes']['uploadOperations']:
+            r = urllib.request.Request(p['url'], data=v[p['offset']:p['offset'] + p['length']], method=p['method'],
+                                       headers={h['name']: h['value'] for h in p['requestHeaders']})
+            urllib.request.urlopen(r, timeout=180).read()
+        m.yaz('appAssetLibraryImages', {'uploaded': True}, g['id'])
+    for _ in range(40):
+        g = m.al(f'appAssetLibraryImages/{g["id"]}')
+        if g['attributes']['state'] not in ('AWAITING_UPLOAD', 'UPLOAD_COMPLETE'):
+            break
+        time.sleep(6)
+    print('GORSEL', ad, g['attributes']['state'], g['attributes'].get('stateDetails'), g['attributes'].get('specId'))
+    if g['attributes']['state'] == 'FAILED':
+        raise RuntimeError(ad + ' Apple tarafindan islenemedi')
+    return g['id']
+
+
+def varlik(dosya):
+    m = Magaza(dosya)
+    s = m.surum()
+    if not s:
+        asc.dur('Duzenlenebilir surum yok')
+    grup = {}
+    for q in m.al('appAssetLibraryRefData'):
+        a = q['attributes']
+        yer = {g['placementProfileGroupId']: g for g in a.get('placementProfileGroups') or []}
+        for f in a.get('features') or []:
+            if f['featureId'] != 'APP_STORE_VERSIONS':
+                continue
+            for p in f['placementPolicies']:
+                if p['placementType'] in ('PRODUCT_PAGE_HEADER_ASSET', 'APP_STORE_SEARCH_RESULTS_ASSET'):
+                    l = [i for g in p['groupLimits'] for i in g['groupIds']]
+                    print('KURAL', p['placementType'], p['groupLimits'], [yer.get(i) for i in l])
+                    # oyun yalniz iPhone icindir
+                    grup[p['placementType']] = [i for i in l if yer.get(i, {}).get('platform') in ('IPHONE_APP_STORE', 'ANY')]
+    print('GRUPLAR', grup)
+    kitap = m.al(f'apps/{m.u["id"]}/assetLibrary')['id']
+    var = {g['attributes'].get('referenceName'): g for g in m.al(f'appAssetLibraries/{kitap}/images', limit=200)}
+    k = os.path.join(KOK, 'magaza/varlik')
+    baslik = gorsel_yukle(m, kitap, os.path.join(k, 'baslik.png'), var)
+    hata = 0
+    for y in m.al(f'appStoreVersions/{s["id"]}/appStoreVersionLocalizations', limit=50):
+        d = y['attributes']['locale']
+        yol = os.path.join(k, f'arama_{d}.jpg')
+        if not os.path.exists(yol):
+            print('ATLANDI', d)
+            continue
+        ist = {'PRODUCT_PAGE_HEADER_ASSET': baslik, 'APP_STORE_SEARCH_RESULTS_ASSET': gorsel_yukle(m, kitap, yol, var)}
+        c = asc.api(dosya, f'appStoreVersionLocalizations/{y["id"]}/placements', limit=200, include='image')
+        adlar = {i['id']: i['attributes'].get('referenceName') or '' for i in c.get('included', []) if i['type'] == 'appAssetLibraryImages'}
+        for tur, g in ist.items():
+            for yer in grup.get(tur, []):
+                try:
+                    ayni = False
+                    for e in c['data']:
+                        if (e['attributes']['placementType'], e['attributes'].get('placementGroup')) != (tur, yer):
+                            continue
+                        i = ((e['relationships'].get('image') or {}).get('data') or {}).get('id')
+                        if i == g:
+                            ayni = True
+                        elif adlar.get(i, '').startswith('liman_'):
+                            istek(dosya, f'appAssetLibraryPlacements/{e["id"]}', None, 'DELETE')
+                        else:
+                            raise RuntimeError('burada elle konmus baska bir gorsel var, dokunulmadi')
+                    if not ayni:
+                        e = m.yaz('appAssetLibraryPlacements', {'placementType': tur, 'placementGroup': yer},
+                                  iliski={'image': ('appAssetLibraryImages', g), 'appStoreVersionLocalization': ('appStoreVersionLocalizations', y['id'])})
+                    print('TAMAM', d, tur, yer, 'ayni' if ayni else e['attributes']['state'])
+                except RuntimeError as h:
+                    hata += 1
+                    print('HATA', d, tur, yer, h)
+    if hata or not all(grup.get(t) for t in ('PRODUCT_PAGE_HEADER_ASSET', 'APP_STORE_SEARCH_RESULTS_ASSET')):
+        asc.dur(f'{hata} yerlestirme yapilamadi')
+
+
 def yukle(dosya):
     m = Magaza(dosya)
     veri = json.load(open(os.path.join(KOK, 'magaza/metin.json')))
@@ -193,6 +276,6 @@ def yukle(dosya):
 
 if __name__ == '__main__':
     try:
-        {'durum': durum, 'cokme': cokme, 'yukle': yukle}[sys.argv[1]](sys.argv[2])
+        {'durum': durum, 'cokme': cokme, 'yukle': yukle, 'varlik': varlik}[sys.argv[1]](sys.argv[2])
     except RuntimeError as h:
         asc.dur(str(h))

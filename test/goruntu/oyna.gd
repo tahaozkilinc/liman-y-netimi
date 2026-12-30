@@ -194,7 +194,7 @@ func _adim(a: Dictionary) -> void:
 		var sk := Camera3D.new()
 		ana.add_child(sk)
 		sk.far = 3000.0
-		sk.fov = 50.0
+		sk.fov = float(a.get("fov", 50.0))
 		sk.look_at_from_position(Vector3(a["goz"][0], a["goz"][1], a["goz"][2]), Vector3(a["goz"][3], a["goz"][4], a["goz"][5]))
 		sk.current = true
 	if a.has("bak"):

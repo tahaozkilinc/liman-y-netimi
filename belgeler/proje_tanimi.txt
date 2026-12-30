@@ -274,5 +274,7 @@ APP STORE YAYINI
 magaza/metin.json        beş dilde ad, alt başlık, açıklama, anahtar kelime, görüntü yazıları
 magaza/gizlilik.txt      gizlilik politikası (mağaza sayfası ve oyun ayarları buraya bağlanır)
 magaza/goruntu/<dil>     iPhone ekran görüntüleri; araclar/magaza/cek.sh ve goruntu.py ile üretilir
+magaza/varlik            sayfa basligi (3840x1646) ve bes dilde arama sonucu gorseli (3840x2560);
+                         araclar/magaza/varlik_cek.sh ve varlik.py ile uretilir, islem "varlik" ile yuklenir
 magaza/islem.txt         son satırı "durum" mağaza kaydını okur, "yukle" taslağı doldurur; incelemeye göndermez
 Simge: araclar/logo.py (amblem, simgeler ve acilis animasyonunun katmanlari)
