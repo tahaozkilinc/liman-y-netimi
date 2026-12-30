@@ -140,7 +140,7 @@ jobs:
           rapor() { sleep 12; for f in $(find "$RAPOR" -name "LimanUstasi*" -newer "$RUNNER_TEMP/isaret"); do echo "COKME RAPORU $1 $f"; python3 araclar/ios/rapor.py "$f"; done; touch "$RUNNER_TEMP/isaret"; }
           touch "$RUNNER_TEMP/isaret"
           # 3) kapatma: once motorun kendi kapanisi, sonra bizimki
-          kapat() { for n in $(seq 30); do sleep 6; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null || break; done; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null && echo "HALA ACIK $1" || echo "KAPANDI $1"; rapor "$1"; xcrun simctl terminate "$ID" "$PAKET" || true; }
+          kapat() { for n in $(seq 30); do sleep 6; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null || break; done; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null && { echo "HALA ACIK $1"; sample $(pgrep -f "LimanUstasi.app/LimanUstasi" | head -1) 1 -file "$RUNNER_TEMP/o.txt" >/dev/null 2>&1; grep -m1 -A45 "main-thread" "$RUNNER_TEMP/o.txt" | cut -c1-200; } || echo "KAPANDI $1"; rapor "$1"; xcrun simctl terminate "$ID" "$PAKET" || true; }
           SIMCTL_CHILD_LIMAN_ESKI=1 SIMCTL_CHILD_LIMAN_KAPAT=50 xcrun simctl launch "$ID" "$PAKET"; kapat eski
           SIMCTL_CHILD_LIMAN_KAPAT=50 xcrun simctl launch "$ID" "$PAKET"; kapat yeni
           xcrun simctl spawn "$ID" log show --last 15m --predicate 'process == "LimanUstasi" AND eventMessage CONTAINS "LIMAN"' | tail -20 || true

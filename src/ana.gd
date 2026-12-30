@@ -26,6 +26,8 @@ static var _dogrudan := false   ## yeni oyundan sonra ana ekrana ugramadan basla
 
 
 func _ready() -> void:
+	if OS.get_environment("LIMAN_KAPAT") != "":      # yalniz benzetici denemesi: yazilimla 3B cizim bir kareyi dakikalarca surdurur
+		get_viewport().disable_3d = true
 	Engine.max_fps = 60
 	var c := ConfigFile.new()
 	var ayar_var := c.load(AYAR) == OK
