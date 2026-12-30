@@ -80,19 +80,23 @@ static void kapanis(id, SEL, UIApplication *) {
 	// yalniz benzetici denemesi icin: LIMAN_ESKI motorun kendi kapanisini birakir, LIMAN_KAPAT sn sonra sistem kapatir
 	kur = getenv("LIMAN_ESKI") == nullptr;
 	if (const char *sn = getenv("LIMAN_KAPAT")) {
-		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(atof(sn) * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
-			// yavas benzeticide ana kuyruk sira bulamiyor; istek calisma dongusune dogrudan verilir
-			NSLog(@"LIMAN kapatiliyor");
-			CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopCommonModes, ^{
-				// sistemin kapatirken cagirdigi adim, ardindan sistemin yaptigi gibi cikis
-				id h = [objc_getClass("GDTAppDelegateService") new];
-				NSLog(@"LIMAN kapanis cagriliyor %@ %d", h, [h respondsToSelector:@selector(applicationWillTerminate:)]);
-				[h applicationWillTerminate:UIApplication.sharedApplication];
-				NSLog(@"LIMAN motor kapanisi dondu");
-				exit(0);
-			});
-			CFRunLoopWakeUp(CFRunLoopGetMain());
-		});
+		// yavas benzeticide ana kuyruga sira gelmez: kapanis iki kare arasinda, cizim dongusunden cagrilir
+		static double an = 0.0;
+		static IMP asil = nullptr;
+		an = CFAbsoluteTimeGetCurrent() + atof(sn);
+		Method c = class_getInstanceMethod(objc_getClass("GDTView"), NSSelectorFromString(@"drawView"));
+		asil = method_getImplementation(c);
+		method_setImplementation(c, imp_implementationWithBlock(^(id v) {
+			if (CFAbsoluteTimeGetCurrent() < an) {
+				((void (*)(id, SEL))asil)(v, NSSelectorFromString(@"drawView"));
+				return;
+			}
+			id h = [objc_getClass("GDTAppDelegateService") new];
+			NSLog(@"LIMAN kapanis cagriliyor %d", [h respondsToSelector:@selector(applicationWillTerminate:)]);
+			[h applicationWillTerminate:UIApplication.sharedApplication];
+			NSLog(@"LIMAN motor kapanisi dondu");
+			exit(0);
+		}));
 	}
 #endif
 	Method k = class_getInstanceMethod(objc_getClass("GDTAppDelegateService"), @selector(applicationWillTerminate:));
