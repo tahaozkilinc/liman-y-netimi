@@ -5,17 +5,17 @@
   "limanlar": [
     {"id": "ana", "ad": "LIMAN_ANA", "aciklama": "LIMAN_ANA_A"},
     {
-      "id": "mercan", "kilit": 12, "ad": "LIMAN_MERCAN", "aciklama": "LIMAN_MERCAN_A", "boyut": 7141832, "sha256": "32d1f81fb8944b2b70a9b1071c1b7b247505360915732425d6cdd948c908bf7d",
+      "id": "mercan", "kilit": 12, "ad": "LIMAN_MERCAN", "aciklama": "LIMAN_MERCAN_A", "boyut": 7616968, "sha256": "17c3c39ae6872ca976f5eac857fa7b52b31edca8fdb56d1d50b2cb8ddb6f7325",
       "fiyat": {"misir": 0.96, "soya": 1.12, "aycicegi": 1.12, "melas": 1.15},
       "su": ["226a80", "358fa0", "7accc0"]
     },
     {
-      "id": "fiyort", "kilit": 20, "ad": "LIMAN_FIYORT", "aciklama": "LIMAN_FIYORT_A", "boyut": 6070888, "sha256": "7cddd3f4a68253efbc5449ecabfe4469284fcb447734a9cb3d747e96735304dd",
+      "id": "fiyort", "kilit": 20, "ad": "LIMAN_FIYORT", "aciklama": "LIMAN_FIYORT_A", "boyut": 6522760, "sha256": "6e135d3613cbd84f88bd4313b31bc0298b0182f2ae5fe2b0d2cfed850d27aa46",
       "fiyat": {"misir": 1.12, "soya": 1.05, "yag": 1.1, "kimyasal": 1.15},
       "su": ["1f3f50", "35606f", "7fa3a4"]
     },
     {
-      "id": "altinkum", "kilit": 28, "ad": "LIMAN_ALTINKUM", "aciklama": "LIMAN_ALTINKUM_A", "boyut": 5773236, "sha256": "c3223894347666d6754e95ac91b7acc0fe2d7c245ca2ecb32f60140ae3670ec0",
+      "id": "altinkum", "kilit": 28, "ad": "LIMAN_ALTINKUM", "aciklama": "LIMAN_ALTINKUM_A", "boyut": 5959892, "sha256": "6bfb7fd48b2328b79cc01e388f582c58ce617f00b904995ca3aa4c69149c73b7",
       "fiyat": {"misir": 1.1, "pirinc": 1.15, "yag": 1.15, "kimyasal": 1.12, "melas": 0.95},
       "su": ["1f7f8f", "39aeb0", "9fe0cc"]
     }

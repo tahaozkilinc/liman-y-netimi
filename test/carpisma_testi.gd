@@ -245,6 +245,7 @@ func _bak(d: Dunya, t: float) -> void:
 				var kk: String = q["tur"] + " KARADA"
 				if not _say.has(kk):
 					_say[kk] = {"n": 0, "t": t, "yer": []}
+					print("%.0f sn KARADA %s no %s yer %s kutu %.1f x %.1f" % [t, q["tur"], q.get("no", "?"), q["p"], q["a"], q["b"]])
 				_say[kk]["n"] += 1
 				var ky := Vector2i(q["p"] / 20.0) * 20
 				if not _say[kk]["yer"].has(ky):
@@ -281,7 +282,7 @@ func _bak(d: Dunya, t: float) -> void:
 			_arac(kara, "oto", 6000 + i, a, 0.95)
 	for i in d.cevre.servis._otobus.size():
 		var a: Dictionary = d.cevre.servis._otobus[i]
-		if a["durum"] != ServisYolu.EVDE:
+		if a["durum"] != ServisYolu.EVDE and (not Veri.tasinmis or a["dugum"].visible):
 			_arac(kara, "otobus", 6900 + i, a, 1.25)
 	var sabit := []
 	if d.kont:

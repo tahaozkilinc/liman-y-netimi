@@ -39,6 +39,11 @@ func guncelle(yol: Yol) -> void:
 		var t := Veri.blok_t(Veri.blok(p.x, p.y))
 		transform = t * transform
 		_dorse.transform = t * _dorse.transform
+	yukle()
+
+
+## Dorsedeki yukun boyu ve rengi.
+func yukle() -> void:
 	if _yuk == null:
 		return
 	var d := kamyon.ton / float(Veri.ekipman["kamyon"]["kapasite"])

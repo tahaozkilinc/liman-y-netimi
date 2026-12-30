@@ -80,7 +80,7 @@ KALITE_OTO,Otomatik,Auto,Auto,Auto,Auto
 KALITE_DUSUK,Düşük,Low,Niedrig,Baja,Basse
 KALITE_YUKSEK,Yüksek,High,Hoch,Alta,Haute
 FPS_GOSTER,Kare hızını göster,Show frame rate,Bildrate anzeigen,Mostrar imágenes por segundo,Afficher les images par seconde
-SURUM,"Her limana sıfırdan başlayın, yeni simge","Start every port from scratch, new icon","Jeden Hafen von null beginnen, neues Symbol","Empieza cada puerto de cero, icono nuevo","Chaque port part de zéro, nouvelle icône"
+SURUM,"Limanlar köprülerle karaya bağlandı","Ports now linked to land by bridges","Häfen jetzt per Brücke mit dem Land verbunden","Puertos unidos a tierra con puentes","Ports reliés à la terre par des ponts"
 KAPAT,Kapat,Close,Schließen,Cerrar,Fermer
 DK,dk,min,Min.,min,min
 AY_1,Ocak,January,Januar,enero,janvier

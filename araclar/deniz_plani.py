@@ -5,6 +5,7 @@ import json
 import math
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw
 from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
@@ -60,6 +61,14 @@ if PLAN:
     kara['ek'] = unary_union([box(*r) for r in PLAN.get('ek_liman', [])]) if PLAN.get('ek_liman') else Point(1e4, 1e4).buffer(1)
     kara['ada'] = unary_union([Point(x, z).buffer(r * 1.25) for x, z, r in PLAN.get('adalar', [])] or [Point(1e4, 1e4).buffer(1)])
 
+    # karaya giden yollar; gemilerin altindan gectigi yuksek kisimlar engel sayilmaz
+    for q in L.get('baglanti', []):
+        l = LineString(q['yol'])
+        s = [i * 4.0 for i in range(int(l.length / 4) + 1)]
+        yk = [v for v in q.get('y', [[0, 0]])]
+        alcak = [l.interpolate(v) for v in s if yk[-1][0] < v or v < yk[0][0] or np.interp(v, [a[0] for a in yk], [a[1] for a in yk]) < 24.5]
+        kara['yol'] = unary_union([kara.get('yol', Point(1e4, 1e4)), *[p.buffer(q['en'] + 1) for p in alcak]])
+
 DOK, KON, SIV, DEV, KRU = (8.4, 49), (10.5, 61), (10, 61), (13.6, 82.5), (14, 70)
 BLOK = ['bati', 'dogu', 'guney', 'bati', 'derin', 'bati']
 yol = [('giris', G['giris'], DOK, D['giris']), ('giris_k', G['giris_k'], KON, D['giris']), ('giris_d', G['giris_d'], DEV, D['giris'] * 1.4), ('giris_s', G['giris_s'], SIV, D['giris']),
@@ -103,7 +112,7 @@ im = Image.new('RGB', (int(2100 * o), int(1300 * o)), (40, 90, 120))
 d = ImageDraw.Draw(im)
 f = lambda p: ((p[0] - x0) * o, (p[1] - z0) * o)
 for ad, z in kara.items():
-    for g in getattr(z, 'geoms', [z]):
+    for g in [q for q in getattr(z, 'geoms', [z]) if q.geom_type == 'Polygon']:
         d.polygon([f(p) for p in g.exterior.coords], fill=(120, 140, 90) if ad == 'dogal' else (170, 165, 155) if ad != 'dalgakiran' else (110, 100, 90), outline=(0, 0, 0))
 renk = [(255, 220, 80), (255, 120, 80), (120, 255, 160), (255, 150, 255), (120, 220, 255), (255, 255, 255)]
 for i, (ad, k, y, sn) in enumerate(yol):

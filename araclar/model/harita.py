@@ -471,7 +471,7 @@ def dogal_yuk(x, z):
     for q in KARALAR:
         if not q['g'].contains(p):
             continue
-        d = min(q['hat'].distance(p) - 16, DUZ.distance(p) - 26, (95 - z) * 1.2 if q.get('guney', True) else 999)
+        d = min(q['hat'].distance(p) - 16, DUZ.distance(p) - 26, KORIDOR.distance(p) - 14, (95 - z) * 1.2 if q.get('guney', True) else 999)
         if d <= 0:
             return 0.0
         h = q['h'] * (1 - math.exp(-d / q.get('boy', 60.0)))
@@ -482,9 +482,11 @@ def dogal_yuk(x, z):
     return 0.0
 
 
+KORIDOR = Point(9e3, 9e3)        # karaya baglanan yollar
 if YER:
     KARALAR = [{**q, 'g': Polygon(q['cizgi']), 'hat': unary_union([LineString(k) for k in KIYILAR])} for q in PLAN['karalar']]
     DUZ = unary_union([liman_d, dik(-250, 0, 420, 300)])
+    KORIDOR = unary_union([LineString(q['yol']) for q in L_TANIM.get('baglanti', [])] or [Point(9e3, 9e3)])
 
 
 def guney_tepe(x, z):
@@ -764,39 +766,191 @@ def dalgakiran_plan():
     return m
 
 
-def tunel_agzi(x, y, z0, z1, on):
-    """Deniz alti tunelinin girisi: ustu cimli beton kutu. on: agzin baktigi yon (z ekseninde +1 / -1)."""
+class Baglanti:
+    """Terminalleri karaya baglayan yol (data/liman_*.json, baglanti). Egri src/sim/yol.gd ile aynidir."""
+
+    def __init__(self, d):
+        self.d, self.en = d, d['en']
+        p = [np.array(q, float) for q in d['yol']]
+        n = [p[0]]
+        for i in range(1, len(p) - 1):
+            a, b = p[i - 1] - p[i], p[i + 1] - p[i]
+            la, lb = np.linalg.norm(a), np.linalg.norm(b)
+            k = min(d['kose'], min(la, lb) * 0.49)
+            s, e = p[i] + a / la * k, p[i] + b / lb * k
+            for j in range(9):
+                u = j / 8
+                n.append((s * (1 - u) + p[i] * u) * (1 - u) + (p[i] * (1 - u) + e * u) * u)
+        n.append(p[-1])
+        self.hat = LineString(n)
+        self.L = self.hat.length
+
+    def yuk(self, s):
+        """src/dunya/kopru_trafigi.gd, _yukseklik()"""
+        y = self.d.get('y', [[0, 0]])
+        if s <= y[0][0]:
+            return y[0][1]
+        for (s0, y0), (s1, y1) in zip(y, y[1:]):
+            if s <= s1:
+                u = (s - s0) / (s1 - s0)
+                return y0 + (y1 - y0) * u * u * (3 - 2 * u)
+        return y[-1][1]
+
+    def nokta(self, s, yan=0.0, h=0.0):
+        """Yolun s. metresinde, eksenden yan kadar sagda nokta."""
+        a, b = self.hat.interpolate(max(0, s - 0.6)), self.hat.interpolate(min(self.L, s + 0.6))
+        c = self.hat.interpolate(s)
+        t = np.array([b.x - a.x, b.y - a.y])
+        t /= np.linalg.norm(t)
+        return np.array([c.x - t[1] * yan, self.yuk(s) + h, c.y + t[0] * yan])
+
+    def yon(self, s):
+        a, b = self.nokta(max(0, s - 1)), self.nokta(min(self.L, s + 1))
+        return math.degrees(math.atan2(b[0] - a[0], b[2] - a[2]))
+
+
+def kapi_catisi(y, L):
+    """Kontrol kapisi: yolu orten celik cati, iki yanda kabin."""
     m = Ag()
-    c, koyu = rgb('c4bdaf'), _rgb('14171a')
-    b, H0 = z1 - z0, 6.2
-    zo, za = (z1, z0) if on > 0 else (z0, z1)
+    bey, gri = rgb('e9e4d8'), rgb('8d949a')
     for s in (-1, 1):
-        m.kutu(x + s * (y + 0.6), 0, (z0 + z1) / 2, 1.2, H0, b, 'beton', c)
-    m.kutu(x, H0, (z0 + z1) / 2, 2 * y + 2.4, 1.0, b, 'beton', c, ust='yaprak', ust_renk=rgb('8d9a52'))
-    m.kutu(x, 0, za + on * 0.5, 2 * y, H0, 1.0, 'beton', c)
-    m.kutu(x, H0 - 0.9, zo + on * 0.1, 2 * y + 3.4, 2.4, 1.0, 'beton', rgb('d9d2c2'))
-    m.kutu(x, H0 - 0.6, zo + on * 0.68, 2 * y, 0.7, 0.12, 'tehlike')
+        for z in (-L / 2 + 1.2, 0, L / 2 - 1.2):
+            m.kutu(s * (y + 0.5), 0, z, 0.55, 6.1, 0.55, 'duz', gri)
+        m.kutu(s * (y + 0.5), 0, L * 0.25, 1.1, 2.9, 3.4, 'kabin_cam', bey, ust_renk=bey)
+    m.kutu(0, 6.0, 0, 2 * y + 3.4, 1.1, L, 'sac', bey, ust='sac', ust_renk=rgb('dcd6c8'), alt=True)
+    m.kutu(0, 7.1, 0, 2 * y - 2, 0.35, L - 5, 'duz', rgb('c9c3b4'))
     for s in (-1, 1):
-        m.kutu(x + s * (y + 0.9), 0, zo + on * 0.1, 1.5, H0, 1.0, 'beton', rgb('d9d2c2'))
-        # agzin iki yaninda alcalan kanat duvarlari ve icteki karanlik duvar
-        m.kutu(x + s * (y + 0.6), 0, zo + on * 2.0, 0.7, 2.6, 3.4, 'beton', c)
-        yuz(m, ((x + s * (y - 0.05), 0, z0 + 0.6), (x + s * (y - 0.05), 0, z1 - 0.6), (x + s * (y - 0.05), H0, z1 - 0.6), (x + s * (y - 0.05), H0, z0 + 0.6)), (-s, 0, 0), 'duz', koyu)
-    yuz(m, ((x - y, 0, za + on * 1.1), (x + y, 0, za + on * 1.1), (x + y, H0, za + on * 1.1), (x - y, H0, za + on * 1.1)), (0, 0, on), 'duz', koyu)
-    yuz(m, ((x - y, H0 - 0.05, z0), (x + y, H0 - 0.05, z0), (x + y, H0 - 0.05, z1), (x - y, H0 - 0.05, z1)), (0, -1, 0), 'duz', koyu)
-    yuz(m, ((x - y, 0.05, za), (x + y, 0.05, za), (x + y, 0.05, zo - on * 6), (x - y, 0.05, zo - on * 6)), (0, 1, 0), 'duz', koyu)
+        m.kutu(0, 6.15, s * (L / 2 + 0.06), 2 * y + 3.4, 0.8, 0.14, 'tehlike')
+        for x in (-y / 2, y / 2):
+            m.kutu(x, 5.7, s * (L / 2 - 0.3), 1.2, 0.5, 0.3, 'far', (0.55, 1.0, 0.6) if x * s > 0 else (1.0, 0.45, 0.35))
     return m
 
 
-def tuneller():
-    """Bloklari sehre baglayan deniz alti tunelleri: her birinin blokta ve sehirde birer agzi vardir."""
+def serit(m, b, s0, s1, x0, x1, h, renk, bolge='duz', adim=5.0):
+    """Yol boyunca serit: eksenden x0..x1, yolun h ustunde."""
+    n = max(1, int(math.ceil((s1 - s0) / adim)))
+    q = [s0 + (s1 - s0) * i / n for i in range(n + 1)]
+    for u, v in zip(q, q[1:]):
+        yuz(m, (b.nokta(u, x0, h), b.nokta(u, x1, h), b.nokta(v, x1, h), b.nokta(v, x0, h)), (0, 1, 0), bolge, renk)
+
+
+def yan_yuz(m, b, s0, s1, x, x2, h0, h1, renk, bolge='beton', adim=5.0, sabit=None):
+    """Yolun yan yuzu; ustte x, altta x2 uzakliginda. sabit: alt kenarin mutlak yuksekligi."""
+    n = max(1, int(math.ceil((s1 - s0) / adim)))
+    q = [s0 + (s1 - s0) * i / n for i in range(n + 1)]
+    for u, v in zip(q, q[1:]):
+        A, B, C, D = b.nokta(u, x2, h0), b.nokta(v, x2, h0), b.nokta(v, x, h1), b.nokta(u, x, h1)
+        if sabit is not None:
+            A[1] = B[1] = sabit
+        o = b.nokta((u + v) / 2, math.copysign(abs(x2) + 5, x)) - b.nokta((u + v) / 2)
+        yuz(m, (A, B, C, D), (o[0], 0.01, o[2]), bolge, renk)
+
+
+def asma_kule(m, b, sk, boy):
+    """Egik askili koprunun A bicimli ayagi ve halatlari."""
+    bet = rgb('dcd8cc')
+    y0, e = b.yuk(sk), b.en + 1.7
+    uc = b.nokta(sk, 0, boy)
+    for s in (-1, 1):
+        a, o = b.nokta(sk, s * (e + 1.2)), b.nokta(sk, s * (e + 0.2))
+        m.cubuk((a[0], SU - 3, a[2]), (o[0], y0, o[2]), 2.6, renk=bet, bolge='beton', uc=False)
+        u = b.nokta(sk, s * 1.0, boy)
+        m.cubuk((o[0], y0, o[2]), u, 2.1, renk=bet, uc=False)
+        for k in range(1, 7):
+            for yon in (-1, 1):
+                p = b.nokta(min(b.L, max(0, sk + yon * k * 7.6)), s * (b.en + 0.9), 0.2)
+                m.cubuk(p, uc + v3(0, -1.5 - (6 - k) * 1.7, 0), 0.22, renk=rgb('eeeae0'), uc=False, nv=1)
+    a, c = b.nokta(sk, -e, -2.6), b.nokta(sk, e, -2.6)
+    m.cubuk(a, c, 2.2, 2.4, bet, 'beton')
+    m.kutu(uc[0], uc[1] - 6, uc[2], 2.6, 8, 2.6, 'duz', bet, yaw=b.yon(sk))
+    m.kutu(uc[0], uc[1] + 2, uc[2], 0.6, 1.0, 0.6, 'far', (1, 0.3, 0.25))
+    for s in (-1, 1):
+        a = b.nokta(sk, s * (e + 1.2))
+        m.silindir((a[0], SU - 3, a[2]), (a[0], SU + 1.6, a[2]), 4.4, 4.0, 12, 'beton', rgb('b9b2a4'))
+
+
+def baglantilar():
+    """Terminalleri karaya baglayan yollar: karada asfalt, denizde kaya dolgu ya da ayakli kopru."""
     m = Ag()
-    if not YER:
-        return m
-    for ad, x, y, a, b in (('bati', -38, 6.9, -7, 23), ('bati', -112, 5.0, -7, 23), ('dogu', 342, 6.0, 37, 67)):
-        m.ekle(tasi_ag(tunel_agzi(x, y, a, b, -1), ad))
-        m.ekle(tunel_agzi(x, y, a, b, 1))
-    m.ekle(tasi_ag(tunel_agzi(342, 6.0, -214, -200, -1), 'yolcu'))
+    r2 = np.random.default_rng(23)
+    asf, bey, bet = rgb('6f6d6b'), rgb('e9e4d8'), rgb('cfc8b8')
+    zemin_d = unary_union([kara_d, *[tasi(kara_blok(b), b) for b in TASINAN]]) if YER else None
+    from shapely.prepared import prep
+    ic, ic_dar = (prep(zemin_d), prep(zemin_d.buffer(-0.5))) if YER else (None, None)
+    for q in L_TANIM.get('baglanti', []):
+        b = Baglanti(q)
+        en, w = b.en, b.en + 0.8
+        kopru = 'y' in q
+        for u in q['cati']:
+            s = 6.0 if u == 0 else b.L - 6.0 if u < 0 else float(u)
+            p = b.nokta(s)
+            m.ekle(kapi_catisi(en, 17.0), (p[0], b.yuk(s), p[2]), b.yon(s))
+        if not q.get('yuzey', True):
+            continue
+        serit(m, b, 0, b.L, -en, en, 0.07 if not kopru else 0.09, asf, 'bitum')
+        for x in (-en + 0.35, en - 0.6):
+            serit(m, b, 0, b.L, x, x + 0.25, 0.12, bey)
+        for s in np.arange(3, b.L - 5, 9.0):
+            serit(m, b, s, s + 4, -0.14, 0.14, 0.12, bey)
+        # denizdeki kisimlar
+        adim, parca, bas = 2.5, [], None
+        for i in range(int(b.L / adim) + 2):
+            s = min(i * adim, b.L)
+            p = b.nokta(s)
+            deniz = i * adim <= b.L and not ic_dar.contains(Point(p[0], p[2])) if not kopru else i * adim <= b.L and (b.yuk(s) > 0.02 or not ic.contains(Point(p[0], p[2])))
+            if deniz and bas is None:
+                bas = max(0, s - adim)
+            if not deniz and bas is not None:
+                parca.append((bas, s))
+                bas = None
+        for s0, s1 in parca:
+            for x in (-w, w):
+                yan_yuz(m, b, s0, s1, x, x, -1.5 if kopru else -0.9, 0.5, bet)          # tabliya kenari
+                serit(m, b, s0, s1, *sorted((x, math.copysign(en, x))), 0.5, bet)
+                for u in np.arange(s0 + 1, s1 - 4, 5.0):                                # korkuluk
+                    A, B = b.nokta(u, x * 0.985, 1.35), b.nokta(u + 5, x * 0.985, 1.35)
+                    m.cubuk(A, B, 0.16, renk=rgb('d5dade'), uc=False, nv=1)
+                    m.cubuk(A - v3(0, 0.9, 0), A, 0.13, renk=rgb('d5dade'), uc=False, nv=1)
+            if kopru:
+                n = max(1, int((s1 - s0) / 5))
+                for u, v in zip(np.linspace(s0, s1, n + 1), np.linspace(s0, s1, n + 1)[1:]):
+                    yuz(m, (b.nokta(u, -w, -1.5), b.nokta(u, w, -1.5), b.nokta(v, w, -1.5), b.nokta(v, -w, -1.5)), (0, -1, 0), 'duz', rgb('8f897c'))
+                kule = q.get('kule', [])
+                bos = q.get('aciklik', [min(kule) - 1, max(kule) + 1] if kule else None)
+                ara = 24.0
+                for s in np.arange(s0 + 14, s1 - 8, ara):
+                    if bos and bos[0] - 12 < s < bos[1] + 12:
+                        continue
+                    a, c = b.nokta(s, -en * 0.62), b.nokta(s, en * 0.62)
+                    ust = b.yuk(s) - 2.6
+                    m.cubuk(b.nokta(s, -w * 0.96, -2.1), b.nokta(s, w * 0.96, -2.1), 2.0, 1.2, bet, 'beton')
+                    for p in (a, c):
+                        m.silindir((p[0], SU - 3, p[2]), (p[0], max(ust, SU + 0.4), p[2]), 1.05 + ust * 0.012, 1.0, 10, 'beton', bet)
+                        m.silindir((p[0], SU - 3, p[2]), (p[0], SU + 0.5, p[2]), 2.1, 2.0, 10, 'beton', rgb('b3ab9c'))
+                for s in kule:
+                    asma_kule(m, b, s, 34.0)
+            else:
+                for x in (-w, w):
+                    yan_yuz(m, b, s0, s1, x, x + math.copysign(4.6, x), 0, -0.85, rgb('9a917f'), 'kaya', sabit=SU - 2.4)
+                    for s in np.arange(s0, s1, 1.5):
+                        d = r2.random()
+                        p = b.nokta(s, x + math.copysign(0.9 + d * 3.6, x))
+                        if ic.contains(Point(p[0], p[2])):
+                            continue
+                        m.ekle(M.kaya(r2, 1.1 + r2.random() * 0.9), (p[0], -1.3 - d * 1.9, p[2]), r2.random() * 360)
+        # isiklar
+        k = 0
+        for s in np.arange(22, b.L - 16, 34.0):
+            k += 1
+            x = w - 0.35 if k % 2 else -w + 0.35
+            p = b.nokta(s, x, 0.4)
+            m.ekle(M.lamba(8.0), tuple(p), b.yon(s) + (0 if k % 2 else 180))
+            if p[1] < 1.2:
+                yol_isik.append([round(p[0], 2), 8.5, round(p[2], 2)])
     return m
+
+
+yol_isik = []              # baglanti yollarinin lambalari
 
 
 def dalgakiran():
@@ -1755,7 +1909,8 @@ def sehir():
     for z in np.arange(16 if not YER else 44, 100, 28):
         lamba_koy(bati, -47.5, z, 0)
     for z in np.arange(-34 if not YER else 6, 96, 9):
-        bati.ekle(agac(rng, 2), (-146, 0, z), 0, 0.8)
+        if KORIDOR.distance(Point(-146, z)) > 8:
+            bati.ekle(agac(rng, 2), (-146, 0, z), 0, 0.8)
         if z > 24:
             bati.ekle(agac(rng, 0), (-51.0, 0, z), 0, 0.7)
     # bati tarafi: kumsal arkasi yesillik ve evler
@@ -1763,10 +1918,16 @@ def sehir():
         x, z = -160 - rng.random() * 90, -20 + rng.random() * 150
         if yol.buffer(4).contains(Point(x, z)) or 98 < z < 126 or YER and not kara_d.buffer(-9).contains(Point(x, z)):
             continue
+        if KORIDOR.distance(Point(x, z)) < 10:
+            continue
         bati.ekle(agac(rng, int(rng.integers(3))), (x, 0, z), rng.random() * 360, 0.9 + rng.random() * 0.5)
     for (x, z, y) in ((-172, 6, 70), (-192, 30, 118), (-174, 52, 84), (-206, 74, 40), (-178, 86, 102), (-222, 44, 150), (-200, 2, 95), (-228, 88, 20)):
         if YER and not kara_d.buffer(-9).contains(Point(x, z)):
             continue
+        if KORIDOR.distance(Point(x, z)) < 15:
+            z += 15 - KORIDOR.distance(Point(x, z)) if z > 50 else KORIDOR.distance(Point(x, z)) - 15
+            if KORIDOR.distance(Point(x, z)) < 13.5:
+                continue
         ev = M.ahsap_ev(11, 2, 9, int(rng.integers(100)), rng) if T['sehir'] == 'ahsap' else M.mustakil_ev(10 + rng.random() * 3, 2, 9, int(rng.integers(100)), rng)
         bati.ekle(ev, (x, 0, z), y)
     # dogu yani: yol ile tepe arasinda bahceli evler, sonra koruluk
@@ -1794,7 +1955,9 @@ def plan_yapilari():
             m.ekle(M.depo(ek[0], ek[1], 7, rgb(ek[3]), rgb('d5cbb8')), (x, 0, z), ek[2])
         elif tur == 'agac':
             for _ in range(ek[0]):
-                m.ekle(agac(r2, int(r2.integers(2))), (x + (r2.random() - .5) * ek[1], 0, z + (r2.random() - .5) * ek[2]), r2.random() * 360, 0.8 + r2.random() * 0.5)
+                ax, az = x + (r2.random() - .5) * ek[1], z + (r2.random() - .5) * ek[2]
+                if KORIDOR.distance(Point(ax, az)) > 11:
+                    m.ekle(agac(r2, int(r2.integers(2))), (ax, 0, az), r2.random() * 360, 0.8 + r2.random() * 0.5)
         elif tur == 'isik':
             m.ekle(M.projektor(22), (x, 0, z))
             sabit_isik.append([x, 21.3, z])
@@ -1837,7 +2000,7 @@ def pisir_ve_yaz():
     tep, tag = tepeler()
     # her zaman gorunen parcalar
     ana = {'bolge_dokme': bolge_dokme(), 'bolge_idare': bolge_idare(), 'dalgakiran': dalgakiran(), 'kiyi': kiyi, 'tepeler': tep, 'tepe_agaclari': tag}
-    ana['dalgakiran'].ekle(tuneller())
+    ana['dalgakiran'].ekle(baglantilar())
     if YER:
         ana['dalgakiran'].ekle(plan_yapilari())
     ana['sehir_bati'], ana['sehir_guney'], ana['sehir_guney2'] = sehir()
@@ -1917,7 +2080,8 @@ def pisir_ve_yaz():
     kaya_ek = unary_union([LineString([(-150, -268), (-35, -268)]).buffer(6.5), LineString([(-35, -266), (-36, -322), (5, -322)]).buffer(5.5), LineString([(346, -286), (290, -318), (236, -346)]).buffer(9),
                            Point(236, -346).buffer(13), LineString([(-153, -262), (-153, -240)]).buffer(3)])
     if YER:
-        kaya_ek = unary_union([*[LineString(q['cizgi']).buffer(q.get('en', 8.0) + 1) for q in PLAN['dalgakiran']], *[Point(f).buffer(13) for q in PLAN['dalgakiran'] for f in q.get('fener', [])], Point(9e3, 9e3).buffer(1)])
+        kaya_ek = unary_union([*[LineString(q['cizgi']).buffer(q.get('en', 8.0) + 1) for q in PLAN['dalgakiran']], *[Point(f).buffer(13) for q in PLAN['dalgakiran'] for f in q.get('fener', [])],
+                              *[Baglanti(q).hat.buffer(q['en'] + 3) for q in L_TANIM.get('baglanti', []) if 'y' not in q], Point(9e3, 9e3).buffer(1)])
     icinde = shapely.contains_xy(unary_union([kara_d, dogal_ek, kaya_ek]), X, Z)
     d = ndimage.distance_transform_edt(~icinde) * boys / ns
     sig = shapely.contains_xy(unary_union([dogal_ek]).buffer(0.1), X, Z) | shapely.contains_xy(dogal_ek, X, Z)
@@ -1934,6 +2098,7 @@ def pisir_ve_yaz():
             for q in l:
                 q[0], q[2] = (round(v, 2) for v in tasi_n(q[0], q[2]))
     projektorler.setdefault('dokme', []).extend(sabit_isik)
+    lambalar.setdefault('dokme', []).extend(yol_isik)
     json.dump({'mini': mini, 'lambalar': lambalar, 'projektorler': projektorler,
                'golge_alani': [x0, z0, boy], 'kiyi_alani': [x0s, z0s, boys]},
               open(os.path.join(CIKTI, 'harita_uretim.json'), 'w'))
@@ -1983,6 +2148,10 @@ def mini_harita():
                 if z != 'demiryolu':
                     ciz(tasi(alan(z), BLOK_BOLGE[z]), (150, 128, 88))
                     ciz(tasi(alan(z).buffer(-4), BLOK_BOLGE[z]), (172, 148, 100))
+        for q in L_TANIM.get('baglanti', []):
+            b = Baglanti(q)
+            ciz(b.hat.buffer(b.en + 1.5), (126, 132, 136))
+            ciz(b.hat.buffer(b.en - 2), (84, 94, 104))
         for l in [q['cizgi'] for q in PLAN['dalgakiran']] if YER else ([(-150, -268), (-35, -268), (-36, -322), (5, -322)], [(346, -286), (290, -318), (236, -346)]):
             ciz(LineString(l).buffer(5), (150, 146, 138))
         im.resize((n, n), Image.LANCZOS).save(os.path.join(DOKU, 'mini_dolu.png' if dolu else 'mini.png'))

@@ -47,6 +47,7 @@ func kur(h: Dictionary) -> void:
 		_kara_ekle(Veri.yer_alan(h["yolcu"]["iskele"], "yolcu"))
 		for r: Array in h.get("romorkor_engel", []):
 			_kara_ekle(r)
+			_kara[-1]["sivi_calisir"] = r.size() > 4      # tanker romorkorunun calistigi yere otekiler girmez
 	for i in 4:
 		var n := Node3D.new()
 		add_child(n)
@@ -80,8 +81,10 @@ func _kara_ekle(r: Array) -> void:
 
 
 ## Noktayi karadan en az pay kadar uzaga iter.
-func _acikta(p: Vector2, pay: float) -> Vector2:
+func _acikta(p: Vector2, pay: float, i := 0) -> Vector2:
 	for k: Dictionary in _kara:
+		if i == 2 and k.get("sivi_calisir", false):
+			continue
 		var d: Vector2 = p - k["p"]
 		var ix: float = k["a"] + pay - absf(d.x)
 		var iz: float = k["b"] + pay - absf(d.y)
@@ -170,7 +173,7 @@ func _bekleme_yeri(g: GemiGorsel, b: Vector3, sakin: float, i: int) -> Vector2:
 	var yana := Vector2(ileri.y, -ileri.x)
 	var su := _su(i).grow(-_yari().y - 2.0)
 	var pay := _yari().y + 3.0
-	var kutular := _kara.map(func(k: Dictionary) -> Dictionary: return DenizYolu.sis(k, pay, pay))
+	var kutular := _kara.filter(func(k: Dictionary) -> bool: return i != 2 or not k.get("sivi_calisir", false)).map(func(k: Dictionary) -> Dictionary: return DenizYolu.sis(k, pay, pay))
 	for k in 21:
 		kutular.append(DenizYolu.sis(_kutu(g, g.durak(Gemi.Durum.YANASMA, sakin * k / 20.0)), pay, pay))
 	for o: GemiGorsel in _gorseller.values():
@@ -356,6 +359,8 @@ func _plan_basla(i: int, is_: Array, gorseller: Dictionary) -> void:
 	var dolu := PackedFloat32Array()
 	dolu.resize(nx * nz)
 	for q: Dictionary in _kara:
+		if i == 2 and q.get("sivi_calisir", false):
+			continue
 		_isaretle(dolu, DenizYolu.sis(q, y + 1.0, y + 1.0), kose, nx, nz)
 	var hareketli := []
 	for o: GemiGorsel in gorseller.values():
@@ -608,7 +613,7 @@ func _yuru(i: int, h: Array, evde: bool, gemi: Array, dt: float) -> void:
 			r["gir"] = maxf(r["v"], 0.0)
 			return
 	# son yaklasma: gemiye 12 m aciktan, duvara donebilecek kadar uzaktan
-	var on := son - pr_h(h[1]) * 12.0 if g else _acikta(son.clamp(genis.position, genis.end), yari.y + 1.0)
+	var on := son - pr_h(h[1]) * 12.0 if g else _acikta(son.clamp(genis.position, genis.end), yari.y + 1.0, i)
 	var yakin := p.distance_to(on)
 	var otur := yakin < 20.0 if g else (evde and yakin < 14.0)
 	var ara := on if otur else _plan_yeri(r, 3.2)
@@ -616,7 +621,7 @@ func _yuru(i: int, h: Array, evde: bool, gemi: Array, dt: float) -> void:
 	var L := d.length()
 	var hata := angle_difference(a, atan2(d.x, d.y)) if L > 2.0 else 0.0
 	# duvar dibinden ayrilirken donmeden once yana acilir
-	var acik := _acikta(p.clamp(genis.position, genis.end), yari.y + 1.0)
+	var acik := _acikta(p.clamp(genis.position, genis.end), yari.y + 1.0, i)
 	if acik.distance_to(p) > 0.3 and L > 2.0:
 		r["v"] = move_toward(r["v"], 0.0, IVME * dt)
 		r["w"] = move_toward(r["w"], 0.0, 0.6 * dt)

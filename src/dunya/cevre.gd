@@ -4,6 +4,7 @@ extends Node3D
 
 var filo: RomorkorFilo
 var servis: ServisYolu
+var kopru: KopruTrafigi          ## yalniz baska limanlarda: ada yollarindaki araclar
 var _isci: Array = []
 var _trafik: Array = []
 var _tekne: Array = []
@@ -22,6 +23,10 @@ func kur(h: Dictionary) -> void:
 	servis = ServisYolu.new()
 	add_child(servis)
 	servis.kur(h)
+	if h.has("baglanti"):
+		kopru = KopruTrafigi.new()
+		add_child(kopru)
+		kopru.kur(h["baglanti"])
 	var im := Malzeme.aglar("isci")
 	for i in h["isciler"].size():
 		var y: Array = h["isciler"][i]["yol"]
@@ -106,6 +111,8 @@ func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) ->
 		if a["n"].visible:
 			_isci_yuru(a, sim_dt)
 	servis.guncelle(sim, sim_dt)
+	if kopru:
+		kopru.guncelle(sim, servis, sim_dt)
 	_trafik_yurut(sim, sim_dt)
 	for a in _trafik:
 		var s: float = a["s"] + 12.0

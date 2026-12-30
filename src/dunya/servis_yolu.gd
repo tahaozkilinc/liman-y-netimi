@@ -382,7 +382,7 @@ func _ciz() -> void:
 		q["dugum"].position = Vector3(q["p"].x, 0.02, q["p"].y)
 		q["dugum"].rotation.y = q["a"]
 		if Veri.tasinmis:
-			# iki tunel agzi arasinda gorunmez
+			# iki kapi arasini src/dunya/kopru_trafigi.gd gosterir
 			var ad := Veri.blok(q["p"].x, q["p"].y)
 			q["dugum"].visible = q["dugum"].visible and (ad == "yolcu" or q["p"].y > 52.0)
 			q["dugum"].transform = Veri.blok_t(ad) * q["dugum"].transform
