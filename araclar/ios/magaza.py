@@ -103,7 +103,7 @@ def cokme(dosya):
             print(e)
             continue
         i = next((i for i, x in enumerate(t) if 'Crashed:' in x), 0)
-        bas = [x for x in t[:60] if x.startswith(('Version:', 'Exception', 'Termination', 'Triggered', 'Last Exception', 'OS Version', 'Launch Time', 'Date/Time'))]
+        bas = [x for x in t[:60] if x.startswith(('Version:', 'Role:', 'Exception', 'Termination', 'Triggered', 'Last Exception', 'OS Version', 'Launch Time', 'Date/Time'))]
         print('\n'.join(bas + t[i:i + 40])[:6000])
     for i, v in list(y.items())[:3]:
         try:
