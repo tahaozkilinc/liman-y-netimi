@@ -30,3 +30,4 @@ DENEME kapanis denemesi 2
 DENEME kapanis denemesi 3
 DENEME kapanis denemesi 4
 DENEME kapanis denemesi 5
+1.0.0  Yeni limanlar ve seviye kilidi, gelistirme animasyonu, yeni vinc silo ve fabrika, acilis animasyonu, kapanis duzeltmesi
