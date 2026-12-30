@@ -83,7 +83,15 @@ static void kapanis(id, SEL, UIApplication *) {
 		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(atof(sn) * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
 			// yavas benzeticide ana kuyruk sira bulamiyor; istek calisma dongusune dogrudan verilir
 			NSLog(@"LIMAN kapatiliyor");
-			[UIApplication.sharedApplication performSelectorOnMainThread:NSSelectorFromString(@"terminateWithSuccess") withObject:nil waitUntilDone:NO modes:@[ NSRunLoopCommonModes ]];
+			CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopCommonModes, ^{
+				// sistemin kapatirken cagirdigi adim, ardindan sistemin yaptigi gibi cikis
+				id h = [objc_getClass("GDTAppDelegateService") new];
+				NSLog(@"LIMAN kapanis cagriliyor %@ %d", h, [h respondsToSelector:@selector(applicationWillTerminate:)]);
+				[h applicationWillTerminate:UIApplication.sharedApplication];
+				NSLog(@"LIMAN motor kapanisi dondu");
+				exit(0);
+			});
+			CFRunLoopWakeUp(CFRunLoopGetMain());
 		});
 	}
 #endif

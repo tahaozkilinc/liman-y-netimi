@@ -27,3 +27,4 @@ DENEME 0.8.0 e
 1.0.0  Ihracat rihtimi, romorkorle kalkis, refakat romorkoru, yeni markalar ve aksakliklar, silo baglantisi
 DENEME kapanis ve arka plan
 DENEME kapanis denemesi 2
+DENEME kapanis denemesi 3
