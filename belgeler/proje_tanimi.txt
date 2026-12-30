@@ -157,6 +157,7 @@ DENETİMLER
   test/disa_aktarma_testi.gd  pakette eksik model var mı
   test/kurulum_testi.gd     uygulama paketiyle bütün geliştirmeler, sayfalar ve kartlar
   test/hikaye_testi.gd      hikâye, fabrika, yolcu terminali
+  test/kilit_testi.gd       limanların seviyeyle açılması
   test/asama5_testi.gd      olaylar, ekip, hedefler, derin su
   test/devir_testi.gd       limanı devretme ve bonus    test/ikinci_vinc_testi.gd  ikinci vinç kilidi
   test/paket_testi.gd       liman indirme ve açma     test/ses_testi.tscn     sesler
