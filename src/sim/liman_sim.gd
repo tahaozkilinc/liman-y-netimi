@@ -943,7 +943,7 @@ func _gemiler(dt: float) -> void:
 						g.halat_t += dt
 						continue
 					g.halat_t = 0.0
-					g.gec(Gemi.Durum.YANASMA, gl.deger("romorkor", "yanasma") * (float(derin._d["yanasma_c"]) if g.dev() else float(konteyner._d["yanasma_c"]) if g.konteyner() else (float(sivi._d["yanasma_c"]) if g.sivi() else 1.0)))
+					g.gec(Gemi.Durum.YANASMA, gl.deger("romorkor", "yanasma") * (float(derin._d["yanasma_c"]) if g.dev() else float(konteyner._d["yanasma_c"]) if g.konteyner() else (float(sivi._d["yanasma_c"]) if g.sivi() else 1.0)) * float(_h.get("manevra_c", [1, 1, 1, 1, 1, 1])[g.rihtim]))
 				else:
 					_sabir(g, dt)
 			Gemi.Durum.YANASMA:
@@ -982,7 +982,7 @@ func _gemiler(dt: float) -> void:
 					# romorkorler yolda: halatlar baglanmadan kalkmaz
 					g.halat_t += dt
 				elif kalkar:
-					g.gec(Gemi.Durum.AYRILMA, s["ayrilma"] * (float(derin._d["giris_c"]) if g.dev() else 1.0))
+					g.gec(Gemi.Durum.AYRILMA, s["ayrilma"] * float(_h.get("ayrilma_c", 1.0)) * (float(derin._d["giris_c"]) if g.dev() else 1.0))
 			Gemi.Durum.AYRILMA:
 				if g.t >= g.sure:
 					g.durum = Gemi.Durum.GITTI
@@ -1015,7 +1015,7 @@ func _sabir(g: Gemi, dt: float) -> void:
 	if g.sabir <= 0.0 and manevra_bos(g) and not (g.konteyner() and _giriste_var()) and not (g.dokme() and _kutu_giriyor(6.0)):
 		g.kacti = true
 		g.rihtim = -1
-		g.gec(Gemi.Durum.AYRILMA, _d["gemi_sureleri"]["ayrilma"])
+		g.gec(Gemi.Durum.AYRILMA, _d["gemi_sureleri"]["ayrilma"] * float(_h.get("ayrilma_c", 1.0)))
 		kacan_gemi += 1
 		_gemi_say("kacan")
 		if g.yukle:

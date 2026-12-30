@@ -119,7 +119,7 @@ func _draw() -> void:
 			continue
 		if go < 0.02:
 			break
-		var p = _ekran(Vector3(b["x"], b["y"], b["z"]))
+		var p = _ekran(Veri.yer(Vector3(b["x"], b["y"], b["z"])))
 		if p == null:
 			continue
 		var d := sim.gelistirme_durumu(b["gelistirme"])
@@ -136,7 +136,7 @@ func _draw() -> void:
 	for id in sim.gl.insaat:
 		var y: Array = sim.gl.tanim[id]["yer"]
 		var i: Dictionary = sim.gl.insaat[id]
-		var p = _ekran(Vector3(y[0], y[1] + 10.0, y[2]))
+		var p = _ekran(Veri.yer(Vector3(y[0], y[1] + 10.0, y[2])))
 		if p != null:
 			_cip(p, [[tr(sim.gl.tanim[id]["ad"]), 24, Tema.YAZI, true], ["%s  %s" % [tr("INSAAT"), Tema.sure(i["sure"] - i["t"])], 22, Tema.UYARI, false]],
 				Tema.ZEMIN, Tema.UYARI, "gelistir", Tema.UYARI, sim.gl.ilerleme(id), Tema.UYARI)
@@ -145,7 +145,7 @@ func _draw() -> void:
 		for k in h.kamyonlar:
 			if k.ariza > 0.0 or (k.ek > 0.0 and uz < 330.0):
 				var y2 := h.yol.konum(k.s)
-				var p = _ekran(Vector3(y2.x, 6.5, y2.y))
+				var p = _ekran(Veri.yer(Vector3(y2.x, 6.5, y2.y)))
 				if p != null:
 					var kal: float = sim.olaylar.aktif["sure"] - sim.olaylar.aktif["t"] if k.ariza > 0.0 and k.ariza < 999.0 and not sim.olaylar.aktif.is_empty() else (0.0 if k.ariza > 0.0 else k.ek + float(Veri.ekipman["kamyon"]["tarti_sn"]) - k.t)
 					var renk := Tema.KOTU if k.ariza > 0.0 else Tema.UYARI
@@ -153,7 +153,7 @@ func _draw() -> void:
 		var sira := h.sira()
 		if sira.size() > 1 and uz < 420.0 and sira[0].ek <= 0.0 and h.arizali() == null:
 			var y3 := h.yol.konum(sira[0].s)
-			var p = _ekran(Vector3(y3.x, 7.0, y3.y))
+			var p = _ekran(Veri.yer(Vector3(y3.x, 7.0, y3.y)))
 			if p != null:
 				var uzun: bool = sira[0].bekle > 40.0
 				_cip(p, [[tr("TIR_SIRA").format([sira.size()]), 24, Tema.YAZI, true], [Tema.sure(sira[0].bekle), 22, Tema.UYARI if uzun else Tema.SOLUK, false]], Tema.ZEMIN, Tema.UYARI if uzun else Tema.CIZGI, "kamyon", Tema.UYARI if uzun else Tema.VURGU)
@@ -193,7 +193,7 @@ func _draw() -> void:
 			var t: Dictionary = sim.demiryolu.katar[id]
 			if t["durum"] != 2:
 				continue
-			var p = _ekran(Vector3(t["x"] - sim.demiryolu.boy(t) * 0.5, 9, float(Veri.harita["demiryolu"]["ray_z"][id])))
+			var p = _ekran(Veri.yer(Vector3(t["x"] - sim.demiryolu.boy(t) * 0.5, 9, float(Veri.harita["demiryolu"]["ray_z"][id]))))
 			if p != null:
 				var kap := sim.demiryolu.kapasite(t)
 				var y := sim.demiryolu.yuklu(t)
@@ -229,7 +229,7 @@ func _draw() -> void:
 				_cip(p + Vector2(0, sin(_t * 5.0) * 7.0), [[tr("RIHTIM_ETIKET").format([n + 1]), 30, Tema.YAZI, true]], Color(0.07, 0.36, 0.62, 0.95), Color(0.5, 0.85, 1.0))
 	# kazanc yazilari
 	for q in _paralar:
-		var p = _ekran(q["y"])
+		var p = _ekran(Veri.yer(q["y"]))
 		if p == null:
 			continue
 		var u: float = q["t"] / float(q.get("sure", 1.9))
@@ -257,7 +257,7 @@ func _sivi_ciz(uz: float) -> void:
 		var yanlis: bool = s.vana.get("tank", -1) == i
 		if not yanlis and (q["yik"] <= 0.0 or uz > 480.0):
 			continue
-		var p = _ekran(Vector3(h["tank"][i][0], float(h["boy"]) + 3.0, h["tank"][i][1]))
+		var p = _ekran(Veri.yer(Vector3(h["tank"][i][0], float(h["boy"]) + 3.0, h["tank"][i][1])))
 		if p == null:
 			continue
 		if yanlis:
@@ -267,7 +267,7 @@ func _sivi_ciz(uz: float) -> void:
 			_cip(p, [[tr("ETIKET_YIKAMA"), 23, Tema.YAZI, true], [Tema.sure(q["yik"]), 22, Tema.VURGU, false]], Tema.ZEMIN, Tema.CIZGI, "temizlik", Tema.VURGU, 1.0 - q["yik"] / maxf(s.temizlik_sn, 1.0), Tema.VURGU)
 	if not s.sizinti.is_empty():
 		var y: Array = h["sizinti"][s.sizinti["yer"]]
-		var p = _ekran(Vector3(y[0], 7.0, y[2]))
+		var p = _ekran(Veri.yer(Vector3(y[0], 7.0, y[2])))
 		if p != null:
 			if s.onarim > 0.0:
 				_cip(p, [[tr("ETIKET_ONARIM"), 24, Tema.YAZI, true], [Tema.sure(s.onarim), 22, Tema.UYARI, false]], Tema.ZEMIN, Tema.UYARI, "gelistir", Tema.UYARI, 1.0 - s.onarim / maxf(s.onarim_sn, 1.0), Tema.UYARI)

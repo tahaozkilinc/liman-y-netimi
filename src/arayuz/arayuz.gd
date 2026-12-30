@@ -180,7 +180,7 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	sayfalar["gelistir"].yerine_git.connect(func(y: Array) -> void:
 		sayfa_kapat()
 		dunya.kamera.birak()
-		dunya.kamera.odakla(Vector3(y[0], y[1], y[2]), y[3]))
+		dunya.kamera.odakla(Veri.yer(Vector3(y[0], y[1], y[2])), y[3]))
 	sayfalar["gelistir"].alindi.connect(_alindi)
 	sayfalar["piyasa"].depoya_git.connect(func() -> void:
 		sayfa_kapat()
@@ -219,11 +219,11 @@ func kur(s: LimanSim, d: Dunya) -> void:
 		if float(g["seviyeler"][sim.gl.seviye[id]].get("sure", 0)) > 0.0:
 			bildir(tr("BILDIRIM_INSAAT").format([tr(g["ad"])]), "iyi")
 			if id in InsaatGorsel.GENIS and not sim.uzakta:
-				dunya.havai_fisek(Vector3(g["yer"][0], 0, g["yer"][2]))
+				dunya.havai_fisek(Veri.yer(Vector3(g["yer"][0], 0, g["yer"][2])))
 		radar.harita_yenile()
 		kaydet_iste.emit())
 	radar.harita_yenile()
-	sim.bildirim.connect(func(a: String, arg: Array, t: String) -> void: bildir(_bicim(a, arg), t))
+	sim.bildirim.connect(func(a: String, arg: Array, t: String) -> void: bildir(_bicim(Veri.yagis_metni(a), arg), t))
 	hiz_sec(1.0)
 	get_tree().node_added.connect(_canlandir)
 	for b in ana.find_children("*", "BaseButton", true, false):
@@ -498,7 +498,7 @@ func _alindi(id: String) -> void:
 			sayfa_kapat()
 			dunya.kamera.birak()
 			var y: Array = g["yer"]
-			dunya.kamera.odakla(Vector3(y[0], y[1], y[2]), float(y[3]) * 1.15)
+			dunya.kamera.odakla(Veri.yer(Vector3(y[0], y[1], y[2])), float(y[3]) * 1.15)
 	else:
 		bildir(tr("BILDIRIM_GELISTI").format([tr(g["ad"]), sim.gl.seviye[id]]), "iyi")
 
@@ -517,7 +517,7 @@ func _olaya_git() -> void:
 		if a.has("bozuk"):
 			dunya.kamera.odakla(dunya.bozuk_yeri(a["bozuk"]), 170.0)
 		else:
-			dunya.kamera.odakla(Vector3(60, 0, -160), 620.0)
+			dunya.kamera.odakla(Vector3(dunya.bas_kamera()["x"], 0, dunya.bas_kamera()["z"]), 620.0)
 	elif a["tur"] == "silo":
 		_ac("silo")
 		takip()
@@ -527,7 +527,7 @@ func _olaya_git() -> void:
 			var y := sim.hatlar[a["hat"]].yol.konum(k.s)
 			sekme("liman")
 			dunya.kamera.birak()
-			dunya.kamera.odakla(Vector3(y.x, 0, y.y), 170.0)
+			dunya.kamera.odakla(Veri.yer(Vector3(y.x, 0, y.y)), 170.0)
 	elif a["tur"] == "firsat":
 		sayfa_ac("piyasa")
 	else:
@@ -824,7 +824,7 @@ func _sivi_karari(ne: String, no: int) -> void:
 
 func _silo_yeri() -> Vector3:
 	var s: Dictionary = Veri.harita["silo"]
-	return Vector3(SiloGorsel.silo_x(Veri.harita, 0) - (sim.silolar.size() - 1) * s["ara"] * 0.5 + 4.0, 24, s["z"] + 4)
+	return Veri.yer(Vector3(SiloGorsel.silo_x(Veri.harita, 0) - (sim.silolar.size() - 1) * s["ara"] * 0.5 + 4.0, 24, s["z"] + 4))
 
 
 func _ac(t: String, n: Variant = null) -> void:
@@ -864,13 +864,13 @@ func takip() -> void:
 	match kart.tur:
 		"fabrika":
 			k.birak()
-			k.odakla(Vector3(-86, 0, -236), 360.0)
+			k.odakla(Veri.yer(Vector3(-86, 0, -236)), 360.0)
 		"yolcu":
 			k.birak()
-			k.odakla(Vector3(382, 0, -350), 560.0)
+			k.odakla(Veri.yer(Vector3(382, 0, -350)), 560.0)
 		"derin":
 			k.birak()
-			k.odakla(Vector3(246, 0, -220), 300.0)
+			k.odakla(Veri.yer(Vector3(246, 0, -220)), 300.0)
 		"sivi":
 			k.birak()
 			var h: Dictionary = Veri.harita["sivi"]
@@ -878,7 +878,7 @@ func takip() -> void:
 			if not sim.sivi.sizinti.is_empty():
 				var q: Array = h["sizinti"][sim.sivi.sizinti["yer"]]
 				y = Vector3(q[0], 0, q[2])
-			k.odakla(y, 240.0)
+			k.odakla(Veri.yer(y), 240.0)
 		"tren":
 			var id: String = kart.nesne
 			var d := sim.demiryolu
@@ -1119,9 +1119,9 @@ func guncelle(dt: float) -> void:
 	var td := Time.get_datetime_dict_from_unix_time(int(gun))
 	var s := sim.gun_saati()
 	_tarih.text = "%d %s %d  |  %02d:%02d" % [td["day"], tr("AY_%d" % td["month"]), td["year"], int(s), int(fmod(s, 1.0) * 60.0)]
-	_hava.text = tr("OLAY_FIRTINA" if sim.olaylar.firtina else Veri.hava["durumlar"][sim.hava]["ad"]) if hiz > 0.0 else tr("DURAKLADI")
+	_hava.text = tr("OLAY_FIRTINA" if sim.olaylar.firtina else Veri.yagis_metni(Veri.hava["durumlar"][sim.hava]["ad"])) if hiz > 0.0 else tr("DURAKLADI")
 	var gece := s < 5.8 or s > 20.6
-	_hava_s.texture = Tema.simge_doku({"acik": "ay" if gece else "gunes", "bulutlu": "bulut", "yagmur": "yagmur"}[sim.hava])
+	_hava_s.texture = Tema.simge_doku({"acik": "ay" if gece else "gunes", "bulutlu": "bulut", "yagmur": Veri.yagis()}[sim.hava])
 	_hava_s.self_modulate = {"acik": Color(0.75, 0.85, 1.0) if gece else Tema.UYARI, "bulutlu": Tema.SOLUK, "yagmur": Tema.VURGU}[sim.hava]
 	_t += dt
 	_sv.text = str(sim.liman_seviyesi)

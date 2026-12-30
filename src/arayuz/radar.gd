@@ -30,7 +30,7 @@ func harita_yenile() -> void:
 	var yeni := {}
 	for b in Veri.harita["bolgeler"]:
 		if not b["acik"] and sim.bolge_acik(b["id"]):
-			yeni[b["id"]] = b["alan"]
+			yeni[b["id"]] = b["alan"].map(func(r: Array) -> Array: return Veri.yer_alan(r, Veri.BOLGE_BLOK[b["id"]]))
 	if yeni.keys() == _dolu.keys():
 		return
 	_dolu = yeni
@@ -100,7 +100,7 @@ func _draw() -> void:
 	for h in sim.hatlar:
 		for k in h.kamyonlar:
 			var y := h.yol.konum(k.s)
-			var p := _nokta(Vector3(y.x, 0, y.y))
+			var p := _nokta(Veri.yer(Vector3(y.x, 0, y.y)))
 			if _icinde(p):
 				draw_circle(p, 3.6, Color(1.0, 0.85, 0.35))
 	if sim.konteyner.acik:
@@ -108,7 +108,7 @@ func _draw() -> void:
 		for q in [[ko.tir_yol, ko.tirlar, Color(1.0, 0.85, 0.35)], [ko.halka, ko.cekiciler, Color(1.0, 0.62, 0.25)]]:
 			for k in q[1]:
 				var y: Vector2 = q[0].konum(k["s"])
-				var p := _nokta(Vector3(y.x, 0, y.y))
+				var p := _nokta(Veri.yer(Vector3(y.x, 0, y.y)))
 				if _icinde(p):
 					draw_circle(p, 3.6, q[2])
 		for w in ko.vincler:
@@ -126,13 +126,13 @@ func _draw() -> void:
 					draw_circle(p, 3.6, Color(0.75, 0.90, 1.0))
 	if dunya.derin:
 		for w in dunya.derin.vincler():
-			var v := _nokta(w.position + Vector3(8, 0, 0))
+			var v := _nokta(Veri.blok_t("derin") * (w.position + Vector3(8, 0, 0)))
 			if _icinde(v):
 				draw_rect(Rect2(v - Vector2(5, 5), Vector2(10, 10)), Color(0.45, 0.80, 1.0))
 	if sim.sivi.acik:
 		var s := sim.sivi
 		if not s.vana.is_empty() or not s.sizinti.is_empty():
-			var p := _nokta(Vector3(-120, 0, -90))
+			var p := _nokta(Veri.yer(Vector3(-120, 0, -90)))
 			var u := fmod(_t, 0.9) / 0.9
 			draw_circle(p, 6.0, Tema.KOTU)
 			draw_arc(p, 6.0 + 20.0 * u, 0, TAU, 24, Color(Tema.KOTU, 1.0 - u), 3.0)
@@ -163,6 +163,6 @@ func _draw() -> void:
 
 func _gui_input(o: InputEvent) -> void:
 	if (o is InputEventMouseButton and o.button_index == MOUSE_BUTTON_LEFT and o.pressed) or (o is InputEventMouseMotion and o.button_mask & MOUSE_BUTTON_MASK_LEFT):
-		var u: Vector2 = ((o.position - size * 0.5) / size.x).rotated(-PI / 4) + Vector2(0.5, 0.5)
+		var u: Vector2 = ((o.position - size * 0.5) / size.x).rotated(-_yon) + Vector2(0.5, 0.5)
 		git.emit(Vector3(_alan[0] + u.x * _alan[2], 0, _alan[1] + u.y * _alan[2]))
 		accept_event()

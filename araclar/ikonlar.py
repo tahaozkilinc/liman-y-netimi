@@ -92,6 +92,15 @@ def yagmur(d):
         l(d, (x, 90), (x - 9, 114), 8)
 
 
+def kum(d):
+    """Kum firtinasi: savrulan seritler."""
+    for y, a, b in ((30, 30, 112), (52, 12, 92), (74, 34, 118), (96, 16, 80)):
+        r(d, a, y, b, y + 9, 255, 4)
+        c(d, b - 2, y - 5, 10); c(d, b - 5, y - 4, 5, 0)
+    for x, y in ((14, 34), (104, 56), (20, 78), (96, 100), (112, 98)):
+        c(d, x, y, 4)
+
+
 def kilit(d):
     c(d, 64, 48, 28); c(d, 64, 48, 17, 0); r(d, 47, 48, 81, 60, 0)
     r(d, 36, 46, 47, 66); r(d, 81, 46, 92, 66); r(d, 26, 58, 102, 112, 255, 8); c(d, 64, 80, 8, 0); r(d, 60, 82, 68, 98, 0)
@@ -246,7 +255,7 @@ def hediye(d):
 
 for ad, f in dict(magaza=magaza, video=video, hediye=hediye, damla=damla, boru=boru, temizlik=temizlik, tren=tren, kar=kar, istif=istif, bant=bant, mudur=mudur, sozlesme=sozlesme, piyasa=piyasa, gelistir=gelistir, yildiz=yildiz, kasa=kasa,
                   gemi=gemi, vinc=vinc, depo=depo, kamyon=kamyon, liman=liman, ayar=ayar, gunes=gunes, ay=ay,
-                  bulut=bulut_ciz, yagmur=yagmur, kilit=kilit, kapat=kapat, saat=saat, tamam=tamam, uyari=uyari,
+                  bulut=bulut_ciz, yagmur=yagmur, kum=kum, kilit=kilit, kapat=kapat, saat=saat, tamam=tamam, uyari=uyari,
                   bilgi=bilgi, duraklat=duraklat, ok=ok, ton=ton, takip=takip).items():
     im, d = yeni()
     f(d)

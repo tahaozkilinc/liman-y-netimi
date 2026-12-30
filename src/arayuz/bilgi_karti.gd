@@ -254,7 +254,7 @@ func guncelle() -> void:
 		"tren":
 			_tren(str(nesne))
 	if _b_yagmur.visible:
-		_b_yagmur.text = tr("YAGMURDA_DEVAM" if sim.yagmurda_devam else "YAGMURDA_DUR")
+		_b_yagmur.text = tr(Veri.yagis_metni("YAGMURDA_DEVAM" if sim.yagmurda_devam else "YAGMURDA_DUR"))
 
 
 func _sure_yaz(sn: float) -> String:
@@ -405,7 +405,7 @@ func _gemi(g: Gemi) -> void:
 		_dolgu(_ambarlar[i][1], y["renk_c"], g.ambar[i] / maxf(g.ambar_ilk[i], 1.0))
 	var calis := g.durum == Gemi.Durum.CALISMA
 	if g.yukle and calis:
-		_dur(tr("DURUM_YUKLEME") if sim.ihracat.neden == "IH_YUKLUYOR" else tr(sim.ihracat.neden), Tema.VURGU if sim.ihracat.neden != "BEKLE_YAGMUR" else Tema.UYARI)
+		_dur(tr("DURUM_YUKLEME") if sim.ihracat.neden == "IH_YUKLUYOR" else tr(Veri.yagis_metni(sim.ihracat.neden)), Tema.VURGU if sim.ihracat.neden != "BEKLE_YAGMUR" else Tema.UYARI)
 	if g.kizgin and g.durum == Gemi.Durum.KAPAMA:
 		_dur(tr("ROMORKOR_BEKLIYOR"), Tema.KOTU)
 	if g.kacti:
@@ -549,14 +549,14 @@ func _vinc(n: int) -> void:
 		["KALAN_SURE", _sure_yaz(sim.kalan_sure(g)) if g and g.durum == Gemi.Durum.CALISMA else "-"],
 		["MAL_DEGERI", Tema.para(g.kazanc if g else 0.0)]])
 	_not.visible = true
-	_not.text = tr("YAGMURDA_ACIK_DEVAM").format([int(sim.gl.deger("ortu", "islak"))]) if sim.yagmurda_devam else tr("YAGMURDA_ACIK_DUR")
+	_not.text = tr(Veri.yagis_metni("YAGMURDA_ACIK_DEVAM")).format([int(sim.gl.deger("ortu", "islak"))]) if sim.yagmurda_devam else tr(Veri.yagis_metni("YAGMURDA_ACIK_DUR"))
 
 
 func _yukleyici() -> void:
 	var ih := sim.ihracat
 	var g := sim.rihtimdaki_gemi(Ihracat.RIHTIM)
 	_baslik.text = tr("GL_IHRACAT")
-	_dur(tr(ih.neden), Tema.UYARI if ih.neden in ["BEKLE_YAGMUR", "IH_MAL_YOK", "IH_DURDU"] else Tema.IYI)
+	_dur(tr(Veri.yagis_metni(ih.neden)), Tema.UYARI if ih.neden in ["BEKLE_YAGMUR", "IH_MAL_YOK", "IH_DURDU"] else Tema.IYI)
 	_dolgu(_cubuk, Veri.yukler[g.yuk]["renk_c"] if g else Tema.VURGU, g.oran() if g else 0.0)
 	_hucreler([
 		["ETKI_YUKLEME", ("%s " + Tema.birim("t/sn")) % Tema.sayi(ih.akis, 1)],

@@ -4,6 +4,8 @@
 //   bildirim_durum.txt    burada yazilir: var, red, yok
 #import <UIKit/UIKit.h>
 #import <UserNotifications/UserNotifications.h>
+#import <objc/runtime.h>
+#include <unistd.h>
 
 @interface LimanBildirim : NSObject
 @end
@@ -61,7 +63,33 @@ static dispatch_source_t izleyici;
 	[NSFileManager.defaultManager removeItemAtPath:yol(@"bildirim_plan.json") error:nil];
 }
 
+/// Uygulama kapatilirken motor butun parcalari tek tek soker; o sirada calisan sahne, ses ve reklam parcalari
+/// silinmis nesnelere dokunup coker. Oyun arka plana gecerken kaydedildigi icin burada sokmeden cikilir.
+static void kapanis(id, SEL, UIApplication *) {
+	if ([NSFileManager.defaultManager fileExistsAtPath:yol(@"bildirim_plan.json")]) {
+		[LimanBildirim planla];
+		[NSThread sleepForTimeInterval:0.2];
+	}
+	NSLog(@"LIMAN duzgun kapandi");
+	_exit(0);
+}
+
 + (void)load {
+	BOOL kur = YES;
+#if TARGET_OS_SIMULATOR
+	// yalniz benzetici denemesi icin: LIMAN_ESKI motorun kendi kapanisini birakir, LIMAN_KAPAT sn sonra sistem kapatir
+	kur = getenv("LIMAN_ESKI") == nullptr;
+	if (const char *sn = getenv("LIMAN_KAPAT")) {
+		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(atof(sn) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+			NSLog(@"LIMAN kapatiliyor");
+			[UIApplication.sharedApplication performSelector:NSSelectorFromString(@"terminateWithSuccess")];
+		});
+	}
+#endif
+	Method k = class_getInstanceMethod(objc_getClass("GDTAppDelegateService"), @selector(applicationWillTerminate:));
+	if (kur && k) {
+		method_setImplementation(k, (IMP)kapanis);
+	}
 	NSNotificationCenter *n = NSNotificationCenter.defaultCenter;
 	[n addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *_) {
 		// plani oyun yazar; kisa bir arka plan suresi icinde beklenir

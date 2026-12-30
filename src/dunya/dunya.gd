@@ -27,6 +27,7 @@ var cevre: Cevre
 var gunes: DirectionalLight3D
 var ortam: Environment
 
+var _kok := {}               ## blok -> icindeki hareketli parcalarin dugumu; kendi yerine tasinmistir
 var _kamyonlar := {}
 var _su: ShaderMaterial
 var _zemin_m: ShaderMaterial
@@ -61,6 +62,10 @@ signal fisek_patladi
 func kur(s: LimanSim) -> void:
 	sim = s
 	var h: Dictionary = Veri.harita
+	for ad: String in h["bloklar"]:
+		_kok[ad] = Node3D.new()
+		_kok[ad].transform = Veri.blok_t(ad)
+		add_child(_kok[ad])
 	_ortam_kur()
 	for ad in SABIT:
 		var a := Malzeme.aglar(ad)
@@ -72,16 +77,16 @@ func kur(s: LimanSim) -> void:
 	for b in h["bolgeler"]:
 		if not b["acik"]:
 			_bos_arsa_kur(b)
-	_ofis = Malzeme.ornek(Malzeme.aglar("ekler")["ofis"], self)
+	_ofis = Malzeme.ornek(Malzeme.aglar("ekler")["ofis"], _kok["bati"])
 	_ofis.position = Vector3(h["ekler"]["ofis"]["x"], 0, h["ekler"]["ofis"]["z"])
 	vinc = VincGorsel.new()
-	add_child(vinc)
+	_kok["bati"].add_child(vinc)
 	vinc.kur(h, Veri.yukler["misir"])
 	bant = BantGorsel.new()
-	add_child(bant)
+	_kok["bati"].add_child(bant)
 	bant.kur(h)
 	silo = SiloGorsel.new()
-	add_child(silo)
+	_kok["bati"].add_child(silo)
 	silo.kur(h)
 	cevre = Cevre.new()
 	add_child(cevre)
@@ -91,7 +96,7 @@ func kur(s: LimanSim) -> void:
 	kamera.kur(h["kamera"], bas_kamera())
 	kamera.current = true
 	_rihtim_kur(h["rihtimlar"])
-	_kantar_kur(0, h["kamyon_yolu"], -38.0, self)
+	_kantar_kur(0, h["kamyon_yolu"], -38.0, _kok["bati"])
 	_yagmur_kur()
 	sim.kepce_bosaldi.connect(func(n: int, v: int) -> void:
 		if n == 0:
@@ -154,30 +159,35 @@ func _su_kur() -> void:
 	_su.set_shader_parameter("kiyi_alani", Vector3(a[0], a[1], a[2]))
 	# Bagli geminin acik ambarlarindan deniz gorunmesin diye su, rihtimlarda delikli kurulur;
 	# delik gemi yokken ayri bir parcayla kapanir.
-	var dis := Rect2(-2000, -2300, 4200, 2600)
-	var x := dis.position.x
-	# her sutunda kuzeyden guneye delikler; 1. ve 6. rihtim ayni hizadadir
-	for sutun: Array in [[Ihracat.RIHTIM, 0], [1]]:
-		var rx: float = Veri.harita["rihtimlar"][sutun[0]]["x"] - 5.6
-		var z := dis.position.y
-		_su_parca(Rect2(x, dis.position.y, rx - x, dis.size.y))
-		for n: int in sutun:
-			var delik := Rect2(rx, float(Veri.harita["rihtimlar"][n]["z"]) - 30.0, 11.2, 60.0)
-			_su_parca(Rect2(rx, z, delik.size.x, delik.position.y - z))
-			_su_kapak[n] = _su_parca(delik)
-			# kisa gemide ambarin onu ve arkasi suyla kapanir
-			_su_uc[n] = [_su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0))), _su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0)))]
-			z = delik.end.y
-		_su_parca(Rect2(rx, z, 11.2, dis.end.y - z))
-		x = rx + 11.2
-	_su_parca(Rect2(x, dis.position.y, dis.end.x - x, dis.size.y))
+	var su := [Rect2(-2300, -2300, 4600, 2600)]
+	for n: int in [Ihracat.RIHTIM, 0, 1]:
+		var r: Dictionary = Veri.harita["rihtimlar"][n]
+		var kok: Node3D = _kok[Veri.RIHTIM_BLOK[n]]
+		var delik := Rect2(float(r["x"]) - 5.6, float(r["z"]) - 30.0, 11.2, 60.0)
+		_su_kapak[n] = _su_parca(delik, kok)
+		# kisa gemide ambarin onu ve arkasi suyla kapanir
+		_su_uc[n] = [_su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0)), kok), _su_parca(Rect2(delik.position, Vector2(delik.size.x, 1.0)), kok)]
+		var q := Veri.yer_alan([delik.position.x, delik.position.y, delik.end.x, delik.end.y], Veri.RIHTIM_BLOK[n])
+		var d := Rect2(q[0], q[1], q[2] - q[0], q[3] - q[1])
+		var yeni := []
+		for p: Rect2 in su:
+			if not p.intersects(d):
+				yeni.append(p)
+				continue
+			for k: Rect2 in [Rect2(p.position, Vector2(d.position.x - p.position.x, p.size.y)), Rect2(d.end.x, p.position.y, p.end.x - d.end.x, p.size.y),
+					Rect2(d.position.x, p.position.y, d.size.x, d.position.y - p.position.y), Rect2(d.position.x, d.end.y, d.size.x, p.end.y - d.end.y)]:
+				if k.size.x > 0.01 and k.size.y > 0.01:
+					yeni.append(k)
+		su = yeni
+	for p: Rect2 in su:
+		_su_parca(p, self)
 
 
-func _su_parca(r: Rect2) -> MeshInstance3D:
+func _su_parca(r: Rect2, kok: Node3D) -> MeshInstance3D:
 	r = r.grow(0.05)
 	var p := PlaneMesh.new()
 	p.size = r.size
-	var o := Malzeme.ornek(p, self, _su, false)
+	var o := Malzeme.ornek(p, kok, _su, false)
 	o.position = Vector3(r.get_center().x, Veri.harita["su_y"], r.get_center().y)
 	return o
 
@@ -243,7 +253,7 @@ func _bos_arsa_kur(b: Dictionary) -> void:
 			l.outline_size = 0
 			l.modulate = q[3]
 			l.rotation.y = yaw
-			l.position = Vector3(b["tabela"][0], 4.45 + q[1], b["tabela"][1]) + on * 0.42
+			l.position = Veri.blok_t(Veri.BOLGE_BLOK[id]) * Vector3(b["tabela"][0], 4.45 + q[1], b["tabela"][1]) + on * 0.42
 			var en := Tema.kalin().get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, q[2]).x * l.pixel_size
 			if en > 8.2:
 				l.pixel_size *= 8.2 / en
@@ -262,6 +272,8 @@ func _dolu_kur(id: String) -> void:
 		Malzeme.ornek(_zemin_ag[id + "_dolu"], k, _zemin_m, false)
 	_isiklar_kur(k, id)
 	_bolge[id]["dolu"] = k
+	# sabit modeller yerinde kaydedilmistir; hareketli parcalar bloguyla tasinir
+	k = _kok[Veri.BOLGE_BLOK[id]]
 	if id == "sivi":
 		sivi = SiviGorsel.new()
 		k.add_child(sivi)
@@ -327,7 +339,13 @@ func _yapilar() -> void:
 		if _insaat.has(id) or not InsaatGorsel.var_mi(id) or (not id in ["silo", "tank"] and sim.gl.seviye[id] > 0):
 			continue
 		var g := InsaatGorsel.new()
-		add_child(g)
+		var blok := "guney"
+		for b in Veri.harita["bolgeler"]:
+			if b.get("gelistirme", "") == id:
+				blok = Veri.BOLGE_BLOK[b["id"]]
+		if id in ["silo", "vinc1b", "mudur", "dolum", "tank"]:
+			blok = "bati"
+		_kok[blok].add_child(g)
 		g.kur(id, sim)
 		_insaat[id] = g
 	cevre.bolge_acik(acik)
@@ -340,7 +358,7 @@ func _gelisimler() -> void:
 	if sim.iskeleler[0].vincler.size() > 1 and vinc_b == null:
 		vinc_b = VincGorsel.new()
 		vinc_b.no = 1
-		add_child(vinc_b)
+		_kok["bati"].add_child(vinc_b)
 		vinc_b.kur(Veri.harita, Veri.yukler["misir"])
 		_gelisim.erase("vinc1")
 	for id in ["ihracat", "vinc1", "bant", "vinc2", "romorkor", "refakat", "sts", "istifci", "cekici", "kapi", "pompa", "boru", "kamyon3", "lokomotif", "istasyon", "dvinc", "fhat", "fpaket", "ysalon", "ycarsi"]:
@@ -374,7 +392,7 @@ func _gelisimler() -> void:
 			"refakat":
 				cevre.filo.refakat(sv > 0)
 				if yeni and sv > 0:
-					VincGorsel.kutla(cevre.filo.tek[3]["n"], cevre.filo.tek[3]["n"].position + Vector3(0, 6, 0), 12.0)
+					VincGorsel.kutla(cevre.filo.tek[3]["n"], cevre.filo.tek[3]["n"].position + Vector3(0, 6, 0), 12.0, true)
 			"sts", "istifci", "cekici", "kapi":
 				kont.gelisim(id, k, sv, yeni)
 			"pompa", "boru", "kamyon3":
@@ -428,16 +446,16 @@ func _kurulu_haritasi(acik: Dictionary) -> void:
 	for b in Veri.harita["bolgeler"]:
 		if not acik.get(b["id"], false) and not sim.gl.insaat.has(b.get("gelistirme", "")):
 			for r in b["alan"]:
-				boya.call(r, 6.0)
+				boya.call(Veri.yer_alan(r, Veri.BOLGE_BLOK[b["id"]]), 6.0)
 	var s: Dictionary = Veri.harita["silo"]
 	var sa: Array = Veri.harita["ekler"]["silo_alani"]
 	var k := sim.silolar.size()
 	if k < int(s["sutun"]):
-		boya.call([sa[0], sa[1], SiloGorsel.silo_x(Veri.harita, k) + s["ara"] * 0.5, sa[3]], 0.0)
+		boya.call(Veri.yer_alan([sa[0], sa[1], SiloGorsel.silo_x(Veri.harita, k) + s["ara"] * 0.5, sa[3]], "bati"), 0.0)
 	if sim.hatlar[0].agiz < 2:
-		boya.call(Veri.harita["ekler"]["agiz_1"]["alan"], 0.0)
+		boya.call(Veri.yer_alan(Veri.harita["ekler"]["agiz_1"]["alan"], "bati"), 0.0)
 	if sim.gl.seviye["mudur"] < 1:
-		boya.call(Veri.harita["ekler"]["ofis"]["alan"], 0.0)
+		boya.call(Veri.yer_alan(Veri.harita["ekler"]["ofis"]["alan"], "bati"), 0.0)
 	_zemin_m.set_shader_parameter("kurulu", ImageTexture.create_from_image(im))
 
 
@@ -468,10 +486,11 @@ func _rihtim_kur(rl: Array) -> void:
 	_rihtim_m = _parlak(Color(0.30, 0.78, 1.0, 0.95))
 	var im := _parlak(Color(0.25, 0.7, 1.0, 0.16))
 	for r in rl:
+		var bt := Veri.blok_t(Veri.RIHTIM_BLOK[_rihtim_isaret.size()])
 		var k := _kose_isareti(r["en"], r["boy"], 11, 0.9, _rihtim_m)
 		add_child(k)
-		k.position = Vector3(r["x"] + r["isaret_dx"], Veri.harita["su_y"] + 0.5, r["z"])
-		k.rotation.y = deg_to_rad(r["yaw"])
+		k.position = bt * Vector3(r["x"] + r["isaret_dx"], Veri.harita["su_y"] + 0.5, r["z"])
+		k.rotation.y = deg_to_rad(r["yaw"]) + bt.basis.get_euler().y
 		var ic := PlaneMesh.new()
 		ic.size = Vector2(r["en"], r["boy"])
 		var o := Malzeme.ornek(ic, k, im, false)
@@ -521,6 +540,7 @@ func _yagmur_kur() -> void:
 	_yagmur_r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_yagmur_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_yagmur_m = Malzeme.golgeli("yagmur")
+	_yagmur_m.set_shader_parameter("tur", {"kar": 1, "kum": 2}.get(Veri.yagis(), 0))
 	_yagmur_r.material = _yagmur_m
 	_yagmur_r.visible = false
 	c.add_child(_yagmur_r)
@@ -666,6 +686,8 @@ func _hava_guncelle(dt: float) -> void:
 		sis = sis.lerp(Color(0.72, 0.80, 0.95), pr * 0.45)
 	_sis = move_toward(_sis, 1.0 if sim.olaylar.sis else 0.0, dt * 0.35)
 	sis = sis.lerp(kap * 1.08, _sis * 0.85)
+	if Veri.yagis() == "kum":
+		sis = sis.lerp(Color(0.80, 0.62, 0.40) * lerpf(1.0, 0.35, gece), sim.yagmur * 0.8)
 	ortam.background_color = sis
 	ortam.fog_light_color = sis
 	ortam.fog_depth_begin = lerpf(kamera.uzaklik * 1.02 + 60.0, kamera.uzaklik * 0.6, _sis)
@@ -682,10 +704,11 @@ func _hava_guncelle(dt: float) -> void:
 	gunes.rotation = Vector3(deg_to_rad(-yuk), deg_to_rad(az), 0)
 	gunes.directional_shadow_max_distance = kamera.uzaklik * 1.45 + 60.0
 	RenderingServer.global_shader_parameter_set("gece", gece)
-	RenderingServer.global_shader_parameter_set("islak", sim.yagmur)
+	var su_yagis := sim.yagmur if Veri.yagis() == "yagmur" else 0.0
+	RenderingServer.global_shader_parameter_set("islak", su_yagis)
 	RenderingServer.global_shader_parameter_set("gun_isigi", (gr * gc * 0.8 + gok * 0.35).clamp())
 	RenderingServer.global_shader_parameter_set("gok_rengi", gok.lerp(kap, bul))
-	_su.set_shader_parameter("yagmur", sim.yagmur)
+	_su.set_shader_parameter("yagmur", su_yagis)
 	_su.set_shader_parameter("gunes_yon", gunes.basis.z)
 	var pr2 := gunes.light_color * gunes.light_energy
 	_su.set_shader_parameter("gunes_renk", Vector3(pr2.r, pr2.g, pr2.b))
@@ -727,6 +750,10 @@ func bas_kamera() -> Dictionary:
 
 ## Bozulan arac ya da tesisin yeri (Olaylar.bozuk anahtari).
 func bozuk_yeri(ne: String) -> Vector3:
+	return Veri.yer(_bozuk(ne))
+
+
+func _bozuk(ne: String) -> Vector3:
 	if ne.begins_with("mak"):
 		var m: Dictionary = sim.konteyner.makine[int(ne.trim_prefix("mak"))]
 		return Vector3(m["x"], 0, m["z"])
@@ -751,12 +778,12 @@ func vinc_yeri(n: int) -> Vector3:
 	if n == 2 and kont:
 		return kont.vinc_yeri()
 	if n == 3:
-		return Vector3(-140, 0, -112)
+		return Veri.yer(Vector3(-140, 0, -112))
 	if n == 4 and derin:
-		return derin.vinc_yeri()
+		return Veri.blok_t("derin") * derin.vinc_yeri()
 	if n == Ihracat.RIHTIM and yukleyici:
-		return yukleyici.position
-	return vinc.position if n == 0 or vinc2 == null else vinc2.merkez()
+		return yukleyici.global_position
+	return vinc.global_position if n == 0 or vinc2 == null else Veri.blok_t("dogu") * vinc2.merkez()
 
 
 func insaat_gorsel(id: String) -> InsaatGorsel:
@@ -787,6 +814,9 @@ func sec(ekran: Vector2) -> Dictionary:
 	for g in gemiler.values():
 		var gv := g as GemiGorsel
 		aday.append([gv.to_global(Vector3(0, 6, 7.0 - gv.yari.y)), gv.to_global(Vector3(0, 5, gv.yari.y - 5.0)), 11.0, {"tur": "gemi", "gemi": gv.gemi}, 1.0])
+	# buradan sonrasi benzetim koordinatlariyladir
+	var gercek := aday.size()
+	var dunyada := []
 	for w in ([vinc, vinc_b] if vinc_b else [vinc]):
 		var vz: float = w.position.z
 		var vx: float = w.position.x
@@ -794,13 +824,13 @@ func sec(ekran: Vector2) -> Dictionary:
 		aday.append([Vector3(vx - 12, 5, vz), Vector3(vx - 12, 20, vz), 8.0, {"tur": "vinc", "no": 0}, 0.9])
 		aday.append([Vector3(vx - 6, 44, vz), Vector3(vx - 6, 28, vz), 6.0, {"tur": "vinc", "no": 0}, 0.9])
 	var kp := vinc.kepce_yeri()
-	aday.append([kp, kp + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 0}, 0.6])
+	dunyada.append([kp, kp + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 0}, 0.6])
 	if vinc2:
 		var v2 := vinc2.merkez()
 		aday.append([v2 + Vector3(0, 4, 0), v2 + Vector3(0, 26, 0), 8.0, {"tur": "vinc", "no": 1}, 0.9])
 		aday.append([Vector3(236, 4, -68), Vector3(236, 12, -68), 6.0, {"tur": "vinc", "no": 1}, 0.9])
 		var k2 := vinc2.kepce_yeri()
-		aday.append([k2, k2 + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 1}, 0.6])
+		dunyada.append([k2, k2 + Vector3(0, 3, 0), 5.0, {"tur": "vinc", "no": 1}, 0.6])
 	if kont:
 		for v in sim.konteyner.vincler:
 			var vx: float = v["x"]
@@ -832,7 +862,7 @@ func sec(ekran: Vector2) -> Dictionary:
 		aday.append([Vector3(376, 4, -274), Vector3(376, 4, -250), 14.0, {"tur": "yolcu"}, 1.0])
 		aday.append([Vector3(366, 2, -300), Vector3(366, 2, -440), 7.0, {"tur": "yolcu"}, 1.1])
 		if yolcu.gemi.visible:
-			aday.append([yolcu.gemi.to_global(Vector3(0, 10, -55)), yolcu.gemi.to_global(Vector3(0, 8, 55)), 13.0, {"tur": "yolcu"}, 0.9])
+			dunyada.append([yolcu.gemi.to_global(Vector3(0, 10, -55)), yolcu.gemi.to_global(Vector3(0, 8, 55)), 13.0, {"tur": "yolcu"}, 0.9])
 	if ray:
 		for t in ["kutu", "sivi"]:
 			var kt: Dictionary = sim.demiryolu.katar[t]
@@ -846,6 +876,12 @@ func sec(ekran: Vector2) -> Dictionary:
 		aday.append([_ofis.position + Vector3(0, 2, 0), _ofis.position + Vector3(0, 9, 0), 8.0, {"tur": "yapi", "id": "mudur"}, 1.0])
 	var s: Dictionary = Veri.harita["silo"]
 	aday.append([Vector3(s["x"] - 28, 16, s["z"]), Vector3(s["x"] + 34, 16, s["z"]), 17.0, {"tur": "silo"}, 1.1])
+	if Veri.tasinmis:
+		for a in aday.slice(gercek):
+			var bt := Veri.blok_t(Veri.blok(a[0].x, a[0].z))
+			a[0] = bt * a[0]
+			a[1] = bt * a[1]
+	aday.append_array(dunyada)
 	for k in _kamyonlar.values():
 		var kg := k as KamyonGorsel
 		aday.append([kg.position + Vector3(0, 2, 0), kg._dorse.to_global(Vector3(0, 2, -7)), 4.5, {"tur": "kamyon", "kamyon": kg.kamyon}, 0.8])
@@ -863,6 +899,7 @@ func sec(ekran: Vector2) -> Dictionary:
 			if b["acik"] or not b.has("gelistirme") or sim.bolge_acik(b["id"]):
 				continue
 			for r in b["alan"]:
+				r = Veri.yer_alan(r, Veri.BOLGE_BLOK[b["id"]])
 				if z.x > r[0] and z.x < r[2] and z.z > r[1] and z.z < r[3]:
 					return {"tur": "bolge", "bolge": b}
 	return iyi

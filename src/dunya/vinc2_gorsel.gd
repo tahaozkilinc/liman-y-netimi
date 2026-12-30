@@ -186,7 +186,8 @@ func guncelle(isk: Iskele, gemi: GemiGorsel, dt: float) -> void:
 	var L: float = _h["bom"]
 	var fi := acos(clampf((_r - float(_h["pivot"][0])) / L, 0.05, 0.99))
 	_bom.rotation.z = fi
-	var tepe := _bom.to_global(Vector3(L, -0.5, 0))
+	var bt := _ust.transform * _bom.transform      # blok icindeki yer
+	var tepe := bt * Vector3(L, -0.5, 0)
 	var hedef := Vector3(_ust.position.x + cos(_aci) * _r, _y, _ust.position.z - sin(_aci) * _r)
 	_kepce.position = _kepce.position.lerp(hedef, 1.0 - exp(-dt * 11.0)) if _kepce.position.y > 0.01 else hedef
 	_kepce.position.y = _y
@@ -200,7 +201,7 @@ func guncelle(isk: Iskele, gemi: GemiGorsel, dt: float) -> void:
 	for i in 2:
 		var s := yan * (1.0 if i == 0 else -1.0)
 		_ip_koy(_ip[i], tepe + s, _kepce.position + Vector3(0, 2.4, 0) + s)
-		_ip_koy(_ip[2 + i], _ust.to_global(Vector3(-1.2, 25.9, 0.9 if i == 0 else -0.9)), _bom.to_global(Vector3(L * 0.97, 0.4, 0.3 if i == 0 else -0.3)))
+		_ip_koy(_ip[2 + i], _ust.transform * Vector3(-1.2, 25.9, 0.9 if i == 0 else -0.9), bt * Vector3(L * 0.97, 0.4, 0.3 if i == 0 else -0.3))
 	var dok := v.faz == Vinc.Faz.BOSALTMA and p > 0.18 and v.neden != "BEKLE_KAMYON"
 	_akan.visible = dok
 	var dol := clampf(isk.bunker / isk.bunker_kap, 0.0, 1.0)

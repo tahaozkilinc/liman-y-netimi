@@ -1,7 +1,7 @@
 {
   "_aciklama": "Hikaye bolumleri. sv: bolumun acildigi liman seviyesi. Metin anahtarlari: HK_<id>_B baslik, _M metin, _S0/_S1 secenek, _R0/_R1 secimden sonraki soz, _G gorev, _K gorev bitince, _Y sure dolunca. secim: para_dk (dakikalik gelir katı), itibar, fiyat [yuk, carpan, saniye], iz (sonraki bolumlerde sorulan puan). gorev: olay ve hedef; mutlak: bastan beri sayilir; sure: yaris suresi (sn).",
   "ilk_sn": 3, "ara_sn": 80, "para_bekle_sn": 240,
-  "kisiler": {"rasim": "HK_RASIM", "defne": "HK_DEFNE", "elif": "HK_ELIF", "kenan": "HK_KENAN", "lale": "HK_LALE", "ingvar": "HK_INGVAR"},
+  "kisiler": {"rasim": "HK_RASIM", "defne": "HK_DEFNE", "elif": "HK_ELIF", "kenan": "HK_KENAN", "lale": "HK_LALE", "ingvar": "HK_INGVAR", "nadir": "HK_NADIR"},
   "bolumler": {
     "ana": [
       {"id": "a1", "sv": 1, "kisi": "rasim"},
@@ -30,6 +30,11 @@
       {"id": "f1", "sv": 1, "kisi": "ingvar", "gorev": {"olay": "konteyner_gemisi", "hedef": 2, "odul_dk": 6, "itibar": 2}},
       {"id": "f2", "sv": 27, "kisi": "ingvar", "secim": [{"para_dk": -7, "itibar": 6}, {"itibar": -3}]},
       {"id": "f3", "sv": 32, "kisi": "ingvar", "gorev": {"olay": "gemi_tamamlandi", "hedef": 5, "sure": 900, "odul_dk": 16, "itibar": 5}}
+    ],
+    "altinkum": [
+      {"id": "c1", "sv": 1, "kisi": "nadir", "gorev": {"olay": "tanker_gemisi", "hedef": 2, "odul_dk": 6, "itibar": 2}},
+      {"id": "c2", "sv": 33, "kisi": "nadir", "secim": [{"para_dk": -7, "itibar": 6}, {"itibar": -3}]},
+      {"id": "c3", "sv": 38, "kisi": "nadir", "gorev": {"olay": "gemi_tamamlandi", "hedef": 5, "sure": 900, "odul_dk": 16, "itibar": 5}}
     ]
   }
 }

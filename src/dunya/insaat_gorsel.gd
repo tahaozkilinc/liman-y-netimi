@@ -52,18 +52,18 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 			Malzeme.ornek(Malzeme.aglar("ekler")["agiz_1"], self, _m).position = merkez
 			toz_en = Vector3(13, 0.5, 3)
 		"rihtim2":
-			Malzeme.ornek(Malzeme.aglar("bolge_rihtim2")["bolge_rihtim2"], self, _m)
+			_sabit("bolge_rihtim2")
 			var v: Dictionary = h["vinc2"]
 			Malzeme.ornek(Malzeme.aglar("vinc2")["ayak_0"], self, _m).position = Vector3(v["x"], 0, v["z"])
 			toz_en = Vector3(50, 0.5, 60)
 			merkez = Vector3(268, 0, -60)
 		"konteyner":
-			Malzeme.ornek(Malzeme.aglar("bolge_konteyner")["bolge_konteyner"], self, _m)
+			_sabit("bolge_konteyner")
 			_sts(Vector3(h["konteyner"]["sts"]["park"][0], 0, 0), 0)
 			toz_en = Vector3(80, 0.5, 36)
 			merkez = Vector3(104, 0, 50)
 		"sivi":
-			Malzeme.ornek(Malzeme.aglar("bolge_sivi")["bolge_sivi"], self, _m)
+			_sabit("bolge_sivi")
 			for i in 3:
 				_tank(h, i)
 			toz_en = Vector3(26, 0.5, 40)
@@ -72,12 +72,12 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 			merkez = _tank(h, sim.sivi.tanklar.size())
 			toz_en = Vector3(9, 0.5, 9)
 		"demiryolu":
-			Malzeme.ornek(Malzeme.aglar("bolge_demiryolu")["bolge_demiryolu"], self, _m)
+			_sabit("bolge_demiryolu")
 			Malzeme.ornek(Malzeme.aglar("sivi")["ray_vinci_0"], self, _m).position = Vector3(h["demiryolu"]["vinc"]["park"], 0, 0)
 			toz_en = Vector3(150, 0.5, 8)
 			merkez = Vector3(-20, 0, 111)
 		"derin":
-			Malzeme.ornek(Malzeme.aglar("bolge_derin_su")["bolge_derin_su"], self, _m)
+			_sabit("bolge_derin_su")
 			for z in h["derin"]["vinc_z"]:
 				var o := Malzeme.ornek(Malzeme.aglar("derin")["govde_0"], self, _m)
 				o.position = Vector3(h["derin"]["kenar_x"], 0, z)
@@ -85,15 +85,15 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 			toz_en = Vector3(46, 0.5, 40)
 			merkez = Vector3(248, 0, -220)
 		"fabrika":
-			Malzeme.ornek(Malzeme.aglar("bolge_kuzey")["bolge_kuzey"], self, _m)
+			_sabit("bolge_kuzey")
 			toz_en = Vector3(48, 0.5, 24)
 			merkez = Vector3(-84, 0, -222)
 		"yolcu":
-			Malzeme.ornek(Malzeme.aglar("bolge_yolcu")["bolge_yolcu"], self, _m)
+			_sabit("bolge_yolcu")
 			toz_en = Vector3(20, 0.5, 24)
 			merkez = Vector3(371, 0, -262)
 		"ihracat":
-			Malzeme.ornek(Malzeme.aglar("bolge_ihracat")["bolge_ihracat"], self, _m)
+			_sabit("bolge_ihracat")
 			Malzeme.ornek(Malzeme.aglar("yukleyici")["govde"], self, _m).position = Vector3(h["yukleyici"]["x"], 0, h["yukleyici"]["park_z"])
 			toz_en = Vector3(14, 0.5, 46)
 			merkez = Vector3(-2, 0, -255)
@@ -125,6 +125,11 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 		add_child(k)
 		_kiv.append(k)
 	guncelle(0.0, 0.0)
+
+
+## Yerinde kaydedilmis bolge modeli: blogun tasinmasi geri alinir.
+func _sabit(ad: String) -> void:
+	Malzeme.ornek(Malzeme.aglar(ad)[ad], self, _m).transform = (get_parent() as Node3D).transform.affine_inverse()
 
 
 ## Kaynak kivilcimi: parlak, kisa omurlu, yere dokulen noktalar.

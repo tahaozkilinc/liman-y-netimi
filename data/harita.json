@@ -1,6 +1,12 @@
 {
   "_aciklama": "Dunya yerlesimi. Birim metre. +x sag-alt, +z sol-alt, -z acik deniz yonu. Su seviyesi 'su_y'. Hem oyun hem model ureticisi (araclar/model/harita.py) bu dosyayi okur.",
   "romorkor_sivi": {"_aciklama": "Tanker rihtiminin romorkoru: bekleme [x, z, yon], alan [x0, z0, x1, z1].", "bekleme": [-166, -66, 180], "alan": [-330, -480, -151, -52]},
+  "bloklar": {"_aciklama": "Baska limanlarda yerinden oynatilan terminal bloklari (limanlar.json, harita.yerlesim: [dx, dz, derece]). kara: blogun zemini, yer: bu dikdortgenlerdeki noktalar bloga aittir; ilk uyan secilir. Olculer ana limanin koordinatlariyladir.",
+    "bati": {"kara": [[-150, -265, 14, 0], [-32, -318, 14, -264], [-47, -1, -29, 24], [-119.4, -1, -104.6, 24]], "yer": [[-190, -330, 40, 8]]},
+    "yolcu": {"kara": [[330, -290, 396, -200]], "yer": [[332, -470, 420, -208]]},
+    "derin": {"kara": [[196, -265, 412, -140]], "yer": [[150, -330, 332, -132]]},
+    "dogu": {"kara": [[198, -130, 354, 36], [330, 35, 354, 68]], "yer": [[184, -132, 354, -5], [198, -6, 354, 35], [333, 34, 354, 52]]},
+    "guney": {"kara": [[-150, 0, 354, 145], [-47, -9, -29, 1], [-119.4, -9, -104.6, 1]], "yer": []}},
   "su_y": -2.6,
   "kamera": {
     "sinir": {"x": [-250, 375], "z": [-420, 95]},

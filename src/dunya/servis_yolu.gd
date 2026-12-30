@@ -35,7 +35,7 @@ func kur(h: Dictionary) -> void:
 		var o := MultiMeshInstance3D.new()
 		o.multimesh = mm
 		o.material_override = Malzeme.liman()
-		o.custom_aabb = AABB(Vector3(-150, -5, -300), Vector3(520, 20, 580))
+		o.custom_aabb = AABB(Vector3(-150, -5, -300), Vector3(520, 20, 580)) if not Veri.tasinmis else AABB(Vector3(-900, -5, -700), Vector3(1800, 20, 1000))
 		add_child(o)
 		_mm.append(mm)
 
@@ -373,9 +373,16 @@ func _ciz() -> void:
 		var t := Transform3D(Basis(Vector3.UP, q["a"]), Vector3(q["p"].x, 0.02, q["p"].y))
 		if q["durum"] == EVDE:
 			t = Transform3D(Basis().scaled(Vector3.ONE * 0.001), Vector3(0, -40, 0))
+		elif Veri.tasinmis:
+			t = Veri.blok_t(Veri.blok(q["p"].x, q["p"].y)) * t
 		_mm[c].set_instance_transform(say[c], t)
 		say[c] += 1
 	for q in _otobus:
 		q["dugum"].visible = q["durum"] != EVDE
 		q["dugum"].position = Vector3(q["p"].x, 0.02, q["p"].y)
 		q["dugum"].rotation.y = q["a"]
+		if Veri.tasinmis:
+			# iki tunel agzi arasinda gorunmez
+			var ad := Veri.blok(q["p"].x, q["p"].y)
+			q["dugum"].visible = q["dugum"].visible and (ad == "yolcu" or q["p"].y > 52.0)
+			q["dugum"].transform = Veri.blok_t(ad) * q["dugum"].transform

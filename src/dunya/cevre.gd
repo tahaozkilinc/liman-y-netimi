@@ -9,6 +9,8 @@ var _trafik: Array = []
 var _tekne: Array = []
 var _marti: MultiMeshInstance3D
 var _h: Dictionary
+var _kok := {}                    ## blok -> iscilerin dugumu
+var _mer: Array = []              ## marti surulerinin merkezleri
 var _t := 0.0
 
 
@@ -25,7 +27,7 @@ func kur(h: Dictionary) -> void:
 		var y: Array = h["isciler"][i]["yol"]
 		var n := Node3D.new()
 		n.scale = Vector3.ONE * 1.25
-		add_child(n)
+		_blok(Veri.BOLGE_BLOK[h["isciler"][i]["bolge"]]).add_child(n)
 		Malzeme.ornek(im["govde_%d" % (i % 2)], n)
 		var bac := []
 		for s in [-0.13, 0.13]:
@@ -56,6 +58,14 @@ func kur(h: Dictionary) -> void:
 	_martilar()
 
 
+func _blok(ad: String) -> Node3D:
+	if not _kok.has(ad):
+		_kok[ad] = Node3D.new()
+		_kok[ad].transform = Veri.blok_t(ad)
+		add_child(_kok[ad])
+	return _kok[ad]
+
+
 func _martilar() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -75,7 +85,8 @@ func _martilar() -> void:
 	_marti.multimesh = mm
 	_marti.material_override = m
 	_marti.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_marti.custom_aabb = AABB(Vector3(-200, 0, -300), Vector3(500, 80, 400))
+	_marti.custom_aabb = AABB(Vector3(-500, 0, -500), Vector3(1000, 90, 700))
+	_mer = [Veri.yer(Vector3(10, 0, -150)) + Vector3(10, 0, 0), Veri.yer(Vector3(190, 0, -100)) + Vector3(-40, 0, -130)]
 	add_child(_marti)
 
 
@@ -118,7 +129,7 @@ func guncelle(sim: LimanSim, gorseller: Dictionary, dt: float, sim_dt: float) ->
 	for i in mm.instance_count:
 		var f := _t * (0.16 + 0.015 * (i % 5)) + i * 2.39
 		var r := 22.0 + (i * 13) % 40
-		var mer := Vector3(20, 34 + (i * 7) % 20, -150) if i < 8 else Vector3(150, 30 + (i * 5) % 16, -230)
+		var mer: Vector3 = (_mer[0] + Vector3(0, 34 + (i * 7) % 20, 0)) if i < 8 else (_mer[1] + Vector3(0, 30 + (i * 5) % 16, 0))
 		var p := mer + Vector3(cos(f) * r * 1.5, sin(f * 2.3) * 3.0, sin(f) * r)
 		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(0, atan2(-sin(f) * 1.5, cos(f)), -0.35)), p))
 

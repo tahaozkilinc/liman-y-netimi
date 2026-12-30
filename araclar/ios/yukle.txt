@@ -25,3 +25,4 @@ DENEME 0.8.0 e
 1.0.0  Hikaye, yem fabrikasi, yolcu terminali, yavas yanasma, dev gemi karti duzeltmesi
 1.0.0  Hikaye, yem fabrikasi, yolcu terminali (yeniden yukleme)
 1.0.0  Ihracat rihtimi, romorkorle kalkis, refakat romorkoru, yeni markalar ve aksakliklar, silo baglantisi
+DENEME kapanis ve arka plan

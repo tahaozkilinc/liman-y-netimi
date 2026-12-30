@@ -87,7 +87,7 @@ static func pano_yap(kok: Node3D) -> Label3D:
 
 
 ## Gelistirme alininca yapi kisa sure parlar ve buyuyup oturur.
-static func kutla(n: Node3D, yer: Vector3, boy: float) -> void:
+static func kutla(n: Node3D, yer: Vector3, boy: float, dunyada := false) -> void:
 	var p := toz_yap(Color(1.0, 0.86, 0.35, 0.75), 46, 2.6)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = Vector3(boy * 0.4, boy * 0.5, boy * 0.4)
@@ -95,7 +95,7 @@ static func kutla(n: Node3D, yer: Vector3, boy: float) -> void:
 	p.one_shot = true
 	p.top_level = true
 	n.add_child(p)
-	p.position = yer
+	p.position = yer if dunyada else Veri.yer(yer)
 	p.emitting = true
 	n.get_tree().create_timer(3.5).timeout.connect(p.queue_free)
 	var t := n.create_tween()

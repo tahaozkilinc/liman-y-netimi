@@ -89,6 +89,9 @@ func guncelle(dt: float) -> void:
 			p = Malzeme.poz(_h["giris"], _yumusak(_t.ilerleme(), 0.0, 0.35))
 		elif _t.durum == YolcuTerminali.GIDIYOR:
 			p = Malzeme.poz(_h["ayrilma"], _yumusak(_t.ilerleme(), 0.2, 0.0))
+		gemi.top_level = true      # yolu dunya koordinatlariyladir
+		if Veri.tasinmis and _t.durum != YolcuTerminali.GELIYOR and _t.durum != YolcuTerminali.GIDIYOR:
+			p = Vector3(_h["giris"][-1][1], _h["giris"][-1][2], _h["giris"][-1][3])
 		gemi.position = Vector3(p.x, float(Veri.harita["su_y"]) + sin(_faz * 0.7) * 0.10, p.y)
 		gemi.rotation = Vector3(0, deg_to_rad(p.z), sin(_faz * 0.5) * 0.004)
 		if dt > 0.0:

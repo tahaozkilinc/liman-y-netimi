@@ -151,10 +151,10 @@ func guncelle(dt: float, sdt: float) -> void:
 	var yakin := clampf(1.0 - (k.uzaklik - 250.0) / 900.0, 0.0, 1.0)
 	var gece := sim.gun_saati() < 6.0 or sim.gun_saati() > 20.5
 	_dongu_ayar("deniz", 0.18 + 0.14 * sim.ruzgar, dt)
-	_dongu_ayar("ruzgar", 0.5 * clampf((sim.ruzgar - 0.45) / 0.5, 0.0, 1.0) + (0.25 if sim.olaylar.firtina else 0.0), dt)
+	_dongu_ayar("ruzgar", 0.5 * clampf((sim.ruzgar - 0.45) / 0.5, 0.0, 1.0) + (0.25 if sim.olaylar.firtina else 0.0) + ({"kar": 0.15, "kum": 0.35}.get(Veri.yagis(), 0.0) as float) * sim.yagmur, dt)
 	_dongu_ayar("gece", 0.10 if gece and sim.yagmur < 0.2 else 0.0, dt)
 	_muzik_ayar(dt)
-	_dongu_ayar("yagmur", 0.55 * sim.yagmur, dt)
+	_dongu_ayar("yagmur", 0.55 * sim.yagmur if Veri.yagis() == "yagmur" else 0.0, dt)
 	_dongu_ayar("liman", (0.05 + 0.20 * yakin) if sdt > 0.0 else 0.0, dt)
 	_marti -= dt
 	if _marti <= 0.0:

@@ -26,4 +26,13 @@ TEMA = {
         'yon': 225, 'agac': 'cam', 'sehir': 'ahsap', 'tepe': 205.0, 'kar': 62.0, 'tepe_agac': 1000, 'yamac_ev': 70,
         'adalar': [(400, -500, 34), (440, -580, 24), (-420, -540, 30), (12, -690, 20)],
     },
+    'altinkum': {
+        'renk': {
+            '8f9a58': 'dcb87e', 'e3c795': 'efd5a2', 'b9a477': 'd9b07a', 'aca291': 'c9b492', 'cbbda5': 'e2cba4', 'c4b9a5': 'dcc7a4',
+            '8d9a52': 'dfb271', '66803f': '8f9455', 'b59c76': 'b9804c',
+            'c9c4b8': 'e8dcc4', 'bdb7ab': '2f7f8c', 'd2cdc2': 'f4ead6', 'c6c1b5': 'c98a4b', 'd3cdc0': 'e8dcc4', 'cfc9bc': 'f4ead6', 'b8b3a8': '2f7f8c', 'b9c3c4': 'c98a4b',
+            'eee8db': 'fbf1dc', 'e9e2d3': 'f0dcb8', 'f0e7d6': 'f7e7c8',
+        },
+        'agac': 'palmiye', 'sehir': 'gokdelen', 'tepe': 52.0, 'kar': None, 'tepe_agac': 130, 'yamac_ev': 60, 'adalar': [],
+    },
 }

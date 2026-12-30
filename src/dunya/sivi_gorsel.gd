@@ -140,7 +140,7 @@ func _kollar(g: GemiGorsel, dt: float) -> void:
 		var b := deg_to_rad(-78.0)
 		if bagli:
 			# iki parcali kol: ucu geminin agzina iner
-			var h := g.boru_agzi(i) - Vector3(_h["kol_x"], MAFSAL, _h["kol_z"][i])
+			var h := to_local(g.boru_agzi(i)) - Vector3(_h["kol_x"], MAFSAL, _h["kol_z"][i])
 			var x := maxf(-h.x, 0.5)
 			var y := h.y + 1.3
 			var L := clampf(Vector2(x, y).length(), 1.0, KOL_IC + KOL_DIS - 0.1)

@@ -8,6 +8,8 @@ const ADIM := 1.0 / 15.0
 ## araclar/model/harita.py icindeki liman kara parcalari
 const KARA := [Rect2(-149.4, -264.4, 162.8, 409), Rect2(-32.0, -317.4, 45.4, 54), Rect2(-149.4, 0.6, 479, 144), Rect2(198.6, -129.4, 131, 274), Rect2(196.6, -264.4, 103, 89), Rect2(300.6, -264.4, 29, 409), Rect2(361.6, -454.0, 8.8, 180), Rect2(350.6, -290, 41, 60)]
 
+var _kara: Array = []             ## bu limanin karalari: {p, x, z, a, b, r}; _bolge_kara: kiyi cokgenleri
+var _kiyi: Array[PackedVector2Array] = []
 var _say := {}
 var _hrk := []                     ## romorkor hareketi: [hiz, yana hiz, donus derece/sn] (oyun saniyesiyle)
 var _on := {}
@@ -22,6 +24,28 @@ func _ready() -> void:
 	var hiz := float(OS.get_environment("HIZ")) if OS.get_environment("HIZ") != "" else 1.0     # oyundaki 1x, 2x, 3x
 	if OS.get_environment("LIMAN") != "":
 		assert(Veri.liman_sec(OS.get_environment("LIMAN")))
+	var kl: Array = KARA
+	if Veri.tasinmis:
+		kl = []
+		for ad: String in Veri.harita["bloklar"]:
+			if not ad.begins_with("_"):
+				for r: Array in Veri.harita["bloklar"][ad]["kara"]:
+					var q := Veri.yer_alan(r, ad)
+					kl.append(Rect2(q[0], q[1], q[2] - q[0], q[3] - q[1]).grow(-0.6))
+		var ik := Veri.yer_alan(Veri.harita["yolcu"]["iskele"], "yolcu")
+		kl.append(Rect2(ik[0], ik[1], ik[2] - ik[0], ik[3] - ik[1]))
+		for k: Dictionary in Veri.harita["plan"]["karalar"]:
+			var c: PackedVector2Array = []
+			for q: Array in k["cizgi"]:
+				c.append(Vector2(q[0], q[1]))
+			_kiyi.append(c)
+		for k: Dictionary in Veri.harita["plan"]["dalgakiran"]:
+			var c: PackedVector2Array = []
+			for q: Array in k["cizgi"]:
+				c.append(Vector2(q[0], q[1]))
+			_kiyi.append_array(Geometry2D.offset_polyline(c, 8.0))
+	for r: Rect2 in kl:
+		_kara.append({"p": r.get_center(), "x": Vector2.RIGHT, "z": Vector2.DOWN, "a": r.size.x * 0.5, "b": r.size.y * 0.5, "r": r.size.length() * 0.5})
 	var sim := LimanSim.new(Veri, tohum)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = tohum
@@ -148,6 +172,13 @@ func _serit(g: GemiGorsel, rihtim: int) -> Dictionary:
 	var yz: float = g.yari.x * sn + g.yari.y * c
 	var r := Rect2(g.position.x - yx, g.position.z - yz, 2.0 * yx, 2.0 * yz)
 	var kenar: Array = Veri.harita["rihtim_kenar"]
+	if Veri.tasinmis:
+		# rihtim duvari: geminin durdugu yerden bloga dogru
+		var bt := Veri.blok_t(Veri.RIHTIM_BLOK[rihtim])
+		var y := bt.affine_inverse() * Vector3(g.position.x, 0, g.position.z)
+		var w := bt * ([Vector3(kenar[0], 0, y.z), Vector3(kenar[1], 0, y.z), Vector3(y.x, 0, 0), Vector3(-150, 0, y.z), Vector3(float(kenar[1]) - 2.0, 0, y.z), Vector3(kenar[0], 0, y.z)][rihtim] as Vector3)
+		r = r.expand(Vector2(w.x, w.z))
+		return DenizYolu.kutu(r.get_center(), 0.0, r.size.x * 0.5, r.size.y * 0.5)
 	r = r.expand([Vector2(kenar[0], g.position.z), Vector2(kenar[1], g.position.z), Vector2(g.position.x, 0.0), Vector2(-150.0, g.position.z), Vector2(kenar[1] - 2.0, g.position.z), Vector2(kenar[0], g.position.z)][rihtim])
 	return DenizYolu.kutu(r.get_center(), 0.0, r.size.x * 0.5, r.size.y * 0.5)
 
@@ -163,6 +194,12 @@ func _kutu(l: Array, tur: String, no: int, n: Node3D, en: float, arka: float, on
 
 func _arac(l: Array, tur: String, no: int, q: Dictionary, en: float) -> void:
 	var z := Vector2(sin(q["a"]), cos(q["a"]))
+	if Veri.tasinmis:
+		var t := Veri.blok_t(Veri.blok(q["p"].x, q["p"].y))
+		var y := t * Vector3(q["p"].x, 0, q["p"].y)
+		var w := t.basis * Vector3(z.x, 0, z.y)
+		q = {"p": Vector2(y.x, y.z), "boy": q["boy"]}
+		z = Vector2(w.x, w.z)
 	l.append({"tur": tur, "no": no, "p": q["p"], "x": Vector2(z.y, -z.x), "z": z, "a": en, "b": q["boy"].y - 0.1, "r": q["boy"].length()})
 
 
@@ -197,9 +234,14 @@ func _bak(d: Dunya, t: float) -> void:
 		_kutu(su, "romorkor", 1000 + i, n, 4.0 * o, -10.2 * o, 10.2 * o)
 	# denizdeki hicbir sey karaya ya da binaya girmemeli (rihtim duvari payi 0.6 m)
 	for q in su:
-		for r: Rect2 in KARA:
-			var kr := {"p": r.get_center(), "x": Vector2.RIGHT, "z": Vector2.DOWN, "a": r.size.x * 0.5, "b": r.size.y * 0.5, "r": r.size.length() * 0.5}
-			if _degiyor(q, kr):
+		var degen: bool = _kara.any(func(kr: Dictionary) -> bool: return _degiyor(q, kr))
+		if not degen and not _kiyi.is_empty():
+			var c: PackedVector2Array = []
+			for u in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+				c.append(q["p"] + q["x"] * q["a"] * u[0] + q["z"] * q["b"] * u[1])
+			degen = _kiyi.any(func(k: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(c, k).is_empty())
+		if degen:
+			if true:
 				var kk: String = q["tur"] + " KARADA"
 				if not _say.has(kk):
 					_say[kk] = {"n": 0, "t": t, "yer": []}
@@ -209,7 +251,7 @@ func _bak(d: Dunya, t: float) -> void:
 					_say[kk]["yer"].append(ky)
 	# romorkor, yanasan gemi ile rihtimin arasinda kalmamali
 	for g in d.gemiler.values():
-		if g.gemi.durum == Gemi.Durum.YANASMA and g.gemi.ilerleme() > 0.7:
+		if g.gemi.durum == Gemi.Durum.YANASMA and g.gemi.ilerleme() > 0.7 and absf(sin(2.0 * g.rotation.y)) < 0.35:
 			var se: Dictionary = _serit(d.gemiler[g.gemi.no], g.gemi.rihtim)
 			for i in ([2] if g.gemi.rihtim == 3 else [0, 1]):
 				var n: Node3D = d.cevre.filo.tek[i]["n"]

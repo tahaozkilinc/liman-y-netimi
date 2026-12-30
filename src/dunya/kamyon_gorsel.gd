@@ -35,6 +35,10 @@ func guncelle(yol: Yol) -> void:
 	_dorse.position = position
 	if arka.distance_to(p) > 0.05:
 		_dorse.rotation.y = atan2(p.x - arka.x, p.y - arka.y)
+	if Veri.tasinmis:
+		var t := Veri.blok_t(Veri.blok(p.x, p.y))
+		transform = t * transform
+		_dorse.transform = t * _dorse.transform
 	if _yuk == null:
 		return
 	var d := kamyon.ton / float(Veri.ekipman["kamyon"]["kapasite"])

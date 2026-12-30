@@ -29,6 +29,12 @@ var limanlar: Array = []            ## data/limanlar.json
 var paket_adres := ""
 var liman := "ana"                  ## oynanan liman
 var liman_bilgi: Dictionary
+var tasinmis := false               ## bloklar ana limandakinden baska yerde mi
+var _blok_t := {}                   ## blok -> Transform3D
+
+## Bolgenin ait oldugu yerlesim blogu
+const BOLGE_BLOK := {"dokme": "bati", "ihracat": "bati", "kuzey": "bati", "sivi": "bati", "rihtim2": "dogu", "derin_su": "derin", "yolcu": "yolcu", "konteyner": "guney", "demiryolu": "guney"}
+const RIHTIM_BLOK := ["bati", "dogu", "guney", "bati", "derin", "bati"]
 
 
 func _init() -> void:
@@ -41,7 +47,13 @@ func yukle() -> void:
 	paket_adres = l["adres"]
 	liman_bilgi = liman_tanim(liman)
 	harita = json_oku("res://data/harita.json")
-	_ustune(harita, liman_bilgi.get("harita", {}))
+	if FileAccess.file_exists("res://data/liman_%s.json" % liman):
+		_ustune(harita, json_oku("res://data/liman_%s.json" % liman))
+	_blok_t.clear()
+	tasinmis = harita.has("yerlesim")
+	for ad: String in harita["bloklar"]:
+		var y: Array = harita.get("yerlesim", {}).get(ad, [0, 0, 0])
+		_blok_t[ad] = Transform3D(Basis(Vector3.UP, deg_to_rad(y[2])), Vector3(y[0], 0, y[1]))
 	denge = json_oku("res://data/denge.json")
 	ekipman = json_oku("res://data/ekipman.json")
 	gemiler = json_oku("res://data/gemiler.json")
@@ -69,9 +81,69 @@ func yukle() -> void:
 		y["renk_c"] = Color(y["renk"])
 		y["renk2_c"] = Color(y["renk2"])
 		yukler[y["id"]] = y
+	_kural(harita.get("kural", {}))
 	var c: Dictionary = liman_bilgi.get("fiyat", {})
 	for id in c:
 		yukler[id]["gelir_ton"] = float(yukler[id]["gelir_ton"]) * float(c[id])
+
+
+## Limanin kendine ozgu kurallari (data/liman_<id>.json, kural): hava, olay, denge gibi dosyalarin ustune yazar;
+## gelistirmeler {id: {ek: seviye kaymasi, c: maliyet carpani, gerek}}, gorevler {id: [seviye, odul carpani]}, acilan {seviye: [simge, metin]}.
+func _kural(k: Dictionary) -> void:
+	for ad: String in ["hava", "olaylar", "denge", "yolcu", "sivi", "demiryolu"]:
+		if k.has(ad):
+			_ustune(get(ad), k[ad])
+	for g: Dictionary in gelistirmeler:
+		var d: Dictionary = k.get("gelistirmeler", {}).get(g["id"], {})
+		for s: Dictionary in g["seviyeler"].slice(1) if not d.is_empty() else []:
+			s["sv"] = int(s["sv"]) + int(d.get("ek", 0))
+			s["maliyet"] = float(s["maliyet"]) * float(d.get("c", 1.0))
+		if d.has("gerek"):
+			g["gerek"] = d["gerek"]
+	for g: Dictionary in gorevler:
+		if k.get("gorevler", {}).has(g["id"]):
+			var d: Array = k["gorevler"][g["id"]]
+			g["sv"] = d[0]
+			g["odul"] = float(g["odul"]) * float(d[1])
+	for sv: String in k.get("acilan", {}):
+		seviyeler["acilan"][int(sv) - 1] = k["acilan"][sv]
+
+
+## Bu limanda yagan sey: yagmur, kar ya da kum.
+func yagis() -> String:
+	return harita.get("kural", {}).get("yagis", "yagmur")
+
+
+## Yagmur metninin bu limandaki karsiligi (…_KAR, …_KUM).
+func yagis_metni(k: String) -> String:
+	return "%s_%s" % [k, yagis().to_upper()] if "YAGMUR" in k and yagis() != "yagmur" else k
+
+
+## Benzetim ana limanin koordinatlariyla calisir; noktanin ait oldugu blok (data/harita.json, bloklar).
+func blok(x: float, z: float) -> String:
+	if tasinmis:
+		for ad: String in harita["bloklar"]:
+			if not ad.begins_with("_"):
+				for q: Array in harita["bloklar"][ad]["yer"]:
+					if x >= q[0] and x <= q[2] and z >= q[1] and z <= q[3]:
+						return ad
+	return "guney"
+
+
+func blok_t(ad: String) -> Transform3D:
+	return _blok_t[ad]
+
+
+## Benzetimdeki noktanin bu limandaki gercek yeri.
+func yer(v: Vector3) -> Vector3:
+	return _blok_t[blok(v.x, v.z)] * v if tasinmis else v
+
+
+## [x0, z0, x1, z1] dikdortgeninin gercek yeri; bloklar 90 derecenin katlariyla doner.
+func yer_alan(r: Array, ad: String) -> Array:
+	var a: Vector3 = _blok_t[ad] * Vector3(r[0], 0, r[1])
+	var b: Vector3 = _blok_t[ad] * Vector3(r[2], 0, r[3])
+	return [minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z)]
 
 
 func liman_tanim(id: String) -> Dictionary:

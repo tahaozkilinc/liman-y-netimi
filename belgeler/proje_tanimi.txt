@@ -260,4 +260,4 @@ magaza/metin.json        beş dilde ad, alt başlık, açıklama, anahtar kelime
 magaza/gizlilik.txt      gizlilik politikası (mağaza sayfası ve oyun ayarları buraya bağlanır)
 magaza/goruntu/<dil>     iPhone ekran görüntüleri; araclar/magaza/cek.sh ve goruntu.py ile üretilir
 magaza/islem.txt         son satırı "durum" mağaza kaydını okur, "yukle" taslağı doldurur; incelemeye göndermez
-Simge: araclar/logo3b.py (Blender) sonra araclar/logo.py
+Simge: araclar/logo.py (amblem, simgeler ve acilis animasyonunun katmanlari)
