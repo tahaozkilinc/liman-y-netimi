@@ -82,8 +82,13 @@ func yenile() -> void:
 
 ## "Kepce 16 -> 18 t" gibi etki yazisi.
 static func etki_yazisi(gl: Gelistirme, g: Dictionary) -> String:
-	var ilk: Dictionary = g["seviyeler"][gl.seviye[g["id"]]]
-	var son := gl.sonraki(g["id"])
+	return "  ".join(PackedStringArray(etkiler(g, gl.seviye[g["id"]])))
+
+
+## sv seviyesinden bir sonrakine gecince degisenler, satir satir.
+static func etkiler(g: Dictionary, sv: int) -> Array:
+	var ilk: Dictionary = g["seviyeler"][sv]
+	var son: Dictionary = g["seviyeler"][sv + 1] if sv + 1 < g["seviyeler"].size() else {}
 	var m := []
 	for e in g["etki"]:
 		var t: String = TranslationServer.translate(e[0] if e[1] != "acik" else "ETKI_ACIK_" + g["id"].to_upper())
@@ -99,10 +104,10 @@ static func etki_yazisi(gl: Gelistirme, g: Dictionary) -> String:
 			m.append("%s %s > %s%s" % [t, Tema.yuzde(x) if y else Tema.sayi(x, e[3]), Tema.yuzde(float(son[e[1]])) if y else Tema.sayi(float(son[e[1]]), e[3]), bir])
 	var o: String = g.get("ozel", "")
 	if o != "" and not son.is_empty():
-		var k: String = o + str(gl.seviye[g["id"]] + 1)
+		var k: String = o + str(sv + 1)
 		if TranslationServer.translate(k) != k:
 			m.append(TranslationServer.translate(k))
-	return "  ".join(PackedStringArray(m))
+	return m
 
 
 func _tazele() -> void:

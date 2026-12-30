@@ -216,9 +216,10 @@ func kur(s: LimanSim, d: Dunya) -> void:
 	sim.seviye_atladi.connect(_seviye_atladi)
 	sim.insaat_bitti.connect(func(id: String) -> void:
 		var g: Dictionary = sim.gl.tanim[id]
-		if float(g["seviyeler"][sim.gl.seviye[id]].get("sure", 0)) > 0.0:
-			bildir(tr("BILDIRIM_INSAAT").format([tr(g["ad"])]), "iyi")
-			if id in InsaatGorsel.GENIS and not sim.uzakta:
+		bildir(tr("BILDIRIM_INSAAT").format([tr(g["ad"])]), "iyi")
+		if not sim.uzakta:
+			etiket.is_bitti(g, SayfaGelistir.etkiler(g, sim.gl.seviye[id] - 1))
+			if id in InsaatGorsel.GENIS and sim.gl.seviye[id] == 1:
 				dunya.havai_fisek(Veri.yer(Vector3(g["yer"][0], 0, g["yer"][2])))
 		radar.harita_yenile()
 		kaydet_iste.emit())
@@ -414,13 +415,15 @@ func sayfa() -> String:
 	return ""
 
 
+var _hosgeldin := Callable()
+
+
 func menu_ac(kayit_var: bool) -> void:
 	sayfa_kapat()
 	sec_birak()
 	_kok.visible = false
 	etiket.visible = false
 	ana_ekran.ac(kayit_var)
-	pencere.modulate.a = 0.0      # hos geldin gibi pencereler limana girince gorunur
 
 
 func menu_kapat() -> void:
@@ -428,8 +431,12 @@ func menu_kapat() -> void:
 	_kok.visible = true
 	etiket.visible = true
 	sekme("liman")
-	pencere.create_tween().tween_property(pencere, "modulate:a", 1.0, 0.35).set_delay(0.7 if pencere.visible else 0.0)
 	menu_kapandi.emit()
+	if _hosgeldin:
+		get_tree().create_timer(0.8).timeout.connect(func() -> void:
+			if _hosgeldin and not menude():
+				_hosgeldin.call()
+				_hosgeldin = Callable())
 
 
 ## Oyun acilirken bir kez oynar; altinda menu hazir bekler.
@@ -491,16 +498,12 @@ func sayfa_kapat() -> void:
 func _alindi(id: String) -> void:
 	kaydet_iste.emit()
 	var g: Dictionary = sim.gl.tanim[id]
-	if sim.gl.insaat.has(id):
-		bildir(tr("BILDIRIM_INSAAT_BASLADI").format([tr(g["ad"])]), "iyi")
-		if InsaatGorsel.var_mi(id) and (id == "silo" or sim.gl.seviye[id] == 0):
-			# buyuk insaatlari izletmek icin sahneye git
-			sayfa_kapat()
-			dunya.kamera.birak()
-			var y: Array = g["yer"]
-			dunya.kamera.odakla(Veri.yer(Vector3(y[0], y[1], y[2])), float(y[3]) * 1.15)
-	else:
-		bildir(tr("BILDIRIM_GELISTI").format([tr(g["ad"]), sim.gl.seviye[id]]), "iyi")
+	bildir(tr("BILDIRIM_INSAAT_BASLADI").format([tr(g["ad"])]), "iyi")
+	# yapilan is izlensin: kamera oraya gider
+	sayfa_kapat()
+	dunya.kamera.birak()
+	var y: Array = g["yer"]
+	dunya.kamera.odakla(Veri.yer(Vector3(y[0], y[1], y[2])), float(y[3]) * 1.15)
 
 
 ## Olayin oldugu yere gider.
@@ -616,12 +619,23 @@ func _bolum_oku(i: int) -> void:
 
 func _seviye_atladi(sv: int, odul: float) -> void:
 	var a: Array = Veri.seviyeler["acilan"]
-	pencere.seviye(sv, odul, a[sv - 1] if sv <= a.size() else [])
+	var yeni := {}
+	if Veri.liman == "ana":
+		for b in Veri.limanlar:
+			if int(b.get("kilit", 0)) == sv:
+				yeni = b
+				if get_tree().current_scene.get("kayitli"):
+					Kayit.liman_ac(b["id"])
+	pencere.seviye(sv, odul, a[sv - 1] if sv <= a.size() else [], yeni, limanlar.ac)
 	kutlama()
 	kaydet_iste.emit()
 
 
+## Ana ekrandayken beklenir; pencere limana girince acilir.
 func hosgeldin(sn: float, tutar: float, gemi: int, ton: float) -> void:
+	if menude():
+		_hosgeldin = hosgeldin.bind(sn, tutar, gemi, ton)
+		return
 	var c: Dictionary = Veri.denge["cevrimdisi"]
 	pencere.hosgeldin(sn, tutar, sim.gl.seviye["mudur"] > 0, sn >= float(c["azami_saat"]) * 3600.0 - 1.0, gemi, ton)
 	if _dukkanli():

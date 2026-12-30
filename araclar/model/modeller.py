@@ -408,7 +408,7 @@ def tekne_kucuk(renk=BEYAZ):
 
 
 # -- vincler ----------------------------------------------------------------------
-def rihtim_vinci(ray0=-4.0, ray1=-20.0, gen=15.0, boom_y=27.0, on=27.0, arka=-36.0, tepe=45.0, renk=MAVI, bunker=False, ev=BEYAZ, olc=1.0):
+def rihtim_vinci(ray0=-4.0, ray1=-20.0, gen=15.0, boom_y=27.0, on=27.0, arka=-36.0, tepe=45.0, renk=MAVI, bunker=False, ev=BEYAZ, olc=1.0, ikinci=None):
     """Portal rihtim vinci. +x deniz. Araba (trolley) ve kepce ayri parcalar."""
     m = Ag()
     k = 1.35 * olc
@@ -454,6 +454,8 @@ def rihtim_vinci(ray0=-4.0, ray1=-20.0, gen=15.0, boom_y=27.0, on=27.0, arka=-36
         a, b = (-1.8, 1.8) if i % 2 else (1.8, -1.8)
         m.cubuk((ray1 - 1.3, y0, gz * 0.86 + a), (ray1 - 1.3, y1, gz * 0.86 + b), 0.8, 0.16, renk=rgb('c8ccd0'))
         m.kutu(ray1 - 1.3, y1, gz * 0.86 + b, 1.1, 0.14, 1.2, 'izgara', rgb('c8ccd0'))
+    import ayrinti
+    ayrinti.rihtim_vinci(m, ray0, ray1, gz, boom_y, on, arka, tepe, renk, ev, olc, ikinci or SARI)
     if bunker:
         cx = (ray0 + ray1) / 2 - 0.5
         w0, w1, yt, ym, yb = 5.2, 1.1, 15.2, 12.6, 5.0
@@ -477,7 +479,7 @@ def vinc_kademe(k):
     renk = (rgb('6f7f86'), rgb('2f74b8'), rgb('f3f1ea'))[k]
     ikinci = (rgb('8d6a4a'), SARI, rgb('e8622a'))[k]
     m = rihtim_vinci(-4, -20, 15.0, 27.0, (24.5, 27.0, 31.0)[k], (-33.0, -38.0, -41.0)[k], (40.5, 45.0, 52.0)[k], renk, bunker=True,
-                     ev=(rgb('b9ad98'), BEYAZ, rgb('e8622a'))[k], olc=(0.88, 1.0, 1.22)[k])
+                     ev=(rgb('b9ad98'), BEYAZ, rgb('e8622a'))[k], olc=(0.88, 1.0, 1.22)[k], ikinci=ikinci)
     if k >= 1:
         # bom ucu ve ayaklarda ikaz bantlari, projektorler
         for s in (1, -1):
@@ -507,7 +509,12 @@ def vinc_arabasi(renk=MAVI):
     for s in (1, -1):
         m.silindir((-0.9 * s, 1.6, -1.4), (-0.9 * s, 1.6, 1.4), 0.8, 0.8, 10, renk=KOYU, alt=True)
     m.kutu(-3.2, -2.9, 2.2, 2.3, 2.6, 2.4, 'kabin_cam', BEYAZ, alt=True, ust_renk=BEYAZ)
-    m.kutu(-3.2, -0.3, 2.2, 2.5, 0.25, 2.6, 'duz', SARI)
+    m.kutu(-3.2, -0.3, 2.2, 2.7, 0.3, 2.8, 'duz', SARI)
+    m.kutu(-3.2, -3.1, 2.2, 2.6, 0.22, 2.7, 'duz', KOYU, alt=True)
+    m.korkuluk([(-4.8, -2.9, 3.7), (-1.6, -2.9, 3.7)], 1.0, SARI, 1.6, 0.08)
+    m.kutu(-3.2, -3.0, 3.75, 3.4, 0.12, 0.8, 'izgara', GRI)
+    for s in (1, -1):
+        m.kutu(1.9, 0.0, s * 2.6, 0.7, 0.4, 0.7, 'far', (1, 0.97, 0.85), alt=True)
     m.cubuk((-2.2, -0.2, 2.2), (-1.6, 0.4, 2.2), 0.5, renk=renk)
     return m
 
@@ -607,6 +614,18 @@ def portal_kademe(k, L):
     renk = (rgb('b0573f'), rgb('2f74b8'), rgb('f3f1ea'))[k]
     ek = (KOYU, SARI, rgb('e8622a'))[k]
     a, u, b = portal_ayak(renk), portal_ust(renk), portal_bom(L, renk)
+    # kablo tamburu, kabin merdiveni, halat makaralari, ikaz lambasi ve cizgili karsi agirlik
+    import ayrinti
+    ayrinti.halka(a, -5.9, 4.0, 0, 1.5, SARI, w=0.26, n=14, dis=4)
+    a.cubuk((-5.2, 1.8, 0), (-5.9, 4.0, 0), 0.3, renk=KOYU)
+    ayrinti.merdiven_kafes(a, -2.9, 1.8, 11.4, 2.9, (-0.7, 0.7))
+    u.korkuluk([(1.4, 13.0, 3.1), (4.2, 13.0, 3.1), (4.2, 13.0, 0.9)], 1.1, SARI, 1.6, 0.09)
+    u.kutu(2.6, 12.85, 2.0, 3.4, 0.16, 2.6, 'izgara', GRI)
+    u.kutu(-3.4, 17.6, -1.2, 1.8, 1.0, 1.6, 'izgara', BEYAZ)
+    u.kutu(-8.75, 20.6, 0, 0.1, 2.6, 3.6, 'tehlike')
+    ayrinti.ikaz(u, -1.2, 26.2, 0, 0.7)
+    for i in range(3):
+        b.kutu(L * (0.80 + i * 0.07), -0.62, 0, L * 0.035, 1.3, 1.56, 'duz', KIRMIZI if i % 2 == 0 else BEYAZ, alt=True)
     if k >= 1:
         for sx in (1, -1):
             for sz in (1, -1):
@@ -1179,6 +1198,8 @@ def silo_sutunu(r=5.4, yuk=30.0, ara=10.9):
     m.silindir((x, 3.6, zf + 1.6), (x, 5.8, zf - 0.6), 0.45, 0.6, 8, renk=CELIK)
     m.korkuluk([(-ara / 2, yuk + 0.7, ara), (ara / 2, yuk + 0.7, ara)], 1.1, rgb('d6d2c6'), 4, 0.1)
     m.kutu(0, yuk + 0.7, 0, ara, 4.0, 5.2, 'cam_serit', rgb('dcd5c5'), doseme=(5.4, 4.0), ust='sac', ust_renk=rgb('b9b4a8'))
+    import ayrinti
+    ayrinti.silo_dilimi(m, r, yuk, ara, zf)
     return m
 
 
@@ -1192,7 +1213,8 @@ def silo_kulesi(yuk=30.0):
     m.kutu(0, yuk + 14, 0, 10.2, 0.8, 11.8, 'duz', rgb('cfc7b6'), ust='bitum', ust_renk=rgb('a8a297'))
     m.kutu(-1, yuk + 14.8, 0, 4.4, 3.0, 5.0, 'panel', rgb('cfc7b6'), ust_renk=GRI)
     m.kafes((2.6, yuk + 14.8, 2), (2.6, yuk + 23, 2), 0.9, 0.9, 5, KIRMIZI, 0.14, 0.09)
-    m.kutu(4.76, 14, 0, 0.12, 5.2, 7.2, 'duz', rgb('d0a02c'))
+    import ayrinti
+    ayrinti.silo_kulesi(m, yuk)
     return m
 
 
@@ -1586,7 +1608,7 @@ def sts_kademe(k):
     renk = (rgb('5f7f8c'), rgb('2f74b8'), rgb('e8622a'))[k]
     ikinci = (rgb('b08a4a'), SARI, BEYAZ)[k]
     m = rihtim_vinci(-4, -22, 16.0, 31.0, (28.0, 30.0, 34.0)[k], (-30.0, -32.0, -36.0)[k], (46.0, 50.0, 56.0)[k], renk,
-                     ev=(rgb('b9ad98'), BEYAZ, BEYAZ)[k], olc=(0.95, 1.1, 1.28)[k])
+                     ev=(rgb('b9ad98'), BEYAZ, BEYAZ)[k], olc=(0.95, 1.1, 1.28)[k], ikinci=ikinci)
     if k >= 1:
         for s in (1, -1):
             for x in (-4, -22):
@@ -1892,7 +1914,7 @@ def dev_vinc(k):
     renk = (rgb('c8482e'), rgb('e0a020'), rgb('f1efe8'))[k]
     ikinci = (rgb('f1efe8'), rgb('23415f'), rgb('1f7fb8'))[k]
     olc = (1.0, 1.12, 1.26)[k]
-    m = rihtim_vinci(-4, -24, 11.0, 31.0, 31.0, (-34.0, -36.0, -38.0)[k], (48.0, 51.0, 56.0)[k], renk, bunker=False, ev=ikinci, olc=olc)
+    m = rihtim_vinci(-4, -24, 11.0, 31.0, 31.0, (-34.0, -36.0, -38.0)[k], (48.0, 51.0, 56.0)[k], renk, bunker=False, ev=ikinci, olc=olc, ikinci=SARI if k != 1 else ikinci)
     # bosaltma hunisi ve altindaki banda inen agiz
     cx = -14.5
     for (sx, sz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):

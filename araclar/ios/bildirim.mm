@@ -80,9 +80,10 @@ static void kapanis(id, SEL, UIApplication *) {
 	// yalniz benzetici denemesi icin: LIMAN_ESKI motorun kendi kapanisini birakir, LIMAN_KAPAT sn sonra sistem kapatir
 	kur = getenv("LIMAN_ESKI") == nullptr;
 	if (const char *sn = getenv("LIMAN_KAPAT")) {
-		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(atof(sn) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(atof(sn) * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
+			// yavas benzeticide ana kuyruk sira bulamiyor; istek calisma dongusune dogrudan verilir
 			NSLog(@"LIMAN kapatiliyor");
-			[UIApplication.sharedApplication performSelector:NSSelectorFromString(@"terminateWithSuccess")];
+			[UIApplication.sharedApplication performSelectorOnMainThread:NSSelectorFromString(@"terminateWithSuccess") withObject:nil waitUntilDone:NO modes:@[ NSRunLoopCommonModes ]];
 		});
 	}
 #endif

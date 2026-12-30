@@ -508,11 +508,9 @@ func gelistir(id: String) -> bool:
 		return false
 	var s := gl.sonraki(id)
 	_isle("yatirim", -float(s["maliyet"]))
-	gl.insaat[id] = {"t": 0.0, "sure": float(s["sure"])}
+	gl.insaat[id] = {"t": 0.0, "sure": maxf(float(s["sure"]), float(_d["calisma_en_az_sn"]))}
 	olay.emit("gelistirme", 1)
 	olay.emit("gelistirme_" + id, 1)
-	if float(s["sure"]) <= 0.0:
-		_insaat_bitir(id)
 	return true
 
 

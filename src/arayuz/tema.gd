@@ -217,3 +217,10 @@ static func para(x: float) -> String:
 static func sure(sn: float) -> String:
 	var s := int(ceilf(maxf(sn, 0.0)))
 	return "%d:%02d" % [s / 60, s % 60]
+
+
+## Buyuk harf; Turkcede i ve i noktasiz ayrimi korunur.
+static func buyuk(m: String) -> String:
+	if TranslationServer.get_locale().begins_with("tr"):
+		m = m.replace("i", "\u0130").replace("\u0131", "I")
+	return m.to_upper()

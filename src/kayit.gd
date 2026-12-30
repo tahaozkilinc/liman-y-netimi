@@ -75,6 +75,19 @@ static func bak(id: String) -> Dictionary:
 	return d.get("sim", {})
 
 
+## Ilk limandaki seviyeyle acilan limanlar. Bir kez acilan ya da kaydi olan liman bir daha kilitlenmez.
+static func liman_acik(b: Dictionary) -> bool:
+	if not b.has("kilit") or b["id"] in ortak_oku("limanlar").get("acik", []) or not bak(b["id"]).is_empty():
+		return true
+	return int(bak("ana").get("liman_seviyesi", 0)) >= int(b["kilit"]) or bonus_oku().values().any(func(x: Variant) -> bool: return int(x) > 0)
+
+
+static func liman_ac(id: String) -> void:
+	var a: Array = ortak_oku("limanlar").get("acik", [])
+	if not id in a:
+		ortak_yaz("limanlar", {"acik": a + [id]})
+
+
 static func sil() -> void:
 	for y in adlar() + [_yol("kayit.tmp")]:
 		if FileAccess.file_exists(y):

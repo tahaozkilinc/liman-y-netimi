@@ -27,6 +27,9 @@ var cevre: Cevre
 var gunes: DirectionalLight3D
 var ortam: Environment
 
+var _kademe := {}            ## "kapi_1" -> seviye gelince gorunen parca
+var _kademe_hazir := false
+var _calisma := {}           ## gelistirme -> suren calismanin gorseli
 var _kok := {}               ## blok -> icindeki hareketli parcalarin dugumu; kendi yerine tasinmistir
 var _kamyonlar := {}
 var _su: ShaderMaterial
@@ -85,6 +88,16 @@ func kur(s: LimanSim) -> void:
 	bant = BantGorsel.new()
 	_kok["bati"].add_child(bant)
 	bant.kur(h)
+	var ka := Malzeme.aglar("kademe")
+	for ad: String in ka:
+		var ky: Array = sim.gl.tanim[ad.get_slice("_", 0)]["yer"]
+		_kademe[ad] = Malzeme.ornek(ka[ad], _kok[Veri.blok(ky[0], ky[2])])
+		_kademe[ad].visible = false
+	var tb := VincGorsel.pano_yap(_kademe["acente_1"])
+	tb.text = Tema.buyuk(tr(sim.gl.tanim["acente"]["ad"]))
+	tb.font_size = 52
+	tb.modulate = Color(0.12, 0.30, 0.50)
+	tb.position = Vector3(232, 12.9, 89.28)
 	silo = SiloGorsel.new()
 	_kok["bati"].add_child(silo)
 	silo.kur(h)
@@ -355,6 +368,16 @@ func _yapilar() -> void:
 
 ## Gelistirme seviyelerini gorunume yansitir; oyun sirasinda alinanlar kutlanir.
 func _gelisimler() -> void:
+	# seviye seviye eklenen kucuk yapilar: <gelistirme>_<seviye>
+	for ad: String in _kademe:
+		var o: MeshInstance3D = _kademe[ad]
+		var gor: bool = sim.gl.seviye[ad.get_slice("_", 0)] >= int(ad.get_slice("_", 1))
+		if gor and not o.visible and _kademe_hazir:
+			var kt := create_tween()
+			o.scale = Vector3(1, 0.02, 1)
+			kt.tween_property(o, "scale:y", 1.0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		o.visible = gor
+	_kademe_hazir = true
 	if sim.iskeleler[0].vincler.size() > 1 and vinc_b == null:
 		vinc_b = VincGorsel.new()
 		vinc_b.no = 1
@@ -405,6 +428,24 @@ func _gelisimler() -> void:
 				yolcu.gelisim(id, k, yeni)
 			"lokomotif", "istasyon":
 				ray.gelisim(id, k, sv, yeni)
+
+
+## Sahnesi olmayan butun gelistirmelerde calisma halkasi ve kivilcimlar.
+func _calismalar(dt: float) -> void:
+	for id in sim.gl.insaat:
+		if not _calisma.has(id) and not _insaat.has(id):
+			var y: Array = sim.gl.tanim[id]["yer"]
+			var c := CalismaGorsel.new()
+			add_child(c)
+			c.kur(Veri.yer(Vector3(y[0], 0, y[2])), clampf(float(y[3]) * 0.045, 6.0, 13.0))
+			_calisma[id] = c
+	for id in _calisma.keys():
+		if not is_instance_valid(_calisma[id]):
+			_calisma.erase(id)
+			continue
+		if not sim.gl.insaat.has(id) and _calisma[id]._biten < 0.0:
+			_calisma[id].bitir()
+		_calisma[id].guncelle(dt)
 
 
 ## Buyuk bir tesis acilinca ustunde birkac havai fisek patlar.
@@ -567,6 +608,7 @@ func guncelle(dt: float, sim_dt: float) -> void:
 	_gelisimler()
 	for id in _insaat:
 		_insaat[id].guncelle(sim.gl.ilerleme(id), sim_dt)
+	_calismalar(dt)
 	for n: int in _su_kapak:
 		var rg := sim.rihtimdaki_gemi(n)
 		var gg: GemiGorsel = gemiler.get(rg.no) if rg else null

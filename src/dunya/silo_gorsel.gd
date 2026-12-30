@@ -28,6 +28,10 @@ func kur(h: Dictionary) -> void:
 		var g := Malzeme.ornek(ag["silo_%d" % i], self)
 		g.position = Vector3(x, 0, _h["z"])
 		_silo.append(g)
+		var no := VincGorsel.pano_yap(g)
+		no.text = str(i + 1)
+		no.font_size = 96
+		no.position = Vector3(-3.6, 20.75, zf - float(_h["z"]) - 0.9)
 		var b := BoxMesh.new()
 		b.size = Vector3(1.7, 1, 0.2)
 		var m := Malzeme.golgeli("mal")
@@ -37,6 +41,16 @@ func kur(h: Dictionary) -> void:
 		o.position = Vector3(x, 0, zf + 0.18)
 		_dolgu.append(o)
 		_seviye.append(0.0)
+	# limanin adi asansor kulesinde
+	for q: Array in [[Vector3(4.9, 39.0, 0), 90.0], [Vector3(0, 39.0, 5.7), 0.0]]:
+		var ad := VincGorsel.pano_yap(self)
+		ad.text = Tema.buyuk(TranslationServer.translate(Veri.liman_bilgi["ad"]))
+		ad.width = 500.0
+		ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ad.line_spacing = -30.0
+		ad.font_size = 84
+		ad.position = Vector3(silo_x(h, 0) + float(_h["ara"]) / 2.0 + 5.2, 0, _h["z"]) + q[0]
+		ad.rotation_degrees.y = q[1]
 	var ek := Malzeme.aglar("ekler")
 	var dolum: Array = h["kamyon_yolu"]["dolum"] + h["kamyon_yolu_2"]["dolum"]
 	for i in dolum.size():

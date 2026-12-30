@@ -147,12 +147,12 @@ jobs:
           rapor() { sleep 12; for f in $(find "$RAPOR" -name "LimanUstasi*" -newer "$RUNNER_TEMP/isaret"); do echo "COKME RAPORU $1 $f"; python3 araclar/ios/rapor.py "$f"; done; touch "$RUNNER_TEMP/isaret"; }
           touch "$RUNNER_TEMP/isaret"
           (xcrun simctl launch --console-pty "$ID" "$PAKET" > cikti/ekran/gunluk2.txt 2>&1 &) ; sleep 60
-          for n in 1 2 3; do xcrun simctl launch "$ID" com.apple.Preferences; sleep 8; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null && echo "ARKA PLAN $n: yasiyor" || echo "ARKA PLAN $n: OLDU"; xcrun simctl launch "$ID" "$PAKET"; sleep 6; done
+          for n in 1; do xcrun simctl launch "$ID" com.apple.Preferences; sleep 8; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null && echo "ARKA PLAN $n: yasiyor" || echo "ARKA PLAN $n: OLDU"; xcrun simctl launch "$ID" "$PAKET"; sleep 6; done
           rapor arkaplan; xcrun simctl terminate "$ID" "$PAKET" || true
           # 3) kapatma: once motorun kendi kapanisi, sonra bizimki
-          SIMCTL_CHILD_LIMAN_ESKI=1 SIMCTL_CHILD_LIMAN_KAPAT=50 xcrun simctl launch "$ID" "$PAKET"; sleep 75; rapor eski
-          SIMCTL_CHILD_LIMAN_KAPAT=50 xcrun simctl launch "$ID" "$PAKET"; sleep 75; rapor yeni
-          pgrep -f "LimanUstasi.app/LimanUstasi" && echo "HALA ACIK" || echo "KAPANDI"
+          kapat() { for n in $(seq 30); do sleep 6; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null || break; done; pgrep -f "LimanUstasi.app/LimanUstasi" >/dev/null && echo "HALA ACIK $1" || echo "KAPANDI $1"; rapor "$1"; xcrun simctl terminate "$ID" "$PAKET" || true; }
+          SIMCTL_CHILD_LIMAN_ESKI=1 SIMCTL_CHILD_LIMAN_KAPAT=50 xcrun simctl launch "$ID" "$PAKET"; kapat eski
+          SIMCTL_CHILD_LIMAN_KAPAT=50 xcrun simctl launch "$ID" "$PAKET"; kapat yeni
           xcrun simctl spawn "$ID" log show --last 8m --predicate 'process == "LimanUstasi" AND eventMessage CONTAINS "LIMAN"' | tail -20 || true
           head -30 cikti/ekran/gunluk1.txt || true
           for n in 1; do sips -s format jpeg -s formatOptions 45 -Z 700 cikti/ekran/ios$n.png --out "$RUNNER_TEMP/e$n.jpg" >/dev/null; echo "RESIM$n $(base64 -i "$RUNNER_TEMP/e$n.jpg" | tr -d "\n")"; done

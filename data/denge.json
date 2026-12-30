@@ -6,6 +6,7 @@
   "ilk_gemi_gecikme_sn": 0.1,
   "ilk_gemi_yol_orani": 0.8,
   "baslangic_stok": {"yuk": "misir", "ton": 160},
+  "calisma_en_az_sn": 10,
   "gemi_araligi_sn": 12,
   "gemi_cagirma_sn": 48,
   "gemi_sureleri": {"giris": 58, "baglama": 8, "kapama": 6, "ayrilma": 84, "romorkor": 26, "romorkor_azami": 80, "refakat_yok": 45},

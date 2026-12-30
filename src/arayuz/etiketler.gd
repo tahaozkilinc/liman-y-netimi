@@ -34,6 +34,9 @@ func satis_ekle(s: Dictionary, ek: String) -> void:
 
 func guncelle(dt: float) -> void:
 	_t += dt
+	for q in _bitenler:
+		q["t"] += dt
+	_bitenler = _bitenler.filter(func(q: Dictionary) -> bool: return q["t"] < BITIS_SN)
 	for i in range(_paralar.size() - 1, -1, -1):
 		_paralar[i]["t"] += dt
 		if _paralar[i]["t"] > _paralar[i].get("sure", 1.9):
@@ -58,6 +61,14 @@ func _stil(renk: Color, cizgi: Color) -> StyleBoxFlat:
 ## Cip cizer; satirlar: [[metin, boy, renk, kalin], ...]. Alt orta nokta p.
 ## Acil is etiketleri dokunulabilir: [Rect2, tank no ya da -1]
 var acil := []
+const BITIS_SN := 5.5
+var _bitenler: Array = []
+
+
+## Biten gelistirmenin yerinde, neyin degistigini yazar.
+func is_bitti(g: Dictionary, metin: Array) -> void:
+	_bitenler.append({"g": g, "m": metin, "sv": sim.gl.seviye[g["id"]], "t": 0.0})
+
 var _son := Rect2()
 
 
@@ -95,6 +106,16 @@ func _cip(p: Vector2, satirlar: Array, zemin: Color, cizgi: Color, simge := "", 
 		draw_rect(c, Color(0, 0, 0, 0.55))
 		c.size.x *= clampf(oran, 0.0, 1.0)
 		draw_rect(c, renk)
+
+
+## Suren isin ustunde sallanan anahtar ve dolan halka.
+func _calisma_ciz(p: Vector2, oran: float) -> void:
+	draw_circle(p, 46.0, Color(0.03, 0.08, 0.13, 0.92))
+	draw_arc(p, 40.0, 0.0, TAU, 40, Color(1, 1, 1, 0.16), 7.0, true)
+	draw_arc(p, 40.0, -PI / 2, -PI / 2 + TAU * clampf(oran, 0.0, 1.0), 40, Tema.UYARI, 7.0, true)
+	draw_set_transform(p, 0.5 * sin(_t * 7.0), Vector2.ONE)
+	draw_texture_rect(Tema.simge_doku("anahtar"), Rect2(-25, -25, 50, 50), false, Color.WHITE)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _ekran(y: Vector3) -> Variant:
@@ -140,6 +161,18 @@ func _draw() -> void:
 		if p != null:
 			_cip(p, [[tr(sim.gl.tanim[id]["ad"]), 24, Tema.YAZI, true], ["%s  %s" % [tr("INSAAT"), Tema.sure(i["sure"] - i["t"])], 22, Tema.UYARI, false]],
 				Tema.ZEMIN, Tema.UYARI, "gelistir", Tema.UYARI, sim.gl.ilerleme(id), Tema.UYARI)
+			_calisma_ciz(Vector2(p.x, _son.position.y - 62.0), sim.gl.ilerleme(id))
+	# yeni biten isler: ne degisti
+	for q in _bitenler:
+		var y: Array = q["g"]["yer"]
+		var p = _ekran(Veri.yer(Vector3(y[0], y[1] + 10.0, y[2])))
+		if p != null:
+			var u: float = q["t"] / BITIS_SN
+			var a := smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.88, u)
+			var s := [["%s  %s %d" % [tr(q["g"]["ad"]), tr("SV"), q["sv"]], 27, Color(Tema.YAZI, a), true]]
+			for m: String in q["m"]:
+				s.append([m, 32, Color(Tema.IYI, a), true])
+			_cip(p - Vector2(0, 40.0 * (1.0 - pow(1.0 - minf(u * 3.0, 1.0), 3.0))), s, Color(Tema.ZEMIN, 0.92 * a), Color(Tema.IYI, a), "tamam", Color(Tema.IYI, a))
 	# tirlar: yolda kalan, kantarda takilan ve kapidaki sira
 	for h in sim.hatlar:
 		for k in h.kamyonlar:

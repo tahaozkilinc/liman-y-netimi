@@ -1,23 +1,23 @@
 {
-  "_aciklama": "Oynanabilir limanlar. ana oyunla gelir; digerleri istege bagli indirilen paketlerdir. boyut ve sha256 araclar/paket.sh ile yazilir. harita: data/harita.json uzerine yazilan alanlar. fiyat: mal -> satis fiyati carpani. basla: ilk acilista verilen liman (gelistirme_sv: bu seviyeye kadar acilan gelistirmeler hazir gelir).",
-  "surum": "limanlar-5",
+  "_aciklama": "Oynanabilir limanlar. ana oyunla gelir; digerleri istege bagli indirilen paketlerdir. boyut ve sha256 araclar/paket.sh ile yazilir. kilit: ilk limanda (ana) bu seviyeye gelince acilir. Yerlesim ve kurallar data/liman_<id>.json dosyasindadir. fiyat: mal -> satis fiyati carpani. basla: ilk acilista verilen liman (gelistirme_sv: bu seviyeye kadar acilan gelistirmeler hazir gelir).",
+  "surum": "limanlar-6",
   "adres": "https://raw.githubusercontent.com/tahaozkilinc/liman-y-netimi/300f515ff8f0af9931caf873b21884495426175d/paketler/",
   "limanlar": [
     {"id": "ana", "ad": "LIMAN_ANA", "aciklama": "LIMAN_ANA_A"},
     {
-      "id": "mercan", "ad": "LIMAN_MERCAN", "aciklama": "LIMAN_MERCAN_A", "boyut": 7047496, "sha256": "84558cee0ce8f88e9504a9de481fcb5ce217e76a54a54efd11936142b9bedf36",
+      "id": "mercan", "kilit": 12, "ad": "LIMAN_MERCAN", "aciklama": "LIMAN_MERCAN_A", "boyut": 7141832, "sha256": "32d1f81fb8944b2b70a9b1071c1b7b247505360915732425d6cdd948c908bf7d",
       "fiyat": {"misir": 0.96, "soya": 1.12, "aycicegi": 1.12, "melas": 1.15},
       "basla": {"seviye": 16, "para": 900000, "gelistirme_sv": 13, "acik": []},
       "su": ["226a80", "358fa0", "7accc0"]
     },
     {
-      "id": "fiyort", "ad": "LIMAN_FIYORT", "aciklama": "LIMAN_FIYORT_A", "boyut": 5757096, "sha256": "bec7d69cc2ff3681659413dc9e7ae798f3ff83efb150f8b8ffbb03c5990f3bc3",
+      "id": "fiyort", "kilit": 20, "ad": "LIMAN_FIYORT", "aciklama": "LIMAN_FIYORT_A", "boyut": 6070888, "sha256": "7cddd3f4a68253efbc5449ecabfe4469284fcb447734a9cb3d747e96735304dd",
       "fiyat": {"misir": 1.12, "soya": 1.05, "yag": 1.1, "kimyasal": 1.15},
       "basla": {"seviye": 23, "para": 1600000, "gelistirme_sv": 17, "acik": ["konteyner"]},
       "su": ["1f3f50", "35606f", "7fa3a4"]
     },
     {
-      "id": "altinkum", "ad": "LIMAN_ALTINKUM", "aciklama": "LIMAN_ALTINKUM_A", "boyut": 0, "sha256": "",
+      "id": "altinkum", "kilit": 28, "ad": "LIMAN_ALTINKUM", "aciklama": "LIMAN_ALTINKUM_A", "boyut": 5773236, "sha256": "c3223894347666d6754e95ac91b7acc0fe2d7c245ca2ecb32f60140ae3670ec0",
       "fiyat": {"misir": 1.1, "pirinc": 1.15, "yag": 1.15, "kimyasal": 1.12, "melas": 0.95},
       "basla": {"seviye": 30, "para": 5000000, "gelistirme_sv": 17, "acik": ["sivi"]},
       "su": ["1f7f8f", "39aeb0", "9fe0cc"]

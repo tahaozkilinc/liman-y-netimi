@@ -80,7 +80,7 @@ KALITE_OTO,Otomatik,Auto,Auto,Auto,Auto
 KALITE_DUSUK,Düşük,Low,Niedrig,Baja,Basse
 KALITE_YUKSEK,Yüksek,High,Hoch,Alta,Haute
 FPS_GOSTER,Kare hızını göster,Show frame rate,Bildrate anzeigen,Mostrar imágenes por segundo,Afficher les images par seconde
-SURUM,"İhracat, tır sırası ve yeni diller","Export, truck lines and new languages","Export, Lkw-Schlangen und neue Sprachen","Exportación, colas de camiones y nuevos idiomas","Export, files de camions et nouvelles langues"
+SURUM,"Yeni limanlar, yeni vinçler ve canlı geliştirmeler","New ports, new cranes and live upgrades","Neue Häfen, neue Kräne und sichtbare Ausbauten","Nuevos puertos, nuevas grúas y mejoras visibles","Nouveaux ports, nouvelles grues et améliorations visibles"
 KAPAT,Kapat,Close,Schließen,Cerrar,Fermer
 DK,dk,min,Min.,min,min
 AY_1,Ocak,January,Januar,enero,janvier
@@ -1206,3 +1206,6 @@ HK_C3_M,Uydu görüntüsüne baktım: çölden dağ gibi bir kum bulutu geliyor.
 HK_C3_G,Fırtınadan önce 5 gemi bitir,5 ships before the storm,5 Schiffe vor dem Sturm,5 barcos antes de la tormenta,5 navires avant la tempête
 HK_C3_K,"Son gemi ufukta kayboldu, arkasından güneş de. Herkes sağ salim içeride. Çay demledim, buyurun.","The last ship vanished over the horizon, and then so did the sun. Everyone is safe inside. I've made tea, come in.","Das letzte Schiff verschwand am Horizont, danach auch die Sonne. Alle sind sicher drinnen. Ich habe Tee gekocht, komm herein.","El último barco se perdió en el horizonte, y después también el sol. Todos están a salvo. He hecho té, pasa.","Le dernier navire a disparu à l'horizon, puis le soleil aussi. Tout le monde est à l'abri. J'ai fait du thé, entrez."
 HK_C3_Y,"Fırtına erken geldi. Bekleyen gemiler demirde sallandı ama kimseye bir şey olmadı. Kumu süpürür, devam ederiz.","The storm came early. The waiting ships rocked at anchor, but nobody was hurt. We'll sweep up the sand and carry on.","Der Sturm kam zu früh. Die wartenden Schiffe schaukelten vor Anker, aber niemandem ist etwas passiert. Wir fegen den Sand weg und machen weiter.","La tormenta llegó antes. Los barcos en espera se mecieron fondeados, pero nadie sufrió daños. Barremos la arena y seguimos.","La tempête est arrivée trop tôt. Les navires ont tangué au mouillage, mais personne n'a été blessé. On balaie le sable et on continue."
+LIMAN_KILIT,{0} seviye {1} olunca açılır,Opens when {0} reaches level {1},"Öffnet, wenn {0} Stufe {1} erreicht",Se abre cuando {0} llegue al nivel {1},S'ouvre quand {0} atteint le niveau {1}
+LIMAN_ACILDI,Yeni liman açıldı: {0},New port unlocked: {0},Neuer Hafen freigeschaltet: {0},Nuevo puerto disponible: {0},Nouveau port débloqué : {0}
+LIMAN_GOR,Limanlara Bak,See the Ports,Häfen ansehen,Ver los puertos,Voir les ports

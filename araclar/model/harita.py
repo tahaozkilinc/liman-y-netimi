@@ -18,6 +18,7 @@ from shapely.affinity import affine_transform
 from shapely.ops import unary_union
 
 import atlas
+import ayrinti
 import modeller as M
 from kit import Ag, glb_yaz, golge_pisir, rgb as _rgb, v3, Golgeleyici
 from temalar import TEMA
@@ -42,6 +43,9 @@ AKTIF = ['dokme']
 
 def rgb(h):
     return _rgb(T['renk'].get(h, h))
+
+
+ayrinti.rgb = rgb   # ayrintilar da limanin renklerini kullanir
 
 
 def agac(r, tip=0):
@@ -1181,12 +1185,11 @@ def bolge_kuzey():
             m.cubuk((a + s * 1.6, 0, b), (a + s * 1.0, h, b), 0.36, renk=koyu)
         m.cubuk((a - 1.4, h * 0.5, b), (a + 1.4, h * 0.5, b), 0.24, renk=koyu)
     m.ekle(M.kantar_kulubesi(), (-36, 0, -203), 0)
-    m.ekle(M.forklift(), (x - 34, 0, z + 21), 100)
-    m.ekle(M.forklift(), (x - 16, 0, z + 20), 40)
     for (a, b) in ((-33, -247), (-133, -201)):
         projektor_koy(m, a, b, 20)
     for a in (-100, -70, -45):
         lamba_koy(m, a, -249, 270)
+    ayrinti.fabrika(m, F)
     return m
 
 
@@ -1315,6 +1318,8 @@ def ek_yapilar():
     for i in range(5):
         for j in range(2):
             f3.kutu(x - 43.5 + j * 2.3, 0, z + 1.0 + i * 2.6, 1.6, 1.4, 1.6, 'cadir', (rgb('e9dfc2'), rgb('e0a23a'), yesil)[(i + j) % 3])
+    cuval = Ag()
+    ayrinti.fabrika_ek(f1, f2, f3, cuval, F)
     a, b = Y['salon']
     ak, mavi = rgb('f4f1ea'), rgb('2a7fa8')
     y1, y2, c1, c2 = Ag(), Ag(), Ag(), Ag()
@@ -1346,7 +1351,7 @@ def ek_yapilar():
         if i % 2 == 0:
             g = P(u0, 10.5)
             c2.kutu(g[0], g[1] - 2.2, g[2], 1.7, 1.8, 1.7, 'kabin_cam', rgb(('d9694f', 'e0a23a', '3f8f86', '7a62a8')[(i // 2) % 4]), alt=True)
-    return [('ek_0', f1), ('ek_1', f2), ('ek_2', f3)], [('salon_0', y1), ('salon_1', y2), ('carsi_0', c1), ('carsi_1', c2)]
+    return [('ek_0', f1), ('ek_1', f2), ('ek_2', f3), ('cuval', cuval)], [('salon_0', y1), ('salon_1', y2), ('carsi_0', c1), ('carsi_1', c2)]
 
 
 def bos_arsa(ad):
@@ -1480,6 +1485,7 @@ def bolge_konteyner():
     m.kutu(202, 10.2, 64, 10.4, 0.5, 12.4, 'duz', rgb('2f74b8'))
     m.ekle(M.kapi_kopru(), (_ty[0][0], 0, 98.0), 0)
     m.ekle(M.kapi_kopru(), (_ty[5][0], 0, 98.0), 0)
+    # gelistirmeyle eklenen parcalar kademe.glb icindedir (ayrinti.py)
     # yukleme bekleyen bos yayicilar ve takozlar
     for x in (196, 199.5):
         m.ekle(M.yayici(), (x, 0.3, 48), 90)
@@ -2106,6 +2112,7 @@ def hareketli():
         dugum.append(('oto_%d' % i, golge_pisir([M.otomobil(r)], 0.0, mesafe=3)[0], (0, 0, 0)))
     for i, r in enumerate((M.BEYAZ, rgb('2a7fa8'))):
         dugum.append(('otobus_%d' % i, golge_pisir([M.otobus(r)], 0.0, mesafe=4)[0], (0, 0, 0)))
+    dugum.append(('forklift', golge_pisir([M.forklift()], 0.0, mesafe=3)[0], (0, 0, 0)))
     glb_yaz(os.path.join(MODEL, 'araclar.glb'), dugum)
     gemi = M.yolcu_gemisi()
     golge_pisir([gemi], None, mesafe=12, taban=0.2)
@@ -2140,6 +2147,7 @@ def hareketli():
     glb_yaz(os.path.join(MODEL, 'bant_ek.glb'), [('ek_%d' % (k + 1), m, (0, 0, 0)) for k, m in enumerate(ekler)])
     golge_pisir([huni], 0.0, mesafe=8, taban=0.2)
     glb_yaz(os.path.join(MODEL, 'vinc2.glb'), [*donen, ('huni', huni, (0, 0, 0))])
+    glb_yaz(os.path.join(MODEL, 'kademe.glb'), [(ad, golge_pisir([m], 0.0, mesafe=5, taban=0.35)[0], (0, 0, 0)) for ad, m in ayrinti.parcalar(H).items()])
     kg, ku = M.kule_vinc_govde(), M.kule_vinc_ust()
     golge_pisir([kg], 0.0, mesafe=8, taban=0.3)
     golge_pisir([ku], None, mesafe=8, taban=0.3)

@@ -121,7 +121,7 @@ func kur(kimlik: String, sim: LimanSim) -> void:
 	_merkez = merkez
 	_en = toz_en
 	for i in 2:
-		var k := _kivilcim()
+		var k := kivilcim()
 		add_child(k)
 		_kiv.append(k)
 	guncelle(0.0, 0.0)
@@ -133,7 +133,7 @@ func _sabit(ad: String) -> void:
 
 
 ## Kaynak kivilcimi: parlak, kisa omurlu, yere dokulen noktalar.
-func _kivilcim() -> CPUParticles3D:
+static func kivilcim() -> CPUParticles3D:
 	var p := VincGorsel.isilti_yap(Color(1.0, 0.80, 0.42), 14, 0.9)
 	p.lifetime = 0.8
 	p.one_shot = true

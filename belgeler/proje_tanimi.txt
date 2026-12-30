@@ -229,6 +229,20 @@ KLASÖRLER
   test      benzetim denetimi, ekran görüntüsü ve dokunma denemesi
   web       tarayıcı sürümünün sayfası
 
+YENİ LİMANLAR, KİLİTLER VE GELİŞTİRME ANİMASYONU (1.0.0 üçüncü tur)
+- Limanlar: Mercan Körfezi (tropik koy, açıkta iskele), Buzkaya Fiyordu (karlı dağlar, dar su yolu)
+  ve Altınkum (çöl kıyısında yapay adalar). Her birinin yerleşimi, gemi yolları ve kuralları
+  data/liman_<id>.json içindedir: hava türü (yağmur, kar, kum fırtınası), olay sıklığı, erken
+  açılan bölümler, görev farkları.
+- Kilit: diğer limanlar ilk limanın seviyesiyle açılır (data/limanlar.json, "kilit": 12, 20, 28).
+  Kaydı olan ya da bir kez açılmış liman yeniden kilitlenmez (src/kayit.gd, liman_acik).
+- Geliştirme: her iş en az 10 saniye sürer (data/denge.json, calisma_en_az_sn). Kamera yere gider,
+  dönen anahtar ve halka görünür, bitince değişen değer yazılır (src/dunya/calisma_gorsel.gd).
+- Seviye seviye eklenen yapılar assets/modeller/kademe.glb içindedir; parça adı <geliştirme>_<seviye>.
+  Vinç, silo, fabrika ayrıntıları ve bu parçalar araclar/model/ayrinti.py ile üretilir.
+- "Devam" penceresi ana ekranda beklemez; limana girince açılır.
+- Kapanış: iOS uygulamayı kapatırken motorun söküm adımı atlanır (araclar/ios/bildirim.mm, kapanis).
+
 DERLEME
   1. godot --headless --path . --import
   2. python3 araclar/ice_aktarma.py   (yalnız modeller yeniden üretildiğinde)

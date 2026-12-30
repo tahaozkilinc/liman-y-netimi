@@ -251,8 +251,9 @@ func tesekkur(ad: String, tutar: float) -> void:
 	_icerik.add_child(b)
 
 
-func seviye(sv: int, odul: float, acilan: Array) -> void:
-	_ac(6.0)
+## liman: bu seviyeyle acilan yeni limanin tanimi; git: limanlar sayfasini acar.
+func seviye(sv: int, odul: float, acilan: Array, liman := {}, git := Callable()) -> void:
+	_ac(6.0 if liman.is_empty() else INF)
 	_simge("yildiz", 120, Tema.UYARI)
 	_orta("%s %d" % [tr("SEVIYE"), sv], 60, Tema.YAZI, true)
 	_orta("+" + Tema.para(odul), 44, Tema.IYI, true)
@@ -266,7 +267,20 @@ func seviye(sv: int, odul: float, acilan: Array) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		h.add_child(l)
 		_icerik.add_child(p)
-	var b := Tema.dugme(tr("DEVAM"), true)
+	if not liman.is_empty():
+		var r := TextureRect.new()
+		r.texture = load("res://assets/limanlar/%s.jpg" % liman["id"])
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		r.custom_minimum_size = Vector2(0, 300)
+		_icerik.add_child(r)
+		_orta(tr("LIMAN_ACILDI").format([tr(liman["ad"])]), 40, Tema.UYARI, true)
+		var g := Tema.dugme(tr("LIMAN_GOR"), true)
+		g.pressed.connect(func() -> void:
+			kapat()
+			git.call())
+		_icerik.add_child(g)
+	var b := Tema.dugme(tr("DEVAM"), liman.is_empty())
 	b.pressed.connect(kapat)
 	_icerik.add_child(b)
 

@@ -82,6 +82,7 @@ func _yenile() -> void:
 func _kart(b: Dictionary) -> void:
 	var id: String = b["id"]
 	var burada: bool = id == Veri.liman
+	var acik := burada or Kayit.liman_acik(b)
 	var p := Tema.panel(Color(Tema.ZEMIN2, 0.95), 18)
 	if burada:
 		p.add_theme_stylebox_override("panel", Tema.kutu(Color(Tema.ZEMIN2, 0.95), 18, Tema.VURGU, 18))
@@ -96,10 +97,23 @@ func _kart(b: Dictionary) -> void:
 	r.custom_minimum_size = Vector2(0, 330)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(r)
+	if not acik:
+		_kilit_koy(r)
 	v.add_child(Tema.yazi(tr(b["ad"]), 44, Tema.YAZI, true))
 	var a := Tema.yazi(tr(b["aciklama"]), 29, Tema.SOLUK)
 	a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(a)
+	if not acik:
+		var sv := maxi(int(Kayit.bak("ana").get("liman_seviyesi", 1)), 1)
+		var n := Tema.yazi(tr("LIMAN_KILIT").format([tr(Veri.liman_tanim("ana")["ad"]), int(b["kilit"])]), 31, Tema.UYARI, true)
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(n)
+		var c := Tema.cubuk()
+		c.max_value = float(b["kilit"])
+		c.value = float(sv)
+		v.add_child(c)
+		v.add_child(Tema.yazi("%s %d / %d" % [tr("SEVIYE"), sv, int(b["kilit"])], 27, Tema.SOLUK))
+		return
 	var s := Kayit.bak(id)
 	var gun := int((float(Veri.denge["baslangic"]["saat"]) + float(s.get("zaman", 0.0)) / float(Veri.denge["gun_suresi_sn"]) * 24.0) / 24.0) + 1
 	var d := tr("LIMAN_DURUM").format([s["liman_seviyesi"], gun, Tema.para(s["para"])]) if s.has("liman_seviyesi") else tr("LIMAN_YENI")
@@ -143,6 +157,15 @@ func _kart(b: Dictionary) -> void:
 				_sil_sor = id
 			_yenile.call_deferred())
 		h2.add_child(x)
+
+
+## Kilitli limanin resmi karartilir, ortasina kilit konur.
+func _kilit_koy(r: TextureRect) -> void:
+	r.self_modulate = Color(0.34, 0.40, 0.48)
+	var k := Tema.simge("kilit", 104, Color(1, 1, 1, 0.92))
+	k.set_anchors_preset(Control.PRESET_CENTER)
+	k.position = Vector2(-52, -52)
+	r.add_child(k)
 
 
 func _indir(b: Dictionary) -> void:
