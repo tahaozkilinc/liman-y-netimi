@@ -6,3 +6,4 @@ cokme
 cokme
 cokme
 varlik
+cokme
