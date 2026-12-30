@@ -8,3 +8,4 @@ cokme
 varlik
 cokme
 cin
+yukle

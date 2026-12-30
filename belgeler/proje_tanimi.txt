@@ -237,6 +237,9 @@ YENİ LİMANLAR, KİLİTLER VE GELİŞTİRME ANİMASYONU (1.0.0 üçüncü tur)
   ve Altınkum (çöl kıyısında yapay adalar). Her birinin yerleşimi, gemi yolları ve kuralları
   data/liman_<id>.json içindedir: hava türü (yağmur, kar, kum fırtınası), olay sıklığı, erken
   açılan bölümler, görev farkları.
+- Kara bağlantısı: data/liman_<id>.json, "baglanti". Mercan'da dolgu yol, Fiyort'ta altından gemi geçen
+  asma köprü, Altınkum'da adalar arası köprüler. Model araclar/model/harita.py, üstünden geçen araçlar
+  src/dunya/kopru_trafigi.gd. Yol değişince araclar/deniz_plani.py ile gemi yolları denetlenir.
 - Kilit: diğer limanlar ilk limanın seviyesiyle açılır (data/limanlar.json, "kilit": 12, 20, 28).
   Kaydı olan ya da bir kez açılmış liman yeniden kilitlenmez (src/kayit.gd, liman_acik).
 - Geliştirme: her iş en az 10 saniye sürer (data/denge.json, calisma_en_az_sn). Kamera yere gider,

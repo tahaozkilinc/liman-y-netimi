@@ -1,7 +1,7 @@
 {
   "_aciklama": "Oynanabilir limanlar. ana oyunla gelir; digerleri istege bagli indirilen paketlerdir. boyut ve sha256 araclar/paket.sh ile yazilir. kilit: ilk limanda (ana) bu seviyeye gelince acilir. Yerlesim ve kurallar data/liman_<id>.json dosyasindadir. fiyat: mal -> satis fiyati carpani. Her liman birinci seviyeden, baslangic parasiyla baslar.",
-  "surum": "limanlar-6",
-  "adres": "https://raw.githubusercontent.com/tahaozkilinc/liman-y-netimi/43b4f1db1784da7d460e91485389e5c0609d8c35/paketler/",
+  "surum": "limanlar-7",
+  "adres": "https://raw.githubusercontent.com/tahaozkilinc/liman-y-netimi/3591d05e83afc8f463054ae48eab6193e614afcd/paketler/",
   "limanlar": [
     {"id": "ana", "ad": "LIMAN_ANA", "aciklama": "LIMAN_ANA_A"},
     {
